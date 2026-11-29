@@ -29,6 +29,27 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
+## Letzter Stand (30.11.2026 — Session-Ende)
+
+**Erledigt (29./30.11.):** Windows-KGS-Fehler (Desktop 0.4.2), `server.log` begrenzt, Namen im
+KGS-Protokoll, automatische Neuanmeldung nach „Internal error“, Übertragung mit Video und Brett auf
+gleicher Höhe, Beobachten als Kacheln mit Brett (Scrollen, nur sichtbare Bretter abonniert),
+Schriftwahl (Noto Sans Vorgabe), „Gelesen – löschen“ einzeln, `offline.ts` entfernt.
+
+**Nächste Session (erste Aufgabe zuerst):**
+1. Nutzer prüft an echtem KGS: Kacheln durchscrollen, einzelne Nachricht löschen (braucht eine
+   Nachricht im Postfach) - beides nur nach Update per Knopf.
+2. Google-Anmeldung „in der App“ ging nicht: offen, in welcher App und wo (Vermutung YouTube-Chat;
+   Tauri schickt fremde Anmeldefenster absichtlich in den System-Browser).
+3. SignPath-Antwort abwarten, ohne Antwort um den 13.12.2026 bei info@signpath.io nachfragen; nach
+   Zusage Signatur in `desktop.yml` einbauen (`docs/signpath-antrag.md`).
+4. Ungeprüft an echtem KGS: automatische Neuanmeldung; macOS-App ganz (kein Mac).
+5. Zurückgestellt (nicht abgelehnt): Rengo/Simul. Die Desktop-Apps (Windows/Mac) haben alles seit
+   0.4.2 erst mit dem nächsten Release (Nutzer fragen, ein Release ist öffentlich).
+
+**Bekannte Bugs:** keine offenen.
+**Git:** alles auf `feature/go-tv` und `master` gepusht.
+
 ## Regeln
 
 - Branch `feature/go-tv`, ein Commit pro abgeschlossenem Schritt, Conventional Commits.
