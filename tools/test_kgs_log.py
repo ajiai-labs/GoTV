@@ -44,6 +44,47 @@ class SummaryTest(unittest.TestCase):
         self.assertIn("keine JSON", summarize_response(b"<html>")[0])
 
 
+class GameChannelNamesTest(unittest.TestCase):
+    """Who entered or left a game: the name, only for game channels (not rooms)."""
+
+    def lines(self, *answers):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "kgs-protocol.log")
+            log = ProtocolLog(path)
+            for answer in answers:
+                log.request("GET", None, 200, body({"messages": answer}))
+            with open(path, encoding="utf-8") as fh:
+                return fh.read().splitlines()
+
+    def test_names_in_a_joined_game_but_not_in_rooms(self):
+        lines = self.lines(
+            [{"type": "GAME_JOIN", "channelId": 726, "gameSummary": {}},
+             {"type": "USER_ADDED", "channelId": 13, "user": {"name": "roomguest"}}],
+            [{"type": "USER_REMOVED", "channelId": 726, "user": {"name": "watcher1"}},
+             {"type": "USER_ADDED", "channelId": 726, "user": {"name": "watcher2", "rank": "3k"}}],
+        )
+        self.assertIn("USER_ADDED@13", lines[0])
+        self.assertNotIn("roomguest", lines[0])
+        self.assertIn("USER_REMOVED@726 (watcher1)", lines[1])
+        self.assertIn("USER_ADDED@726 (watcher2)", lines[1])
+
+    def test_a_closed_game_is_forgotten(self):
+        lines = self.lines(
+            [{"type": "GAME_JOIN", "channelId": 726}],
+            [{"type": "CLOSE", "channelId": 726}],
+            [{"type": "USER_ADDED", "channelId": 726, "user": {"name": "late"}}],
+        )
+        self.assertNotIn("late", lines[2])
+
+    def test_odd_user_fields_do_not_break_it(self):
+        lines = self.lines(
+            [{"type": "GAME_JOIN", "channelId": 9}],
+            [{"type": "USER_ADDED", "channelId": 9, "user": "x"},
+             {"type": "USER_ADDED", "channelId": 9}],
+        )
+        self.assertEqual(lines[1].split("<- ")[1], "USER_ADDED@9, USER_ADDED@9")
+
+
 class FileTest(unittest.TestCase):
     def test_writes_lines_and_keeps_one_old_file(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -24,6 +24,11 @@ KEEP = ("channelId", "gameId", "list", "name", "callbackKey", "friendType", "ori
 TEXTS = ("text", "personalInfo", "personalName", "personalEmail", "description")
 # What KGS says when it ends a session or refuses something: kept in full.
 SAY_ALL = ("LOGOUT", "LOGIN_FAILED_BAD_PASSWORD", "LOGIN_FAILED_NO_SUCH_USER", "IDLE_WARNING")
+# Who entered or left: with the name, but only in game channels (players and
+# watchers of a game GoTV has open), not in rooms - shows who came along
+# right before KGS ended a session (29.11.2026: "Unknown channel" as someone
+# entered the user's own game).
+NAMED = ("USER_ADDED", "USER_REMOVED")
 
 
 def _fields(message):
@@ -48,8 +53,12 @@ def summarize_request(body):
     return " ".join([str(message.get("type", "?"))] + _fields(message))
 
 
-def summarize_response(body):
-    """The messages of an answer from KGS, one short entry each."""
+def summarize_response(body, game_channels=None):
+    """The messages of an answer from KGS, one short entry each.
+
+    `game_channels` (a set, updated here): the games joined so far - their
+    USER_ADDED/USER_REMOVED carry the user's name.
+    """
     try:
         data = json.loads(body.decode("utf-8")) if body else {}
     except (ValueError, UnicodeDecodeError):
@@ -67,8 +76,26 @@ def summarize_response(body):
             entry += "@%d" % message["channelId"]
         if kind in SAY_ALL and isinstance(message.get("text"), str):
             entry += " [%s]" % message["text"][:300]
+        if game_channels is not None:
+            _track_games(message, kind, game_channels)
+            user = message.get("user")
+            if kind in NAMED and message.get("channelId") in game_channels and isinstance(user, dict):
+                if isinstance(user.get("name"), str):
+                    entry += " (%s)" % user["name"][:40]
         entries.append(entry)
     return entries
+
+
+def _track_games(message, kind, game_channels):
+    channel = message.get("channelId")
+    if not isinstance(channel, int):
+        return
+    if kind == "GAME_JOIN":
+        if len(game_channels) > 500:  # a session never has that many open
+            game_channels.clear()
+        game_channels.add(channel)
+    elif kind in ("CLOSE", "UNJOIN"):
+        game_channels.discard(channel)
 
 
 class ProtocolLog:
@@ -76,6 +103,7 @@ class ProtocolLog:
         self.path = path
         self.max_bytes = max_bytes
         self.lock = threading.Lock()
+        self.game_channels = set()
 
     def write(self, line):
         stamp = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -94,7 +122,8 @@ class ProtocolLog:
         """A POST (GoTV -> KGS) or a GET (the answers KGS had waiting)."""
         if method == "POST":
             self.write("-> %s  [HTTP %s]" % (summarize_request(body), status))
-        entries = summarize_response(response_body)
+        with self.lock:
+            entries = summarize_response(response_body, self.game_channels)
         if entries:
             self.write("<- " + ", ".join(entries))
         elif method == "GET" and status != 200:
