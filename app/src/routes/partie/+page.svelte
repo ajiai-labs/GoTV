@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { closeWhenSessionEnds } from '#lib/ui/closeOnSessionEnd.svelte.ts';
 	import { isGamePlayer, isGamePlaying } from '#lib/model/game/index.ts';
 	import KgsGate from '#lib/ui/KgsGate.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
@@ -23,15 +24,8 @@
 		return names.length ? names.join(' – ') : t('app.gameWindow.title');
 	});
 
-	// Logged out at KGS (in any window): this window has nothing to show any
-	// more and closes, instead of offering a login of its own.
-	// Also when KGS ended the session (LOGOUT keeps the user for the notice).
-	let wasLoggedIn = false;
-	$effect(() => {
-		const inSession = app.loggedIn && app.state.clientState.status !== 'loggedOut';
-		if (inSession) wasLoggedIn = true;
-		else if (wasLoggedIn && app.state.initialized) window.close();
-	});
+	// Logged out at KGS: this window closes (not while GoTV logs in again).
+	closeWhenSessionEnds();
 
 	// The game became a KGS review in a new channel (GAME_REVIEW): this
 	// window goes on with the review.

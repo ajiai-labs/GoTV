@@ -5,7 +5,9 @@
 	import { kgsMessage } from './kgsText.ts';
 
 	let text = $derived.by(() => {
-		const { logoutError, clientState } = app.state;
+		const { logoutError, clientState, autoRelogin } = app.state;
+		// Logging in again by itself (autoRelogin.ts): say that, not the Java error.
+		if (autoRelogin) return t('app.offline.autoRelogin');
 		let result = t('app.offline.disconnected');
 		if (logoutError) result += ` – ${(kgsMessage(logoutError) ?? '').replace(/\.$/, '')}`;
 		if (clientState.retryTimes) result += '. ' + t('app.offline.retrying');

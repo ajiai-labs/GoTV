@@ -150,6 +150,8 @@ export const app = {
 	'app.offline.disconnected': 'Verbindung zu KGS getrennt',
 	'app.offline.retrying': 'Neuer Verbindungsversuch läuft …',
 	'app.offline.loginAgain': 'Bitte melde dich neu an.',
+	'app.offline.autoRelogin':
+		'KGS hat die Sitzung mit einem internen Fehler beendet. GoTV meldet dich neu an und öffnet deine laufende Partie wieder …',
 	'app.kgs.enterLogin': 'Bitte Benutzername und Passwort eingeben.',
 	'app.kgs.noSuchUser': 'Anmeldung fehlgeschlagen: Diesen Benutzer gibt es bei KGS nicht.',
 	'app.kgs.banned': 'Anmeldung fehlgeschlagen: Das Konto ist vorübergehend gesperrt.',

@@ -2,6 +2,15 @@ import { AppStore } from './AppStore';
 import { KgsClient } from './KgsClient';
 import { tempId, isTempId } from './tempId';
 import { prepareSavedAppState } from './appState';
+import {
+	AUTO_RELOGIN_DELAY_MS,
+	AUTO_RELOGIN_GIVE_UP_MS,
+	isKgsInternalError,
+	loadSavedLogin,
+	ownRunningGameTimestamps,
+	ReloginBudget,
+	usableSavedLogin
+} from './autoRelogin';
 import { isGamePlayer, isGamePlaying, isGameProposalPlayer, proposalsEqual } from './game';
 import { playGameStart, playMessage } from '../sound/gameSounds';
 import { isChatForMe, newChatAuthors } from './chatSound';
@@ -73,6 +82,11 @@ export class AppActions {
 	// When KGS ended a running automatch search on its own (it found a game),
 	// 0 otherwise. The game itself may arrive in a later answer.
 	_automatchEndedAt = 0;
+	// Logging in again by itself after a KGS internal error (autoRelogin.ts).
+	_reloginBudget = new ReloginBudget();
+	_reloginTimer: ReturnType<typeof setTimeout> | null = null;
+	_resumeTimestamps: Array<string> = [];
+	_loadSavedLogin = loadSavedLogin;
 	// When we last asked KGS to load a game from the archive (onLoadGame),
 	// and which (its time stamp).
 	_loadRequestedAt = 0;
@@ -228,7 +242,9 @@ export class AppActions {
 		}
 
 		for (const msg of msgs) {
-			if (msg.type === 'LOGIN_SUCCESS') {
+			if (msg.type === 'LOGOUT' && isKgsInternalError(msg.text)) {
+				this._startAutoRelogin();
+			} else if (msg.type === 'LOGIN_SUCCESS') {
 				this.onLoginSuccess();
 			} else if (
 				msg.type === 'CONVO_JOIN' &&
@@ -289,8 +305,50 @@ export class AppActions {
 
 		this._client.login(username, password);
 	};
+	// KGS ended the session with an internal error: log in again with the
+	// password saved in this browser and go back into my running games. Not
+	// when the user logged out meanwhile, at most three times in ten minutes.
+	_startAutoRelogin = () => {
+		const state = this._store.getState();
+		const me = state.currentUser?.name;
+		if (!me || this._reloginTimer || state.autoRelogin) return;
+		if (!this._reloginBudget.take(Date.now())) return;
+		this._resumeTimestamps = ownRunningGameTimestamps(state);
+		this._store.dispatch({ type: 'AUTO_RELOGIN_START' });
+		this._reloginTimer = setTimeout(() => {
+			this._reloginTimer = null;
+			this._loadSavedLogin()
+				.catch(() => undefined)
+				.then((saved) => {
+					const now = this._store.getState();
+					const login = usableSavedLogin(saved, me);
+					if (!now.autoRelogin || now.clientState.status !== 'loggedOut' || !login) {
+						this._endAutoRelogin();
+						return;
+					}
+					this.onLogin(login.username, login.password);
+					// No answer (network gone): the windows may close after all.
+					this._reloginTimer = setTimeout(() => {
+						this._reloginTimer = null;
+						this._endAutoRelogin();
+					}, AUTO_RELOGIN_GIVE_UP_MS);
+				});
+		}, AUTO_RELOGIN_DELAY_MS);
+	};
+	_endAutoRelogin = () => {
+		if (this._reloginTimer) clearTimeout(this._reloginTimer);
+		this._reloginTimer = null;
+		this._resumeTimestamps = [];
+		if (this._store.getState().autoRelogin) this._store.dispatch({ type: 'AUTO_RELOGIN_END' });
+	};
 	onLoginSuccess = () => {
 		const state = this._store.getState();
+		// Logged in again by itself: back into my running games (KGS gives
+		// them their old channel).
+		if (this._reloginTimer) clearTimeout(this._reloginTimer);
+		this._reloginTimer = null;
+		const resume = this._resumeTimestamps;
+		this._resumeTimestamps = [];
 
 		// Make sure URL is sync'd with state
 		this._history.replace('/' + state.nav);
@@ -313,6 +371,10 @@ export class AppActions {
 				name: state.currentUser.name
 			});
 		}
+
+		for (const timestamp of resume) {
+			this._client.sendMessage({ type: 'JOIN_GAME_BY_ID', timestamp });
+		}
 	};
 	onShowUnderConstruction = () => {
 		this._store.dispatch({
@@ -325,6 +387,7 @@ export class AppActions {
 		});
 	};
 	onLogout = () => {
+		this._endAutoRelogin();
 		this._history.push('/');
 
 		this._store.dispatch({

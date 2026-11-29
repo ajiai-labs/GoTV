@@ -145,6 +145,8 @@ export const app: Translation<typeof de> = {
 	'app.offline.disconnected': 'Disconnected from KGS',
 	'app.offline.retrying': 'Reconnecting …',
 	'app.offline.loginAgain': 'Please log in again.',
+	'app.offline.autoRelogin':
+		'KGS ended the session with an internal error. GoTV is logging you in again and reopening your running game …',
 	// The original texts of the session logic (src/lib/model/session.ts).
 	'app.kgs.enterLogin': 'Enter username and password',
 	'app.kgs.noSuchUser': 'Login failed - no such user',

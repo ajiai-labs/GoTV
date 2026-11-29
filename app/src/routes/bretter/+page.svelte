@@ -11,6 +11,7 @@
 	import { onMount } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
+	import { closeWhenSessionEnds } from '#lib/ui/closeOnSessionEnd.svelte.ts';
 	import { openGameWindow } from '#lib/gameWindows.ts';
 	import { getGameLine, isGamePlayer, isGamePlaying } from '#lib/model/game/index.ts';
 	import { TEAM_KEY, emptyBoards, loadBoards, removeBoard, saveBoards } from '#lib/model/team.ts';
@@ -144,15 +145,8 @@
 		single ? shown[0] : big ? (shown.find((entry) => entry.board === big) ?? null) : null
 	);
 
-	// Logged out at KGS (in any window): this window has nothing to show any
-	// more and closes, instead of offering a login of its own.
-	// Also when KGS ended the session (LOGOUT keeps the user for the notice).
-	let wasLoggedIn = false;
-	$effect(() => {
-		const inSession = app.loggedIn && app.state.clientState.status !== 'loggedOut';
-		if (inSession) wasLoggedIn = true;
-		else if (wasLoggedIn && app.state.initialized) window.close();
-	});
+	// Logged out at KGS: this window closes (not while GoTV logs in again).
+	closeWhenSessionEnds();
 
 	// The games on the boards are registered as shown here with the window
 	// that holds the KGS connection: it joins each once and lets go when no

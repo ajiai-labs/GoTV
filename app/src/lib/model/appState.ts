@@ -11,6 +11,7 @@ type ServerState = Omit<
 	| 'savedAt'
 	| 'loginError'
 	| 'logoutError'
+	| 'autoRelogin'
 	| 'clientState'
 >;
 
@@ -55,6 +56,7 @@ export function getInitialState(clientState: KgsClientState): AppState {
 		savedAt: null,
 		loginError: null,
 		logoutError: null,
+		autoRelogin: false,
 		clientState,
 		...getEmptyServerState()
 	};

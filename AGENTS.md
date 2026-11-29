@@ -1151,6 +1151,9 @@ Nur Art, Kanal und wenige Felder (Spiel, Liste, Benutzername bei Profil/Archiv, 
 Passwort, von Chat, Nachrichten, Profiltexten nur die Länge; die Abmeldegründe von KGS (LOGOUT …)
 vollständig. Bleibt auf dem Rechner. Bei einem Abbruch: die Zeilen vor dem `<- LOGOUT [...]` lesen.
 Gilt nur für die Skriptinstallation (Tauri-`gotv-server` hat es nicht). Tests: `tools/test_kgs_log.py`.
+Seit 29.11.2026 mit Namen bei `USER_ADDED`/`USER_REMOVED` in Partiekanälen (gemerkt aus `GAME_JOIN`,
+vergessen bei `CLOSE`/`UNJOIN`), nicht in Räumen - Anlass: Abmeldung „Unknown channel“ in der eigenen
+laufenden Partie genau, als jemand den Partiekanal betrat; GoTV hatte 22 s nichts gesendet.
 
 `server.log` (29.11.2026, Wunsch des Nutzers: nichts soll volllaufen - es hatte 76.000 Zeilen in zwei
 Wochen, davon rund 40 nützlich): `desktop/server_log.py` schreibt nur noch Fehler (HTTP ab 400,
@@ -1158,6 +1161,23 @@ Proxy-Fehler), Start und Neustart, jede Zeile mit Datum und Uhrzeit. Über 1 MB 
 die Ausgabe geht (`launch-gotv` leitet per `>>` um, Pfad über `/proc/self/fd/2`), zu `server.log.1`,
 auch im laufenden Betrieb (`dup2` auf stdout/stderr) - höchstens 2 MB. Ausgabe ins Terminal/in eine
 Pipe wird nie rotiert. Tests: `tools/test_server_log.py`.
+
+## Automatisch neu anmelden nach KGS-internem Fehler (29.11.2026)
+
+Befund des Nutzers (Protokoll 13:51): mitten in seiner Automatch-Partie meldete KGS ihn mit
+`Internal error (check webapp logs …): Unknown channel 109765726` ab, ohne dass GoTV etwas gesendet
+hatte; nach dem Neuanmelden lief die Partie im selben Kanal weiter (`JOIN_GAME_BY_ID` mit dem
+Zeitstempel). Auf Wunsch des Nutzers (`model/autoRelogin.ts`, Ablauf in `AppActions`
+`_startAutoRelogin`): NUR bei einem LOGOUT mit „Internal error“ (ein LOGOUT ohne Grund heißt
+„anderswo angemeldet“ - dann nicht, sonst flöge das andere Gerät raus), NUR mit dem im Browser
+gespeicherten Passwort desselben Nutzers (`savedLogin` des Anmeldeformulars), nach 3 s, höchstens
+3-mal in 10 Minuten, nach 30 s ohne Antwort aufgegeben; danach `JOIN_GAME_BY_ID` für jede eigene
+laufende Partie von vorher. Zustand `autoRelogin` (an alle Fenster gespiegelt): Partiefenster und
+Brettübersicht schließen sich währenddessen nicht (`ui/closeOnSessionEnd.svelte.ts`, schließen sonst
+erst nach 2 s - ein Folgefenster hört „abgemeldet“ kurz bevor es von der Neuanmeldung hört), das
+Banner sagt „GoTV meldet dich neu an …“. Abmelden von Hand bricht ab. Tests:
+`model/autoRelogin.test.ts`. NOCH NICHT an einer echten KGS-Sitzung geprüft (der Fehler lässt sich
+nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error“ schicken).
 
 ## Übungs-KGS (27.11.2026)
 

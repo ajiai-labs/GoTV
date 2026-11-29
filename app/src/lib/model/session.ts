@@ -4,6 +4,11 @@ import type { AppState, KgsMessage } from './types';
 export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppState {
 	let nextState: AppState;
 
+	// A failed login ends an automatic one, too (autoRelogin.ts).
+	if (prevState.autoRelogin && /^LOGIN_FAILED/.test(msg.type)) {
+		prevState = { ...prevState, autoRelogin: false };
+	}
+
 	switch (msg.type) {
 		case 'RESTORE_APP_STATE':
 			// TODO - mark appropriate data as stale
@@ -12,7 +17,8 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 				...getEmptyServerState(),
 				...msg.appState,
 				loginError: null,
-				logoutError: null
+				logoutError: null,
+				autoRelogin: false
 			};
 			return nextState;
 
@@ -55,12 +61,19 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 			return {
 				...prevState,
 				loginError: null,
+				autoRelogin: false,
 				currentUser: parseUser(null, msg.you),
 				preferences: { ...prevState.preferences, username: msg.you.name }
 			};
 
 		case 'LOGOUT_START':
-			return { ...prevState, ...getEmptyServerState() };
+			return { ...prevState, ...getEmptyServerState(), autoRelogin: false };
+
+		case 'AUTO_RELOGIN_START':
+			return { ...prevState, autoRelogin: true };
+
+		case 'AUTO_RELOGIN_END':
+			return { ...prevState, autoRelogin: false };
 
 		case 'LOGOUT':
 			if (!msg.text) {

@@ -7,12 +7,7 @@
 	import { onMount } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { kgsMessage } from './kgsText.ts';
-
-	type SavedLogin = {
-		username: string | null;
-		savePassword: boolean | null;
-		password: string | null;
-	};
+	import type { SavedLogin } from '#lib/model/autoRelogin.ts';
 
 	let username = $state(app.state.preferences.username || '');
 	let password = $state('');

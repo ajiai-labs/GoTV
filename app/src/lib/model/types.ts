@@ -461,6 +461,9 @@ export type AppState = {
 	readonly currentUser: User | null | undefined;
 	readonly loginError: string | null | undefined;
 	readonly logoutError: string | null | undefined;
+	// KGS ended the session with an internal error and GoTV logs in again by
+	// itself (autoRelogin.ts): game windows stay open meanwhile.
+	readonly autoRelogin?: boolean;
 	readonly roomsById: Index<Room>;
 	readonly gamesById: Index<GameChannel>;
 	readonly gameSummariesByUser: Index<Array<GameSummary>>;
