@@ -22,6 +22,9 @@ https://github.com/ajiai-labs/GoTV/releases/latest
 | Linux (alle Distributionen) | [GoTV-linux-x86_64.AppImage](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-x86_64.AppImage) |
 | Linux (Debian, Ubuntu) | [GoTV-linux-amd64.deb](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-amd64.deb) |
 
+[Code signing policy](../../CODE_SIGNING_POLICY.md) (Signatur der Windows-Apps über die SignPath
+Foundation beantragt) · [Privacy policy](../../PRIVACY.md)
+
 iPad/iPhone: keine App (Apple erlaubt keine Installation außerhalb des App Store) -
 dort die Web-Version https://ajiai-labs.github.io/GoTV/ öffnen und "Zum Home-Bildschirm".
 

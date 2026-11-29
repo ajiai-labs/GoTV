@@ -28,7 +28,9 @@ and it is also a full client for the [KGS Go Server](http://www.gokgs.com/).
 | Linux | [AppImage](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-x86_64.AppImage) · [.deb](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-amd64.deb) |
 
 The apps are free and not signed, so Windows and macOS warn on the first start - how
-to open them: [`desktop/tauri/README.md`](desktop/tauri/README.md). All versions:
+to open them: [`desktop/tauri/README.md`](desktop/tauri/README.md). Signing of the Windows
+apps is applied for: [Code signing policy](CODE_SIGNING_POLICY.md) ·
+[Privacy policy](PRIVACY.md). All versions:
 [Releases](https://github.com/ajiai-labs/GoTV/releases). iPad and iPhone: use the
 browser version and "Add to Home Screen" (Apple allows no apps outside the App
 Store). On Linux the script install below works as well.

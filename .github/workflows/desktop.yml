@@ -79,7 +79,10 @@ jobs:
             NOTES="GoTV als Desktop-App für Windows, macOS und Linux.
 
           Installation und Hinweise zur Warnung beim ersten Start (die Apps sind nicht signiert):
-          https://github.com/ajiai-labs/GoTV/blob/master/desktop/tauri/README.md"
+          https://github.com/ajiai-labs/GoTV/blob/master/desktop/tauri/README.md
+
+          Code signing policy: https://github.com/ajiai-labs/GoTV/blob/master/CODE_SIGNING_POLICY.md
+          Privacy policy: https://github.com/ajiai-labs/GoTV/blob/master/PRIVACY.md"
             # The id comes straight from the answer - no waiting for the list.
             ID=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
               -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" \

@@ -1,0 +1,37 @@
+# Privacy policy
+
+GoTV has no server of its own, no user accounts, no analytics, no tracking and no ads. It does
+not collect personal data.
+
+## What stays on your device
+
+Settings, favourites, followed players, replay positions, variations and bookmarks are stored in
+the browser storage of GoTV (in the desktop apps: the app's own profile folder). If you tick
+"Passwort in diesem Browser speichern", your KGS password is stored there as well. "Meine Daten"
+can export all of this as a file; nothing is uploaded.
+
+## Network connections
+
+Like any web request, each connection below shows the other side your IP address and the
+browser or app version. GoTV sends no other personal data to these services, except what you
+type into KGS yourself.
+
+| Service | When | What |
+|---|---|---|
+| GitHub (`raw.githubusercontent.com`) | at start and from time to time | downloads the tournament calendar (`events.json`) |
+| GitHub (`api.github.com`) | desktop apps: at start and when you check for updates | reads the number of the latest release |
+| KGS Go Server (`www.gokgs.com`) | only after you log in | your login name, password, games, moves and chat go to KGS - that is the KGS client. The desktop apps connect through a small server of their own on `127.0.0.1` (your computer only). |
+| OGS (`online-go.com`) | when a broadcast, tournament or replay shows games played on OGS | reads those games anonymously (no login) |
+| YouTube (`youtube-nocookie.com`), Twitch (`player.twitch.tv`) | only after you click to load a stream, a video or a chat | the official players of YouTube and Twitch; their privacy policies apply from then on |
+| Addresses you enter | when you open an SGF file by its address | downloads that file |
+
+Links in GoTV (tournament pages, results, "open on YouTube/Twitch", downloads) open in your
+browser. The Linux script installation additionally asks GitHub for new versions (`git fetch`)
+when you check for updates.
+
+The privacy policies of these services apply to what they receive: GitHub, KGS, OGS, YouTube
+(Google) and Twitch.
+
+## Questions
+
+https://github.com/ajiai-labs/GoTV/issues
