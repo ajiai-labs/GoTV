@@ -65,11 +65,31 @@ describe('Beobachten', () => {
 			onChangeCurrentNode: vi.fn()
 		};
 		app._actions = actions as unknown as AppActions;
+		// The tests below click rows of the list; the tiles have their own.
+		localStorage.setItem('gotv.watchView', 'list');
 	});
 
 	afterEach(() => {
 		app._actions = null;
 		vi.unstubAllGlobals();
+		localStorage.removeItem('gotv.watchView');
+	});
+
+	it('shows the games as tiles with their board by default; a click joins the game', async () => {
+		localStorage.removeItem('gotv.watchView');
+		actions.onViewGame = vi.fn();
+		setState();
+		await render(Page);
+		await expect
+			.element(page.getByRole('button', { name: 'Kacheln' }))
+			.toHaveAttribute('aria-pressed', 'true');
+		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(2);
+		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
+		expect(actions.onJoinGame).toHaveBeenCalledWith(12);
+		// The list is one click away and stays chosen.
+		await page.getByRole('button', { name: 'Liste' }).click();
+		await expect.element(page.getByRole('button', { name: /Zweite Partie/ })).toBeVisible();
+		expect(localStorage.getItem('gotv.watchView')).toBe('list');
 	});
 
 	it('lists the running games; a click joins the game', async () => {

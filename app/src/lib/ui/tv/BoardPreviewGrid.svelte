@@ -24,12 +24,18 @@
 		games,
 		selectedKey,
 		getKey,
-		onSelect
+		onSelect,
+		showSource = true,
+		emptyText
 	}: {
 		games: Array<GameChannel>;
 		selectedKey: string | null | undefined;
 		getKey: (game: GameChannel) => string;
 		onSelect: (gameId: number, game: GameChannel) => unknown;
+		// Beobachten: all KGS, no badge needed.
+		showSource?: boolean;
+		// A tile without a board yet (default: "Brett nach Klick").
+		emptyText?: (game: GameChannel) => string;
 	} = $props();
 
 	const STAR_POINTS: Record<string, Array<number>> = {
@@ -98,14 +104,18 @@
 			{#if board}
 				{@render miniBoard(board)}
 			{:else}
-				<span class="BoardPreview-board BoardPreview-empty">{t('tv.preview.boardAfterClick')}</span>
+				<span class="BoardPreview-board BoardPreview-empty">
+					{emptyText ? emptyText(game) : t('tv.preview.boardAfterClick')}
+				</span>
 			{/if}
 			<span class="BoardPreview-players">
 				<span class="BoardPreview-player">● {formatPlayer(game, 'black')}</span>
 				<span class="BoardPreview-player">○ {formatPlayer(game, 'white')}</span>
 			</span>
 			<span class="BoardPreview-meta">
-				<TvSourceBadge {game} />
+				{#if showSource}
+					<TvSourceBadge {game} />
+				{/if}
 				{game.over
 					? t('tv.preview.over')
 					: game.moveNum

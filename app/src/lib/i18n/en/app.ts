@@ -49,6 +49,15 @@ export const app: Translation<typeof de> = {
 	'app.replay.back': 'Back',
 	'app.watch.pageTitle': 'Watch – GoTV',
 	'app.watch.title': 'Watch games',
+	'app.watch.view': 'View',
+	'app.watch.tiles': 'Tiles',
+	'app.watch.list': 'List',
+	'app.watch.boardLoading': 'Board loading …',
+	'app.watch.prev': '‹ Previous',
+	'app.watch.next': 'Next ›',
+	'app.watch.page': 'Page {page} of {pages} · {count} games',
+	'app.watch.tilesHint':
+		'Twelve games at a time with their board – GoTV only follows the games on screen.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Play – GoTV',

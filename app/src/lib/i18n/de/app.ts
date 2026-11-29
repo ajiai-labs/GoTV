@@ -51,6 +51,14 @@ export const app = {
 	'app.replay.back': 'Zurück',
 	'app.watch.pageTitle': 'Beobachten – GoTV',
 	'app.watch.title': 'Partien beobachten',
+	'app.watch.view': 'Ansicht',
+	'app.watch.tiles': 'Kacheln',
+	'app.watch.list': 'Liste',
+	'app.watch.boardLoading': 'Brett lädt …',
+	'app.watch.prev': '‹ Zurück',
+	'app.watch.next': 'Weiter ›',
+	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',
+	'app.watch.tilesHint': 'Je 12 Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Spielen – GoTV',
