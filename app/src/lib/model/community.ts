@@ -46,6 +46,13 @@ export type CommunityState = {
 	communityResult: CommunityResult | null;
 };
 
+// One message in MESSAGE_DELETE: the doc (upstream.html) names the fields
+// date ("when the message was left") and name ("who left it") - the time and
+// the user's name KGS sent the message with (MESSAGES: time, user).
+export function mailboxDeleteEntry(message: MailboxMessage): { date: string; name: string } {
+	return { date: message.time, name: message.from };
+}
+
 export function getEmptyCommunityState(): CommunityState {
 	return { friends: [], mailbox: [], serverStats: null, communityResult: null };
 }
@@ -99,6 +106,11 @@ export function handleCommunityMessage(prevState: AppState, msg: KgsMessage): Ap
 			};
 		case 'MAILBOX_CLEAR':
 			return { ...state, mailbox: [] };
+		case 'MAILBOX_REMOVE':
+			return {
+				...state,
+				mailbox: state.mailbox.filter((m) => !(m.time === msg.time && m.from === msg.from))
+			};
 		case 'LOGIN_SUCCESS': {
 			const list: Array<unknown> = Array.isArray(msg.friends) ? msg.friends : [];
 			const friends = list.map(parseFriend).filter((f): f is Friend => !!f);

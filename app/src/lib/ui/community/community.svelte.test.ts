@@ -14,6 +14,7 @@ function mockActions() {
 		onClearCommunityResult: vi.fn(),
 		onUserDetail: vi.fn(),
 		onDeleteMailbox: vi.fn(),
+		onDeleteMessage: vi.fn(),
 		onLeaveMessage: vi.fn()
 	};
 	app._actions = actions as unknown as AppActions;
@@ -54,7 +55,10 @@ describe('community', () => {
 		const actions = mockActions();
 		await render(Mailbox);
 		await expect.element(page.getByText('Weiter morgen?')).toBeVisible();
-		await page.getByRole('button', { name: 'Gelesen – löschen' }).click();
+		// One message (30.11.2026) or all of them.
+		await page.getByRole('button', { name: 'Nachricht von thirdstep gelesen – löschen' }).click();
+		expect(actions.onDeleteMessage).toHaveBeenCalledWith(app.state.mailbox[0]);
+		await page.getByRole('button', { name: 'Alle gelesen – löschen' }).click();
 		expect(actions.onDeleteMailbox).toHaveBeenCalled();
 
 		await page.getByRole('textbox', { name: 'An' }).fill('guiguistar');

@@ -41,7 +41,8 @@ const REVIEW_PENDING_MS = 10_000;
 // KGS confirms a saved review with its flag; without that after this long
 // the save counts as failed.
 const REVIEW_SAVE_WAIT_MS = 10_000;
-import type { FriendType } from './community';
+import { mailboxDeleteEntry, type FriendType, type MailboxMessage } from './community';
+import { hasOwnRunningGame } from './game/ownGame';
 import { loadNoChats } from './noChats';
 import { TAG_MAX_LENGTH } from './tags';
 import type {
@@ -1407,9 +1408,19 @@ export class AppActions {
 			text: text.trim().slice(0, 1000)
 		});
 	};
+	// Deletes one message left for us, as read (user, 30.11.2026). The list
+	// format is only in KGS' doc, not tried before: never during the own
+	// running game, where a session ended by KGS would hurt most.
+	onDeleteMessage = (message: MailboxMessage) => {
+		if (this._isOffline() || !message.time) return;
+		if (hasOwnRunningGame(this._store.getState())) return;
+		this._client.sendMessage({ type: 'MESSAGE_DELETE', messages: [mailboxDeleteEntry(message)] });
+		this._store.dispatch({ type: 'MAILBOX_REMOVE', time: message.time, from: message.from });
+	};
 	// Deletes the messages left for us (all of them, as read).
 	onDeleteMailbox = () => {
 		if (this._isOffline()) return;
+		if (hasOwnRunningGame(this._store.getState())) return;
 		this._client.sendMessage({ type: 'MESSAGE_DELETE' });
 		this._store.dispatch({ type: 'MAILBOX_CLEAR' });
 	};

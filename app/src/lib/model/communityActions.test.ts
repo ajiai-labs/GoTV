@@ -51,11 +51,45 @@ describe('community actions', () => {
 			type: 'MESSAGES',
 			messages: [{ time: 'x', user: { name: 'a' }, text: 'hi' }]
 		});
+		store.dispatch({
+			type: 'MESSAGES',
+			messages: [{ time: '2026-11-30T09:00:00.000Z', user: { name: 'b' }, text: 'morgen?' }]
+		});
+		// One message: as the doc lists it, date and name (30.11.2026).
+		actions.onDeleteMessage(store.getState().mailbox[1]);
+		expect(sendMessage).toHaveBeenCalledWith({
+			type: 'MESSAGE_DELETE',
+			messages: [{ date: '2026-11-30T09:00:00.000Z', name: 'b' }]
+		});
+		expect(store.getState().mailbox).toEqual([{ time: 'x', from: 'a', text: 'hi' }]);
 		actions.onDeleteMailbox();
 		expect(sendMessage).toHaveBeenCalledWith({ type: 'MESSAGE_DELETE' });
 		expect(store.getState().mailbox).toEqual([]);
 		actions.onRequestServerStats();
 		expect(sendMessage).toHaveBeenCalledWith({ type: 'REQUEST_SERVER_STATS' });
+	});
+
+	it('deletes no message during the own running game', () => {
+		const { store, sendMessage, actions } = setup();
+		store.dispatch({
+			type: 'MESSAGES',
+			messages: [{ time: '2026-11-30T09:00:00.000Z', user: { name: 'b' }, text: 'morgen?' }]
+		});
+		store.replaceState({
+			...store.getState(),
+			gamesById: {
+				726: {
+					id: 726,
+					type: 'ranked',
+					players: { white: { name: 'andy1975' }, black: { name: 'bert' } }
+				}
+			},
+			channelMembership: { 726: { type: 'game', complete: true, stale: false } }
+		} as unknown as AppState);
+		actions.onDeleteMessage(store.getState().mailbox[0]);
+		actions.onDeleteMailbox();
+		expect(sendMessage).not.toHaveBeenCalled();
+		expect(store.getState().mailbox).toHaveLength(1);
 	});
 
 	it('creates a temporary room', () => {

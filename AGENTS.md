@@ -1163,9 +1163,13 @@ REMOVE, MESSAGE_CREATE, CREATE_ROOM_REQUEST (steht in KGS' Feldliste); Chat auf 
 Herausforderungs-Notiz auf 80 Zeichen (`model/kgsLimits.ts`, auch `maxlength`); `proposalsEqual`
 nimmt ein fehlendes false als false und vergleicht nur die Zeitfelder des Zeitsystems (vorher wurde
 eine Vorgabepartie nie von selbst angenommen: `nigiri: false` gegen fehlendes `nigiri`);
-ROOM_NAMES_REQUEST mit Zahlen. Bewusst gelassen: „Gelesen – löschen“ (MESSAGE_DELETE ohne Liste löscht
-alles, auch eine gerade angekommene Nachricht) - das Format der Löschliste ist in der Doku anders als
-das der empfangenen Nachrichten; eine falsche Liste könnte die Sitzung beenden.
+ROOM_NAMES_REQUEST mit Zahlen. „Gelesen – löschen“ einzeln seit 30.11.2026 (Nutzer: erledigen):
+`MESSAGE_DELETE {messages: [{date, name}]}` wie in upstream.html, mit `date` = `time` und `name` =
+`user.name` der empfangenen Nachricht (`mailboxDeleteEntry`, `onDeleteMessage`); „Alle gelesen –
+löschen“ schickt wie bisher ohne Liste (löscht alles). Beides nie während der eigenen laufenden
+Partie (Hinweis im Postfach) - die Zuordnung der Felder steht nicht ausdrücklich in der Doku, und
+schickt KGS „Internal error“, fängt die automatische Neuanmeldung das ab. An echtem KGS NOCH NICHT
+geprüft (braucht eine Nachricht im Postfach).
 
 ## KGS-Protokoll des lokalen Dienstes (28.11.2026)
 

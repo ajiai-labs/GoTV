@@ -1,14 +1,17 @@
 <script lang="ts">
 	// Messages other players left for us while we were away (KGS MESSAGES at
-	// login), and the form to leave one. "Gelesen – löschen" removes them
-	// at KGS.
+	// login), and the form to leave one. "Gelesen – löschen" removes one at
+	// KGS (30.11.2026), "Alle löschen" all of them - neither during the own
+	// running game (AppActions.onDeleteMessage).
 	import { app } from '#lib/app.svelte.ts';
+	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { formatLocaleDateTime } from '#lib/util/date.ts';
 	import LeaveMessageForm from './LeaveMessageForm.svelte';
 
 	const uid = $props.id();
 	let mailbox = $derived(app.state.mailbox);
+	let ownGame = $derived(hasOwnRunningGame(app.state));
 </script>
 
 <section class="Mailbox panel" aria-labelledby="{uid}-title" id="nachrichten">
@@ -28,14 +31,31 @@
 							</button>
 							{#if message.time}
 								<span class="muted">{formatLocaleDateTime(message.time)}</span>
+								<button
+									type="button"
+									class="button Mailbox-delete"
+									disabled={ownGame}
+									aria-label={t('community.mailbox.deleteOne', { name: message.from })}
+									onclick={() => app.actions.onDeleteMessage(message)}
+								>
+									{t('community.mailbox.delete')}
+								</button>
 							{/if}
 						</div>
 						<p class="Mailbox-text">{message.text}</p>
 					</li>
 				{/each}
 			</ul>
-			<button type="button" class="button" onclick={() => app.actions.onDeleteMailbox()}>
-				{t('community.mailbox.delete')}
+			{#if ownGame}
+				<p class="muted">{t('community.mailbox.afterGame')}</p>
+			{/if}
+			<button
+				type="button"
+				class="button Mailbox-delete-all"
+				disabled={ownGame}
+				onclick={() => app.actions.onDeleteMailbox()}
+			>
+				{t('community.mailbox.deleteAll')}
 			</button>
 		{:else}
 			<p class="muted">{t('community.mailbox.empty')}</p>
@@ -72,6 +92,16 @@
 		display: flex;
 		align-items: baseline;
 		gap: 10px;
+	}
+
+	.Mailbox-delete {
+		margin-left: auto;
+		padding: 3px 10px;
+		font-size: 0.85em;
+	}
+
+	.Mailbox-delete-all {
+		align-self: flex-start;
 	}
 
 	.Mailbox-from {
