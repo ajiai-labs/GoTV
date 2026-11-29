@@ -52,6 +52,18 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - Protokoll-Hygiene (Desktop-Proxy): Clients außerhalb des Browsers gehen über den
   regulären Endpoint `/json/access`, nicht über eine ausgehebelte Browser-Prüfung.
   Details: Abschnitt "Proxy-Begründung" unten.
+- Build-Einstellungen in GitHub-Workflows (Lehre aus Desktop 0.1.0-0.4.1, Windows ohne KGS):
+  Auf `windows-latest` mit `shell: bash` läuft Git-Bash (MSYS). Es schreibt Umgebungswerte und
+  Argumente, die wie ein Pfad aussehen (`/json/access`, `/GoTV`), beim Start eines
+  Windows-Programms (node.exe, cargo) in Windows-Pfade um (`C:/Program Files/Git/json/access`).
+  Solche Werte deshalb nie per `env:` oder als Argument übergeben, sondern in eine Datei
+  schreiben (z. B. `app/.env.production.local`). Und jede Build-Einstellung, die das Verhalten
+  der App bestimmt, nach dem Bauen im Ergebnis prüfen (`grep` auf den eingebauten Wert), damit
+  ein falscher Wert das Release anhält statt still mitzureisen.
+- Desktop-Apps sind erst geprüft, wenn jemand sie auf dem jeweiligen System an echtem KGS
+  angemeldet hat. Grüne Builds und Tests unter Linux sagen über Windows/macOS nichts. Windows
+  lässt sich auf diesem Rechner in WinBoat prüfen (Ablauf: `desktop/tauri/README.md`,
+  „Nach dem Release prüfen“); macOS ist mangels Mac ungeprüft - das so sagen, nicht behaupten.
 
 ## Setup und Befehle (Node 24 via Nix)
 

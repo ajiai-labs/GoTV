@@ -95,3 +95,33 @@ unter den festen Namen aus der Tabelle oben. Alternativ: Actions → "Desktop-Ap
 "Run workflow" mit der Version; der Tag entsteht dann beim Veröffentlichen.
 Schlägt ein Build fehl, bleibt das Release ein Entwurf (unter Releases sichtbar, nur für
 Bearbeiter) - nach der Korrektur Entwurf und Tag löschen und neu taggen.
+
+Der Schritt "Build frontend" prüft nach dem Bauen, dass die App KGS über `/json/access`
+fragt und kein Windows-Pfad im Build steht. Grund: Bis 0.4.1 machte Git-Bash auf dem
+Windows-Runner aus `/json/access` den Pfad `C:/Program Files/Git/json/access`, und keine
+Windows-App konnte sich anmelden - alle Builds und Tests waren trotzdem grün. Werte, die
+wie ein Pfad aussehen, kommen deshalb aus einer Datei, nicht aus `env:` (Regel in
+`AGENTS.md`).
+
+### Nach dem Release prüfen (Windows in WinBoat)
+
+Erst eine Anmeldung an echtem KGS zeigt, dass eine App funktioniert. Windows lässt sich
+unter Linux mit [WinBoat](https://www.winboat.app) prüfen (Windows 11 in einer VM; auf dem
+Entwicklungsrechner als `~/Applications/winboat-*.AppImage`, Home-Ordner in Windows unter
+`\\host.lan\Data`):
+
+1. Installer holen - schon während der Entwurfsphase möglich, sobald der Windows-Build fertig
+   ist: `gh release download desktop-vX.Y.Z -R ajiai-labs/GoTV -p GoTV-windows-x64-setup.exe`
+2. In Windows installieren, unter Einstellungen → "Über GoTV" die Version prüfen, bei KGS
+   anmelden.
+3. Klappt es nicht: im Windows-Edge `http://127.0.0.1:<Port>/` öffnen (dieselbe Technik wie das
+   App-Fenster, aber mit F12) und in der Konsole die Zeile `[KGS Client] Using endpoint …`
+   lesen. Den Port nennt PowerShell:
+   `(Get-NetTCPConnection -State Listen -OwningProcess (Get-Process gotv).Id).LocalPort`.
+   Ob der Dienst selbst KGS erreicht:
+   `curl.exe -i -X POST -H "Content-Type: application/json" --data "{}" http://127.0.0.1:<Port>/json/access`
+   (eine 400-Seite von KGS heißt: erreicht). Die App schreibt unter Windows keine Logdatei;
+   Fehlermeldungen des Dienstes bekommt man mit
+   `Start-Process (Get-Process gotv).Path -RedirectStandardError "$env:TEMP\gotv-fehler.txt"`.
+
+macOS ist bisher an keinem Mac geprüft.
