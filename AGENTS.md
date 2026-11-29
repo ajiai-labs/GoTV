@@ -745,7 +745,8 @@ der Build-Schritt läuft dort in Git-Bash, das den Umgebungswert `VITE_API_URL=/
 von node.exe zu `C:/Program Files/Git/json/access` machte. Seitdem schreibt der Schritt den Wert in
 `app/.env.production.local` und prüft danach den Build (`VITE_API_URL:` muss `/json/access` sein, kein
 „Program Files“). Linux 0.4.1 geprüft: richtig; macOS baut mit gewöhnlichem bash (keine Umwandlung),
-nicht direkt geprüft (Tauri bettet die Dateien komprimiert ein).
+nicht direkt geprüft (Tauri bettet die Dateien komprimiert ein). Behoben in Desktop 0.4.2 (29.11.2026), vom Nutzer
+in WinBoat (Windows 11 in einer VM) an seinem echten KGS-Konto geprüft: Anmeldung klappt.
 
 ## Sprachen, Teilen, Lieblingsräume, Home-Bildschirm (24.11.2026)
 
