@@ -158,13 +158,23 @@ jobs:
 
       # Desktop build of the app: KGS through the local proxy, calendar from
       # GitHub first (no daily calendar timer as with desktop/install.sh).
+      # VITE_API_URL goes through a file, not the environment: on Windows the
+      # step runs in Git Bash, which turns an environment value that looks like
+      # a path into a Windows path when it starts node.exe - every Windows app
+      # up to 0.4.1 asked "C:/Program Files/Git/json/access" instead of KGS.
       - name: Build frontend
         working-directory: app
         run: |
+          printf 'VITE_API_URL=/json/access\n' > .env.production.local
           npm ci
           npm run build
+          # The built app must ask the local proxy, never a file path.
+          grep -rqE 'VITE_API_URL:./json/access.' build
+          if grep -rqi 'program files' build; then
+            echo "The build contains a Windows path." >&2
+            exit 1
+          fi
         env:
-          VITE_API_URL: /json/access
           VITE_EVENTS_REMOTE_FIRST: "true"
           VITE_DESKTOP_VERSION: ${{ env.VERSION }}
 

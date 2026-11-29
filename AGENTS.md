@@ -740,6 +740,12 @@ Web-Version: `app/src/lib/ui/DesktopDownloads.svelte` (KGS-Seiten, Einstellungen
 `releases/latest/download/<fester Name>`. Lokale Rust-Werkzeuge nur per `nix shell
 nixpkgs#cargo nixpkgs#rustc` (nichts global). Die Linux-Skriptinstallation (`install.sh`)
 bleibt daneben bestehen.
+Windows-Befund 29.11.2026 (Test des Nutzers in WinBoat): KGS ging in KEINER Windows-Version bis 0.4.1 -
+der Build-Schritt läuft dort in Git-Bash, das den Umgebungswert `VITE_API_URL=/json/access` beim Start
+von node.exe zu `C:/Program Files/Git/json/access` machte. Seitdem schreibt der Schritt den Wert in
+`app/.env.production.local` und prüft danach den Build (`VITE_API_URL:` muss `/json/access` sein, kein
+„Program Files“). Linux 0.4.1 geprüft: richtig; macOS baut mit gewöhnlichem bash (keine Umwandlung),
+nicht direkt geprüft (Tauri bettet die Dateien komprimiert ein).
 
 ## Sprachen, Teilen, Lieblingsräume, Home-Bildschirm (24.11.2026)
 
