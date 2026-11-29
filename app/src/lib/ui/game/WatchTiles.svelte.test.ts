@@ -1,4 +1,4 @@
-// Beobachten as tiles (user, 29.11.2026): twelve games per page with their
+// Beobachten as tiles (user, 29.11.2026): 24 games per page with their
 // board; GoTV joins only the games on screen.
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import {
 	WATCH_TILES_JOIN_DELAY_MS,
+	WATCH_TILES_PER_PAGE as N,
 	watchTilePage,
 	watchTilePages
 } from '#lib/model/game/watchTiles.ts';
@@ -30,13 +31,14 @@ function game(id: number, extra: Partial<GameChannel> = {}): GameChannel {
 const viewed = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([id]) => id as number);
 
 describe('watch tile pages', () => {
-	it('cuts the games into pages of twelve', () => {
-		const ids = Array.from({ length: 30 }, (_, i) => i);
+	it('cuts the games into pages of 24 (user: twice the first 12)', () => {
+		expect(N).toBe(24);
+		const ids = Array.from({ length: 2 * N + 6 }, (_, i) => i);
 		expect(watchTilePages(0)).toBe(1);
-		expect(watchTilePages(30)).toBe(3);
-		expect(watchTilePage(ids, 0)).toEqual(ids.slice(0, 12));
-		expect(watchTilePage(ids, 2)).toEqual(ids.slice(24));
-		expect(watchTilePage(ids, 9)).toEqual(ids.slice(24)); // past the end: the last page
+		expect(watchTilePages(ids.length)).toBe(3);
+		expect(watchTilePage(ids, 0)).toEqual(ids.slice(0, N));
+		expect(watchTilePage(ids, 2)).toEqual(ids.slice(2 * N));
+		expect(watchTilePage(ids, 9)).toEqual(ids.slice(2 * N)); // past the end: the last page
 	});
 });
 
@@ -56,22 +58,22 @@ describe('WatchTiles', () => {
 		app._actions = null;
 	});
 
-	it('joins only the twelve games on screen, and the next page instead', async () => {
-		const games = Array.from({ length: 30 }, (_, i) => game(100 + i));
+	it('joins only the games on screen, and the next page instead', async () => {
+		const games = Array.from({ length: 2 * N + 6 }, (_, i) => game(100 + i));
 		const screen = await render(WatchTiles, { games, resetKey: '', onSelect: vi.fn() });
-		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(12);
-		await expect.element(page.getByText('Seite 1 von 3 · 30 Partien')).toBeVisible();
+		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(N);
+		await expect.element(page.getByText(`Seite 1 von 3 · ${2 * N + 6} Partien`)).toBeVisible();
 		await expect
 			.poll(() => viewed(actions.onViewGame), { timeout: WATCH_TILES_JOIN_DELAY_MS + 1000 })
-			.toHaveLength(12);
-		expect(viewed(actions.onViewGame)).toEqual(games.slice(0, 12).map((g) => g.id));
+			.toHaveLength(N);
+		expect(viewed(actions.onViewGame)).toEqual(games.slice(0, N).map((g) => g.id));
 
 		await page.getByRole('button', { name: 'Weiter ›' }).click();
-		await expect.poll(() => viewed(actions.onViewGame), { timeout: 2000 }).toHaveLength(24);
-		expect(viewed(actions.onUnviewGame)).toEqual(games.slice(0, 12).map((g) => g.id));
+		await expect.poll(() => viewed(actions.onViewGame), { timeout: 2000 }).toHaveLength(2 * N);
+		expect(viewed(actions.onUnviewGame)).toEqual(games.slice(0, N).map((g) => g.id));
 
 		await screen.unmount();
-		expect(viewed(actions.onUnviewGame)).toHaveLength(24); // leaving lets all go
+		expect(viewed(actions.onUnviewGame)).toHaveLength(2 * N); // leaving lets all go
 	});
 
 	it('shows the board once KGS sent the game, and never joins a private game', async () => {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Beobachten as tiles: the tiles of the Turnierübersicht (BoardPreviewGrid),
-	// twelve games per page (user, 29.11.2026). KGS lists games without their
+	// 24 games per page (user, 29.11.2026: first 12, then "twice as many"). KGS lists games without their
 	// position, so GoTV joins the games of the page on screen - registered as
 	// shown here with the window holding the KGS connection, like a game
 	// window or the Brettübersicht (AppActions.onViewGame: joins once, only

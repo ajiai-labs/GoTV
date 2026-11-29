@@ -57,7 +57,7 @@ export const app: Translation<typeof de> = {
 	'app.watch.next': 'Next ›',
 	'app.watch.page': 'Page {page} of {pages} · {count} games',
 	'app.watch.tilesHint':
-		'Twelve games at a time with their board – GoTV only follows the games on screen.',
+		'{count} games at a time with their board – GoTV only follows the games on screen.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Play – GoTV',

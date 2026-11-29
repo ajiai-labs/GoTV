@@ -58,7 +58,7 @@ export const app = {
 	'app.watch.prev': '‹ Zurück',
 	'app.watch.next': 'Weiter ›',
 	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',
-	'app.watch.tilesHint': 'Je 12 Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
+	'app.watch.tilesHint': 'Je {count} Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Spielen – GoTV',

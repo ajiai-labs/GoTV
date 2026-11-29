@@ -525,12 +525,14 @@ Wunsch des Nutzers: Partien unter Beobachten mit kleiner Brettvorschau, nebenein
 untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Liste“ unter dem Filter
 (`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`),
 `ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den Partielisten KEINE
-Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 12 Partien (Filter und
+Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 24 Partien (zuerst 12, Nutzer: „das
+Doppelte“; Filter und
 Sortierung wie die Liste), und GoTV tritt nur den Partien der gezeigten Seite bei: angemeldet als
 Ansicht wie Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`, also nur von KGS gelistete
 Partien, einmal, Freigabe 3 s nach dem Wegblättern/Verlassen), erst nachdem die Seite 0,8 s stand
 (Tippen in der Suche), nie private Partien (zeigen „Private Partie“). Gegen das Übungs-KGS `--strict`
-geprüft (Bretter erscheinen, Liste/Kacheln-Wechsel ohne Warnung); an echtem KGS noch nicht.
+geprüft (Bretter erscheinen, Liste/Kacheln-Wechsel ohne Warnung); an echtem KGS vom Nutzer
+gesehen (Bild 29.11.2026, Classic, 69 Partien, alle 12 Bretter geladen).
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)
 

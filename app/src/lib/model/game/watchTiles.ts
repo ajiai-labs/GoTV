@@ -3,7 +3,7 @@
 // So the tiles come in pages, and GoTV joins only the games of the page on
 // screen - never all running games at once (KGS load, "Unknown channel").
 
-export const WATCH_TILES_PER_PAGE = 12;
+export const WATCH_TILES_PER_PAGE = 24;
 // Typing in the search changes the page a few times a second: join only
 // what stays on screen this long.
 export const WATCH_TILES_JOIN_DELAY_MS = 800;
