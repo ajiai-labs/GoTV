@@ -109,6 +109,7 @@
 	import GameList from '#lib/ui/game/GameList.svelte';
 	import BoardPreviewGrid from './BoardPreviewGrid.svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
+	import FavoriteStar from './FavoriteStar.svelte';
 	import SgfReplayView from './SgfReplayView.svelte';
 	import TvGamePanel from './TvGamePanel.svelte';
 
@@ -180,6 +181,10 @@
 	let kgsInline = $derived(!!app.state.currentUser && app.started);
 	let inline = $derived(streamLoaded && (!!recordingUrl || hasOgs || kgsInline));
 	let cinema = $derived(cinemaOn && streamLoaded);
+	// Open broadcast outside Kinomodus: name and buttons in one bar above both
+	// columns, so the video and the board start at the same height (user,
+	// 29.11.2026). Kinomodus has its own bar.
+	let topBar = $derived(streamLoaded && !cinema);
 
 	// Each board as it was delaySeconds ago - the whole snapshot, so moves,
 	// result, clocks and chat lag together and nothing spoils the video.
@@ -500,6 +505,12 @@
 	</div>
 {/snippet}
 
+{#snippet ogsStatusLine(status: { kind: string; text: string })}
+	<p class="BroadcastCard-ogs-status BroadcastCard-ogs-status-{status.kind}" role="status">
+		{status.text}
+	</p>
+{/snippet}
+
 {#snippet linkForm()}
 	{#if !linkFormOpen}
 		<div class="BroadcastCard-link">
@@ -559,8 +570,41 @@
 	class:BroadcastCard-frame-cinema={cinema}
 	aria-label={event.name}
 >
+	{#if topBar}
+		<div class="BroadcastCard-bar">
+			<h3 class="BroadcastCard-bar-title">
+				{#if onToggleFavorite}
+					<FavoriteStar
+						active={favorite}
+						name={event.name}
+						onToggle={() => onToggleFavorite(event.id)}
+					/>
+				{/if}
+				<span>{event.name}</span>
+			</h3>
+			<div class="BroadcastCard-controls">
+				<button type="button" class="button BroadcastCard-close" onclick={onClose}>
+					{t('tv.broadcast.close')}
+				</button>
+				<button type="button" class="button BroadcastCard-cinema-enter" onclick={enterCinema}>
+					{t('tv.cinema.enter')}
+				</button>
+				{#if hasVideoToggle}
+					{@render videoToggle()}
+				{/if}
+				{#if !recordingUrl}
+					{@render delayControl()}
+				{/if}
+			</div>
+			<!-- Live or stalled: stays in view, the board panel is long now. -->
+			{#if ogsStatus}
+				{@render ogsStatusLine(ogsStatus)}
+			{/if}
+		</div>
+	{/if}
 	<div
 		class="BroadcastCard"
+		class:BroadcastCard-topbar={topBar}
 		class:BroadcastCard-open={inline}
 		class:BroadcastCard-boardonly={streamLoaded && !showVideo}
 		class:BroadcastCard-cinema={cinema}
@@ -649,22 +693,7 @@
 		</div>
 
 		<div class="BroadcastCard-boards">
-			{#if streamLoaded}
-				<div class="BroadcastCard-controls">
-					<button type="button" class="button BroadcastCard-close" onclick={onClose}>
-						{t('tv.broadcast.close')}
-					</button>
-					<button type="button" class="button BroadcastCard-cinema-enter" onclick={enterCinema}>
-						{t('tv.cinema.enter')}
-					</button>
-					{#if hasVideoToggle}
-						{@render videoToggle()}
-					{/if}
-					{#if !recordingUrl}
-						{@render delayControl()}
-					{/if}
-				</div>
-			{:else if !embeddable && (hasOgs || (kgsInline && games.length))}
+			{#if !streamLoaded && !embeddable && (hasOgs || (kgsInline && games.length))}
 				<!-- No stream to load: the boards open with their own button. -->
 				<button
 					type="button"
@@ -686,10 +715,8 @@
 			{#if games.length}
 				<p class="BroadcastCard-boards-status">{getBroadcastStatus(games)}</p>
 			{/if}
-			{#if ogsStatus}
-				<p class="BroadcastCard-ogs-status BroadcastCard-ogs-status-{ogsStatus.kind}" role="status">
-					{ogsStatus.text}
-				</p>
+			{#if ogsStatus && !topBar}
+				{@render ogsStatusLine(ogsStatus)}
 			{/if}
 			{#if games.length > 1}
 				<BoardPreviewGrid
@@ -698,7 +725,8 @@
 					getKey={getGameKey}
 					onSelect={onSelectBoard}
 				/>
-			{:else if games.length}
+			{:else if games.length && !(inline && canRenderSelected)}
+				<!-- One board shown below needs no list to choose from. -->
 				<div class="BroadcastCard-list">
 					<GameList {games} roomsById={app.state.roomsById} showSource onSelect={onSelectBoard} />
 				</div>
@@ -777,13 +805,75 @@
 		font-size: 0.9em;
 	}
 
+	.BroadcastCard-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 6px 16px;
+		margin-bottom: var(--gap);
+		padding: 8px 14px;
+		border: var(--panel-border);
+		border-color: var(--rule);
+		border-radius: var(--radius-m);
+		background: var(--surface);
+	}
+
+	.BroadcastCard-bar-title {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+		margin: 0;
+		font-size: 1.05rem;
+		font-weight: 650;
+		line-height: 1.3;
+		overflow-wrap: anywhere;
+	}
+
+	.BroadcastCard-bar .BroadcastCard-ogs-status {
+		flex-basis: 100%;
+		margin: 0;
+	}
+
+	.BroadcastCard-bar-title :global(.FavoriteStar) {
+		margin-left: -6px;
+		flex: none;
+	}
+
 	.BroadcastCard-controls {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px;
-		padding-bottom: 6px;
-		border-bottom: 1px solid var(--rule);
+	}
+
+	/* Below the bar the video and the board start at the same height: the
+	   video first in its card (name in the bar, date and notes below it), the
+	   board first in its panel (list, status and OGS link below it). Only
+	   order and spacing change, so the stream iframe keeps playing. */
+	.BroadcastCard-topbar .BroadcastCard-event :global(.CalendarEvent) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.BroadcastCard-topbar .BroadcastCard-event :global(.StreamEmbed) {
+		order: -1;
+		margin-top: 0;
+	}
+
+	.BroadcastCard-topbar .BroadcastCard-event :global(.CalendarEvent-header) {
+		display: none;
+	}
+
+	.BroadcastCard-topbar .BroadcastCard-boards {
+		padding-top: 14px;
+	}
+
+	.BroadcastCard-topbar .BroadcastCard-boards :global(.TvGamePanel),
+	.BroadcastCard-topbar .BroadcastCard-boards :global(.replay.compact),
+	.BroadcastCard-topbar .BroadcastCard-boards :global(.TvGamePanel-board-section) {
+		order: -1;
 	}
 
 	/* One row of compact buttons, so the board stays in view (iPad). */
@@ -1032,7 +1122,6 @@
 		overflow-y: auto;
 	}
 
-	.BroadcastCard-cinema .BroadcastCard-controls,
 	.BroadcastCard-cinema .BroadcastCard-link,
 	.BroadcastCard-cinema .BroadcastCard-boards-title,
 	.BroadcastCard-cinema .BroadcastCard-boards-status {
@@ -1085,6 +1174,29 @@
 		padding: 3px 6px;
 		background: var(--title-bar);
 		color: var(--title-ink);
+	}
+
+	:global([data-design='oldschool']) .BroadcastCard-bar {
+		padding: 4px 8px;
+		border: 2px solid;
+		border-color: var(--bevel-light, #ffffff) var(--bevel-dark, #808080) var(--bevel-dark, #808080)
+			var(--bevel-light, #ffffff);
+		border-radius: 0;
+	}
+
+	:global([data-design='oldschool']) .BroadcastCard-bar-title {
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+	/* Same top padding as the video's card (6px in Classic). */
+	:global([data-design='oldschool']) .BroadcastCard-topbar .BroadcastCard-boards {
+		padding-top: 6px;
+	}
+
+	/* The title bar sits below the board here, not at the top edge. */
+	:global([data-design='oldschool']) .BroadcastCard-topbar .BroadcastCard-boards-title {
+		margin: 2px -8px;
 	}
 
 	:global([data-design='oldschool']) .BroadcastCard-controls .button {

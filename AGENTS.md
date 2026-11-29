@@ -216,6 +216,12 @@ Kleiner offener Rest (kosmetisch, keine Funktion): die Fehlermeldung in
 - Eingebettetes SGF-Brett (`.SgfReplay-compact`): eigener quadratischer Container
   mit vollständigem Inset/Padding-Reset. Die globale Desktop-Regel für
   `.GameScreen-board-container` reserviert sonst 350 px für die Watch-Seitenleiste.
+- Geöffnete Übertragung (außer Kinomodus, 29.11.2026, Video des Nutzers: das Brett begann weit unter
+  dem Video und lief aus dem Bild): Name, Stern, Knöpfe, Verzögerung und OGS-Status stehen in EINER
+  Leiste über beiden Spalten (`BroadcastCard-bar`); darunter beginnen Video und Brett auf derselben
+  Höhe (Test misst das). Datum/Beschreibung stehen unter dem Video, Partieliste/Status/OGS-Link unter
+  dem Brett; bei einem einzigen Brett keine Partieliste. Nur Reihenfolge per CSS (`order`), das
+  Stream-Iframe wird nicht neu geladen.
 - Video-Umschaltung (`BroadcastCard`): Übertragungen öffnen nach Klick mit Video;
   "Nur Brett" entfernt den Player samt Ton, "Video zuschalten" lädt ihn wieder.
   Brettposition und Verbindung bleiben erhalten. Gilt auch im Kinomodus.

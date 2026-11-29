@@ -238,6 +238,31 @@ describe('BroadcastCard', () => {
 		expect(ogs.observe).toHaveBeenCalledTimes(1);
 	});
 
+	it('puts the video and the board at the same height, buttons in a bar above', async () => {
+		// User, 29.11.2026: the board started far below the video (buttons,
+		// status and a one-line list above it) and ran off the screen.
+		await page.viewport(1280, 800);
+		const ogs = mockOgs();
+		await render(BroadcastCard, {
+			broadcast: {
+				event: { ...EVENT, ogs_game_id: 7, notes: 'Achtelfinale, Best of five.' },
+				games: []
+			}
+		});
+		await loadStream();
+		ogs.deliver(ogsGame({ tvLive: true }));
+		await expect.element(page.getByRole('heading', { name: 'Cup', level: 3 })).toBeVisible();
+		const top = (selector: string) =>
+			Math.round(document.querySelector(selector)!.getBoundingClientRect().top);
+		await expect.poll(() => document.querySelector('.TvGamePanel-board-section')).not.toBeNull();
+		expect(top('.TvGamePanel-board-section')).toBe(top('.StreamEmbed-frame'));
+		// The buttons sit above both columns; one board needs no list.
+		expect(top('.BroadcastCard-close')).toBeLessThan(top('.StreamEmbed-frame'));
+		expect(document.querySelector('.BroadcastCard-list')).toBeNull();
+		// Date and notes stay, below the video.
+		expect(top('.CalendarEvent-notes')).toBeGreaterThan(top('.StreamEmbed-frame'));
+	});
+
 	it('with a board delay, shows no moves before the delay has passed', async () => {
 		const ogs = mockOgs();
 		window.localStorage.setItem('gotv.boardDelay', '30');
