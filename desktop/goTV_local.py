@@ -34,6 +34,9 @@ import socketserver
 import sys
 import urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import server_log  # noqa: E402 - next to this file
+
 DEFAULT_PORT = 8788
 DEFAULT_BUILD_DIR = "build-desktop"
 
@@ -246,7 +249,7 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             resp = conn.getresponse()
             resp_body = resp.read()
         except Exception as err:
-            sys.stderr.write("gotv-local proxy error: %s\n" % err)
+            server_log.write("gotv-local proxy error: %s" % err)
             if type(self).protocol_log:
                 type(self).protocol_log.error(method, body, err)
             self.send_error(502, "KGS proxy error")
@@ -337,8 +340,13 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def log_request(self, code="-", size="-"):
+        # Successful requests (each KGS poll, each file) stay out of server.log.
+        if server_log.should_log(code):
+            super().log_request(code, size)
+
     def log_message(self, format, *args):  # noqa: A002 - http.server API
-        sys.stderr.write("gotv-local %s - %s\n" % (self.address_string(), format % args))
+        server_log.write("gotv-local %s - %s" % (self.address_string(), format % args))
 
 
 class ThreadingServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
@@ -363,20 +371,19 @@ def main(argv=None):
 
     build_dir = os.path.abspath(args.build)
     if not os.path.isfile(os.path.join(build_dir, "index.html")):
-        sys.stderr.write(
+        server_log.write(
             "No build found in %s. Run install.sh first "
-            "(it builds with VITE_API_URL=/json/access).\n" % build_dir
+            "(it builds with VITE_API_URL=/json/access)." % build_dir
         )
         return 1
 
     GoTvHandler.build_dir = build_dir
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from script_update import ScriptUpdater  # noqa: E402 - next to this file
 
     def restart():
         # The update changed this server: start the new one in its place
         # (same arguments; the listening socket closes on exec).
-        sys.stderr.write("GoTV local server: restarting after the update\n")
+        server_log.write("GoTV local server: restarting after the update")
         os.execv(sys.executable, [sys.executable] + sys.argv)
 
     from kgs_log import ProtocolLog, default_path  # noqa: E402 - next to this file
@@ -388,8 +395,8 @@ def main(argv=None):
         build_dir=build_dir,
     )
     server = ThreadingServer(("127.0.0.1", args.port), GoTvHandler)
-    sys.stderr.write(
-        "GoTV local server: http://127.0.0.1:%d (build: %s, 127.0.0.1 only)\n"
+    server_log.write(
+        "GoTV local server: http://127.0.0.1:%d (build: %s, 127.0.0.1 only)"
         % (args.port, build_dir)
     )
     try:

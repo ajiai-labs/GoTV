@@ -38,7 +38,7 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -1128,6 +1128,13 @@ Nur Art, Kanal und wenige Felder (Spiel, Liste, Benutzername bei Profil/Archiv, 
 Passwort, von Chat, Nachrichten, Profiltexten nur die Länge; die Abmeldegründe von KGS (LOGOUT …)
 vollständig. Bleibt auf dem Rechner. Bei einem Abbruch: die Zeilen vor dem `<- LOGOUT [...]` lesen.
 Gilt nur für die Skriptinstallation (Tauri-`gotv-server` hat es nicht). Tests: `tools/test_kgs_log.py`.
+
+`server.log` (29.11.2026, Wunsch des Nutzers: nichts soll volllaufen - es hatte 76.000 Zeilen in zwei
+Wochen, davon rund 40 nützlich): `desktop/server_log.py` schreibt nur noch Fehler (HTTP ab 400,
+Proxy-Fehler), Start und Neustart, jede Zeile mit Datum und Uhrzeit. Über 1 MB wird die Datei, in die
+die Ausgabe geht (`launch-gotv` leitet per `>>` um, Pfad über `/proc/self/fd/2`), zu `server.log.1`,
+auch im laufenden Betrieb (`dup2` auf stdout/stderr) - höchstens 2 MB. Ausgabe ins Terminal/in eine
+Pipe wird nie rotiert. Tests: `tools/test_server_log.py`.
 
 ## Übungs-KGS (27.11.2026)
 

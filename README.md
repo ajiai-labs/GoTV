@@ -357,6 +357,9 @@ Browser profile and server log live in `~/.local/share/gotv/` and are left
 in place by the uninstaller. `kgs-protocol.log` there lists every request to KGS and
 every answer, one line each (type and channel - never a password, of chat lines and
 other texts only the length), to find out what led to a lost connection.
+`server.log` holds only errors, starts and restarts of the local server, each with date and
+time (successful requests are left out); above 1 MB it moves to `server.log.1`, so it never
+takes more than 2 MB. `kgs-protocol.log` is capped the same way at 5 MB.
 
 Updating: GoTV looks for new commits on GitHub at start and every hour and says so
 in a one-line notice ("Update verfügbar: GoTV 0.4.1+45 · 2 neue Funktionen"). Under
