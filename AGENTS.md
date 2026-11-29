@@ -523,16 +523,17 @@ gemerkt im `watchFilter` wie Raum und Bots. Logik `model/game/filter.ts` (`filte
 
 Wunsch des Nutzers: Partien unter Beobachten mit kleiner Brettvorschau, nebeneinander statt
 untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Liste“ unter dem Filter
-(`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`),
-`ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den Partielisten KEINE
-Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 24 Partien (zuerst 12, Nutzer: „das
-Doppelte“; Filter und
-Sortierung wie die Liste), und GoTV tritt nur den Partien der gezeigten Seite bei: angemeldet als
-Ansicht wie Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`, also nur von KGS gelistete
-Partien, einmal, Freigabe 3 s nach dem Wegblättern/Verlassen), erst nachdem die Seite 0,8 s stand
-(Tippen in der Suche), nie private Partien (zeigen „Private Partie“). Gegen das Übungs-KGS `--strict`
-geprüft (Bretter erscheinen, Liste/Kacheln-Wechsel ohne Warnung); an echtem KGS vom Nutzer
-gesehen (Bild 29.11.2026, Classic, 69 Partien, alle 12 Bretter geladen).
+(`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`,
+`data-game-id`), `ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den
+Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Alle Partien (Filter und
+Sortierung wie die Liste) stehen untereinander, man scrollt; GoTV tritt nur den Partien bei, deren
+Kachel im Bild ist (IntersectionObserver, 150 px Vorlauf, höchstens 48 - `gamesToJoin`), erst wenn
+das 0,8 s so bleibt (Scrollen, Tippen in der Suche). Angemeldet als Ansicht wie
+Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`: nur von KGS gelistete Partien, einmal,
+Freigabe 3 s nach dem Wegscrollen/Verlassen); nie private Partien (zeigen „Private Partie“). Eine
+weggescrollte Kachel behält ihr letztes Brett. Verlauf: erst Seiten zu 12 (vom Nutzer an echtem KGS
+gesehen, 69 Partien, alle Bretter geladen), dann 24, dann auf seinen Wunsch Scrollen statt Seiten.
+Gegen das Übungs-KGS `--strict` geprüft; das Scrollen an echtem KGS noch nicht.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)
 

@@ -1,5 +1,5 @@
-// Beobachten as tiles (user, 29.11.2026): 24 games per page with their
-// board; GoTV joins only the games on screen.
+// Beobachten as tiles (user, 29.11.2026): all games one below the other
+// with their board; GoTV joins only the games whose tile is on screen.
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -8,9 +8,8 @@ import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import {
 	WATCH_TILES_JOIN_DELAY_MS,
-	WATCH_TILES_PER_PAGE as N,
-	watchTilePage,
-	watchTilePages
+	WATCH_TILES_MAX_JOINED,
+	gamesToJoin
 } from '#lib/model/game/watchTiles.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel } from '#lib/model/types.ts';
@@ -30,15 +29,12 @@ function game(id: number, extra: Partial<GameChannel> = {}): GameChannel {
 
 const viewed = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([id]) => id as number);
 
-describe('watch tile pages', () => {
-	it('cuts the games into pages of 24 (user: twice the first 12)', () => {
-		expect(N).toBe(24);
-		const ids = Array.from({ length: 2 * N + 6 }, (_, i) => i);
-		expect(watchTilePages(0)).toBe(1);
-		expect(watchTilePages(ids.length)).toBe(3);
-		expect(watchTilePage(ids, 0)).toEqual(ids.slice(0, N));
-		expect(watchTilePage(ids, 2)).toEqual(ids.slice(2 * N));
-		expect(watchTilePage(ids, 9)).toEqual(ids.slice(2 * N)); // past the end: the last page
+describe('games to join', () => {
+	it('takes the games on screen in list order, never private ones, at most a limit', () => {
+		const games = Array.from({ length: 100 }, (_, i) => ({ id: i, private: i === 3 }));
+		expect(gamesToJoin(games, new Set([5, 2, 3, 80]))).toEqual([2, 5, 80]);
+		const all = new Set(games.map((game) => game.id));
+		expect(gamesToJoin(games, all)).toHaveLength(WATCH_TILES_MAX_JOINED);
 	});
 });
 
@@ -58,22 +54,26 @@ describe('WatchTiles', () => {
 		app._actions = null;
 	});
 
-	it('joins only the games on screen, and the next page instead', async () => {
-		const games = Array.from({ length: 2 * N + 6 }, (_, i) => game(100 + i));
-		const screen = await render(WatchTiles, { games, resetKey: '', onSelect: vi.fn() });
-		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(N);
-		await expect.element(page.getByText(`Seite 1 von 3 · ${2 * N + 6} Partien`)).toBeVisible();
-		await expect
-			.poll(() => viewed(actions.onViewGame), { timeout: WATCH_TILES_JOIN_DELAY_MS + 1000 })
-			.toHaveLength(N);
-		expect(viewed(actions.onViewGame)).toEqual(games.slice(0, N).map((g) => g.id));
+	it('joins only the games on screen, and others once scrolled to', async () => {
+		await page.viewport(1280, 800);
+		const games = Array.from({ length: 120 }, (_, i) => game(100 + i));
+		const screen = await render(WatchTiles, { games, onSelect: vi.fn() });
+		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(120);
+		await expect.element(page.getByText('120 Partien')).toBeVisible();
+		const wait = { timeout: WATCH_TILES_JOIN_DELAY_MS + 1500 };
+		await expect.poll(() => viewed(actions.onViewGame), wait).toContain(100);
+		const first = viewed(actions.onViewGame);
+		expect(first.length).toBeLessThan(60); // not all 120
+		expect(first).not.toContain(219);
 
-		await page.getByRole('button', { name: 'Weiter ›' }).click();
-		await expect.poll(() => viewed(actions.onViewGame), { timeout: 2000 }).toHaveLength(2 * N);
-		expect(viewed(actions.onUnviewGame)).toEqual(games.slice(0, N).map((g) => g.id));
+		window.scrollTo(0, document.documentElement.scrollHeight);
+		await expect.poll(() => viewed(actions.onViewGame), wait).toContain(219);
+		await expect.poll(() => viewed(actions.onUnviewGame), wait).toContain(100);
 
 		await screen.unmount();
-		expect(viewed(actions.onUnviewGame)).toHaveLength(2 * N); // leaving lets all go
+		// Leaving lets go of everything it joined.
+		expect(new Set(viewed(actions.onUnviewGame))).toEqual(new Set(viewed(actions.onViewGame)));
+		window.scrollTo(0, 0);
 	});
 
 	it('shows the board once KGS sent the game, and never joins a private game', async () => {
@@ -84,7 +84,6 @@ describe('WatchTiles', () => {
 		const onSelect = vi.fn();
 		await render(WatchTiles, {
 			games: [withBoard, game(2), game(3, { private: true })],
-			resetKey: '',
 			onSelect
 		});
 		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(1);

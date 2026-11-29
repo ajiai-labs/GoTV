@@ -1,54 +1,62 @@
 <script lang="ts">
 	// Beobachten as tiles: the tiles of the Turnierübersicht (BoardPreviewGrid),
-	// 24 games per page (user, 29.11.2026: first 12, then "twice as many"). KGS lists games without their
-	// position, so GoTV joins the games of the page on screen - registered as
-	// shown here with the window holding the KGS connection, like a game
-	// window or the Brettübersicht (AppActions.onViewGame: joins once, only
-	// games KGS still lists, lets go a moment after the last view). Another
-	// page or leaving Beobachten lets them go.
+	// all games one below the other, scrolled with the mouse (user,
+	// 29.11.2026). KGS lists games without their position, so GoTV joins only
+	// the games whose tile is on screen - registered as shown here with the
+	// window holding the KGS connection, like a game window or the
+	// Brettübersicht (AppActions.onViewGame: joins once, only games KGS still
+	// lists, lets go a moment after the last view). Scrolled away or leaving
+	// Beobachten lets them go; a tile keeps its last board meanwhile.
 	import { onDestroy } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import {
-		WATCH_TILES_JOIN_DELAY_MS,
-		watchTilePage,
-		watchTilePages
-	} from '#lib/model/game/watchTiles.ts';
+	import { WATCH_TILES_JOIN_DELAY_MS, gamesToJoin } from '#lib/model/game/watchTiles.ts';
 	import type { GameChannel } from '#lib/model/types.ts';
 	import BoardPreviewGrid from '#lib/ui/tv/BoardPreviewGrid.svelte';
 	import { accessNoticeDe } from './gameText.ts';
 
 	let {
 		games,
-		resetKey,
 		onSelect
 	}: {
 		// Filtered and sorted like the list.
 		games: Array<GameChannel>;
-		// A changed filter starts again on the first page.
-		resetKey: string;
 		onSelect: (gameId: number) => unknown;
 	} = $props();
 
-	let page = $state(0);
+	let shown = $derived(games.map((game) => app.state.gamesById[game.id] ?? game));
+	// Strings, so list messages that change nothing on screen restart nothing.
+	let tileIds = $derived(shown.map((game) => game.id).join(','));
+
+	let container: HTMLElement | undefined = $state();
+	const onScreen = new SvelteSet<number>();
+
+	// Which tiles are in the window (a little beyond its edges, so boards are
+	// there when scrolled to). Observed afresh when the tiles change.
 	$effect(() => {
-		void resetKey;
-		page = 0;
+		void tileIds;
+		if (!container) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					const id = Number((entry.target as HTMLElement).dataset.gameId);
+					if (entry.isIntersecting) onScreen.add(id);
+					else onScreen.delete(id);
+				}
+			},
+			{ rootMargin: '150px 0px' }
+		);
+		// Not cleared first: every observed tile reports at once whether it is
+		// in view, and a moment of "nothing on screen" would restart the join
+		// timer each time KGS adds or removes a game.
+		for (const tile of container.querySelectorAll<HTMLElement>('[data-game-id]')) {
+			observer.observe(tile);
+		}
+		return () => observer.disconnect();
 	});
 
-	let pages = $derived(watchTilePages(games.length));
-	let current = $derived(Math.min(page, pages - 1));
-	let shown = $derived(
-		watchTilePage(games, current).map((game) => app.state.gamesById[game.id] ?? game)
-	);
-	// A string, so new list messages that leave the page as it is do not
-	// restart the join timer.
-	let shownIds = $derived(
-		shown
-			.filter((game) => !game.private)
-			.map((game) => game.id)
-			.join(',')
-	);
+	let joinIds = $derived(gamesToJoin(shown, onScreen).join(','));
 
 	let viewed: Array<number> = []; // not reactive: only bookkeeping
 	function syncViews(ids: Array<number>) {
@@ -63,7 +71,7 @@
 	}
 
 	$effect(() => {
-		const ids = shownIds ? shownIds.split(',').map(Number) : [];
+		const ids = joinIds ? joinIds.split(',').map(Number) : [];
 		if (!app.loggedIn) return;
 		const timer = setTimeout(() => syncViews(ids), WATCH_TILES_JOIN_DELAY_MS);
 		return () => clearTimeout(timer);
@@ -72,8 +80,9 @@
 	onDestroy(() => syncViews([]));
 </script>
 
-<div class="WatchTiles">
+<div class="WatchTiles" bind:this={container}>
 	{#if games.length}
+		<p class="WatchTiles-count muted">{t('app.watch.count', { count: games.length })}</p>
 		<BoardPreviewGrid
 			games={shown}
 			selectedKey={null}
@@ -82,29 +91,6 @@
 			showSource={false}
 			emptyText={(game: GameChannel) => accessNoticeDe(game) ?? t('app.watch.boardLoading')}
 		/>
-		{#if pages > 1}
-			<div class="WatchTiles-pager">
-				<button
-					type="button"
-					class="button"
-					disabled={current === 0}
-					onclick={() => (page = current - 1)}
-				>
-					{t('app.watch.prev')}
-				</button>
-				<span class="muted" aria-live="polite">
-					{t('app.watch.page', { page: current + 1, pages, count: games.length })}
-				</span>
-				<button
-					type="button"
-					class="button"
-					disabled={current >= pages - 1}
-					onclick={() => (page = current + 1)}
-				>
-					{t('app.watch.next')}
-				</button>
-			</div>
-		{/if}
 	{:else}
 		<p class="WatchTiles-empty muted">{t('play.list.empty')}</p>
 	{/if}
@@ -121,13 +107,9 @@
 		gap: 10px;
 	}
 
-	.WatchTiles-pager {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: center;
-		gap: 8px 14px;
-		margin-top: 4px;
+	.WatchTiles-count {
+		margin: 0 0 4px;
+		font-size: 0.88em;
 	}
 
 	.WatchTiles-empty {

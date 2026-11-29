@@ -97,6 +97,7 @@
 		<button
 			type="button"
 			class="BoardPreview"
+			data-game-id={game.id}
 			class:BoardPreview-selected={key === selectedKey}
 			aria-pressed={key === selectedKey}
 			onclick={() => onSelect(game.id, game)}
