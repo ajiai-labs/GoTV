@@ -10,6 +10,10 @@ markiert). Das Antragsformular (https://signpath.org/apply.html) wird per JavaSc
 war automatisch nicht lesbar - die Felder unten sind deshalb die Angaben, die die Bedingungen
 verlangen, nicht das Formular selbst.
 
+**Antrag abgeschickt am 29.11.2026** (vom Nutzer, Formular auf signpath.org/apply.html; Name des
+Projekts dort: „GoTV – Go broadcasts and KGS client“, Download-URL = README-Abschnitt „Download the
+desktop app“, der SignPath Foundation ausdrücklich nennt). Antwort steht aus.
+
 ## Schon erledigt (im Repo)
 
 - `CODE_SIGNING_POLICY.md`: Pflichtsatz „Free code signing provided by SignPath.io, certificate

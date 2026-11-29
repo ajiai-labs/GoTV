@@ -752,6 +752,10 @@ Web-Version: `app/src/lib/ui/DesktopDownloads.svelte` (KGS-Seiten, Einstellungen
 `releases/latest/download/<fester Name>`. Lokale Rust-Werkzeuge nur per `nix shell
 nixpkgs#cargo nixpkgs#rustc` (nichts global). Die Linux-Skriptinstallation (`install.sh`)
 bleibt daneben bestehen.
+Signatur (29.11.2026): Smart App Control blockiert die unsignierte Windows-App ohne Ausweg. Antrag bei
+der SignPath Foundation (kostenlos, Herausgeber „SignPath Foundation“) abgeschickt; Unterlagen,
+Risiken und der Einbau nach einer Zusage: `docs/signpath-antrag.md`, `CODE_SIGNING_POLICY.md`,
+`PRIVACY.md`. Bis zur Zusage bleiben die Downloads unsigniert.
 Windows-Befund 29.11.2026 (Test des Nutzers in WinBoat): KGS ging in KEINER Windows-Version bis 0.4.1 -
 der Build-Schritt läuft dort in Git-Bash, das den Umgebungswert `VITE_API_URL=/json/access` beim Start
 von node.exe zu `C:/Program Files/Git/json/access` machte. Seitdem schreibt der Schritt den Wert in
