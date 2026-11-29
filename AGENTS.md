@@ -152,9 +152,7 @@ Mit curl getestet: fremder Host → 403, fremder Origin → 403, lokale
 Host/Origin-Kombinationen (inkl. ohne Origin) → normal verarbeitet.
 QA-Screenshots/Belege: `~/.hermes/cache/scratch/go-tv-qa/`.
 
-Kleiner offener Rest (kosmetisch, keine Funktion): die Fehlermeldung in
-`main()` bei fehlendem Build verweist noch auf den alten Pfad
-`.../json-cors/access` statt `/json/access` (Zeile ~294 in `goTV_local.py`).
+Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigiert in 9068744).
 
 ## Architektur — Go-TV-Modul
 
@@ -684,10 +682,12 @@ Policy, von dir als "Stufe 1" bezeichnet:
 
 ## Bekannte Altlasten
 
-- `app/src/lib/util/offline.ts` (übernommene Registrierung von `gotv-sw.js`) wird nicht mehr
-  benutzt; die Web-Version nutzt `app/src/service-worker.ts`. Entfernen nur nach Rückfrage.
 - `UnderConstructionModal` / `onShowUnderConstruction` hat seit 25.11.2026 nur noch einen
-  Aufrufer (Rengo/Simul-Herausforderungen in `onSelectChallenge`).
+  Aufrufer (Rengo/Simul-Herausforderungen in `onSelectChallenge`) und bleibt so. Rengo/Simul sind
+  zurückgestellt (Nutzer 30.11.2026: „erst mal beruhen lassen, vielleicht überlege ich es mir
+  später noch mal“) - nicht abgelehnt, vor dem Bau nachfragen.
+- Entfernt 30.11.2026 (Nutzer: erledigen): `app/src/lib/util/offline.ts` samt Test (alte
+  Registrierung von `gotv-sw.js`; die Web-Version nutzt `app/src/service-worker.ts`).
 
 ## Offene Roadmap (alte "Phase 6" der TV-Planung, nur dokumentiert)
 
@@ -1266,7 +1266,7 @@ CGoban-Code in "kgs-mod" bewusst nicht angesehen).
   führte). Dazu: ACTIVATED auf einen Knoten außerhalb der gezeigten Linie zeigt jetzt diese Linie
   (vorher "Zug 0" bei Sprüngen in Varianten). Übungs-KGS: `--review-delay SEKUNDEN` (langsamer
   Server), zusammen mit `--strict` geprüft.
-- Offen: Rengo-/Simul-Herausforderungen (weiter "Noch nicht verfügbar").
+- Rengo-/Simul-Herausforderungen: zurückgestellt (30.11.2026, weiter "Noch nicht verfügbar").
 
 ## Steinoptik (26.11.2026)
 
