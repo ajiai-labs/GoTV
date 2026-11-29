@@ -683,6 +683,18 @@
   ],
   "videos": [
     {
+      "channel": "jupptube-youtube",
+      "video_id": "piP3BY_0MZw",
+      "title": "Viel gelernt?",
+      "published": "2026-11-29T09:30:38Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "OEW5HuKL1JU",
+      "title": "【準決勝・決勝】第21回広島アルミ杯・若鯉戦",
+      "published": "2026-11-29T07:34:41Z"
+    },
+    {
       "channel": "nihonkiin-youtube",
       "video_id": "oNRz0jfeE2Y",
       "title": "【1・2回戦】第21回広島アルミ杯・若鯉戦",
@@ -719,12 +731,6 @@
       "published": "2026-11-24T11:00:38Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "yHL-fXV1UEU",
-      "title": "【囲碁】置き去りの傷を探せ50【級位者向け問題】",
-      "published": "2026-11-24T08:00:06Z"
-    },
-    {
       "channel": "jupptube-youtube",
       "video_id": "z2wxYl7hpcM",
       "title": "Fox 9-Dans... sind sie zu stark ist Jupp zu schwach",
@@ -747,12 +753,6 @@
       "video_id": "w8_6L43-jqw",
       "title": "In der Vorweihnachtszeit beginnt das dicke Backen!",
       "published": "2026-11-16T10:59:46Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "U9evlYWVqkc",
-      "title": "Bleibt das Glück treu? (Jupp Fox 8d oder 9d)",
-      "published": "2026-11-15T23:11:20Z"
     },
     {
       "channel": "egf-youtube",
