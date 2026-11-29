@@ -39,6 +39,7 @@ export type BackupSummary = {
 export const BACKUP_SETTING_NAMES = {
 	'gotv.design': 'design',
 	'gotv.tone': 'tone',
+	'gotv.font': 'font',
 	'gotv.language': 'language',
 	'gotv.navOrder': 'navOrder',
 	'gotv.sounds': 'sounds',

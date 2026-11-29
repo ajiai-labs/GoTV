@@ -546,8 +546,12 @@ Ländern spielen in irgendeinem Raum, der Raum sagt nur bei Turnieren etwas; der
 Zeitregel überall in Worten (`formatTimeSystemDe` in `GameTimeSystem.svelte`): „30 Min. + 5×30
 Sek.“, „20 Min. absolut“, „10 Min. + 25 Steine in 5 Min.“ (statt „30:00 + 5×0:30“). Partiefenster:
 grüner Balken links an der Zeile des Spielers, dessen Uhr läuft (`GamePlayersInfo-toMove`).
-Schrift Noto Sans nur als Bildvergleich gezeigt (Bricolage Grotesque bleibt, bis der Nutzer
-entscheidet).
+Schrift (30.11.2026, nach Bildvergleich derselben Seiten): Nutzer „Noto Sans finde ich besser, das
+wird klarer“ - und umschaltbar. Einstellungen → Design → „Schrift“: Noto Sans / Bricolage /
+Klassisch (Tahoma), `ui/font.svelte.ts`, `<html data-font>`, `gotv.font` (auch in „Meine Daten“),
+`app.html` setzt sie vor dem ersten Zeichnen. Ohne Wahl: Modern Noto Sans (neue Vorgabe, Paket
+`@fontsource-variable/noto-sans`, wird mitgeliefert - Windows hat Noto nicht), Classic Tahoma; eine
+Wahl gilt in jedem Design.
 Farbton (Nutzer: wärmer als das Graugrün, selbst wählbar, je ein sanfter Ton pro Grundfarbe):
 Einstellungen → Design → „Farbton“: Warmes Papier (Vorgabe seit 28.11.2026, die Grundwerte in
 `app.css`), Gelb, Rot, Blau, Grün (das bisherige Graugrün). Er kombiniert sich mit jedem Design

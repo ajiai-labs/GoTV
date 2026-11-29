@@ -157,6 +157,7 @@ export const replay = {
 	'replay.backup.settings': { one: '{count} Einstellung', other: '{count} Einstellungen' },
 	'replay.backup.setting.design': 'Design',
 	'replay.backup.setting.tone': 'Farbton',
+	'replay.backup.setting.font': 'Schrift',
 	'replay.backup.setting.language': 'Sprache',
 	'replay.backup.setting.navOrder': 'Menü',
 	'replay.backup.setting.sounds': 'Töne',

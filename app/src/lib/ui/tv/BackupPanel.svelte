@@ -5,6 +5,7 @@
 	const SETTING_LABELS: Record<BackupSettingName, MessageKey> = {
 		design: 'replay.backup.setting.design',
 		tone: 'replay.backup.setting.tone',
+		font: 'replay.backup.setting.font',
 		language: 'replay.backup.setting.language',
 		navOrder: 'replay.backup.setting.navOrder',
 		sounds: 'replay.backup.setting.sounds',

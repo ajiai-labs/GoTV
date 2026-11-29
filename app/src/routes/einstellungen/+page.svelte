@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Settings: the interface language and the design.
-	import { DESIGNS, design } from '#lib/ui/design.svelte.ts';
+	import { DESIGNS, design, isClassic } from '#lib/ui/design.svelte.ts';
+	import { FONTS, designFont, font } from '#lib/ui/font.svelte.ts';
 	import { TONES, tone } from '#lib/ui/tone.svelte.ts';
 	import { loadGameWindows, saveGameWindows } from '#lib/gameWindows.ts';
 	import {
@@ -261,6 +262,23 @@
 			</label>
 		{/each}
 	</div>
+	<div class="tones" role="radiogroup" aria-label={t('settings.font')}>
+		<span class="tones-label">{t('settings.font')}</span>
+		{#each FONTS as option (option.id)}
+			{@const shown = font.chosen ?? designFont(isClassic(design.current))}
+			<label class="tone font-choice" class:chosen={shown === option.id}>
+				<input
+					type="radio"
+					name="font"
+					value={option.id}
+					checked={shown === option.id}
+					onchange={() => font.set(option.id)}
+				/>
+				<!-- Each name in its own font, so the choice shows what it does. -->
+				<span style:font-family={option.family}>{t(option.name)}</span>
+			</label>
+		{/each}
+	</div>
 </fieldset>
 
 {#if config.guestOnly}
@@ -414,6 +432,10 @@
 	.tone:focus-within {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
+	}
+
+	.font-choice {
+		padding-left: 12px;
 	}
 
 	.tone-swatch {

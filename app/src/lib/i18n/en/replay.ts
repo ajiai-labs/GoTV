@@ -152,6 +152,7 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.settings': { one: '{count} setting', other: '{count} settings' },
 	'replay.backup.setting.design': 'design',
 	'replay.backup.setting.tone': 'tone',
+	'replay.backup.setting.font': 'font',
 	'replay.backup.setting.language': 'language',
 	'replay.backup.setting.navOrder': 'menu',
 	'replay.backup.setting.sounds': 'sounds',

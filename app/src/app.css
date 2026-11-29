@@ -3,11 +3,12 @@
    read these variables, so switching needs no reload. */
 
 @import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/noto-sans';
 
 :root,
 :root[data-design='modern'] {
 	/* Modern: a broadcast studio for Go - shell white, slate, light kaya, jade. */
-	--font-ui: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+	--font-ui: 'Noto Sans Variable', 'Segoe UI', system-ui, sans-serif;
 	--font-size: 15px;
 	--line: 1.45;
 
@@ -191,6 +192,20 @@
 	--title-size: 13px;
 	--title-weight: 700;
 	--gap: 8px;
+}
+
+/* The font chosen in the settings (src/lib/ui/font.svelte.ts) - for every
+   design. Without a choice each design keeps its own (above). */
+:root[data-font='noto'] {
+	--font-ui: 'Noto Sans Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root[data-font='bricolage'] {
+	--font-ui: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+:root[data-font='classic'] {
+	--font-ui: Tahoma, Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif;
 }
 
 /* Classic dunkel (28.11.2026): <html data-design="oldschool" data-scheme="dark">

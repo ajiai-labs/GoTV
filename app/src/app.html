@@ -35,6 +35,10 @@
 				var tone = localStorage.getItem('gotv.tone');
 				if (/^(paper|yellow|red|blue|green)$/.test(tone || ''))
 					document.documentElement.dataset.tone = tone;
+				// The interface font (src/lib/ui/font.svelte.ts).
+				var font = localStorage.getItem('gotv.font');
+				if (/^(noto|bricolage|classic)$/.test(font || ''))
+					document.documentElement.dataset.font = font;
 			} catch (e) {}
 			// The interface language (src/lib/i18n/index.svelte.ts) for <html lang>.
 			try {

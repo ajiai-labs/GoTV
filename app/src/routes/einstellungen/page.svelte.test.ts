@@ -1,3 +1,4 @@
+import '../../app.css';
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -69,6 +70,30 @@ describe('Einstellungen', () => {
 		expect(document.documentElement.dataset.tone).toBe('blue');
 		await page.getByText('Modern', { exact: true }).click();
 		await page.getByText('Warmes Papier', { exact: true }).click();
+	});
+
+	it('offers the font: Noto Sans in Modern, Tahoma in Classic, a choice for every design', async () => {
+		// User, 30.11.2026: Noto Sans reads clearer, and it should be switchable.
+		await render(Page);
+		await page.getByText('Modern', { exact: true }).click();
+		await expect.element(page.getByRole('radio', { name: 'Noto Sans' })).toBeChecked();
+		expect(getComputedStyle(document.documentElement).getPropertyValue('--font-ui')).toContain(
+			'Noto Sans'
+		);
+		await page.getByText('Classic', { exact: true }).click();
+		await expect.element(page.getByRole('radio', { name: 'Klassisch (Tahoma)' })).toBeChecked();
+
+		await page.getByText('Bricolage', { exact: true }).click();
+		expect(document.documentElement.dataset.font).toBe('bricolage');
+		expect(localStorage.getItem('gotv.font')).toBe('bricolage');
+		expect(getComputedStyle(document.documentElement).getPropertyValue('--font-ui')).toContain(
+			'Bricolage'
+		);
+		// The choice stays in another design.
+		await page.getByText('Modern', { exact: true }).click();
+		await expect.element(page.getByRole('radio', { name: 'Bricolage' })).toBeChecked();
+		await page.getByText('Noto Sans', { exact: true }).click();
+		delete document.documentElement.dataset.font;
 	});
 
 	it('has Classic in light and dark, the dark one with the Classic rules', async () => {
