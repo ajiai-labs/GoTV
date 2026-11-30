@@ -204,4 +204,21 @@ describe('KgsClient.sendMessage', () => {
 		await old;
 		expect(sent).toEqual(['CHAT', 'LOGIN']);
 	});
+
+	it('drops what was queued when KGS ends the session', async () => {
+		// 30.11.2026: after each LOGOUT up to 14 queued joins still went out
+		// and met HTTP 404.
+		const client = new KgsClient({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+		const { sent, answers } = hold(client);
+		void client.sendMessage({ type: 'JOIN_REQUEST', channelId: 1 });
+		const queued = client.sendMessage({ type: 'JOIN_REQUEST', channelId: 2 });
+		vi.spyOn(client, '_receiveMessages').mockResolvedValue([
+			{ type: 'LOGOUT', text: 'Internal error' }
+		]);
+		await client.poll();
+		answers[0].ok();
+		await queued;
+		expect(sent).toEqual(['JOIN_REQUEST']);
+		expect(client.state.status).toBe('loggedOut');
+	});
 });

@@ -1235,6 +1235,26 @@ Banner sagt „GoTV meldet dich neu an …“. Abmelden von Hand bricht ab. Test
 `model/autoRelogin.test.ts`. NOCH NICHT an einer echten KGS-Sitzung geprüft (der Fehler lässt sich
 nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error“ schicken).
 
+## Beendete Partien: nie beitreten, sofort verlassen (30.11.2026)
+
+Befund aus `kgs-protocol.log` (Nutzer: „analysiere auch mal die Logs“): am 30.11. 13 Abmeldungen durch
+KGS, jede von der automatischen Neuanmeldung aufgefangen (3 s später `LOGIN`), zwei Muster:
+- „Unknown channel X“ (7×): X war eine gerade BEENDETE Partie (`GAME_OVER`), die GoTV als Zuschauer
+  noch offen hatte; die Abmeldung kam 2-25 s danach, als der letzte andere Mensch den Kanal verließ -
+  ohne Anfrage von GoTV, einmal sogar nach `UNJOIN` + `CLOSE` von KGS selbst. Passt auch zum Befund
+  vom 29.11. (13:51).
+- „NullPointerException“ (6×): `JOIN_REQUEST` für eine inzwischen beendete Partie (noch in der
+  Liste, oft eine Kachel oder ein Fenster nach der Neuanmeldung) - KGS antwortet `JOIN_COMPLETE` und
+  `UNJOIN` zugleich und meldet ab; das Neu-Beitreten für das Fenster wiederholte es.
+Gegenmaßnahmen (`AppActions`): `_joinsFinishedGame` im Sende-Tor lässt kein `JOIN_REQUEST` für eine
+Partie mit `over` durch (Besprechungen/Vorführungen ausgenommen, `isReviewGame`), `_joinForViews`
+versucht es gar nicht; `_leaveFinishedGame` verlässt bei `GAME_OVER` jede nur beobachtete Partie
+sofort (nicht die eigene - Ergebnis, „Mit Gegner besprechen“), das Brett behält die letzte Stellung,
+danach kein Partiechat mehr. `KgsClient`: ein `LOGOUT` im Abruf beendet die Sitzung auch für die
+Sende-Schlange - vorher gingen danach bis zu 14 Anfragen an die tote Sitzung (HTTP 404). Tests:
+`gameViews.test.ts`, `KgsClient.test.ts`. Noch offen: ein Klick auf eine schon beendete Partie
+(„beendet“ in Liste/Kachel) lädt nichts mehr - sie verschwindet kurz danach aus KGS' Liste.
+
 ## Übungs-KGS (27.11.2026)
 
 Wunsch des Nutzers: ausprobieren, wie eine eigene Partie mit drei laufenden Partien daneben

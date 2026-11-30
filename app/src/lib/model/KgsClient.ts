@@ -233,6 +233,11 @@ export class KgsClient {
 
 			if (messages.find((msg) => msg.type === 'LOGOUT')) {
 				nextState.status = 'loggedOut';
+				// The session is over at KGS: what was still queued for it is
+				// dropped. Sent anyway it only met HTTP 404 (30.11.2026: up to
+				// 14 requests after each logout).
+				this._session++;
+				this._sendTail = null;
 			} else if (messages.find((msg) => msg.type === 'LOGIN_SUCCESS')) {
 				nextState.status = 'loggedIn';
 			}

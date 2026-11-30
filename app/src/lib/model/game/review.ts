@@ -143,6 +143,11 @@ export function reviewMarkMessage(
 
 // The owner of a review (who loaded or started it) gives the control to
 // another user and can take it back (GAME_SET_ROLES, role "owner").
+// A review or demonstration: a channel of its own, not a game that ends.
+export function isReviewGame(game: Pick<GameChannel, 'type'>): boolean {
+	return game.type === 'review' || game.type === 'rengo_review' || game.type === 'demonstration';
+}
+
 export function isReviewOwner(game: GameChannel, name: string): boolean {
 	const owner = game.players?.owner?.name;
 	return !!owner && !!name && owner.toLowerCase() === name.toLowerCase();

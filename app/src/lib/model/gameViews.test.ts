@@ -195,4 +195,48 @@ describe('game views', () => {
 		actions.onLeaveGame(42, { explicit: true }); // "Verlassen" confirmed
 		expect(sent('UNJOIN_REQUEST')).toEqual([42]);
 	});
+
+	// 30.11.2026: KGS logged the session out 13 times - on joining a finished
+	// game (NullPointerException) and when the channel of a finished game we
+	// still sat in was closed (Unknown channel).
+	it('never joins a finished game, also not for a window', () => {
+		const { store, actions, sent } = setup();
+		store.dispatch({ type: 'GAME_LIST', games: [{ ...game(42), over: true }] } as never);
+		store.replaceState({
+			...store.getState(),
+			gamesById: { ...store.getState().gamesById, 42: { ...game(42), over: true } }
+		} as AppState);
+		actions.onViewGame(42, 'kacheln');
+		actions.onJoinGame(42);
+		expect(sent('JOIN_REQUEST')).toEqual([]);
+	});
+
+	it('leaves a watched game as soon as it is over, never my own', () => {
+		const { store, actions, sent } = setup([42, 43]);
+		actions.onViewGame(42, 'kacheln');
+		expect(sent('JOIN_REQUEST')).toEqual([42]);
+		actions.onReceiveServerMessages([{ type: 'GAME_JOIN', channelId: 42, ...game(42) }]);
+		actions.onReceiveServerMessages([{ type: 'GAME_OVER', channelId: 42, score: 'W+Res' }]);
+		expect(sent('UNJOIN_REQUEST')).toEqual([42]);
+		// KGS confirms - the window still shows it, but no join of a finished game.
+		store.replaceState({
+			...store.getState(),
+			gamesById: { ...store.getState().gamesById, 42: { ...game(42), over: true } }
+		} as AppState);
+		actions.onReceiveServerMessages([{ type: 'UNJOIN', channelId: 42 }]);
+		expect(sent('JOIN_REQUEST')).toEqual([42]);
+
+		// My own game stays joined (result, review with the opponent).
+		const mine = { ...game(43), players: { white: { name: 'andy1975' }, black: { name: 'bert' } } };
+		store.replaceState({
+			...store.getState(),
+			gamesById: { ...store.getState().gamesById, 43: mine },
+			channelMembership: {
+				...store.getState().channelMembership,
+				43: { type: 'game', complete: true, stale: false }
+			}
+		} as unknown as AppState);
+		actions.onReceiveServerMessages([{ type: 'GAME_OVER', channelId: 43 }]);
+		expect(sent('UNJOIN_REQUEST')).toEqual([42]);
+	});
 });

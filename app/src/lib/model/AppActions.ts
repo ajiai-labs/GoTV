@@ -22,6 +22,7 @@ import {
 	canEditReview,
 	confirmsChange,
 	giveControlMessage,
+	isReviewGame,
 	isReviewOwner,
 	reviewMarkMessage,
 	reviewMoveMessage,
@@ -77,6 +78,32 @@ export class AppActions {
 	// Channels KGS closed itself (UNJOIN/CLOSE). An UNJOIN_REQUEST for one of
 	// them makes KGS log the user out ("Unknown channel N").
 	_closedChannels = new Set<number>();
+	// KGS logs the whole session out when asked to join a game that has ended
+	// ("Internal error ... NullPointerException": JOIN_COMPLETE and UNJOIN at
+	// once, then LOGOUT - six times on 30.11.2026, each a finished game still
+	// in the list or rejoined for a window after logging in again). Reviews of
+	// a finished game are channels of their own and fine.
+	_joinsFinishedGame = (msg: KgsMessage): boolean => {
+		if (msg.type !== 'JOIN_REQUEST' || typeof msg.channelId !== 'number') return false;
+		const game = this._store.getState().gamesById[msg.channelId];
+		return !!game && !!game.over && !isReviewGame(game);
+	};
+
+	// A game we only watch has ended: leave it at once. KGS closes the
+	// channel of a finished game once its last people have gone, and a client
+	// still inside is logged out with "Unknown channel" (seven times on
+	// 30.11.2026, 2-25 s after GAME_OVER, without any request of GoTV - even
+	// after KGS itself had sent UNJOIN and CLOSE). The board keeps its last
+	// position. Not my own game (the result, "Mit Gegner besprechen").
+	_leaveFinishedGame = (channelId: number) => {
+		const state = this._store.getState();
+		const game = state.gamesById[channelId];
+		if (!game || isReviewGame(game) || !state.channelMembership[channelId]) return;
+		const me = state.currentUser?.name;
+		if (me && isGamePlayer(me, game.players)) return;
+		this.onUnjoin(channelId);
+	};
+
 	_isClosedByServer = (channelId: unknown): boolean =>
 		typeof channelId === 'number' && this._closedChannels.has(channelId);
 
@@ -105,7 +132,9 @@ export class AppActions {
 		// The gate sits on the client itself, so no part of GoTV goes around it.
 		const send = client.sendMessage;
 		client.sendMessage = (...args: Parameters<KgsClient['sendMessage']>) =>
-			this._channels.allow(args[0]) ? send(...args) : Promise.resolve();
+			this._channels.allow(args[0]) && !this._joinsFinishedGame(args[0])
+				? send(...args)
+				: Promise.resolve();
 		// A state taken over from another window: the same KGS session goes on,
 		// with what the gate knew there (closed channels, open requests).
 		this._restoreChannels();
@@ -245,6 +274,8 @@ export class AppActions {
 		for (const msg of msgs) {
 			if (msg.type === 'LOGOUT' && isKgsInternalError(msg.text)) {
 				this._startAutoRelogin();
+			} else if (msg.type === 'GAME_OVER' && typeof msg.channelId === 'number') {
+				this._leaveFinishedGame(msg.channelId);
 			} else if (msg.type === 'LOGIN_SUCCESS') {
 				this.onLoginSuccess();
 			} else if (
@@ -572,6 +603,8 @@ export class AppActions {
 		const state = this._store.getState();
 		const game = state.gamesById[gameId];
 		if (!game || game.deletedTime || state.channelMembership[gameId] || this._isOffline()) return;
+		// A finished game: KGS logs out on the join (_joinsFinishedGame).
+		if (game.over && !isReviewGame(game)) return;
 		// Only a game KGS still lists: a finished game whose channel is gone
 		// would make KGS log us out. Its last position stays on the board.
 		if (!state.activeGames.some((listed) => listed.id === gameId)) return;
