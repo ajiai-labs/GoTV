@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Beobachten as tiles: the tiles of the Turnierübersicht (BoardPreviewGrid),
-	// twelve games per page, four by three (model/game/watchTiles.ts). KGS
+	// 24 games per page, four in a row (model/game/watchTiles.ts). KGS
 	// lists games without their position, so GoTV joins the games of the page
 	// on screen - registered as shown here with the window holding the KGS
 	// connection, like a game window or the Brettübersicht
@@ -12,6 +12,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import {
 		WATCH_TILES_JOIN_DELAY_MS,
+		WATCH_TILES_PER_PAGE,
 		watchTilePage,
 		watchTilePages
 	} from '#lib/model/game/watchTiles.ts';
@@ -22,25 +23,28 @@
 	let {
 		games,
 		resetKey,
+		pageSize = WATCH_TILES_PER_PAGE,
 		onSelect
 	}: {
 		// Filtered and sorted like the list.
 		games: Array<GameChannel>;
-		// A changed filter starts again on the first page.
+		// A changed filter or page size starts again on the first page.
 		resetKey: string;
+		pageSize?: number;
 		onSelect: (gameId: number) => unknown;
 	} = $props();
 
 	let page = $state(0);
 	$effect(() => {
 		void resetKey;
+		void pageSize;
 		page = 0;
 	});
 
-	let pages = $derived(watchTilePages(games.length));
+	let pages = $derived(watchTilePages(games.length, pageSize));
 	let current = $derived(Math.min(page, pages - 1));
 	let shown = $derived(
-		watchTilePage(games, current).map((game) => app.state.gamesById[game.id] ?? game)
+		watchTilePage(games, current, pageSize).map((game) => app.state.gamesById[game.id] ?? game)
 	);
 	// A string, so list messages that leave the page as it is restart nothing.
 	let shownIds = $derived(

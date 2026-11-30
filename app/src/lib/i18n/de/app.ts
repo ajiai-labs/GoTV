@@ -54,6 +54,7 @@ export const app = {
 	'app.watch.view': 'Ansicht',
 	'app.watch.tiles': 'Kacheln',
 	'app.watch.list': 'Liste',
+	'app.watch.perPage': 'Bretter pro Seite',
 	'app.watch.boardLoading': 'Brett lädt …',
 	'app.watch.prev': '‹ Zurück',
 	'app.watch.next': 'Weiter ›',

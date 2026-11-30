@@ -19,7 +19,10 @@
 	import {
 		loadWatchView,
 		saveWatchView,
-		WATCH_TILES_PER_PAGE,
+		loadWatchPageSize,
+		saveWatchPageSize,
+		WATCH_TILE_PAGE_SIZES,
+		type WatchTilePageSize,
 		type WatchView
 	} from '#lib/model/game/watchTiles.ts';
 	import type { MessageKey } from '#lib/i18n/index.svelte.ts';
@@ -56,6 +59,11 @@
 		['list', 'app.watch.list']
 	];
 	let view = $state(loadWatchView());
+	let pageSize = $state(loadWatchPageSize());
+	function selectPageSize(size: WatchTilePageSize) {
+		pageSize = size;
+		saveWatchPageSize(size);
+	}
 	function selectView(next: WatchView) {
 		view = next;
 		saveWatchView(next);
@@ -161,8 +169,22 @@
 					{/each}
 				</div>
 				{#if view === 'tiles'}
+					<div class="WatchScreen-switch" role="group" aria-label={t('app.watch.perPage')}>
+						{#each WATCH_TILE_PAGE_SIZES as size (size)}
+							<button
+								type="button"
+								class="WatchScreen-switch-item"
+								class:WatchScreen-switch-item-active={pageSize === size}
+								aria-pressed={pageSize === size}
+								title={t('app.watch.perPage')}
+								onclick={() => selectPageSize(size)}
+							>
+								{size}
+							</button>
+						{/each}
+					</div>
 					<span class="muted WatchScreen-view-hint">
-						{t('app.watch.tilesHint', { count: WATCH_TILES_PER_PAGE })}
+						{t('app.watch.tilesHint', { count: pageSize })}
 					</span>
 				{/if}
 			</div>
@@ -170,6 +192,7 @@
 				<WatchTiles
 					games={tileGames}
 					resetKey={JSON.stringify(appState.watchFilter ?? null)}
+					{pageSize}
 					onSelect={select}
 				/>
 			{:else}

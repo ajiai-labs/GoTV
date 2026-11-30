@@ -52,6 +52,7 @@ export const app: Translation<typeof de> = {
 	'app.watch.view': 'View',
 	'app.watch.tiles': 'Tiles',
 	'app.watch.list': 'List',
+	'app.watch.perPage': 'Boards per page',
 	'app.watch.boardLoading': 'Board loading …',
 	'app.watch.prev': '‹ Previous',
 	'app.watch.next': 'Next ›',

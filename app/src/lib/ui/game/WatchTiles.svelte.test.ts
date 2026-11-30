@@ -1,4 +1,4 @@
-// Beobachten as tiles (user, 29.11./30.11.2026): twelve games per page with
+// Beobachten as tiles (user, 29.11./30.11.2026): 24 games per page with
 // their board; GoTV joins only the games on the page shown.
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,8 +31,8 @@ function game(id: number, extra: Partial<GameChannel> = {}): GameChannel {
 const viewed = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([id]) => id as number);
 
 describe('watch tile pages', () => {
-	it('cuts the games into pages of 12, four by three (user: half of 24)', () => {
-		expect(N).toBe(12);
+	it('cuts the games into pages of 24 (user, 30.11.2026)', () => {
+		expect(N).toBe(24);
 		const ids = Array.from({ length: 2 * N + 6 }, (_, i) => i);
 		expect(watchTilePages(0)).toBe(1);
 		expect(watchTilePages(ids.length)).toBe(3);
@@ -73,6 +73,13 @@ describe('WatchTiles', () => {
 
 		await screen.unmount();
 		expect(viewed(actions.onUnviewGame)).toHaveLength(2 * N); // leaving lets all go
+	});
+
+	it('shows 12 a page when chosen', async () => {
+		const games = Array.from({ length: 30 }, (_, i) => game(100 + i));
+		await render(WatchTiles, { games, resetKey: '', pageSize: 12, onSelect: vi.fn() });
+		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(12);
+		await expect.element(page.getByText('Seite 1 von 3 · 30 Partien')).toBeVisible();
 	});
 
 	it('shows the board once KGS sent the game, and never joins a private game', async () => {

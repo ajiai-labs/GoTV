@@ -86,6 +86,14 @@ describe('Beobachten', () => {
 		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(2);
 		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
 		expect(actions.onJoinGame).toHaveBeenCalledWith(12);
+		// 24 boards per page unless 12 are chosen (user, 30.11.2026).
+		await expect
+			.element(page.getByRole('button', { name: '24' }))
+			.toHaveAttribute('aria-pressed', 'true');
+		await page.getByRole('button', { name: '12', exact: true }).click();
+		expect(localStorage.getItem('gotv.watchPageSize')).toBe('12');
+		await expect.element(page.getByText(/Je 12 Partien/)).toBeVisible();
+		localStorage.removeItem('gotv.watchPageSize');
 		// The list is one click away and stays chosen.
 		await page.getByRole('button', { name: 'Liste' }).click();
 		await expect.element(page.getByRole('button', { name: /Zweite Partie/ })).toBeVisible();
