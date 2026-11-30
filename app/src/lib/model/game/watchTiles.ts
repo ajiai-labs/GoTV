@@ -9,7 +9,7 @@
 // what stays in view this long.
 export const WATCH_TILES_JOIN_DELAY_MS = 800;
 // Even a huge or zoomed-out window joins no more than this many at once.
-export const WATCH_TILES_MAX_JOINED = 48;
+export const WATCH_TILES_MAX_JOINED = 24;
 
 export type WatchView = 'tiles' | 'list';
 const VIEW_KEY = 'gotv.watchView';

@@ -101,9 +101,10 @@
 		padding: 0 16px 16px;
 	}
 
-	/* Bigger tiles than next to a stream: the board is what one looks at. */
+	/* Big tiles (user, 30.11.2026: half as many on screen - each board has to
+	   be asked of KGS one after the other, many at once took a while). */
 	.WatchTiles :global(.BoardPreview-grid) {
-		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 		gap: 10px;
 	}
 
