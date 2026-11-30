@@ -53,8 +53,11 @@ export const app: Translation<typeof de> = {
 	'app.watch.tiles': 'Tiles',
 	'app.watch.list': 'List',
 	'app.watch.boardLoading': 'Board loading …',
-	'app.watch.count': '{count} games',
-	'app.watch.tilesHint': 'All games with their board – GoTV only follows the boards on screen.',
+	'app.watch.prev': '‹ Previous',
+	'app.watch.next': 'Next ›',
+	'app.watch.page': 'Page {page} of {pages} · {count} games',
+	'app.watch.tilesHint':
+		'{count} games at a time with their board – GoTV only follows the games on screen.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Play – GoTV',

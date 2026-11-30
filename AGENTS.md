@@ -544,20 +544,18 @@ Wunsch des Nutzers: Partien unter Beobachten mit kleiner Brettvorschau, nebenein
 untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Liste“ unter dem Filter
 (`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`,
 `data-game-id`), `ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den
-Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Alle Partien (Filter und
-Sortierung wie die Liste) stehen untereinander, man scrollt; GoTV tritt einer Partie bei, sobald ihre
-Kachel 0,4 s im Bild ist (IntersectionObserver, 150 px Vorlauf, `readyTiles`) - auch während des
-Scrollens; vorbeigewischte Kacheln nicht. Geladene Bretter bleiben nach dem Wegscrollen abonniert, bis
-24 erreicht sind, dann gehen die am längsten nicht gesehenen (`nextFollowed`). Befund 30.11.2026
-(Video + `kgs-protocol.log`): vorher musste das ganze Bild 0,8 s stillstehen, Scrollen startete die
-Frist neu - unten stand nur „Brett lädt …“, oben gesehene Bretter wurden 3 s später abgemeldet. Angemeldet als Ansicht wie
+Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 12
+Partien, 4 × 3 Kacheln (mindestens 200 px breit), „‹ Zurück · Seite N von M · K Partien · Weiter ›“;
+Filter und Sortierung wie die Liste, ein geänderter Filter beginnt auf Seite 1. GoTV tritt nur den
+Partien der gezeigten Seite bei (nach 0,4 s - Tippen, schnelles Blättern): angemeldet als Ansicht wie
 Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`: nur von KGS gelistete Partien, einmal,
-Freigabe 3 s nach dem Wegscrollen/Verlassen); nie private Partien (zeigen „Private Partie“). Eine
-weggescrollte Kachel behält ihr letztes Brett. Verlauf: erst Seiten zu 12 (vom Nutzer an echtem KGS
-gesehen, 69 Partien, alle Bretter geladen), dann 24, dann auf seinen Wunsch Scrollen statt Seiten.
-Gegen das Übungs-KGS `--strict` geprüft; das Scrollen an echtem KGS noch nicht.
-Kacheln mindestens 200 px breit (30.11.2026, vorher 140; Nutzer: halb so viele, jedes Brett lädt
-einzeln und nacheinander - bei vielen dauerte es), höchstens 24 Bretter gleichzeitig (vorher 48).
+Freigabe 3 s nach dem Umblättern/Verlassen); nie private Partien (zeigen „Private Partie“). Eine
+freigegebene Kachel behält ihr letztes Brett.
+Verlauf (29./30.11.2026): Seiten zu 12 (an echtem KGS vom Nutzer gesehen, 69 Partien, alle Bretter
+geladen) → 24 → Scrollen statt Seiten (nur sichtbare Bretter; Video des Nutzers: beim Scrollen nur
+„Brett lädt …“, viele Bretter dauerten - KGS schickt jedes einzeln, GoTV fragt nacheinander) →
+Scrollen mit Laden je Kachel → zurück zu Seiten zu 12 (Nutzer: „die Hälfte wäre gut pro Seite“).
+Gegen das Übungs-KGS `--strict` geprüft.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)
 

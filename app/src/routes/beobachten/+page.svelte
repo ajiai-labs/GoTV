@@ -16,7 +16,12 @@
 	import GameScreen from '#lib/ui/game/GameScreen.svelte';
 	import WatchTiles from '#lib/ui/game/WatchTiles.svelte';
 	import { filterGames } from '#lib/model/game/filter.ts';
-	import { loadWatchView, saveWatchView, type WatchView } from '#lib/model/game/watchTiles.ts';
+	import {
+		loadWatchView,
+		saveWatchView,
+		WATCH_TILES_PER_PAGE,
+		type WatchView
+	} from '#lib/model/game/watchTiles.ts';
 	import type { MessageKey } from '#lib/i18n/index.svelte.ts';
 	import {
 		loadBoardsMode,
@@ -157,12 +162,16 @@
 				</div>
 				{#if view === 'tiles'}
 					<span class="muted WatchScreen-view-hint">
-						{t('app.watch.tilesHint')}
+						{t('app.watch.tilesHint', { count: WATCH_TILES_PER_PAGE })}
 					</span>
 				{/if}
 			</div>
 			{#if view === 'tiles'}
-				<WatchTiles games={tileGames} onSelect={select} />
+				<WatchTiles
+					games={tileGames}
+					resetKey={JSON.stringify(appState.watchFilter ?? null)}
+					onSelect={select}
+				/>
 			{:else}
 				<GameList
 					games={appState.activeGames}

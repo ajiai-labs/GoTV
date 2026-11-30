@@ -55,9 +55,10 @@ export const app = {
 	'app.watch.tiles': 'Kacheln',
 	'app.watch.list': 'Liste',
 	'app.watch.boardLoading': 'Brett lädt …',
-	'app.watch.count': '{count} Partien',
-	'app.watch.tilesHint':
-		'Alle Partien mit Brett – GoTV schaut bei KGS nur den Brettern im Bild zu.',
+	'app.watch.prev': '‹ Zurück',
+	'app.watch.next': 'Weiter ›',
+	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',
+	'app.watch.tilesHint': 'Je {count} Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Spielen – GoTV',

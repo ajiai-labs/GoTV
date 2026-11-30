@@ -1,21 +1,15 @@
 // Beobachten as tiles with a small board each (user, 29.11.2026). KGS sends
 // no positions in its game lists: a board shows only after joining the game.
-// All games stand one below the other (scroll with the mouse - first pages of
-// 12, then 24, then the user chose scrolling), and GoTV joins only the games
-// whose tile is on screen - never all running games at once (KGS load,
-// "Unknown channel").
+// So the tiles come in pages, and GoTV joins only the games of the page on
+// screen - never all running games at once (KGS load, "Unknown channel").
+// History: pages of 12, then 24, then scrolling (30.11.: only "Brett lädt …"
+// while scrolling, many boards at once took a while), then back to pages of
+// 12 - four by three, one screen (user: "die Hälfte wäre gut pro Seite").
 
-// A tile joins once it has been on screen this long - while scrolling on, so
-// boards come as one scrolls slowly; tiles flicked past are left out. (Until
-// 30.11.2026 the whole screen had to stand still 0.8 s, and scrolling kept
-// restarting that: the user's video showed only "Brett lädt …".)
-export const WATCH_TILE_DWELL_MS = 400;
-// How often GoTV looks which tiles are ready.
-export const WATCH_TILES_TICK_MS = 200;
-// At most this many games are followed at once; the longest unseen go first.
-// Boards scrolled away stay followed until then, so scrolling back shows
-// them at once.
-export const WATCH_TILES_MAX_JOINED = 24;
+export const WATCH_TILES_PER_PAGE = 12;
+// Typing in the search or paging quickly changes the page a few times a
+// second: join only what stays on screen this long.
+export const WATCH_TILES_JOIN_DELAY_MS = 400;
 
 export type WatchView = 'tiles' | 'list';
 const VIEW_KEY = 'gotv.watchView';
@@ -36,30 +30,12 @@ export function saveWatchView(view: WatchView) {
 	}
 }
 
-// The tiles ready to join: on screen for WATCH_TILE_DWELL_MS, in list order,
-// never private games, at most WATCH_TILES_MAX_JOINED.
-export function readyTiles(
-	games: Array<{ id: number; private?: boolean }>,
-	enteredAt: ReadonlyMap<number, number>,
-	now: number
-): Array<number> {
-	return games
-		.filter((game) => {
-			const since = enteredAt.get(game.id);
-			return !game.private && since !== undefined && now - since >= WATCH_TILE_DWELL_MS;
-		})
-		.slice(0, WATCH_TILES_MAX_JOINED)
-		.map((game) => game.id);
+export function watchTilePages(count: number): number {
+	return Math.max(1, Math.ceil(count / WATCH_TILES_PER_PAGE));
 }
 
-// The games to follow next, the most recently seen last: the ready tiles,
-// before them those followed so far that KGS still lists - at most
-// WATCH_TILES_MAX_JOINED, so the longest unseen ones are let go first.
-export function nextFollowed(
-	followed: Array<number>,
-	ready: Array<number>,
-	listed: ReadonlySet<number>
-): Array<number> {
-	const kept = followed.filter((id) => listed.has(id) && !ready.includes(id));
-	return [...kept, ...ready].slice(-WATCH_TILES_MAX_JOINED);
+export function watchTilePage<T>(games: Array<T>, page: number): Array<T> {
+	const last = watchTilePages(games.length) - 1;
+	const start = Math.min(Math.max(0, page), last) * WATCH_TILES_PER_PAGE;
+	return games.slice(start, start + WATCH_TILES_PER_PAGE);
 }
