@@ -545,9 +545,12 @@ untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Li
 (`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`,
 `data-game-id`), `ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den
 Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Alle Partien (Filter und
-Sortierung wie die Liste) stehen untereinander, man scrollt; GoTV tritt nur den Partien bei, deren
-Kachel im Bild ist (IntersectionObserver, 150 px Vorlauf, höchstens 24 - `gamesToJoin`), erst wenn
-das 0,8 s so bleibt (Scrollen, Tippen in der Suche). Angemeldet als Ansicht wie
+Sortierung wie die Liste) stehen untereinander, man scrollt; GoTV tritt einer Partie bei, sobald ihre
+Kachel 0,4 s im Bild ist (IntersectionObserver, 150 px Vorlauf, `readyTiles`) - auch während des
+Scrollens; vorbeigewischte Kacheln nicht. Geladene Bretter bleiben nach dem Wegscrollen abonniert, bis
+24 erreicht sind, dann gehen die am längsten nicht gesehenen (`nextFollowed`). Befund 30.11.2026
+(Video + `kgs-protocol.log`): vorher musste das ganze Bild 0,8 s stillstehen, Scrollen startete die
+Frist neu - unten stand nur „Brett lädt …“, oben gesehene Bretter wurden 3 s später abgemeldet. Angemeldet als Ansicht wie
 Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`: nur von KGS gelistete Partien, einmal,
 Freigabe 3 s nach dem Wegscrollen/Verlassen); nie private Partien (zeigen „Private Partie“). Eine
 weggescrollte Kachel behält ihr letztes Brett. Verlauf: erst Seiten zu 12 (vom Nutzer an echtem KGS

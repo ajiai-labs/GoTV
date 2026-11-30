@@ -7,9 +7,10 @@ import { app } from '#lib/app.svelte.ts';
 import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import {
-	WATCH_TILES_JOIN_DELAY_MS,
+	WATCH_TILE_DWELL_MS,
 	WATCH_TILES_MAX_JOINED,
-	gamesToJoin
+	nextFollowed,
+	readyTiles
 } from '#lib/model/game/watchTiles.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel } from '#lib/model/types.ts';
@@ -29,12 +30,34 @@ function game(id: number, extra: Partial<GameChannel> = {}): GameChannel {
 
 const viewed = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([id]) => id as number);
 
-describe('games to join', () => {
-	it('takes the games on screen in list order, never private ones, at most a limit', () => {
+describe('tiles to follow', () => {
+	it('takes tiles on screen long enough, in list order, never private ones', () => {
 		const games = Array.from({ length: 100 }, (_, i) => ({ id: i, private: i === 3 }));
-		expect(gamesToJoin(games, new Set([5, 2, 3, 80]))).toEqual([2, 5, 80]);
-		const all = new Set(games.map((game) => game.id));
-		expect(gamesToJoin(games, all)).toHaveLength(WATCH_TILES_MAX_JOINED);
+		const now = 10_000;
+		const enteredAt = new Map([
+			[5, now - WATCH_TILE_DWELL_MS],
+			[2, now - 5000],
+			[3, now - 5000], // private
+			[80, now - 100] // just scrolled past: not yet
+		]);
+		expect(readyTiles(games, enteredAt, now)).toEqual([2, 5]);
+		const all = new Map(games.map((game) => [game.id, 0]));
+		expect(readyTiles(games, all, now)).toHaveLength(WATCH_TILES_MAX_JOINED);
+	});
+
+	it('keeps boards scrolled away until the limit, the longest unseen go first', () => {
+		const listed = new Set(Array.from({ length: 100 }, (_, i) => i));
+		const top = Array.from({ length: 20 }, (_, i) => i);
+		const bottom = Array.from({ length: 10 }, (_, i) => 90 + i);
+		expect(nextFollowed([], top, listed)).toEqual(top);
+		const after = nextFollowed(top, bottom, listed);
+		expect(after).toHaveLength(WATCH_TILES_MAX_JOINED);
+		expect(after.slice(-10)).toEqual(bottom);
+		expect(after).not.toContain(0); // the first ones went
+		// Scrolled back up: they come first again, nothing is lost twice.
+		expect(nextFollowed(after, [0, 1], listed).slice(-2)).toEqual([0, 1]);
+		// A game KGS no longer lists is let go.
+		expect(nextFollowed([1, 2], [], new Set([2]))).toEqual([2]);
 	});
 });
 
@@ -60,7 +83,7 @@ describe('WatchTiles', () => {
 		const screen = await render(WatchTiles, { games, onSelect: vi.fn() });
 		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(120);
 		await expect.element(page.getByText('120 Partien')).toBeVisible();
-		const wait = { timeout: WATCH_TILES_JOIN_DELAY_MS + 1500 };
+		const wait = { timeout: WATCH_TILE_DWELL_MS + 2000 };
 		await expect.poll(() => viewed(actions.onViewGame), wait).toContain(100);
 		const first = viewed(actions.onViewGame);
 		expect(first.length).toBeLessThan(60); // not all 120
@@ -90,7 +113,7 @@ describe('WatchTiles', () => {
 		await expect.element(page.getByText('Brett lädt …')).toBeVisible();
 		await expect.element(page.getByText(/Private Partie/)).toBeVisible();
 		await expect
-			.poll(() => viewed(actions.onViewGame), { timeout: WATCH_TILES_JOIN_DELAY_MS + 1000 })
+			.poll(() => viewed(actions.onViewGame), { timeout: WATCH_TILE_DWELL_MS + 1500 })
 			.toEqual([1, 2]);
 		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
 		expect(onSelect).toHaveBeenCalledWith(2);

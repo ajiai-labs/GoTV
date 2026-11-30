@@ -2,16 +2,16 @@
 	// Beobachten as tiles: the tiles of the Turnierübersicht (BoardPreviewGrid),
 	// all games one below the other, scrolled with the mouse (user,
 	// 29.11.2026). KGS lists games without their position, so GoTV joins only
-	// the games whose tile is on screen - registered as shown here with the
-	// window holding the KGS connection, like a game window or the
-	// Brettübersicht (AppActions.onViewGame: joins once, only games KGS still
-	// lists, lets go a moment after the last view). Scrolled away or leaving
-	// Beobachten lets them go; a tile keeps its last board meanwhile.
+	// the games whose tile has been on screen a moment (model/game/watchTiles.ts)
+	// - registered as shown here with the window holding the KGS connection,
+	// like a game window or the Brettübersicht (AppActions.onViewGame: joins
+	// once, only games KGS still lists, lets go a moment after the last view).
+	// Up to 24 stay followed after scrolling away; leaving Beobachten lets all
+	// go. A tile let go keeps its last board.
 	import { onDestroy } from 'svelte';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { WATCH_TILES_JOIN_DELAY_MS, gamesToJoin } from '#lib/model/game/watchTiles.ts';
+	import { WATCH_TILES_TICK_MS, nextFollowed, readyTiles } from '#lib/model/game/watchTiles.ts';
 	import type { GameChannel } from '#lib/model/types.ts';
 	import BoardPreviewGrid from '#lib/ui/tv/BoardPreviewGrid.svelte';
 	import { accessNoticeDe } from './gameText.ts';
@@ -30,7 +30,10 @@
 	let tileIds = $derived(shown.map((game) => game.id).join(','));
 
 	let container: HTMLElement | undefined = $state();
-	const onScreen = new SvelteSet<number>();
+	// When each tile on screen came into view. Only the tick reads it, so it
+	// is deliberately not reactive (scrolling would rerun effects for nothing).
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
+	const enteredAt = new Map<number, number>();
 
 	// Which tiles are in the window (a little beyond its edges, so boards are
 	// there when scrolled to). Observed afresh when the tiles change.
@@ -41,22 +44,19 @@
 			(entries) => {
 				for (const entry of entries) {
 					const id = Number((entry.target as HTMLElement).dataset.gameId);
-					if (entry.isIntersecting) onScreen.add(id);
-					else onScreen.delete(id);
+					if (!entry.isIntersecting) enteredAt.delete(id);
+					else if (!enteredAt.has(id)) enteredAt.set(id, Date.now());
 				}
 			},
 			{ rootMargin: '150px 0px' }
 		);
 		// Not cleared first: every observed tile reports at once whether it is
-		// in view, and a moment of "nothing on screen" would restart the join
-		// timer each time KGS adds or removes a game.
+		// in view, and a tile already on screen keeps its time.
 		for (const tile of container.querySelectorAll<HTMLElement>('[data-game-id]')) {
 			observer.observe(tile);
 		}
 		return () => observer.disconnect();
 	});
-
-	let joinIds = $derived(gamesToJoin(shown, onScreen).join(','));
 
 	let viewed: Array<number> = []; // not reactive: only bookkeeping
 	function syncViews(ids: Array<number>) {
@@ -71,10 +71,13 @@
 	}
 
 	$effect(() => {
-		const ids = joinIds ? joinIds.split(',').map(Number) : [];
 		if (!app.loggedIn) return;
-		const timer = setTimeout(() => syncViews(ids), WATCH_TILES_JOIN_DELAY_MS);
-		return () => clearTimeout(timer);
+		const timer = setInterval(() => {
+			const listed = new Set(shown.map((game) => game.id));
+			const next = nextFollowed(viewed, readyTiles(shown, enteredAt, Date.now()), listed);
+			if (next.join(',') !== viewed.join(',')) syncViews(next);
+		}, WATCH_TILES_TICK_MS);
+		return () => clearInterval(timer);
 	});
 
 	onDestroy(() => syncViews([]));
