@@ -55,6 +55,7 @@ export const app = {
 	'app.watch.tiles': 'Kacheln',
 	'app.watch.list': 'Liste',
 	'app.watch.perPage': 'Bretter pro Seite',
+	'app.watch.boardOver': 'Partie beendet – Klick zum Nachspielen',
 	'app.watch.boardLoading': 'Brett lädt …',
 	'app.watch.tension.overtime': 'Byo-Yomi',
 	'app.watch.tension.lowTime': 'Zeitnot',

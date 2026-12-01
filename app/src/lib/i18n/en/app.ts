@@ -53,6 +53,7 @@ export const app: Translation<typeof de> = {
 	'app.watch.tiles': 'Tiles',
 	'app.watch.list': 'List',
 	'app.watch.perPage': 'Boards per page',
+	'app.watch.boardOver': 'Game finished – click to replay',
 	'app.watch.boardLoading': 'Board loading …',
 	'app.watch.tension.overtime': 'Byo-yomi',
 	'app.watch.tension.lowTime': 'Time trouble',

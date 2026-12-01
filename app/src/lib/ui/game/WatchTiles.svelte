@@ -125,7 +125,10 @@
 				const tension = gameTension(game);
 				return tension ? t(`app.watch.tension.${tension}`) : null;
 			}}
-			emptyText={(game: GameChannel) => accessNoticeDe(game) ?? t('app.watch.boardLoading')}
+			emptyText={(game: GameChannel) =>
+				accessNoticeDe(game) ??
+				// GoTV never joins a finished game (KGS logs out) - no board will come.
+				(game.over ? t('app.watch.boardOver') : t('app.watch.boardLoading'))}
 		/>
 		{#if pages > 1}
 			{@render pager()}

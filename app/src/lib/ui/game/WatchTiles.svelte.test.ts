@@ -104,6 +104,16 @@ describe('WatchTiles', () => {
 		expect(onSelect).toHaveBeenCalledWith(2);
 	});
 
+	it('says a finished game has no board coming (01.12.2026: "Brett lädt …" stayed)', async () => {
+		await render(WatchTiles, {
+			games: [game(1, { over: true })],
+			resetKey: '',
+			onSelect: vi.fn()
+		});
+		await expect.element(page.getByText('Partie beendet – Klick zum Nachspielen')).toBeVisible();
+		await expect.element(page.getByText('Brett lädt …')).not.toBeInTheDocument();
+	});
+
 	it('puts games of followed players first, with a star', async () => {
 		followed.names = ['w105'];
 		const games = Array.from({ length: 30 }, (_, i) => game(100 + i));
