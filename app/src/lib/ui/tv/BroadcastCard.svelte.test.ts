@@ -264,6 +264,8 @@ describe('BroadcastCard', () => {
 	});
 
 	it('sets the delay with one click when the video shows the move', async () => {
+		// A fixed clock: the result must not depend on how fast the machine is.
+		const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
 		const ogs = mockOgs();
 		await render(BroadcastCard, {
 			broadcast: { event: { ...EVENT, ogs_game_id: 7 }, games: [] }
@@ -275,10 +277,10 @@ describe('BroadcastCard', () => {
 		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb];B[cc])', 3) }));
 		const sync = page.getByRole('button', { name: 'Im Video jetzt: Zug 3' });
 		await expect.element(sync).toBeEnabled();
-		await new Promise((done) => setTimeout(done, 1100));
+		// The video shows move 3 twelve seconds after it reached GoTV.
+		clock.mockReturnValue(1_012_000);
 		await sync.click();
-		// About the second waited - a slow machine (CI) takes a bit longer.
-		await expect.element(page.getByText(/Verzögerung auf [1-3] s gestellt/)).toBeVisible();
+		await expect.element(page.getByText('Verzögerung auf 12 s gestellt')).toBeVisible();
 	});
 
 	it('with a board delay, shows no moves before the delay has passed', async () => {
