@@ -16,6 +16,7 @@ import { KgsClient } from './model/KgsClient';
 import { getInitialState, handleMessage } from './model/index';
 import type { AppState, GameChannel, GameTree, KgsClientState, NavOption } from './model/types';
 import { getMainLine } from './model/ReplayVariation';
+import { isReviewGame } from './model/game/review';
 import {
 	FORWARDED_ACTIONS,
 	FollowerFeed,
@@ -292,6 +293,20 @@ class GoTvApp {
 		gameId: number | string,
 		options: { toBoards?: boolean } = {}
 	): 'full' | 'added' | undefined {
+		// A game that has ended: KGS logs out on a join (AppActions
+		// _joinsFinishedGame). Its board known (a tile, a window) - replay it
+		// here, KataGo allowed; otherwise a player's profile with the archive,
+		// where it can be replayed (the game list has no time stamp to load it).
+		const ended = typeof gameId === 'number' ? this.state.gamesById[gameId] : undefined;
+		if (ended?.over && !isReviewGame(ended)) {
+			if (ended.tree) {
+				this.suggestGameReplay(ended, { kataGo: true });
+			} else {
+				const player = ended.players?.black?.name ?? ended.players?.white?.name;
+				if (player) this.actions.onUserDetail(player);
+			}
+			return undefined;
+		}
 		let full = false;
 		// The overview needs game windows: with them switched off in the
 		// settings (the tick is hidden then) a click shows the game here.

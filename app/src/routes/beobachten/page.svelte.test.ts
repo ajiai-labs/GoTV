@@ -75,6 +75,22 @@ describe('Beobachten', () => {
 		localStorage.removeItem('gotv.watchView');
 	});
 
+	it('opens a finished game for replaying, never joins it (KGS logs out)', async () => {
+		// 01.12.2026: joining a finished game ended the KGS session.
+		actions.onUserDetail = vi.fn();
+		const replay = vi.spyOn(app, 'suggestGameReplay').mockImplementation(() => {});
+		const known = { ...game(11, 'Erste Partie'), over: true };
+		const unknown = { ...game(12, 'Zweite Partie'), over: true, tree: undefined };
+		setState({ gamesById: { 11: known, 12: unknown }, activeGames: [known, unknown] });
+		await render(Page);
+		await page.getByRole('button', { name: /Erste Partie/ }).click();
+		expect(replay).toHaveBeenCalledWith(known, { kataGo: true });
+		await page.getByRole('button', { name: /Zweite Partie/ }).click();
+		expect(actions.onUserDetail).toHaveBeenCalledWith('bert');
+		expect(actions.onJoinGame).not.toHaveBeenCalled();
+		replay.mockRestore();
+	});
+
 	it('shows the games as tiles with their board by default; a click joins the game', async () => {
 		localStorage.removeItem('gotv.watchView');
 		actions.onViewGame = vi.fn();

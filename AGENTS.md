@@ -1283,8 +1283,11 @@ versucht es gar nicht; `_leaveFinishedGame` verlässt bei `GAME_OVER` jede nur b
 sofort (nicht die eigene - Ergebnis, „Mit Gegner besprechen“), das Brett behält die letzte Stellung,
 danach kein Partiechat mehr. `KgsClient`: ein `LOGOUT` im Abruf beendet die Sitzung auch für die
 Sende-Schlange - vorher gingen danach bis zu 14 Anfragen an die tote Sitzung (HTTP 404). Tests:
-`gameViews.test.ts`, `KgsClient.test.ts`. Noch offen: ein Klick auf eine schon beendete Partie
-(„beendet“ in Liste/Kachel) lädt nichts mehr - sie verschwindet kurz danach aus KGS' Liste.
+`gameViews.test.ts`, `KgsClient.test.ts`. Ein Klick auf eine beendete Partie (Liste, Kachel, gefolgte
+Spieler - alles über `app.watchGame`, 01.12.2026) tritt nicht bei: kennt GoTV ihr Brett schon
+(`tree`, z. B. aus einer Kachel), öffnet sie Nachspielen mit KataGo (`suggestGameReplay`), sonst das
+Profil des schwarzen Spielers mit dem Archiv („In GoTV nachspielen“) - die Partieliste von KGS hat
+keinen Zeitstempel zum Laden.
 
 ## Übungs-KGS (27.11.2026)
 
