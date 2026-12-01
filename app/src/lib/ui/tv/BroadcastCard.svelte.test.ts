@@ -283,6 +283,31 @@ describe('BroadcastCard', () => {
 		await expect.element(page.getByText('Verzögerung auf 12 s gestellt')).toBeVisible();
 	});
 
+	it('lets you pick an older move when the video lags more than one move', async () => {
+		// Review 01.12.2026: move 3 arrives, 15 s later move 4 - the video shows
+		// move 3 only 35 s after it arrived, when the button already says 4.
+		const clock = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+		const ogs = mockOgs();
+		await render(BroadcastCard, {
+			broadcast: { event: { ...EVENT, ogs_game_id: 7 }, games: [] }
+		});
+		await loadStream();
+		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb])', 2) }));
+		await expect.element(page.getByText(/warte auf den nächsten Zug/)).toBeVisible();
+		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb];B[cc])', 3) }));
+		await expect.element(page.getByRole('button', { name: 'Im Video jetzt: Zug 3' })).toBeEnabled();
+		clock.mockReturnValue(1_015_000);
+		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb];B[cc];W[dd])', 4) }));
+		await expect.element(page.getByRole('button', { name: 'Im Video jetzt: Zug 4' })).toBeEnabled();
+		await page.getByRole('button', { name: 'Anderer Zug …' }).click();
+		const pick = page.getByRole('group', { name: 'Welcher Zug ist gerade im Video?' });
+		await expect.element(pick.getByRole('button', { name: 'Zug 4' })).toBeVisible();
+		clock.mockReturnValue(1_035_000);
+		await pick.getByRole('button', { name: 'Zug 3' }).click();
+		await expect.element(page.getByText('Verzögerung auf 35 s gestellt')).toBeVisible();
+		await expect.element(pick).not.toBeInTheDocument();
+	});
+
 	it('with a board delay, shows no moves before the delay has passed', async () => {
 		const ogs = mockOgs();
 		window.localStorage.setItem('gotv.boardDelay', '30');

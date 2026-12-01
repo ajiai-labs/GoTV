@@ -47,6 +47,9 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.delay.sync': '视频中当前：第 {move} 手',
 	'tv.delay.syncWait': '同步：等待下一手……',
 	'tv.delay.syncHint': '在视频中下出这一手时立即点击——GoTV 会相应设置延迟。',
+	'tv.delay.syncOther': '其他手 …',
+	'tv.delay.syncPick': '视频里现在是哪一手？',
+	'tv.delay.syncMove': '第 {move} 手',
 	'tv.delay.synced': '延迟已设为 {seconds} 秒',
 
 	'tv.link.assign': '关联 OGS 对局链接',

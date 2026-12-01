@@ -31,3 +31,11 @@ stehen, weil das `DETAILS_JOIN` bei der alten, abgebrochenen Abfrage landete. We
 
 Nachtrag 28.11.2026: derselbe KgsClient-Test lief in Lauf 46156954276 erneut in die 5-s-Grenze -
 er bekommt jetzt 20 s (zehn Minuten Wiederholversuche mit vorgespulten Zeitgebern).
+
+## 01.12.2026 – Wackelnder Test „opens a finished game for replaying“
+
+`app/src/routes/beobachten/page.svelte.test.ts:81` scheiterte einmal im ganzen Lauf (`--maxWorkers=3`)
+mit „frame.evaluate: Frame was detached“ beim Klick auf die erste Partie - das Test-Iframe wurde
+während des Klicks entfernt oder navigiert. Einzeln dreimal grün, im ganzen Lauf heute sonst grün.
+Ursache nicht gefunden (nicht untersucht: ob ein anderer Test im selben Browser eine Navigation oder
+ein Neuladen auslöst).

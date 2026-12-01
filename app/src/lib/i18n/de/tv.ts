@@ -57,6 +57,9 @@ export const tv = {
 	'tv.delay.syncWait': 'Abstimmen: warte auf den nächsten Zug …',
 	'tv.delay.syncHint':
 		'Genau dann klicken, wenn dieser Zug im Video gespielt wird - GoTV stellt die Verzögerung passend ein.',
+	'tv.delay.syncOther': 'Anderer Zug …',
+	'tv.delay.syncPick': 'Welcher Zug ist gerade im Video?',
+	'tv.delay.syncMove': 'Zug {move}',
 	'tv.delay.synced': 'Verzögerung auf {seconds} s gestellt',
 
 	// BroadcastCard: assigning an OGS game link

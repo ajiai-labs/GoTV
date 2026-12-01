@@ -79,6 +79,9 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.delay.syncWait': 'Synchronizacja: czekanie na następny ruch …',
 	'tv.delay.syncHint':
 		'Kliknij dokładnie wtedy, gdy ten ruch pada w wideo - GoTV dopasuje opóźnienie.',
+	'tv.delay.syncOther': 'Inny ruch …',
+	'tv.delay.syncPick': 'Który ruch jest teraz na wideo?',
+	'tv.delay.syncMove': 'Ruch {move}',
 	'tv.delay.synced': 'Opóźnienie ustawione na {seconds} s',
 
 	// BroadcastCard: assigning an OGS game link

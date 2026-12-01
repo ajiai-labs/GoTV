@@ -40,8 +40,7 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
 (Partie ohne Spieler im gespeicherten Zustand). README/PRIVACY nachgezogen.
 
 **Offen / nächste Session:**
-1. Codex-Review abgearbeitet (Abschnitt unten), offen nur Befund 6 (Auf Stream abstimmen bei großer
-   Verzögerung: Auswahl der letzten 5 Züge vorgeschlagen, Nutzer fragen).
+1. Codex-Review vollständig abgearbeitet (Befund 6 = „Anderer Zug …“).
 2. Fragen an den Nutzer: `MyTeamPanel.svelte` (unbenutzt) löschen? 12 statt 24 Kacheln als Vorgabe
    (jede Kachel = beobachtete Partie = mehr KGS-„Unknown channel“-Abmeldungen)? Verlassen beendeter
    Partien vor andere Abmeldungen ziehen? Englisches Fenster „Watch – GoTV“ = zweite App mit
@@ -265,6 +264,10 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
   (`MoveArrivals`, nur Züge, die bei offener Übertragung kamen - der Zug beim Öffnen kann alt sein,
   bis dahin „warte auf den nächsten Zug“); ein Klick in dem Moment, in dem das Video den Zug zeigt,
   setzt die Verzögerung auf die Zeit dazwischen (`delayForVideo`, 0-120 s, gemerkt wie von Hand).
+  „Anderer Zug …“ (01.12.2026, Codex-Befund 6): hängt das Video weiter zurück als der Abstand zweier
+  Züge, steht im Knopf schon der neuere Zug - daneben die letzten 5 live angekommenen Züge zur Wahl
+  („Welcher Zug ist gerade im Video?“, `MoveArrivals.recent`, nur bis 120 s zurück; kamen mehrere
+  Züge in einem Abruf, gelten alle als dann angekommen).
 - Kalender-Tab: `src/ui/tv/CalendarMonth.js` + `src/model/tvCalendar.js` — Monatsblatt
   (Montag zuerst, mehrtägige Turniere als durchgehender Balken, "Heute", Blättern,
   Klick auf einen Tag zeigt dessen Turnierkarten). `CalendarView` schaltet zwischen

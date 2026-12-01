@@ -71,7 +71,8 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   buttons) so moves never get ahead of the video commentary; GoTV
   remembers the delay per channel. Or let GoTV measure it: click **"Im Video
   jetzt: Zug N"** the moment the stream shows that move, and the delay is set
-  to the time between.
+  to the time between. If the video lags more than one move, "Anderer Zug …"
+  offers the last five moves to choose from.
 - **Watch without a KGS login:** Live, Kalender, Kanäle and Nachspielen work
   without an account; KGS (Beobachten, Spielen, Chat) asks for the login.
 - **Playing on KGS:** challenges, your own games with clocks, undo, scoring -

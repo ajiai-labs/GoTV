@@ -98,7 +98,12 @@
 	import type { TvBroadcast } from '#lib/model/tv.ts';
 	import { parseOgsGameLink } from '#lib/model/OgsLinks.ts';
 	import { DelayBuffer } from '#lib/model/DelayBuffer.ts';
-	import { MoveArrivals, delayForVideo, liveMoveNumber } from '#lib/model/streamSync.ts';
+	import {
+		MoveArrivals,
+		delayForVideo,
+		liveMoveNumber,
+		type MoveArrival
+	} from '#lib/model/streamSync.ts';
 	import {
 		DELAY_MAX_SECONDS,
 		DELAY_STEP_SECONDS,
@@ -464,11 +469,23 @@
 		return liveSelected ? arrivals.latest(getGameKey(liveSelected)) : null;
 	});
 
-	function syncToVideo() {
-		if (!latestArrival?.fresh) return;
-		const seconds = delayForVideo(latestArrival.at, Date.now());
+	// The last moves that arrived live, for "Anderer Zug …" (the video may
+	// lag more than the time between two moves).
+	let pickOpen = $state(false);
+	let recentMoves = $derived.by(() => {
+		void syncTick;
+		return liveSelected ? arrivals.recent(getGameKey(liveSelected), Date.now()) : [];
+	});
+
+	function syncTo(arrival: MoveArrival) {
+		const seconds = delayForVideo(arrival.at, Date.now());
 		setDelay(seconds);
 		syncNote = t('tv.delay.synced', { seconds });
+		pickOpen = false;
+	}
+
+	function syncToVideo() {
+		if (latestArrival?.fresh) syncTo(latestArrival);
 	}
 
 	function onSubmitLink(e: SubmitEvent) {
@@ -543,6 +560,26 @@
 					? t('tv.delay.sync', { move: latestArrival.move })
 					: t('tv.delay.syncWait')}
 			</button>
+			{#if recentMoves.length > 1}
+				<button
+					type="button"
+					class="button BroadcastCard-delay-other"
+					aria-expanded={pickOpen}
+					onclick={() => (pickOpen = !pickOpen)}
+				>
+					{t('tv.delay.syncOther')}
+				</button>
+			{/if}
+		{/if}
+		{#if pickOpen && recentMoves.length}
+			<div class="BroadcastCard-delay-pick" role="group" aria-label={t('tv.delay.syncPick')}>
+				<span>{t('tv.delay.syncPick')}</span>
+				{#each recentMoves as arrival (arrival.move)}
+					<button type="button" class="button" onclick={() => syncTo(arrival)}>
+						{t('tv.delay.syncMove', { move: arrival.move })}
+					</button>
+				{/each}
+			</div>
 		{/if}
 		{#if syncNote}
 			<span class="BroadcastCard-delay-note" role="status">{syncNote}</span>
@@ -948,6 +985,14 @@
 	.BroadcastCard-delay input {
 		width: 110px;
 		accent-color: var(--accent);
+	}
+
+	.BroadcastCard-delay-pick {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		flex-basis: 100%;
 	}
 
 	.BroadcastCard-delay-note {

@@ -52,6 +52,9 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.delay.sync': '지금 영상에서: {move}수',
 	'tv.delay.syncWait': '맞추기: 다음 수를 기다리는 중 …',
 	'tv.delay.syncHint': '영상에서 이 수가 놓이는 순간 클릭하세요. GoTV가 지연 시간을 맞춥니다.',
+	'tv.delay.syncOther': '다른 수 …',
+	'tv.delay.syncPick': '지금 영상에 나오는 수는 무엇인가요?',
+	'tv.delay.syncMove': '{move}수',
 	'tv.delay.synced': '지연 시간을 {seconds}초로 설정했습니다',
 
 	// BroadcastCard: assigning an OGS game link
