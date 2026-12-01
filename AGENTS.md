@@ -1322,6 +1322,18 @@ fehlende Liste als leer. Test: `model/restoreState.test.ts`. Dazu (`src/hooks.cl
 Programmteils, lädt die Seite einmal neu (höchstens alle 30 s); `version.pollInterval` 10 Min. in
 `vite.config.ts` - nach einem Update lädt der nächste Seitenwechsel die neue Version ganz.
 
+## Anmeldung hing am Formular (01.12.2026)
+
+Befund des Nutzers (Linux-Skriptinstallation): KGS meldete an (`LOGIN_SUCCESS` im Protokoll), GoTV
+blieb am Formular; jeder neue Versuch warf die vorige Sitzung raus (`RECONNECT`). Seit 01.12. früh,
+letzte gute Sitzung 30.11. 23:24. Ursache: beim Abmelden kam ein Zug (`GAME_UPDATE`) für eine schon
+verlassene Partie; daraus wurde ein Partie-Eintrag OHNE `players` in `gamesById`/`activeGames`, der
+mit dem Zustand gespeichert wurde. Bei jeder Anmeldung brach `getUnfinishedGames` an
+`Object.keys(undefined)` ab, die ganze Antwort wurde verworfen. Behoben: `activeGames` nur mit
+`players` (eine von KGS gelistete Partie hat immer Spieler), `getGamePlayerRole`/`OtherRole` nehmen
+fehlende Spieler als keine. Test `model/game/strayGame.test.ts`; nachgeprüft mit einer Kopie des
+App-Profils des Nutzers gegen das Übungs-KGS (Playwright, Anfragen an 8788 auf 8797 umgeleitet).
+
 ## Übungs-KGS (27.11.2026)
 
 Wunsch des Nutzers: ausprobieren, wie eine eigene Partie mit drei laufenden Partien daneben

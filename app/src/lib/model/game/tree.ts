@@ -292,8 +292,10 @@ export function getGameChatSections(game: GameChannel): Array<GameChatSection> {
 export function isGameProposalPlayer(name: string, proposal: GameProposal) {
 	return !!proposal.players.find((p) => p.name === name || (p.user && p.user.name === name));
 }
+// A game known only from a stray move has no players (01.12.2026: that
+// stopped every KGS login, see strayGame.test.ts) - then nobody has a role.
 export function getGamePlayerRole(name: string, players: GamePlayers): GameRole | null | undefined {
-	for (const role of Object.keys(players)) {
+	for (const role of Object.keys(players ?? {})) {
 		if (players[role as GameRole]?.name === name) {
 			return role as any;
 		}
@@ -318,7 +320,7 @@ export function getGamePlayerOtherRole(
 	name: string,
 	players: GamePlayers
 ): GameRole | null | undefined {
-	for (const role of Object.keys(players)) {
+	for (const role of Object.keys(players ?? {})) {
 		if (players[role as GameRole]?.name !== name) {
 			return role as any;
 		}

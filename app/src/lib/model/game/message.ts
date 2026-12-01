@@ -473,7 +473,11 @@ export function handleGameMessage(prevState: AppState, msg: KgsMessage): AppStat
 	// If games changed, separate active games from challenges; sort
 	if (gamesChanged) {
 		const allGames = Object.keys(nextState.gamesById).map((id) => nextState.gamesById[id]);
-		const activeGames = allGames.filter((g) => g.type !== 'challenge' && !g.deletedTime);
+		// A game KGS lists always has players; one without is a stray move for a
+		// game GoTV had left (01.12.2026, stopped every login - strayGame.test.ts).
+		const activeGames = allGames.filter(
+			(g) => g.type !== 'challenge' && !g.deletedTime && !!g.players
+		);
 		sortGames(activeGames);
 		const challenges = allGames.filter((g) => g.type === 'challenge' && !g.deletedTime);
 		sortGames(challenges);
