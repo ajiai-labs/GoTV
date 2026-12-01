@@ -90,6 +90,8 @@
 	import UserGameSummary from './UserGameSummary.svelte';
 	import UserRankGraph from './UserRankGraph.svelte';
 	import UserArchiveStats from './UserArchiveStats.svelte';
+	import MyGamesKataGo from './MyGamesKataGo.svelte';
+	import { config } from '#lib/config.ts';
 	import { followed } from './followed.svelte.ts';
 	import LeaveMessageForm from '#lib/ui/community/LeaveMessageForm.svelte';
 	import { isOnList } from '#lib/model/community.ts';
@@ -417,6 +419,9 @@
 								{/if}
 							{:else if gameSummaries && shownTab === 'stats'}
 								<UserArchiveStats games={gameSummaries} player={user.name} />
+								{#if !config.guestOnly && isMe}
+									<MyGamesKataGo games={gameSummaries} me={user.name} />
+								{/if}
 							{:else if shownTab === 'tagged'}
 								{#if !taggedGames}
 									<Spinner label={t('chat.profile.loading')} />

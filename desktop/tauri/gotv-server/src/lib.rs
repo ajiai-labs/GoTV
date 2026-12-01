@@ -38,6 +38,8 @@ pub type Opener = Arc<dyn Fn(&str) -> io::Result<()> + Send + Sync>;
 pub struct Config {
     /// Where `/json/access` goes; tests point it at a local fake.
     pub upstream_url: String,
+    /// Where `/kgs-sgf/` game records come from; tests point it at a fake.
+    pub files_url: String,
     /// Opens the GoTV download addresses (`/desktop/open-...`); tests record
     /// the address instead of starting a browser.
     pub open_url: Opener,
@@ -47,6 +49,7 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             upstream_url: KGS_UPSTREAM_URL.to_string(),
+            files_url: proxy::FILES_URL.to_string(),
             open_url: Arc::new(open::open_in_browser),
         }
     }
@@ -73,7 +76,7 @@ impl Server {
         let context = Arc::new(Context {
             port,
             resolver,
-            proxy: proxy::Proxy::new(config.upstream_url),
+            proxy: proxy::Proxy::new(config.upstream_url).with_files_url(config.files_url),
             open_url: config.open_url,
         });
 
@@ -150,6 +153,10 @@ impl Context {
                         text_response(500, "Browser konnte nicht gestartet werden")
                     }
                 },
+                _ => text_response(405, "Method not allowed"),
+            },
+            Route::KgsSgf(path) => match method {
+                Method::Get => self.proxy.fetch_sgf(&path),
                 _ => text_response(405, "Method not allowed"),
             },
             Route::BadRequest => text_response(400, "Bad request"),

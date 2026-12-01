@@ -61,6 +61,12 @@ export default defineConfig({
 				configure: (proxy) => {
 					proxy.on('proxyReq', (request) => request.removeHeader('origin'));
 				}
+			},
+			// KGS game records (no CORS there), like /kgs-sgf/ of the local servers.
+			'/kgs-sgf/': {
+				target: 'https://files.gokgs.com',
+				changeOrigin: true,
+				rewrite: (path) => path.replace(/^\/kgs-sgf/, '')
 			}
 		}
 	},

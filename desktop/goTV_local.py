@@ -99,6 +99,18 @@ UPDATE_HEADER = "X-GoTV-Update"
 # Anything outside these characters in a URL path is refused outright.
 SAFE_PATH_RE = re.compile(r"^[A-Za-z0-9_\-./]+$")
 
+# Game records of KGS (files.gokgs.com, public, but without CORS - the page
+# cannot load them itself): "Meine letzten Partien mit KataGo". Only this
+# exact pattern - year/month/day/white-black(-N).sgf - and only GET; never an
+# address taken from the request.
+SGF_PREFIX = "/kgs-sgf/"
+SGF_PATH_RE = re.compile(
+    r"^/kgs-sgf/games/(\d{4})/(\d{1,2})/(\d{1,2})/"
+    r"([A-Za-z0-9]{1,10}(?:-[A-Za-z0-9]{1,10})?(?:-\d{1,3})?)\.sgf$"
+)
+SGF_UPSTREAM_HOST = "files.gokgs.com"
+MAX_SGF_BYTES = 2 * 1024 * 1024
+
 
 class GoTvHandler(http.server.BaseHTTPRequestHandler):
     server_version = "GoTvLocal/1.0"
@@ -115,6 +127,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if not self._request_allowed():
             return
         if self._maybe_proxy("GET"):
+            return
+        if self._maybe_sgf():
             return
         if self._maybe_update("GET"):
             return
@@ -227,6 +241,40 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if parsed.path != PROXY_PATH:
             return False
         self._proxy_request(method)
+        return True
+
+    def _maybe_sgf(self):
+        """A KGS game record from files.gokgs.com; True if handled."""
+        path = urllib.parse.urlparse(self.path).path
+        if not path.startswith(SGF_PREFIX):
+            return False
+        match = SGF_PATH_RE.match(path)
+        if not match:
+            self.send_error(404, "Not found")
+            return True
+        upstream = "/games/%s/%s/%s/%s.sgf" % match.groups()
+        try:
+            conn = http.client.HTTPSConnection(SGF_UPSTREAM_HOST, timeout=20)
+            conn.request("GET", upstream, headers={"User-Agent": "GoTV"})
+            resp = conn.getresponse()
+            data = resp.read(MAX_SGF_BYTES + 1)
+            conn.close()
+        except Exception as err:
+            server_log.write("gotv-local sgf error: %s" % err)
+            self.send_error(502, "KGS file error")
+            return True
+        if len(data) > MAX_SGF_BYTES:
+            self.send_error(502, "KGS file too big")
+            return True
+        self.send_response(resp.status)
+        self.send_header("Content-Type", "application/x-go-sgf; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "max-age=3600")
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except BrokenPipeError:
+            pass
         return True
 
     def _proxy_request(self, method):

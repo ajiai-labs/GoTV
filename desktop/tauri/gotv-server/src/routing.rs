@@ -27,6 +27,11 @@ pub const DOWNLOAD_FILES: [&str; 5] = [
 ];
 
 const OPEN_DOWNLOAD_PREFIX: &str = "/desktop/open-download/";
+
+/// KGS game records (files.gokgs.com has no CORS): "Meine letzten Partien mit
+/// KataGo". Only `/kgs-sgf/games/YYYY/M/D/white[-black][-N].sgf`, never an
+/// address from the request (mirrors `SGF_PATH_RE` in goTV_local.py).
+const KGS_SGF_PREFIX: &str = "/kgs-sgf/";
 const OPEN_RELEASES_PATH: &str = "/desktop/open-releases";
 
 /// Where a request goes.
@@ -39,6 +44,8 @@ pub enum Route {
     /// `/desktop/open-download/<file>`, `/desktop/open-releases` - opens this
     /// GitHub address in the system browser (POST only).
     OpenUrl(String),
+    /// `/kgs-sgf/...` - this path fetched from files.gokgs.com (GET only).
+    KgsSgf(String),
     /// A file of the build; the relative path ("" = the start page).
     Static(String),
     /// Characters outside `[A-Za-z0-9_\-./]` (400).
@@ -65,6 +72,12 @@ pub fn route(url: &str) -> Route {
             None => Route::Forbidden,
         };
     }
+    if path.starts_with(KGS_SGF_PREFIX) {
+        return match kgs_sgf_path(path) {
+            Some(upstream) => Route::KgsSgf(upstream),
+            None => Route::Forbidden,
+        };
+    }
     if path.is_empty() || !path.chars().all(is_safe_path_char) {
         return Route::BadRequest;
     }
@@ -72,6 +85,32 @@ pub fn route(url: &str) -> Route {
         Some(rel) => Route::Static(rel),
         None => Route::Forbidden,
     }
+}
+
+/// The path of a game record on files.gokgs.com, or None for anything that
+/// is not exactly year/month/day/name(-name)(-number).sgf.
+pub fn kgs_sgf_path(path: &str) -> Option<String> {
+    let rest = path.strip_prefix("/kgs-sgf/games/")?;
+    let parts: Vec<&str> = rest.split('/').collect();
+    let [year, month, day, file] = parts.as_slice() else {
+        return None;
+    };
+    let digits = |s: &str, min: usize, max: usize| {
+        (min..=max).contains(&s.len()) && s.chars().all(|c| c.is_ascii_digit())
+    };
+    if !digits(year, 4, 4) || !digits(month, 1, 2) || !digits(day, 1, 2) {
+        return None;
+    }
+    let name = file.strip_suffix(".sgf")?;
+    let pieces: Vec<&str> = name.split('-').collect();
+    let names_ok = (1..=3).contains(&pieces.len())
+        && pieces
+            .iter()
+            .all(|p| (1..=10).contains(&p.len()) && p.chars().all(|c| c.is_ascii_alphanumeric()));
+    if !names_ok {
+        return None;
+    }
+    Some(format!("/games/{year}/{month}/{day}/{name}.sgf"))
 }
 
 fn is_safe_path_char(c: char) -> bool {
@@ -323,5 +362,26 @@ mod tests {
         );
         assert_eq!(rewrite_set_cookie("a=b; SameSite=Lax"), "a=b; SameSite=Lax");
         assert_eq!(rewrite_set_cookie("domain=x; Path=/"), "domain=x; Path=/");
+    }
+
+    #[test]
+    fn routes_only_exact_kgs_game_records() {
+        assert_eq!(
+            route("/kgs-sgf/games/2026/11/30/andy1975-kim.sgf"),
+            Route::KgsSgf("/games/2026/11/30/andy1975-kim.sgf".to_string())
+        );
+        assert_eq!(
+            route("/kgs-sgf/games/2026/1/5/a-b-2.sgf"),
+            Route::KgsSgf("/games/2026/1/5/a-b-2.sgf".to_string())
+        );
+        for bad in [
+            "/kgs-sgf/games/2026/11/30/../../avatars/x.sgf",
+            "/kgs-sgf/games/2026/11/30/a.b.sgf",
+            "/kgs-sgf/games/26/1/1/a.sgf",
+            "/kgs-sgf/games/2026/11/30/aaaaaaaaaaaa-b.sgf",
+            "/kgs-sgf/elsewhere",
+        ] {
+            assert_eq!(route(bad), Route::Forbidden, "{bad}");
+        }
     }
 }

@@ -98,6 +98,7 @@ fn start(upstream_url: &str) -> Server {
     Server::start(
         Config {
             upstream_url: upstream_url.to_string(),
+            files_url: "http://127.0.0.1:9".to_string(),
             open_url: Arc::new(|_url: &str| Ok(())),
         },
         files(),
@@ -447,6 +448,7 @@ fn opens_a_known_installer_in_the_browser_on_post_only() {
     let server = Server::start(
         Config {
             upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+            files_url: "http://127.0.0.1:9".to_string(),
             open_url: Arc::new(move |url: &str| {
                 record.lock().unwrap().push(url.to_string());
                 Ok(())
@@ -495,5 +497,61 @@ fn opens_a_known_installer_in_the_browser_on_post_only() {
             "https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-windows-x64-setup.exe"
                 .to_string()
         ]
+    );
+}
+
+/// KGS game records go through `/kgs-sgf/` (files.gokgs.com has no CORS):
+/// only the exact record path, only GET.
+#[test]
+fn fetches_kgs_game_records_and_nothing_else() {
+    let records = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let port = records.server_addr().to_ip().unwrap().port();
+    let asked: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&asked);
+    thread::spawn(move || {
+        for request in records.incoming_requests() {
+            log.lock().unwrap().push(request.url().to_string());
+            let _ = request.respond(tiny_http::Response::from_string("(;GM[1]SZ[19];B[pd])"));
+        }
+    });
+    let server = Server::start(
+        Config {
+            upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+            files_url: format!("http://127.0.0.1:{port}"),
+            open_url: Arc::new(|_url: &str| Ok(())),
+        },
+        files(),
+    )
+    .unwrap();
+    let host = format!("127.0.0.1:{}", server.port());
+    let reply = send(
+        server.port(),
+        "GET",
+        "/kgs-sgf/games/2026/11/30/andy1975-kim.sgf",
+        &[("Host", &host)],
+        "",
+    );
+    assert_eq!(reply.status, 200);
+    assert_eq!(reply.body, "(;GM[1]SZ[19];B[pd])");
+    assert!(reply.header("Content-Type").unwrap().contains("go-sgf"));
+    let other = send(
+        server.port(),
+        "GET",
+        "/kgs-sgf/games/2026/11/30/../x.sgf",
+        &[("Host", &host)],
+        "",
+    );
+    assert_eq!(other.status, 403);
+    let post = send(
+        server.port(),
+        "POST",
+        "/kgs-sgf/games/2026/11/30/andy1975-kim.sgf",
+        &[("Host", &host)],
+        "",
+    );
+    assert_eq!(post.status, 405);
+    assert_eq!(
+        *asked.lock().unwrap(),
+        vec!["/games/2026/11/30/andy1975-kim.sgf".to_string()]
     );
 }

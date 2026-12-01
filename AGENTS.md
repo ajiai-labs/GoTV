@@ -59,7 +59,7 @@ Schriftwahl (Noto Sans Vorgabe), „Gelesen – löschen“ einzeln, `offline.ts
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -1421,6 +1421,19 @@ Steine und sind unverändert. README um die Funktionen vom 25./26.11. ergänzt.
   stärker/gleich/schwächer (Ränge zur Zeit der Partie, 1k direkt unter 1d), gewertet/andere,
   Brettgröße, Tempo (`getGameTimeSpeed`, nur mit Zeitsystem), Ende (Aufgabe/Punkte/Zeit/kampflos)
   und „Zuletzt“ (10 Partien S/N). Ohne laufende Partien, Besprechungen und Partien ohne Ergebnis.
+  „Meine letzten 10 Partien mit KataGo“ (01.12.2026, nur im eigenen Profil, nicht in der Web-Version;
+  `model/myGames.ts`, `ui/user/MyGamesKataGo.svelte`): die letzten 10 beendeten eigenen Partien
+  (gewertet/frei/Turnier/Lehrpartie, nicht privat) holt GoTV als SGF von files.gokgs.com - dort
+  ohne CORS, daher über die lokalen Server: `/kgs-sgf/games/JJJJ/M/T/weiß-schwarz(-N).sgf` in
+  `goTV_local.py` (`SGF_PATH_RE`) und im Rust-`gotv-server` (`routing::kgs_sgf_path`,
+  `Proxy::fetch_sgf`, `Config.files_url`), nur GET, nur genau dieses Muster, max. 2 MB, im
+  Entwicklungsserver per Vite-Proxy. Je Partie wie „Ganze Partie auswerten“, aber nur die eigenen
+  Fehler nachgerechnet; Bericht: Fehler und Punkte je Eröffnung (bis Zug 50) / Mittelspiel (bis 150)
+  / Endspiel (auf kleineren Brettern anteilig kürzer), „die meisten Punkte verlierst du im …“, die
+  drei teuersten Fehler mit „Ansehen“ (Nachspielen `?sgf=/kgs-sgf/…&zug=N`). Abbrechbar. Tests:
+  `myGames.test.ts`, `MyGamesKataGo.svelte.test.ts`, `tools/test_local_sgf.py`, Rust
+  `routes_only_exact_kgs_game_records`, `fetches_kgs_game_records_and_nothing_else`. Mit echten
+  KGS-Dateien noch nicht geprüft; in den Desktop-Apps erst ab dem nächsten Release.
 - Brettgröße wie CGoban (26.11.2026): die Trennkante merkt sich den ANTEIL der Seitenspalte an
   der Breite (`gotv.gameSideShare`, 0,12-0,55, Vorgabe 0,3, mindestens 280 px), das Brett nimmt
   den Rest bis zur Fensterhöhe und wächst/schrumpft mit dem Fenster. Vorher feste Pixel: eine

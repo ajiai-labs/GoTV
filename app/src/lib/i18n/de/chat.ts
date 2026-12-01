@@ -110,6 +110,25 @@ export const chat = {
 	'chat.stats.none': 'Im Archiv sind keine beendeten Partien.',
 	'chat.stats.note':
 		'Aus dem KGS-Archiv dieses Spielers (Ränge zur Zeit der Partie, ohne Besprechungen).',
+	'chat.myGames.title': 'Meine letzten 10 Partien mit KataGo',
+	'chat.myGames.hint':
+		'GoTV holt deine letzten beendeten Partien von KGS und wertet sie aus wie „Ganze Partie auswerten“ - wo du die meisten Punkte verlierst. Dauert ein paar Minuten.',
+	'chat.myGames.start': 'Auswerten',
+	'chat.myGames.running': 'Werte Partie {game} von {total} aus …',
+	'chat.myGames.done': { one: '1 Partie ausgewertet.', other: '{count} Partien ausgewertet.' },
+	'chat.myGames.worst': 'Die meisten Punkte verlierst du im {phase}.',
+	'chat.myGames.opening': 'Eröffnung',
+	'chat.myGames.middle': 'Mittelspiel',
+	'chat.myGames.endgame': 'Endspiel',
+	'chat.myGames.phaseLine': '{mistakes} Fehler · −{points} Punkte',
+	'chat.myGames.costliest': 'Deine teuersten Fehler:',
+	'chat.myGames.mistake': 'Zug {move} gegen {opponent} ({date}): −{points} Punkte',
+	'chat.myGames.open': 'Ansehen',
+	'chat.myGames.failed': {
+		one: '1 Partie ließ sich nicht laden.',
+		other: '{count} Partien ließen sich nicht laden.'
+	},
+	'chat.myGames.again': 'Noch einmal auswerten',
 	'chat.profile.noTagged': 'Keine kommentierten Spiele.',
 	'chat.summary.white': 'Weiß',
 	'chat.summary.black': 'Schwarz',

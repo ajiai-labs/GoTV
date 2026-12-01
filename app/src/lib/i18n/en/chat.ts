@@ -106,6 +106,25 @@ export const chat: Translation<typeof de> = {
 	'chat.stats.none': 'No finished games in the archive.',
 	'chat.stats.note':
 		"From this player's KGS archive (ranks at the time of the game, without reviews).",
+	'chat.myGames.title': 'My last 10 games with KataGo',
+	'chat.myGames.hint':
+		'GoTV fetches your last finished games from KGS and evaluates them like “Evaluate the whole game” - where you lose the most points. Takes a few minutes.',
+	'chat.myGames.start': 'Evaluate',
+	'chat.myGames.running': 'Evaluating game {game} of {total} …',
+	'chat.myGames.done': { one: '1 game evaluated.', other: '{count} games evaluated.' },
+	'chat.myGames.worst': 'You lose the most points in the {phase}.',
+	'chat.myGames.opening': 'opening',
+	'chat.myGames.middle': 'middle game',
+	'chat.myGames.endgame': 'endgame',
+	'chat.myGames.phaseLine': '{mistakes} mistakes · −{points} points',
+	'chat.myGames.costliest': 'Your costliest mistakes:',
+	'chat.myGames.mistake': 'Move {move} against {opponent} ({date}): −{points} points',
+	'chat.myGames.open': 'Show',
+	'chat.myGames.failed': {
+		one: '1 game could not be loaded.',
+		other: '{count} games could not be loaded.'
+	},
+	'chat.myGames.again': 'Evaluate again',
 	'chat.profile.noTagged': 'No commented games.',
 	'chat.summary.white': 'White',
 	'chat.summary.black': 'Black',

@@ -40,8 +40,14 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 /// POST/OPTIONS; GET is KGS long-polling and has no timeout at all.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
+/// Where KGS keeps its game records (`/kgs-sgf/`).
+pub const FILES_URL: &str = "https://files.gokgs.com";
+/// Largest game record read.
+const MAX_SGF_BODY: u64 = 2 * 1024 * 1024;
+
 pub struct Proxy {
     upstream_url: String,
+    files_url: String,
     /// For GET: KGS keeps the request open until messages arrive.
     long_poll: ureq::Agent,
     /// For POST/OPTIONS.
@@ -52,8 +58,48 @@ impl Proxy {
     pub fn new(upstream_url: String) -> Self {
         Self {
             upstream_url,
+            files_url: FILES_URL.to_string(),
             long_poll: agent(None),
             short: agent(Some(REQUEST_TIMEOUT)),
+        }
+    }
+
+    /// Another host for the game records (tests).
+    pub fn with_files_url(mut self, url: String) -> Self {
+        self.files_url = url;
+        self
+    }
+
+    /// A KGS game record; `path` comes from `routing::kgs_sgf_path` only.
+    pub fn fetch_sgf(&self, path: &str) -> Response<std::io::Cursor<Vec<u8>>> {
+        let url = format!("{}{path}", self.files_url);
+        let result = self
+            .short
+            .get(&url)
+            .header("User-Agent", "GoTV")
+            .call()
+            .map_err(|e| e.to_string())
+            .and_then(|upstream| {
+                let status = upstream.status().as_u16();
+                upstream
+                    .into_body()
+                    .with_config()
+                    .limit(MAX_SGF_BODY)
+                    .read_to_vec()
+                    .map(|data| (status, data))
+                    .map_err(|e| e.to_string())
+            });
+        match result {
+            Ok((status, data)) => Response::from_data(data)
+                .with_status_code(StatusCode(status))
+                .with_header(
+                    Header::from_bytes("Content-Type", "application/x-go-sgf; charset=utf-8")
+                        .expect("valid header"),
+                ),
+            Err(err) => {
+                eprintln!("gotv-server sgf error: {err}");
+                crate::text_response(502, "KGS file error")
+            }
         }
     }
 
