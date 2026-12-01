@@ -45,7 +45,10 @@ export default defineConfig({
 			paths: { base },
 			// Offline support only for the web version (src/lib/util/serviceWorker.ts);
 			// the desktop app serves itself and the dev server must not cache.
-			serviceWorker: { register: false }
+			serviceWorker: { register: false },
+			// Look for a newer published version every 10 minutes: once there is
+			// one, the next page change loads it whole instead of old parts.
+			version: { pollInterval: 10 * 60_000 }
 		})
 	],
 	// Development: KGS through the non-browser endpoint /json/access, like the

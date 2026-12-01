@@ -1308,6 +1308,20 @@ Spieler - alles über `app.watchGame`, 01.12.2026) tritt nicht bei: kennt GoTV i
 Profil des schwarzen Spielers mit dem Archiv („In GoTV nachspielen“) - die Partieliste von KGS hat
 keinen Zeitstempel zum Laden.
 
+## Web-Version: 500 beim Öffnen eines Streams (01.12.2026)
+
+Befund des Nutzers (Web-Version am PC und auf dem Handy, die Desktop-App lief): „500 Internal Error“
+beim Öffnen einer Übertragung; Konsole: `TypeError: Cannot read properties of undefined (reading
+'some')` in `isOnList` (Ignorierliste im Partiechat, `ChatMessages`). Ursache: `AppStore.
+restoreSavedState` setzte den im Browser gespeicherten Zustand (IndexedDB `savedAppState`) als
+GANZEN Zustand - Felder, die eine neuere GoTV-Version dazubekam (hier `friends`, 25.11.), fehlten
+dann ganz. Jetzt wird der gespeicherte Stand über den vollständigen aktuellen Zustand gelegt (als
+`undefined` gespeicherte Werte zählen nicht, auch in `RESTORE_APP_STATE`), und `isOnList` nimmt eine
+fehlende Liste als leer. Test: `model/restoreState.test.ts`. Dazu (`src/hooks.client.ts`,
+`lib/util/staleApp.ts`): scheitert nach einer Neuveröffentlichung das Nachladen eines alten
+Programmteils, lädt die Seite einmal neu (höchstens alle 30 s); `version.pollInterval` 10 Min. in
+`vite.config.ts` - nach einem Update lädt der nächste Seitenwechsel die neue Version ganz.
+
 ## Übungs-KGS (27.11.2026)
 
 Wunsch des Nutzers: ausprobieren, wie eine eigene Partie mit drei laufenden Partien daneben

@@ -12,10 +12,16 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 	switch (msg.type) {
 		case 'RESTORE_APP_STATE':
 			// TODO - mark appropriate data as stale
-			// Fields added since the state was saved start empty.
+			// Fields added since the state was saved start empty - also ones
+			// saved as undefined (IndexedDB keeps those, a spread would let
+			// them replace the empty default).
 			nextState = {
 				...getEmptyServerState(),
-				...msg.appState,
+				...(Object.fromEntries(
+					Object.entries((msg.appState ?? {}) as Record<string, unknown>).filter(
+						([, value]) => value !== undefined
+					)
+				) as AppState),
 				loginError: null,
 				logoutError: null,
 				autoRelogin: false

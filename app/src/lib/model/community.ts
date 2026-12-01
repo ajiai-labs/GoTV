@@ -159,6 +159,13 @@ export function handleCommunityMessage(prevState: AppState, msg: KgsMessage): Ap
 }
 
 // Names on a list, without case (KGS names are case-insensitive).
-export function isOnList(friends: Array<Friend>, type: FriendType, name: string): boolean {
-	return friends.some((f) => sameFriend(f, { type, name }));
+// Without a list (a state saved by an older GoTV, 01.12.2026: the web
+// version fell over with "Cannot read properties of undefined (reading
+// 'some')" when a stream's board chat opened): nobody is on it.
+export function isOnList(
+	friends: Array<Friend> | null | undefined,
+	type: FriendType,
+	name: string
+): boolean {
+	return (friends ?? []).some((f) => sameFriend(f, { type, name }));
 }

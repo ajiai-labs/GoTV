@@ -91,8 +91,18 @@ export class AppStore {
 					console.log('Restoring saved app state...', savedAppState);
 				}
 
-				if (savedAppState) {
-					this.setState(savedAppState);
+				// Laid over the full current state: fields a newer GoTV added since
+				// the state was saved keep their defaults instead of going missing
+				// (01.12.2026: no friends list -> the web version fell over with
+				// "Cannot read properties of undefined (reading 'some')" when a
+				// stream's board chat opened). Values saved as undefined, too.
+				if (savedAppState && typeof savedAppState === 'object') {
+					const saved = Object.fromEntries(
+						Object.entries(savedAppState as Record<string, unknown>).filter(
+							([, value]) => value !== undefined
+						)
+					);
+					this.setState({ ...prevState, ...saved });
 				}
 
 				done(this.getState());
