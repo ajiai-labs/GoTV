@@ -1368,8 +1368,8 @@ anderen Fenstern (`storage`-Ereignis). (5) Volle Brettübersicht: Mannschaftspar
 verschwinden. (7) Archiv-Zusammenfassungen behalten Zeitregeln, falls KGS sie schickt. (8) KataGo-
 Bericht: eigene Fehler werden vor dem Kürzen ausgewählt (`ownMistakeCandidates`). (9) `/kgs-sgf/`:
 Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als dritten Namensteil
-nur eine Zahl wie Python. Offen: (6) „Auf Stream abstimmen“ trifft bei Videoverzögerung größer als
-der Zugabstand den falschen Zug (Bedienfrage, Nutzer fragen).
+nur eine Zahl wie Python. (6) „Auf Stream abstimmen“ bei Videoverzögerung größer als der
+Zugabstand: „Anderer Zug …“ mit den letzten 5 Zügen.
 
 ## Sprachen (01.12.2026)
 
