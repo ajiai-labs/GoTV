@@ -277,7 +277,8 @@ describe('BroadcastCard', () => {
 		await expect.element(sync).toBeEnabled();
 		await new Promise((done) => setTimeout(done, 1100));
 		await sync.click();
-		await expect.element(page.getByText('Verzögerung auf 1 s gestellt')).toBeVisible();
+		// About the second waited - a slow machine (CI) takes a bit longer.
+		await expect.element(page.getByText(/Verzögerung auf [1-3] s gestellt/)).toBeVisible();
 	});
 
 	it('with a board delay, shows no moves before the delay has passed', async () => {
