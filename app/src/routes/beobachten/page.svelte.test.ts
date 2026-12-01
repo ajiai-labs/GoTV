@@ -62,7 +62,10 @@ describe('Beobachten', () => {
 			onJoinGame: vi.fn(),
 			onShowGames: vi.fn(),
 			onLeaveGame: vi.fn(),
-			onChangeCurrentNode: vi.fn()
+			onChangeCurrentNode: vi.fn(),
+			// The tiles register the games they show (WatchTiles).
+			onViewGame: vi.fn(),
+			onUnviewGame: vi.fn()
 		};
 		app._actions = actions as unknown as AppActions;
 		// The tests below click rows of the list; the tiles have their own.
