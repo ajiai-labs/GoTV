@@ -71,10 +71,10 @@ export const app = {
 	'app.myTeam.howTo3':
 		'Dein eigener Name gehört dazu – das KGS-Konto, mit dem du für die Mannschaft spielst. Vier Namen insgesamt, die Reihenfolge ist egal.',
 	'app.myTeam.howTo4':
-		'Am Spieltag unter Beobachten „Spieltag“ einschalten: GoTV holt dann die Partien deiner Mitspieler in die Brettübersicht, sobald sie beginnen – nur wenn du mit einem der vier Namen angemeldet bist.',
+		'Am Spieltag hier unten „Spieltag“ einschalten: GoTV holt dann die Partien deiner Mitspieler in die Brettübersicht, sobald sie beginnen – nur wenn du mit einem der vier Namen angemeldet bist.',
 	'app.myTeam.enable': 'Mannschaftsfunktion aktivieren',
 	'app.myTeam.enableHint':
-		'Zeigt bei Herausforderungen und im Spielerprofil „In meine Mannschaft aufnehmen“ und unter Beobachten den Schalter „Spieltag“. Ausgeschaltet bleiben die Namen gespeichert.',
+		'Zeigt bei Herausforderungen und im Spielerprofil „In meine Mannschaft aufnehmen“ und hier den Schalter „Spieltag“. Ausgeschaltet bleiben die Namen gespeichert.',
 	'app.myTeam.add': 'In meine Mannschaft aufnehmen',
 	'app.myTeam.remove': 'Aus meiner Mannschaft entfernen',
 	'app.myTeam.addName': '{name} in meine Mannschaft aufnehmen',
@@ -86,7 +86,8 @@ export const app = {
 	'app.myTeam.matchDay': 'Spieltag – Partien automatisch in die Brettübersicht holen',
 	'app.myTeam.matchDayHint':
 		'Gilt nur heute. Ist die Brettübersicht zu, genügt ein Klick auf den Hinweis oben.',
-	'app.myTeam.needsWindows': 'Braucht „Partien in eigenem Fenster öffnen“ in den Einstellungen.',
+	'app.myTeam.needsWindows':
+		'Braucht „Partien in eigenem Fenster öffnen“ (Einstellungen, weiter unten).',
 	'app.myTeam.matchDayOn': 'Spieltag',
 	'app.myTeam.waiting': {
 		one: 'Deine Mannschaft spielt: 1 neues Brett',

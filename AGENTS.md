@@ -1274,9 +1274,10 @@ Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
   den anderen Spieler (nie für dich selbst). Gemeinsamer Knopf `ui/user/TeamButton.svelte`.
   In den Einstellungen steht eine Anleitung „So funktioniert es“ (4 Schritte, auch bei
   ausgeschaltetem Haken).
-- Beobachten (`ui/user/MyTeamPanel.svelte`): nur noch eine Zeile mit dem Schalter „Spieltag“ (gilt
-  nur für den Tag des Einschaltens, `matchDay: 'YYYY-MM-DD'`), sichtbar bei aktiver Funktion und
-  eingetragenen Namen; Hinweis, wenn das angemeldete Konto nicht zur Mannschaft gehört.
+- Schalter „Spieltag“ ebenfalls in den Einstellungen unter den Namen (zuerst eine Zeile unter
+  Beobachten; Nutzer: gehört zum Mannschaftskampf, also dorthin). Gilt nur für den Tag des
+  Einschaltens (`matchDay: 'YYYY-MM-DD'`); Hinweis, wenn das angemeldete Konto nicht zur Mannschaft
+  gehört. Unter Beobachten steht nichts mehr zur Mannschaft (`MyTeamPanel.svelte` ist unbenutzt).
 - `MyTeamWatcher` (Hauptfenster, Layout) holt nur, wenn Funktion an UND Spieltag UND das angemeldete
   Konto einer der vier Namen ist (`bringsGamesFor`) - unter einem anderen Konto passiert nichts. Jede
   laufende, nicht private, nicht beendete Partie eines Mitspielers (`findTeamGames(…, me)`: die eigene
@@ -1284,8 +1285,8 @@ Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
   Übersicht offen, direkt dazu (`addToOpenBoards`); sonst wartet sie (`pending`) mit Hinweis oben
   „Deine Mannschaft spielt: N neue Bretter – In die Brettübersicht“ (`MyTeamBanner`, ein Klick =
   `bringToBoards` für alle) und Browser-Benachrichtigung. Braucht „Partien in eigenem Fenster öffnen“.
-Tests: `model/myTeam.test.ts`, `MyTeamWatcher.svelte.test.ts`, `MyTeamPanel.svelte.test.ts`
-(Einstellungen, Spieltag-Zeile, Hinweis), `UserDetailsModal.svelte.test.ts`. An echtem KGS noch nicht
+Tests: `model/myTeam.test.ts`, `MyTeamWatcher.svelte.test.ts`, `MyTeamSettings.svelte.test.ts`
+(Einstellungen, Spieltag, Hinweis), `UserDetailsModal.svelte.test.ts`. An echtem KGS noch nicht
 geprüft.
 
 ## Verbindungsbericht (01.12.2026)

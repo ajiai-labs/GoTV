@@ -1,15 +1,22 @@
 <script lang="ts">
 	// Einstellungen → "Meine Mannschaft" (user, 01.12.2026): the switch for
-	// the team function and the four KGS names - yours and those of your three
-	// mates. Saved at once, like every setting. Players come in from their
+	// the team function, the four KGS names - yours and those of your three
+	// mates - and the match-day switch (first on Beobachten; the user moved it
+	// here: it belongs to the team match). Saved at once, like every setting. Players come in from their
 	// profile, too ("In meine Mannschaft aufnehmen"); here names go in by hand,
 	// e.g. of mates who are not online.
+	import { app } from '#lib/app.svelte.ts';
+	import { loadGameWindows } from '#lib/gameWindows.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { MY_TEAM_MAX, isValidKgsName } from '#lib/model/myTeam.ts';
 	import { myTeam } from './myTeam.svelte.ts';
 
 	let fields = $state(Array.from({ length: MY_TEAM_MAX }, (_, i) => myTeam.players[i] ?? ''));
 	let invalid = $derived(fields.filter((name) => name.trim() && !isValidKgsName(name)));
+
+	let matchDay = $derived(myTeam.isMatchDay());
+	let mine = $derived(myTeam.has(app.state.currentUser?.name));
+	const windows = loadGameWindows();
 
 	function save() {
 		myTeam.setPlayers(fields);
@@ -57,6 +64,23 @@
 				{t('app.myTeam.invalid', { names: invalid.join(', ') })}
 			</p>
 		{/if}
+		<label class="MyTeamSettings-switch">
+			<input
+				type="checkbox"
+				checked={matchDay}
+				disabled={!myTeam.players.length || !windows}
+				onchange={(event) => myTeam.setMatchDay(event.currentTarget.checked)}
+			/>
+			<span>
+				<span class="name">{t('app.myTeam.matchDay')}</span>
+				<span class="muted">
+					{windows ? t('app.myTeam.matchDayHint') : t('app.myTeam.needsWindows')}
+				</span>
+				{#if matchDay && app.state.currentUser && !mine}
+					<span class="MyTeamSettings-warn">{t('app.myTeam.notMine')}</span>
+				{/if}
+			</span>
+		</label>
 	{/if}
 </div>
 
@@ -121,6 +145,7 @@
 	}
 
 	.MyTeamSettings-warn {
+		display: block;
 		color: var(--danger, #b3261e);
 		font-size: 0.9em;
 	}

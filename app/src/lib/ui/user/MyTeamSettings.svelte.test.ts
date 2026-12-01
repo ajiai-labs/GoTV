@@ -1,5 +1,5 @@
-// "Meine Mannschaft" (user, 01.12.2026): four names in the settings, on
-// Beobachten only the match-day switch, and the notice when boards wait.
+// "Meine Mannschaft" (user, 01.12.2026): four names and the match-day switch
+// in the settings, and the notice when boards wait.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
@@ -17,7 +17,6 @@ vi.mock('#lib/gameWindows.ts', async (importOriginal) => ({
 import { app } from '#lib/app.svelte.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import MyTeamBanner from './MyTeamBanner.svelte';
-import MyTeamPanel from './MyTeamPanel.svelte';
 import MyTeamSettings from './MyTeamSettings.svelte';
 import { myTeam } from './myTeam.svelte.ts';
 
@@ -34,7 +33,11 @@ describe('Meine Mannschaft', () => {
 		};
 	});
 
-	afterEach(() => myTeam.setEnabled(false));
+	afterEach(() => {
+		myTeam.setMatchDay(false);
+		myTeam.setPlayers([]);
+		myTeam.setEnabled(false);
+	});
 
 	it('turns the function on in the settings and saves four names', async () => {
 		await render(MyTeamSettings);
@@ -70,16 +73,15 @@ describe('Meine Mannschaft', () => {
 		await expect.element(page.getByText(/Kein gültiger KGS-Name/)).toBeVisible();
 	});
 
-	it('shows on Beobachten only the match-day switch, and only with the function on', async () => {
+	it('has the match-day switch in the settings, with the function on', async () => {
 		myTeam.setPlayers(['andy1975', 'anna']);
-		const screen = await render(MyTeamPanel);
-		await expect.element(page.getByRole('checkbox', { name: /Spieltag/ })).not.toBeInTheDocument();
+		const screen = await render(MyTeamSettings);
+		await expect.element(page.getByRole('checkbox', { name: /^Spieltag/ })).not.toBeInTheDocument();
 		await screen.unmount();
 
 		myTeam.setEnabled(true);
-		await render(MyTeamPanel);
-		await expect.element(page.getByRole('textbox')).not.toBeInTheDocument();
-		await page.getByRole('checkbox', { name: /Spieltag/ }).click();
+		await render(MyTeamSettings);
+		await page.getByRole('checkbox', { name: /^Spieltag/ }).click();
 		expect(myTeam.isMatchDay()).toBe(true);
 		await expect
 			.element(page.getByText(/nicht mit einem Namen deiner Mannschaft/))
@@ -90,7 +92,7 @@ describe('Meine Mannschaft', () => {
 		myTeam.setEnabled(true);
 		myTeam.setPlayers(['anna', 'bert']);
 		myTeam.setMatchDay(true);
-		await render(MyTeamPanel);
+		await render(MyTeamSettings);
 		await expect.element(page.getByText(/nicht mit einem Namen deiner Mannschaft/)).toBeVisible();
 	});
 

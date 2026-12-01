@@ -70,10 +70,10 @@ export const app: Translation<typeof de> = {
 	'app.myTeam.howTo3':
 		'Your own name belongs to it – the KGS account you play for the team with. Four names in all, in any order.',
 	'app.myTeam.howTo4':
-		'On match day turn on “Match day” under Watch: GoTV then brings your mates’ games into the board overview as they begin – only while you are logged in with one of the four names.',
+		'On match day turn on “Match day” below: GoTV then brings your mates’ games into the board overview as they begin – only while you are logged in with one of the four names.',
 	'app.myTeam.enable': 'Turn on the team function',
 	'app.myTeam.enableHint':
-		'Shows “Add to my team” in challenges and player profiles and the “Match day” switch under Watch. Turned off, the names stay saved.',
+		'Shows “Add to my team” in challenges and player profiles and the “Match day” switch here. Turned off, the names stay saved.',
 	'app.myTeam.add': 'Add to my team',
 	'app.myTeam.remove': 'Remove from my team',
 	'app.myTeam.addName': 'Add {name} to my team',
@@ -85,7 +85,7 @@ export const app: Translation<typeof de> = {
 	'app.myTeam.matchDay': 'Match day – bring games into the board overview automatically',
 	'app.myTeam.matchDayHint':
 		'For today only. If the board overview is closed, one click on the notice at the top does it.',
-	'app.myTeam.needsWindows': 'Needs “Open games in their own window” in the settings.',
+	'app.myTeam.needsWindows': 'Needs “Open games in their own window” (settings, further down).',
 	'app.myTeam.matchDayOn': 'Match day',
 	'app.myTeam.waiting': {
 		one: 'Your team is playing: 1 new board',

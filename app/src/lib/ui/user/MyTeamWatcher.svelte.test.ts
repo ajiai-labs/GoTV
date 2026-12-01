@@ -49,7 +49,12 @@ describe('MyTeamWatcher', () => {
 		myTeam.setMatchDay(false);
 	});
 
-	afterEach(() => myTeam.setMatchDay(false));
+	// Leave the team as other test files expect it (localStorage is shared).
+	afterEach(() => {
+		myTeam.setMatchDay(false);
+		myTeam.setPlayers([]);
+		myTeam.setEnabled(false);
+	});
 
 	it('does nothing without the match day', async () => {
 		await render(MyTeamWatcher);

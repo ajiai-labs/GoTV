@@ -10,7 +10,6 @@
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import KgsGate from '#lib/ui/KgsGate.svelte';
 	import FollowedPlayers from '#lib/ui/user/FollowedPlayers.svelte';
-	import MyTeamPanel from '#lib/ui/user/MyTeamPanel.svelte';
 	import { followed } from '#lib/ui/user/followed.svelte.ts';
 	import GameList from '#lib/ui/game/GameList.svelte';
 	import GameListFilter from '#lib/ui/game/GameListFilter.svelte';
@@ -108,9 +107,6 @@
 			<div class="WatchScreen-followed">
 				<FollowedPlayers />
 			</div>
-		{/if}
-		{#if loadGameWindows()}
-			<MyTeamPanel />
 		{/if}
 		<section class="WatchScreen-list panel" aria-labelledby="watch-title">
 			<div class="WatchScreen-head">

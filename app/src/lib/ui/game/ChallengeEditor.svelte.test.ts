@@ -146,7 +146,7 @@ describe('ChallengeEditor', () => {
 		expect(actions.onAcceptChallengeProposal).toHaveBeenCalledWith(MY_CHALLENGE, fromAnna);
 
 		await page.getByRole('button', { name: 'Nächster Vorschlag' }).click();
-		await expect.element(page.getByRole('button', { name: /bernd/ })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: /^bernd\[/ })).toBeVisible();
 		await page.getByRole('button', { name: 'Ablehnen' }).click();
 		expect(actions.onDeclineChallengeProposal).toHaveBeenCalledWith(MY_CHALLENGE, 'bernd');
 	});
