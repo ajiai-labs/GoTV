@@ -1253,6 +1253,19 @@ der Browser nicht zu. Wird die Übersicht inzwischen anders geöffnet, gehen war
 nach. Braucht „Partien in eigenem Fenster öffnen“. Tests: `model/myTeam.test.ts`,
 `MyTeamWatcher.svelte.test.ts`, `MyTeamPanel.svelte.test.ts`. An echtem KGS noch nicht geprüft.
 
+## Verbindungsbericht (01.12.2026)
+
+Wunsch des Nutzers (nach der Log-Auswertung vom 30.11.): selbst sehen, ob GoTV ruhig läuft, auch in
+den Desktop-Apps ohne Protokoll-Log. `model/connectionLog.ts`, `gotv.connectionLog` (nur im Browser,
+30 Tage, max. 300 Einträge, nur Zeit und Art - keine Namen, keine Kanäle). `AppActions` notiert jedes
+`LOGOUT` von KGS (`classifyLogout`: Unknown channel / anderer Internal error / „closed
+unexpectedly“ / ohne Grund = anderswo angemeldet), nie die Antwort auf „Abmelden“ (15 s nach
+`onLogout`), dazu Netzunterbrechungen ab 3 s mit Dauer (`_noteNetwork` in `onClientStateChange`);
+gelingt die automatische Neuanmeldung, bekommt die letzte Abmeldung „✓ neu angemeldet“
+(`markRelogin`). Einstellungen → „Verbindung zu KGS“ (`ui/ConnectionReport.svelte`): heute / 7 Tage
+(anderswo angemeldet zählt nicht), je Grund, die letzten 10, „Bericht leeren“. Nicht in der
+Web-Version. Tests: `model/connectionLog.test.ts`.
+
 ## Beendete Partien: nie beitreten, sofort verlassen (30.11.2026)
 
 Befund aus `kgs-protocol.log` (Nutzer: „analysiere auch mal die Logs“): am 30.11. 13 Abmeldungen durch

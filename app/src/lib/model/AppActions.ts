@@ -42,8 +42,14 @@ const REVIEW_PENDING_MS = 10_000;
 // KGS confirms a saved review with its flag; without that after this long
 // the save counts as failed.
 const REVIEW_SAVE_WAIT_MS = 10_000;
+// A LOGOUT this soon after "Abmelden" is the answer to it, not KGS ending
+// the session.
+const MANUAL_LOGOUT_MS = 15_000;
+// Shorter breaks (a slow answer) are not worth a line in the report.
+const NETWORK_NOTE_MS = 3000;
 import { mailboxDeleteEntry, type FriendType, type MailboxMessage } from './community';
 import { hasOwnRunningGame } from './game/ownGame';
+import { classifyLogout, markRelogin, recordConnectionEvent } from './connectionLog';
 import { loadNoChats } from './noChats';
 import { TAG_MAX_LENGTH } from './tags';
 import type {
@@ -272,6 +278,7 @@ export class AppActions {
 		}
 
 		for (const msg of msgs) {
+			if (msg.type === 'LOGOUT') this._noteLogout(msg.text);
 			if (msg.type === 'LOGOUT' && isKgsInternalError(msg.text)) {
 				this._startAutoRelogin();
 			} else if (msg.type === 'GAME_OVER' && typeof msg.channelId === 'number') {
@@ -377,6 +384,7 @@ export class AppActions {
 		const state = this._store.getState();
 		// Logged in again by itself: back into my running games (KGS gives
 		// them their old channel).
+		if (this._reloginTimer) markRelogin();
 		if (this._reloginTimer) clearTimeout(this._reloginTimer);
 		this._reloginTimer = null;
 		const resume = this._resumeTimestamps;
@@ -419,6 +427,7 @@ export class AppActions {
 		});
 	};
 	onLogout = () => {
+		this._manualLogoutAt = Date.now();
 		this._endAutoRelogin();
 		this._history.push('/');
 
@@ -1188,7 +1197,30 @@ export class AppActions {
 	onObserveTvGame = (gameId: number): (() => void) => {
 		return this._tvGameSubscriptions.observe(gameId);
 	};
+	// Verbindungsbericht (connectionLog.ts): logouts by KGS and broken
+	// connections, never a logout the user asked for.
+	_manualLogoutAt = 0;
+	_networkLostAt = 0;
+
+	_noteLogout = (text: unknown) => {
+		if (Date.now() - this._manualLogoutAt < MANUAL_LOGOUT_MS) return;
+		recordConnectionEvent({ at: Date.now(), kind: classifyLogout(text) });
+	};
+
+	_noteNetwork = (before: KgsClientState, after: KgsClientState) => {
+		const now = Date.now();
+		if (after.status === 'loggedIn' && before.network === 'online' && after.network === 'error') {
+			this._networkLostAt = now;
+		} else if (this._networkLostAt && after.network === 'online') {
+			const ms = now - this._networkLostAt;
+			if (ms >= NETWORK_NOTE_MS)
+				recordConnectionEvent({ at: this._networkLostAt, kind: 'network', ms });
+			this._networkLostAt = 0;
+		}
+	};
+
 	onClientStateChange = (clientState: KgsClientState) => {
+		this._noteNetwork(this._store.getState().clientState, clientState);
 		this._store.dispatch({
 			type: 'CLIENT_STATE_CHANGE',
 			clientState

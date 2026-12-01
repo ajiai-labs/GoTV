@@ -23,6 +23,7 @@
 	import BackupPanel from '#lib/ui/tv/BackupPanel.svelte';
 	import DesktopDownloads from '#lib/ui/DesktopDownloads.svelte';
 	import AboutGoTv from '#lib/ui/update/AboutGoTv.svelte';
+	import ConnectionReport from '#lib/ui/ConnectionReport.svelte';
 	import { config } from '#lib/config.ts';
 
 	// Fixed colours per option, so each card shows its own design whatever
@@ -284,6 +285,12 @@
 {#if config.guestOnly}
 	<div class="desktop">
 		<DesktopDownloads />
+	</div>
+{/if}
+
+{#if !config.guestOnly}
+	<div class="about">
+		<ConnectionReport />
 	</div>
 {/if}
 
