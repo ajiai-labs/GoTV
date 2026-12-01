@@ -1416,6 +1416,11 @@ Steine und sind unverändert. README um die Funktionen vom 25./26.11. ergänzt.
   Ränge Spannweite), Überschrift "Ranggraph für NAME (von bis)", Jahreszahl unter dem ersten Monat
   und jedem Januar; im Design Classic schwarze Fläche mit grüner Linie wie CGoban.
   Die Fanliste von KGS ist getrennt von GoTVs "Spielern folgen" (lokal).
+  Reiter „Statistik“ (01.12.2026, `model/archiveStats.ts`, `ui/user/UserArchiveStats.svelte`): aus
+  dem KGS-Archiv des Profils (keine weitere Anfrage) Siege/Niederlagen gesamt, nach Farbe, Gegner
+  stärker/gleich/schwächer (Ränge zur Zeit der Partie, 1k direkt unter 1d), gewertet/andere,
+  Brettgröße, Tempo (`getGameTimeSpeed`, nur mit Zeitsystem), Ende (Aufgabe/Punkte/Zeit/kampflos)
+  und „Zuletzt“ (10 Partien S/N). Ohne laufende Partien, Besprechungen und Partien ohne Ergebnis.
 - Brettgröße wie CGoban (26.11.2026): die Trennkante merkt sich den ANTEIL der Seitenspalte an
   der Breite (`gotv.gameSideShare`, 0,12-0,55, Vorgabe 0,3, mindestens 280 px), das Brett nimmt
   den Rest bis zur Fensterhöhe und wächst/schrumpft mit dem Fenster. Vorher feste Pixel: eine

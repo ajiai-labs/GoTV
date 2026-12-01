@@ -89,6 +89,7 @@
 	import UserDetailsEditForm from './UserDetailsEditForm.svelte';
 	import UserGameSummary from './UserGameSummary.svelte';
 	import UserRankGraph from './UserRankGraph.svelte';
+	import UserArchiveStats from './UserArchiveStats.svelte';
 	import { followed } from './followed.svelte.ts';
 	import LeaveMessageForm from '#lib/ui/community/LeaveMessageForm.svelte';
 	import { isOnList } from '#lib/model/community.ts';
@@ -103,7 +104,7 @@
 
 	const MAX_GAME_SUMMARIES = 500;
 
-	type Tab = 'bio' | 'games' | 'tagged' | 'rankGraph';
+	type Tab = 'bio' | 'games' | 'stats' | 'tagged' | 'rankGraph';
 
 	let tab = $state<Tab>('bio');
 	let editing = $state(false);
@@ -372,6 +373,16 @@
 									{t('chat.roomGames.games', { count: gameSummaries.length })}
 								</button>
 							{/if}
+							{#if gameSummaries?.length}
+								<button
+									type="button"
+									role="tab"
+									aria-selected={shownTab === 'stats'}
+									onclick={() => (tab = 'stats')}
+								>
+									{t('chat.profile.stats')}
+								</button>
+							{/if}
 							<button
 								type="button"
 								role="tab"
@@ -404,6 +415,8 @@
 								{:else}
 									<p class="muted">{t('chat.profile.noGames')}</p>
 								{/if}
+							{:else if gameSummaries && shownTab === 'stats'}
+								<UserArchiveStats games={gameSummaries} player={user.name} />
 							{:else if shownTab === 'tagged'}
 								{#if !taggedGames}
 									<Spinner label={t('chat.profile.loading')} />
