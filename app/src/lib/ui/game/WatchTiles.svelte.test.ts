@@ -15,6 +15,7 @@ import {
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel } from '#lib/model/types.ts';
 import WatchTiles from './WatchTiles.svelte';
+import { followed } from '#lib/ui/user/followed.svelte.ts';
 
 const LOGGED_IN = { status: 'loggedIn', network: 'online', retryTimes: 0 } as const;
 
@@ -101,5 +102,16 @@ describe('WatchTiles', () => {
 			.toEqual([1, 2]);
 		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
 		expect(onSelect).toHaveBeenCalledWith(2);
+	});
+
+	it('puts games of followed players first, with a star', async () => {
+		followed.names = ['w105'];
+		const games = Array.from({ length: 30 }, (_, i) => game(100 + i));
+		await render(WatchTiles, { games, resetKey: '', pageSize: 12, onSelect: vi.fn() });
+		const first = document.querySelector('.BoardPreview') as HTMLElement;
+		expect(first.dataset.gameId).toBe('105');
+		expect(first.className).toContain('BoardPreview-marked');
+		expect(first.textContent).toContain('★ w105');
+		followed.names = [];
 	});
 });

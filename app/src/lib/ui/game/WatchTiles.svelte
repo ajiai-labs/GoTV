@@ -18,6 +18,7 @@
 	} from '#lib/model/game/watchTiles.ts';
 	import type { GameChannel } from '#lib/model/types.ts';
 	import BoardPreviewGrid from '#lib/ui/tv/BoardPreviewGrid.svelte';
+	import { followed } from '#lib/ui/user/followed.svelte.ts';
 	import { accessNoticeDe } from './gameText.ts';
 
 	let {
@@ -41,10 +42,20 @@
 		page = 0;
 	});
 
+	// Games of followed players first (user, 01.12.2026), so they are on page
+	// one; otherwise the order of the list.
+	let ordered = $derived.by(() => {
+		if (!followed.names.length) return games;
+		const isFollowedGame = (game: GameChannel) =>
+			[game.players?.black?.name, game.players?.white?.name].some(
+				(name) => !!name && followed.has(name)
+			);
+		return [...games.filter(isFollowedGame), ...games.filter((game) => !isFollowedGame(game))];
+	});
 	let pages = $derived(watchTilePages(games.length, pageSize));
 	let current = $derived(Math.min(page, pages - 1));
 	let shown = $derived(
-		watchTilePage(games, current, pageSize).map((game) => app.state.gamesById[game.id] ?? game)
+		watchTilePage(ordered, current, pageSize).map((game) => app.state.gamesById[game.id] ?? game)
 	);
 	// A string, so list messages that leave the page as it is restart nothing.
 	let shownIds = $derived(
@@ -108,6 +119,7 @@
 			getKey={(game: GameChannel) => String(game.id)}
 			onSelect={(gameId: number) => onSelect(gameId)}
 			showSource={false}
+			isMarked={(name: string) => followed.has(name)}
 			emptyText={(game: GameChannel) => accessNoticeDe(game) ?? t('app.watch.boardLoading')}
 		/>
 		{#if pages > 1}

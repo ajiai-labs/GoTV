@@ -26,7 +26,8 @@
 		getKey,
 		onSelect,
 		showSource = true,
-		emptyText
+		emptyText,
+		isMarked
 	}: {
 		games: Array<GameChannel>;
 		selectedKey: string | null | undefined;
@@ -36,6 +37,8 @@
 		showSource?: boolean;
 		// A tile without a board yet (default: "Brett nach Klick").
 		emptyText?: (game: GameChannel) => string;
+		// Beobachten: a followed player (star before the name, tile framed).
+		isMarked?: (name: string) => boolean;
 	} = $props();
 
 	const STAR_POINTS: Record<string, Array<number>> = {
@@ -47,7 +50,17 @@
 	function formatPlayer(game: GameChannel, role: 'black' | 'white'): string {
 		const player = game.players && game.players[role];
 		if (!player) return '?';
-		return player.name + (player.rank ? ' ' + player.rank : '');
+		const star = isMarked?.(player.name) ? '★ ' : '';
+		return star + player.name + (player.rank ? ' ' + player.rank : '');
+	}
+
+	function marked(game: GameChannel): boolean {
+		return (
+			!!isMarked &&
+			[game.players?.black?.name, game.players?.white?.name].some(
+				(name) => !!name && isMarked(name)
+			)
+		);
 	}
 
 	function getStones(board: BoardState) {
@@ -99,6 +112,7 @@
 			class="BoardPreview"
 			data-game-id={game.id}
 			class:BoardPreview-selected={key === selectedKey}
+			class:BoardPreview-marked={marked(game)}
 			aria-pressed={key === selectedKey}
 			onclick={() => onSelect(game.id, game)}
 		>
@@ -153,6 +167,11 @@
 	.BoardPreview-selected {
 		border-color: var(--accent);
 		box-shadow: 0 0 0 2px var(--accent-soft);
+	}
+
+	.BoardPreview-marked {
+		border-color: var(--accent);
+		background: var(--accent-soft);
 	}
 
 	.BoardPreview-board {
@@ -215,6 +234,11 @@
 	:global([data-design='oldschool']) .BoardPreview {
 		border: 2px outset var(--bevel-face, #ece9e2);
 		background: var(--button-bg);
+	}
+
+	:global([data-design='oldschool']) .BoardPreview-marked {
+		border-color: var(--accent);
+		background: var(--accent-soft);
 	}
 
 	:global([data-design='oldschool']) .BoardPreview-selected {

@@ -557,6 +557,8 @@ geladen) → 24 → Scrollen statt Seiten (nur sichtbare Bretter; Video des Nutz
 „Brett lädt …“, viele Bretter dauerten - KGS schickt jedes einzeln, GoTV fragt nacheinander) →
 Scrollen mit Laden je Kachel → zurück zu Seiten zu 12 (Nutzer: „die Hälfte wäre gut pro Seite“) →
 24 je Seite (Nutzer: „24 Bretter wären besser“, dann „zwischen 12 und 24 auswählen“).
+Gefolgte Spieler (01.12.2026): ihre Partien stehen in den Kacheln vorn (also auf Seite 1), mit „★“
+vor dem Namen und hervorgehobener Kachel (`BoardPreviewGrid isMarked`).
 Gegen das Übungs-KGS `--strict` geprüft.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)
