@@ -24,24 +24,12 @@
 		games,
 		selectedKey,
 		getKey,
-		onSelect,
-		showSource = true,
-		emptyText,
-		isMarked,
-		badge
+		onSelect
 	}: {
 		games: Array<GameChannel>;
 		selectedKey: string | null | undefined;
 		getKey: (game: GameChannel) => string;
 		onSelect: (gameId: number, game: GameChannel) => unknown;
-		// Beobachten: all KGS, no badge needed.
-		showSource?: boolean;
-		// A tile without a board yet (default: "Brett nach Klick").
-		emptyText?: (game: GameChannel) => string;
-		// Beobachten: a followed player (star before the name, tile framed).
-		isMarked?: (name: string) => boolean;
-		// Beobachten: a short word on the tile, e.g. "Byo-Yomi".
-		badge?: (game: GameChannel) => string | null;
 	} = $props();
 
 	const STAR_POINTS: Record<string, Array<number>> = {
@@ -53,17 +41,7 @@
 	function formatPlayer(game: GameChannel, role: 'black' | 'white'): string {
 		const player = game.players && game.players[role];
 		if (!player) return '?';
-		const star = isMarked?.(player.name) ? '★ ' : '';
-		return star + player.name + (player.rank ? ' ' + player.rank : '');
-	}
-
-	function marked(game: GameChannel): boolean {
-		return (
-			!!isMarked &&
-			[game.players?.black?.name, game.players?.white?.name].some(
-				(name) => !!name && isMarked(name)
-			)
-		);
+		return player.name + (player.rank ? ' ' + player.rank : '');
 	}
 
 	function getStones(board: BoardState) {
@@ -113,9 +91,7 @@
 		<button
 			type="button"
 			class="BoardPreview"
-			data-game-id={game.id}
 			class:BoardPreview-selected={key === selectedKey}
-			class:BoardPreview-marked={marked(game)}
 			aria-pressed={key === selectedKey}
 			onclick={() => onSelect(game.id, game)}
 		>
@@ -123,7 +99,7 @@
 				{@render miniBoard(board)}
 			{:else}
 				<span class="BoardPreview-board BoardPreview-empty">
-					{emptyText ? emptyText(game) : t('tv.preview.boardAfterClick')}
+					{t('tv.preview.boardAfterClick')}
 				</span>
 			{/if}
 			<span class="BoardPreview-players">
@@ -131,17 +107,12 @@
 				<span class="BoardPreview-player">○ {formatPlayer(game, 'white')}</span>
 			</span>
 			<span class="BoardPreview-meta">
-				{#if showSource}
-					<TvSourceBadge {game} />
-				{/if}
+				<TvSourceBadge {game} />
 				{game.over
 					? t('tv.preview.over')
 					: game.moveNum
 						? t('tv.preview.move', { move: game.moveNum })
 						: t('tv.preview.running')}
-				{#if badge?.(game)}
-					<span class="BoardPreview-badge">{badge(game)}</span>
-				{/if}
 			</span>
 		</button>
 	{/each}
@@ -173,20 +144,6 @@
 	.BoardPreview-selected {
 		border-color: var(--accent);
 		box-shadow: 0 0 0 2px var(--accent-soft);
-	}
-
-	.BoardPreview-marked {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-	}
-
-	.BoardPreview-badge {
-		padding: 0 6px;
-		border-radius: var(--radius-pill);
-		background: var(--danger, #b3261e);
-		color: #ffffff;
-		font-size: 0.9em;
-		white-space: nowrap;
 	}
 
 	.BoardPreview-board {
@@ -249,11 +206,6 @@
 	:global([data-design='oldschool']) .BoardPreview {
 		border: 2px outset var(--bevel-face, #ece9e2);
 		background: var(--button-bg);
-	}
-
-	:global([data-design='oldschool']) .BoardPreview-marked {
-		border-color: var(--accent);
-		background: var(--accent-soft);
 	}
 
 	:global([data-design='oldschool']) .BoardPreview-selected {

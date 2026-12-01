@@ -39,3 +39,10 @@ mit „frame.evaluate: Frame was detached“ beim Klick auf die erste Partie - d
 während des Klicks entfernt oder navigiert. Einzeln dreimal grün, im ganzen Lauf heute sonst grün.
 Ursache nicht gefunden (nicht untersucht: ob ein anderer Test im selben Browser eine Navigation oder
 ein Neuladen auslöst).
+
+Nachtrag 01.12.2026 abends: dasselbe „Frame was detached“ auch in
+`src/lib/ui/tv/BroadcastCard.svelte.test.ts` („summarizes parallel boards …“, beim Klick auf
+„Stream laden“) - also kein Fehler eines bestimmten Tests, sondern das Test-Iframe verschwindet
+während eines Klicks, nur in ganzen Läufen mit mehreren Workern (`--maxWorkers=3`), nie einzeln
+(Beobachten 6×, BroadcastCard 3× grün), mit `--maxWorkers=2` grün. Ursache weiter offen.
+
