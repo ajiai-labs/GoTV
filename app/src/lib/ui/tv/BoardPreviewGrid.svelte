@@ -27,7 +27,8 @@
 		onSelect,
 		showSource = true,
 		emptyText,
-		isMarked
+		isMarked,
+		badge
 	}: {
 		games: Array<GameChannel>;
 		selectedKey: string | null | undefined;
@@ -39,6 +40,8 @@
 		emptyText?: (game: GameChannel) => string;
 		// Beobachten: a followed player (star before the name, tile framed).
 		isMarked?: (name: string) => boolean;
+		// Beobachten: a short word on the tile, e.g. "Byo-Yomi".
+		badge?: (game: GameChannel) => string | null;
 	} = $props();
 
 	const STAR_POINTS: Record<string, Array<number>> = {
@@ -136,6 +139,9 @@
 					: game.moveNum
 						? t('tv.preview.move', { move: game.moveNum })
 						: t('tv.preview.running')}
+				{#if badge?.(game)}
+					<span class="BoardPreview-badge">{badge(game)}</span>
+				{/if}
 			</span>
 		</button>
 	{/each}
@@ -172,6 +178,15 @@
 	.BoardPreview-marked {
 		border-color: var(--accent);
 		background: var(--accent-soft);
+	}
+
+	.BoardPreview-badge {
+		padding: 0 6px;
+		border-radius: var(--radius-pill);
+		background: var(--danger, #b3261e);
+		color: #ffffff;
+		font-size: 0.9em;
+		white-space: nowrap;
 	}
 
 	.BoardPreview-board {

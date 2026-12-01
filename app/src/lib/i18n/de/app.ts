@@ -56,6 +56,8 @@ export const app = {
 	'app.watch.list': 'Liste',
 	'app.watch.perPage': 'Bretter pro Seite',
 	'app.watch.boardLoading': 'Brett lädt …',
+	'app.watch.tension.overtime': 'Byo-Yomi',
+	'app.watch.tension.lowTime': 'Zeitnot',
 	'app.watch.prev': '‹ Zurück',
 	'app.watch.next': 'Weiter ›',
 	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',

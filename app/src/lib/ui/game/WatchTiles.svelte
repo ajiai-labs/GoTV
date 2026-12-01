@@ -19,6 +19,7 @@
 	import type { GameChannel } from '#lib/model/types.ts';
 	import BoardPreviewGrid from '#lib/ui/tv/BoardPreviewGrid.svelte';
 	import { followed } from '#lib/ui/user/followed.svelte.ts';
+	import { gameTension } from '#lib/model/game/tension.ts';
 	import { accessNoticeDe } from './gameText.ts';
 
 	let {
@@ -120,6 +121,10 @@
 			onSelect={(gameId: number) => onSelect(gameId)}
 			showSource={false}
 			isMarked={(name: string) => followed.has(name)}
+			badge={(game: GameChannel) => {
+				const tension = gameTension(game);
+				return tension ? t(`app.watch.tension.${tension}`) : null;
+			}}
 			emptyText={(game: GameChannel) => accessNoticeDe(game) ?? t('app.watch.boardLoading')}
 		/>
 		{#if pages > 1}

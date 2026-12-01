@@ -54,6 +54,8 @@ export const app: Translation<typeof de> = {
 	'app.watch.list': 'List',
 	'app.watch.perPage': 'Boards per page',
 	'app.watch.boardLoading': 'Board loading …',
+	'app.watch.tension.overtime': 'Byo-yomi',
+	'app.watch.tension.lowTime': 'Time trouble',
 	'app.watch.prev': '‹ Previous',
 	'app.watch.next': 'Next ›',
 	'app.watch.page': 'Page {page} of {pages} · {count} games',

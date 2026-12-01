@@ -559,6 +559,10 @@ Scrollen mit Laden je Kachel → zurück zu Seiten zu 12 (Nutzer: „die Hälfte
 24 je Seite (Nutzer: „24 Bretter wären besser“, dann „zwischen 12 und 24 auswählen“).
 Gefolgte Spieler (01.12.2026): ihre Partien stehen in den Kacheln vorn (also auf Seite 1), mit „★“
 vor dem Namen und hervorgehobener Kachel (`BoardPreviewGrid isMarked`).
+Spannende Partien (01.12.2026): Kachel-Zeichen „Byo-Yomi“ (Nachspielzeit läuft - KGS schickt
+`periodsLeft`/`stonesLeft` erst nach der Hauptzeit) oder „Zeitnot“ (≤ 60 s Haupt-/absolute Zeit),
+`model/game/tension.ts`, `BoardPreviewGrid badge`. Nur aus den Uhren, die KGS für beigetretene
+Kacheln ohnehin schickt - keine Engine, keine Bewertung (keine Hilfe für laufende Partien).
 Gegen das Übungs-KGS `--strict` geprüft.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)

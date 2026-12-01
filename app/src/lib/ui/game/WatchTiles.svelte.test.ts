@@ -114,4 +114,15 @@ describe('WatchTiles', () => {
 		expect(first.textContent).toContain('★ w105');
 		followed.names = [];
 	});
+
+	it('marks a game in byo-yomi on its tile', async () => {
+		const games = [
+			game(1, { clocks: { black: { time: 20, periodsLeft: 2 }, white: { time: 500 } } }),
+			game(2)
+		];
+		await render(WatchTiles, { games, resetKey: '', onSelect: vi.fn() });
+		const badges = document.querySelectorAll('.BoardPreview-badge');
+		expect(badges).toHaveLength(1);
+		expect(badges[0].textContent).toBe('Byo-Yomi');
+	});
 });
