@@ -104,12 +104,10 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   with a search for players and rooms, filters for board size, pace and tournament
   games, and sorting by strength, observers or "just started". The room is shown
   for tournament games.
-- **Beobachten as tiles:** the games as small live boards side by side, 12 or 24 a
-  page ("Kacheln | Liste"). KGS sends a board only to observers, so GoTV watches the
-  games of the page shown and leaves them when you turn the page. Games of players
-  you follow come first, marked with ★; a tile says "Byo-Yomi" or "Zeitnot" when a
-  clock runs low - from the clocks only, no engine. A click on a finished game
-  opens it for replaying instead of joining it.
+- **Beobachten as tiles:** browse 12 or 24 games per page ("Kacheln | Liste").
+  A click opens the selected game as an observer. Tiles can show board positions
+  and clock warnings from data GoTV already has. Games of players you follow come
+  first, marked with ★. A click on a finished game opens it for replaying.
 - **The clock:** big digits, red once the main time is over (byo-yomi), a green bar
   on the player to move.
 - **Sounds while playing:** a stone click on every move, a sound when your game

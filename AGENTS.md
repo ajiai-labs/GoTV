@@ -41,8 +41,7 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
 
 **Offen / nächste Session:**
 1. Codex-Review vollständig abgearbeitet (Befund 6 = „Anderer Zug …“).
-2. Fragen an den Nutzer: `MyTeamPanel.svelte` (unbenutzt) löschen? 12 statt 24 Kacheln als Vorgabe
-   (jede Kachel = beobachtete Partie = mehr KGS-„Unknown channel“-Abmeldungen)? Verlassen beendeter
+2. Fragen an den Nutzer: `MyTeamPanel.svelte` (unbenutzt) löschen? Verlassen beendeter
    Partien vor andere Abmeldungen ziehen? Englisches Fenster „Watch – GoTV“ = zweite App mit
    demselben Konto (RECONNECT 20:12-20:15)?
 3. Automatische Neuanmeldung greift nur mit gespeichertem Passwort - der Nutzer hatte es nicht.
@@ -565,11 +564,10 @@ untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Li
 Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 24
 Partien oder - neben „Kacheln | Liste“ wählbar - 12 (`gotv.watchPageSize`), 4 Kacheln je Reihe
 (mindestens 200 px breit), „‹ Zurück · Seite N von M · K Partien · Weiter ›“;
-Filter und Sortierung wie die Liste, ein geänderter Filter beginnt auf Seite 1. GoTV tritt nur den
-Partien der gezeigten Seite bei (nach 0,4 s - Tippen, schnelles Blättern): angemeldet als Ansicht wie
-Partiefenster/Brettübersicht (`app.viewGame` → `onViewGame`: nur von KGS gelistete Partien, einmal,
-Freigabe 3 s nach dem Umblättern/Verlassen); nie private Partien (zeigen „Private Partie“). Eine
-freigegebene Kachel behält ihr letztes Brett.
+Filter und Sortierung wie die Liste, ein geänderter Filter beginnt auf Seite 1. Seit 01.12.2026
+lösen Anzeigen, Suchen und Blättern keine Partiebeitritte mehr aus. Erst ein Klick öffnet die
+gewählte Partie. Kacheln zeigen vorhandene Stellungen oder „Brett nach Klick“. Private Partien
+ohne bekanntes Brett zeigen „Private Partie“.
 Verlauf (29./30.11.2026): Seiten zu 12 (an echtem KGS vom Nutzer gesehen, 69 Partien, alle Bretter
 geladen) → 24 → Scrollen statt Seiten (nur sichtbare Bretter; Video des Nutzers: beim Scrollen nur
 „Brett lädt …“, viele Bretter dauerten - KGS schickt jedes einzeln, GoTV fragt nacheinander) →
@@ -579,8 +577,7 @@ Gefolgte Spieler (01.12.2026): ihre Partien stehen in den Kacheln vorn (also auf
 vor dem Namen und hervorgehobener Kachel (`BoardPreviewGrid isMarked`).
 Spannende Partien (01.12.2026): Kachel-Zeichen „Byo-Yomi“ (Nachspielzeit läuft - KGS schickt
 `periodsLeft`/`stonesLeft` erst nach der Hauptzeit) oder „Zeitnot“ (≤ 60 s Haupt-/absolute Zeit),
-`model/game/tension.ts`, `BoardPreviewGrid badge`. Nur aus den Uhren, die KGS für beigetretene
-Kacheln ohnehin schickt - keine Engine, keine Bewertung (keine Hilfe für laufende Partien).
+`model/game/tension.ts`, `BoardPreviewGrid badge`. Aus bereits bekannten Uhren, ohne Analyse.
 Gegen das Übungs-KGS `--strict` geprüft.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)

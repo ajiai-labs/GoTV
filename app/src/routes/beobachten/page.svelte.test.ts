@@ -63,7 +63,6 @@ describe('Beobachten', () => {
 			onShowGames: vi.fn(),
 			onLeaveGame: vi.fn(),
 			onChangeCurrentNode: vi.fn(),
-			// The tiles register the games they show (WatchTiles).
 			onViewGame: vi.fn(),
 			onUnviewGame: vi.fn()
 		};
@@ -94,18 +93,18 @@ describe('Beobachten', () => {
 		replay.mockRestore();
 	});
 
-	it('shows the games as tiles with their board by default; a click joins the game', async () => {
+	it('lists the games as tiles by default and joins only the clicked game', async () => {
 		localStorage.removeItem('gotv.watchView');
-		actions.onViewGame = vi.fn();
 		setState();
 		await render(Page);
 		await expect
 			.element(page.getByRole('button', { name: 'Kacheln' }))
 			.toHaveAttribute('aria-pressed', 'true');
 		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(2);
+		expect(actions.onJoinGame).not.toHaveBeenCalled();
 		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
-		expect(actions.onJoinGame).toHaveBeenCalledWith(12);
-		// 24 boards per page unless 12 are chosen (user, 30.11.2026).
+		expect(actions.onJoinGame).toHaveBeenCalledExactlyOnceWith(12);
+		// 24 games per page unless 12 are chosen.
 		await expect
 			.element(page.getByRole('button', { name: '24' }))
 			.toHaveAttribute('aria-pressed', 'true');

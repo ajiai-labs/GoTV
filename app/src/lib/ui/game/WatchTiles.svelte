@@ -1,17 +1,9 @@
 <script lang="ts">
-	// Beobachten as tiles: the tiles of the Turnierübersicht (BoardPreviewGrid),
-	// 24 games per page, four in a row (model/game/watchTiles.ts). KGS
-	// lists games without their position, so GoTV joins the games of the page
-	// on screen - registered as shown here with the window holding the KGS
-	// connection, like a game window or the Brettübersicht
-	// (AppActions.onViewGame: joins once, only games KGS still lists, lets go
-	// a moment after the last view). Another page or leaving Beobachten lets
-	// them go; a tile let go keeps its last board.
-	import { onDestroy } from 'svelte';
+	// Browsing never joins a KGS game. A tile can use an already known board;
+	// clicking it uses the same watch action as clicking a game in the list.
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import {
-		WATCH_TILES_JOIN_DELAY_MS,
 		WATCH_TILES_PER_PAGE,
 		watchTilePage,
 		watchTilePages
@@ -58,34 +50,6 @@
 	let shown = $derived(
 		watchTilePage(ordered, current, pageSize).map((game) => app.state.gamesById[game.id] ?? game)
 	);
-	// A string, so list messages that leave the page as it is restart nothing.
-	let shownIds = $derived(
-		shown
-			.filter((game) => !game.private)
-			.map((game) => game.id)
-			.join(',')
-	);
-
-	let viewed: Array<number> = []; // not reactive: only bookkeeping
-	function syncViews(ids: Array<number>) {
-		if (!app.started) return;
-		for (const id of ids) {
-			if (!viewed.includes(id)) app.viewGame(id);
-		}
-		for (const id of viewed) {
-			if (!ids.includes(id)) app.unviewGame(id);
-		}
-		viewed = [...ids];
-	}
-
-	$effect(() => {
-		const ids = shownIds ? shownIds.split(',').map(Number) : [];
-		if (!app.loggedIn) return;
-		const timer = setTimeout(() => syncViews(ids), WATCH_TILES_JOIN_DELAY_MS);
-		return () => clearTimeout(timer);
-	});
-
-	onDestroy(() => syncViews([]));
 </script>
 
 {#snippet pager()}
@@ -128,7 +92,7 @@
 			emptyText={(game: GameChannel) =>
 				accessNoticeDe(game) ??
 				// GoTV never joins a finished game (KGS logs out) - no board will come.
-				(game.over ? t('app.watch.boardOver') : t('app.watch.boardLoading'))}
+				(game.over ? t('app.watch.boardOver') : t('tv.preview.boardAfterClick'))}
 		/>
 		{#if pages > 1}
 			{@render pager()}
@@ -143,8 +107,6 @@
 		padding: 0 16px 16px;
 	}
 
-	/* Big tiles, four in a row (user, 30.11.2026: half as many - each board
-	   has to be asked of KGS one after the other, many at once took a while). */
 	.WatchTiles :global(.BoardPreview-grid) {
 		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
 		gap: 10px;

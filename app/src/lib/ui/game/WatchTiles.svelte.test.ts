@@ -1,5 +1,3 @@
-// Beobachten as tiles (user, 29.11./30.11.2026): 24 games per page with
-// their board; GoTV joins only the games on the page shown.
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
@@ -7,7 +5,6 @@ import { app } from '#lib/app.svelte.ts';
 import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import {
-	WATCH_TILES_JOIN_DELAY_MS,
 	WATCH_TILES_PER_PAGE as N,
 	watchTilePage,
 	watchTilePages
@@ -28,8 +25,6 @@ function game(id: number, extra: Partial<GameChannel> = {}): GameChannel {
 		...extra
 	} as GameChannel;
 }
-
-const viewed = (spy: ReturnType<typeof vi.fn>) => spy.mock.calls.map(([id]) => id as number);
 
 describe('watch tile pages', () => {
 	it('cuts the games into pages of 24 (user, 30.11.2026)', () => {
@@ -59,21 +54,24 @@ describe('WatchTiles', () => {
 		app._actions = null;
 	});
 
-	it('joins only the games of the page, and the next page instead', async () => {
+	it('does not open any game when showing or paging through the tiles', async () => {
 		const games = Array.from({ length: 2 * N + 6 }, (_, i) => game(100 + i));
-		const screen = await render(WatchTiles, { games, resetKey: '', onSelect: vi.fn() });
+		const onSelect = vi.fn();
+		const screen = await render(WatchTiles, { games, resetKey: '', onSelect });
 		expect(document.querySelectorAll('.BoardPreview')).toHaveLength(N);
 		await expect.element(page.getByText(`Seite 1 von 3 · ${games.length} Partien`)).toBeVisible();
-		const wait = { timeout: WATCH_TILES_JOIN_DELAY_MS + 1500 };
-		await expect.poll(() => viewed(actions.onViewGame), wait).toHaveLength(N);
-		expect(viewed(actions.onViewGame)).toEqual(games.slice(0, N).map((g) => g.id));
+		// The old automatic joins began after 400 ms.
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		expect(actions.onViewGame).not.toHaveBeenCalled();
 
 		await page.getByRole('button', { name: 'Weiter ›' }).click();
-		await expect.poll(() => viewed(actions.onViewGame), wait).toHaveLength(2 * N);
-		expect(viewed(actions.onUnviewGame)).toEqual(games.slice(0, N).map((g) => g.id));
+		await expect.element(page.getByText(`Seite 2 von 3 · ${games.length} Partien`)).toBeVisible();
+		await new Promise((resolve) => setTimeout(resolve, 450));
+		expect(actions.onViewGame).not.toHaveBeenCalled();
+		expect(onSelect).not.toHaveBeenCalled();
 
 		await screen.unmount();
-		expect(viewed(actions.onUnviewGame)).toHaveLength(2 * N); // leaving lets all go
+		expect(actions.onUnviewGame).not.toHaveBeenCalled();
 	});
 
 	it('shows 12 a page when chosen', async () => {
@@ -83,7 +81,7 @@ describe('WatchTiles', () => {
 		await expect.element(page.getByText('Seite 1 von 3 · 30 Partien')).toBeVisible();
 	});
 
-	it('shows the board once KGS sent the game, and never joins a private game', async () => {
+	it('shows a known board and opens only the tile that was clicked', async () => {
 		const tree = parseSgf('(;SZ[9];B[ee])');
 		const withBoard = game(1, {
 			tree: { ...tree, activeNode: tree.currentLine[1], currentNode: tree.currentLine[1] }
@@ -95,13 +93,11 @@ describe('WatchTiles', () => {
 			onSelect
 		});
 		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(1);
-		await expect.element(page.getByText('Brett lädt …')).toBeVisible();
+		await expect.element(page.getByText('Brett nach Klick')).toBeVisible();
 		await expect.element(page.getByText(/Private Partie/)).toBeVisible();
-		await expect
-			.poll(() => viewed(actions.onViewGame), { timeout: WATCH_TILES_JOIN_DELAY_MS + 1500 })
-			.toEqual([1, 2]);
-		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
-		expect(onSelect).toHaveBeenCalledWith(2);
+		await page.getByRole('button', { name: /Brett nach Klick.*b2/ }).click();
+		expect(onSelect).toHaveBeenCalledExactlyOnceWith(2);
+		expect(actions.onViewGame).not.toHaveBeenCalled();
 	});
 
 	it('says a finished game has no board coming (01.12.2026: "Brett lädt …" stayed)', async () => {
@@ -111,7 +107,7 @@ describe('WatchTiles', () => {
 			onSelect: vi.fn()
 		});
 		await expect.element(page.getByText('Partie beendet – Klick zum Nachspielen')).toBeVisible();
-		await expect.element(page.getByText('Brett lädt …')).not.toBeInTheDocument();
+		await expect.element(page.getByText('Brett nach Klick')).not.toBeInTheDocument();
 	});
 
 	it('puts games of followed players first, with a star', async () => {

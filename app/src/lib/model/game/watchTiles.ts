@@ -1,14 +1,4 @@
-// Beobachten as tiles with a small board each (user, 29.11.2026). KGS sends
-// no positions in its game lists: a board shows only after joining the game.
-// So the tiles come in pages, and GoTV joins only the games of the page on
-// screen - never all running games at once (KGS load, "Unknown channel").
-// History: pages of 12, then 24, then scrolling (30.11.: only "Brett lädt …"
-// while scrolling, many boards at once took a while), then back to pages of
-// 12 - four by three (user: "die Hälfte wäre gut pro Seite"), then 24 (user:
-// "24 Bretter wären besser", 30.11.2026).
-
-// Tiles per page, chosen beside "Kacheln | Liste" (user, 30.11.2026:
-// "zwischen 12 und 24 auswählen"); 24 unless chosen.
+// Tiles per page, chosen beside "Kacheln | Liste"; 24 unless chosen.
 export const WATCH_TILE_PAGE_SIZES = [12, 24] as const;
 export type WatchTilePageSize = (typeof WATCH_TILE_PAGE_SIZES)[number];
 export const WATCH_TILES_PER_PAGE: WatchTilePageSize = 24;
@@ -29,10 +19,6 @@ export function saveWatchPageSize(size: WatchTilePageSize) {
 		// storage disabled: the choice lasts until the page closes
 	}
 }
-// Typing in the search or paging quickly changes the page a few times a
-// second: join only what stays on screen this long.
-export const WATCH_TILES_JOIN_DELAY_MS = 400;
-
 export type WatchView = 'tiles' | 'list';
 const VIEW_KEY = 'gotv.watchView';
 
