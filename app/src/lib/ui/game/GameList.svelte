@@ -25,6 +25,7 @@
 		filter,
 		roomsById,
 		showSource = false,
+		isFollowed,
 		onSelect
 	}: {
 		games: Array<GameChannel>;
@@ -32,13 +33,13 @@
 		roomsById?: Index<Room>;
 		// TV only: label each board with the server it comes from (KGS/OGS).
 		showSource?: boolean;
+		isFollowed?: (name: string) => boolean;
 		onSelect: (id: number, game: GameChannel) => unknown;
 	} = $props();
 
 	let fullRender = $state(false);
 
 	onMount(() => {
-		if (games.length <= FIRST_RENDER) return;
 		const timer = setTimeout(() => (fullRender = true), 32);
 		return () => clearTimeout(timer);
 	});
@@ -87,7 +88,7 @@
 				/>
 			</span>
 			<span class="GameList-item-players">
-				<GamePlayersList players={game.players} winner={getWinningColor(game.score)} />
+				<GamePlayersList players={game.players} winner={getWinningColor(game.score)} {isFollowed} />
 				{#if game.name}
 					<span class="GameList-item-name">{game.name}</span>
 				{/if}

@@ -6,6 +6,7 @@ import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/index.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel, User } from '#lib/model/types.ts';
+import { followed } from '#lib/ui/user/followed.svelte.ts';
 import Page from './+page.svelte';
 
 const me: User = { name: 'gotvfan', rank: '3k', flags: { connected: true } };
@@ -67,14 +68,14 @@ describe('Beobachten', () => {
 			onUnviewGame: vi.fn()
 		};
 		app._actions = actions as unknown as AppActions;
-		// The tests below click rows of the list; the tiles have their own.
-		localStorage.setItem('gotv.watchView', 'list');
 	});
 
 	afterEach(() => {
 		app._actions = null;
+		followed.names = [];
 		vi.unstubAllGlobals();
 		localStorage.removeItem('gotv.watchView');
+		localStorage.removeItem('gotv.watchPageSize');
 	});
 
 	it('opens a finished game for replaying, never joins it (KGS logs out)', async () => {
@@ -93,29 +94,33 @@ describe('Beobachten', () => {
 		replay.mockRestore();
 	});
 
-	it('lists the games as tiles by default and joins only the clicked game', async () => {
-		localStorage.removeItem('gotv.watchView');
+	it('shows only the list even when the previous preference was tiles', async () => {
+		localStorage.setItem('gotv.watchView', 'tiles');
+		localStorage.setItem('gotv.watchPageSize', '12');
 		setState();
 		await render(Page);
+		const row = page.getByRole('button', { name: /Zweite Partie/ });
+		await expect.element(row).toBeVisible();
 		await expect
-			.element(page.getByRole('button', { name: 'Kacheln' }))
-			.toHaveAttribute('aria-pressed', 'true');
-		expect(document.querySelectorAll('.BoardPreview svg')).toHaveLength(2);
+			.element(page.getByRole('button', { name: 'Kacheln', exact: true }))
+			.not.toBeInTheDocument();
+		await expect
+			.element(page.getByRole('button', { name: 'Liste', exact: true }))
+			.not.toBeInTheDocument();
+		await expect.element(page.getByRole('button', { name: /^(12|24)$/ })).not.toBeInTheDocument();
 		expect(actions.onJoinGame).not.toHaveBeenCalled();
-		(document.querySelectorAll('.BoardPreview')[1] as HTMLElement).click();
+		expect(actions.onViewGame).not.toHaveBeenCalled();
+		await row.click();
 		expect(actions.onJoinGame).toHaveBeenCalledExactlyOnceWith(12);
-		// 24 games per page unless 12 are chosen.
-		await expect
-			.element(page.getByRole('button', { name: '24' }))
-			.toHaveAttribute('aria-pressed', 'true');
-		await page.getByRole('button', { name: '12', exact: true }).click();
-		expect(localStorage.getItem('gotv.watchPageSize')).toBe('12');
-		await expect.element(page.getByText(/Je 12 Partien/)).toBeVisible();
-		localStorage.removeItem('gotv.watchPageSize');
-		// The list is one click away and stays chosen.
-		await page.getByRole('button', { name: 'Liste' }).click();
-		await expect.element(page.getByRole('button', { name: /Zweite Partie/ })).toBeVisible();
-		expect(localStorage.getItem('gotv.watchView')).toBe('list');
+	});
+
+	it('marks the followed player within the game list', async () => {
+		followed.names = ['ANNA'];
+		setState();
+		await render(Page);
+		const row = page.getByRole('button', { name: /Erste Partie/ });
+		await expect.element(row.getByText(/★\s*anna/)).toBeVisible();
+		await expect.element(row.getByText(/★\s*bert/)).not.toBeInTheDocument();
 	});
 
 	it('lists the running games; a click joins the game', async () => {

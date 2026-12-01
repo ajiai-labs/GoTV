@@ -14,18 +14,6 @@
 	import GameList from '#lib/ui/game/GameList.svelte';
 	import GameListFilter from '#lib/ui/game/GameListFilter.svelte';
 	import GameScreen from '#lib/ui/game/GameScreen.svelte';
-	import WatchTiles from '#lib/ui/game/WatchTiles.svelte';
-	import { filterGames } from '#lib/model/game/filter.ts';
-	import {
-		loadWatchView,
-		saveWatchView,
-		loadWatchPageSize,
-		saveWatchPageSize,
-		WATCH_TILE_PAGE_SIZES,
-		type WatchTilePageSize,
-		type WatchView
-	} from '#lib/model/game/watchTiles.ts';
-	import type { MessageKey } from '#lib/i18n/index.svelte.ts';
 	import {
 		loadBoardsMode,
 		loadGameWindows,
@@ -53,28 +41,7 @@
 		boardsAdded = result === 'added';
 	}
 
-	// Tiles with a small board (12 per page) or the list (user, 29.11.2026).
-	const VIEWS: Array<[WatchView, MessageKey]> = [
-		['tiles', 'app.watch.tiles'],
-		['list', 'app.watch.list']
-	];
-	let view = $state(loadWatchView());
-	let pageSize = $state(loadWatchPageSize());
-	function selectPageSize(size: WatchTilePageSize) {
-		pageSize = size;
-		saveWatchPageSize(size);
-	}
-	function selectView(next: WatchView) {
-		view = next;
-		saveWatchView(next);
-	}
-
 	let appState = $derived(app.state);
-	let tileGames = $derived(
-		view === 'tiles'
-			? filterGames(appState.activeGames, appState.watchFilter, appState.roomsById)
-			: []
-	);
 	let activeGame = $derived(
 		appState.watchGameId != null ? (appState.gamesById[appState.watchGameId] ?? null) : null
 	);
@@ -154,55 +121,13 @@
 				filter={appState.watchFilter}
 				onChange={app.actions.onShowGames}
 			/>
-			<div class="WatchScreen-view">
-				<div class="WatchScreen-switch" role="group" aria-label={t('app.watch.view')}>
-					{#each VIEWS as [id, label] (id)}
-						<button
-							type="button"
-							class="WatchScreen-switch-item"
-							class:WatchScreen-switch-item-active={view === id}
-							aria-pressed={view === id}
-							onclick={() => selectView(id)}
-						>
-							{t(label)}
-						</button>
-					{/each}
-				</div>
-				{#if view === 'tiles'}
-					<div class="WatchScreen-switch" role="group" aria-label={t('app.watch.perPage')}>
-						{#each WATCH_TILE_PAGE_SIZES as size (size)}
-							<button
-								type="button"
-								class="WatchScreen-switch-item"
-								class:WatchScreen-switch-item-active={pageSize === size}
-								aria-pressed={pageSize === size}
-								title={t('app.watch.perPage')}
-								onclick={() => selectPageSize(size)}
-							>
-								{size}
-							</button>
-						{/each}
-					</div>
-					<span class="muted WatchScreen-view-hint">
-						{t('app.watch.tilesHint', { count: pageSize })}
-					</span>
-				{/if}
-			</div>
-			{#if view === 'tiles'}
-				<WatchTiles
-					games={tileGames}
-					resetKey={JSON.stringify(appState.watchFilter ?? null)}
-					{pageSize}
-					onSelect={select}
-				/>
-			{:else}
-				<GameList
-					games={appState.activeGames}
-					filter={appState.watchFilter}
-					roomsById={appState.roomsById}
-					onSelect={select}
-				/>
-			{/if}
+			<GameList
+				games={appState.activeGames}
+				filter={appState.watchFilter}
+				roomsById={appState.roomsById}
+				isFollowed={(name: string) => followed.has(name)}
+				onSelect={select}
+			/>
 		</section>
 	{/if}
 </KgsGate>
@@ -254,63 +179,6 @@
 
 	.WatchScreen-note {
 		margin: 0 16px 8px;
-	}
-
-	.WatchScreen-view {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px 14px;
-		margin: 0 16px 10px;
-	}
-
-	.WatchScreen-view-hint {
-		font-size: 0.88em;
-	}
-
-	.WatchScreen-switch {
-		display: inline-flex;
-		padding: 3px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-pill);
-		background: var(--surface);
-	}
-
-	.WatchScreen-switch-item {
-		min-height: 32px;
-		padding: 4px 16px;
-		border: 0;
-		border-radius: var(--radius-pill);
-		background: none;
-		color: var(--ink-soft);
-		cursor: pointer;
-	}
-
-	.WatchScreen-switch-item-active {
-		background: var(--accent);
-		color: var(--accent-ink);
-	}
-
-	:global([data-design='oldschool']) .WatchScreen-switch {
-		padding: 0;
-		border: 0;
-		border-radius: 0;
-		background: none;
-	}
-
-	:global([data-design='oldschool']) .WatchScreen-switch-item {
-		min-height: 26px;
-		padding: 2px 12px;
-		border: 2px outset var(--bevel-face, #ece9e2);
-		border-radius: 0;
-		background: var(--button-bg);
-		color: var(--ink);
-	}
-
-	:global([data-design='oldschool']) .WatchScreen-switch-item-active {
-		border-style: inset;
-		background: var(--accent-soft);
-		font-weight: 700;
 	}
 
 	.WatchScreen-list .panel-title {

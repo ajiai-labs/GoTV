@@ -2,16 +2,18 @@
 	// The players of a game, one per line: white (or the owner of a demo, or
 	// the creator of a challenge), white's rengo partner, black, black's rengo
 	// partner. A dot marks the winner's side.
-	import type { GamePlayers, PlayerColor } from '#lib/model/types.ts';
+	import type { GamePlayers, PlayerColor, User } from '#lib/model/types.ts';
 	import UserName from '#lib/ui/UserName.svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 
 	let {
 		players,
-		winner = null
+		winner = null,
+		isFollowed
 	}: {
 		players: GamePlayers | null | undefined;
 		winner?: PlayerColor | null;
+		isFollowed?: (name: string) => boolean;
 	} = $props();
 
 	let player1 = $derived(players?.white || players?.owner || players?.challengeCreator);
@@ -19,6 +21,13 @@
 	let white2 = $derived(players?.white_2);
 	let black2 = $derived(players?.black_2);
 </script>
+
+{#snippet playerName(user: User)}
+	{#if isFollowed?.(user.name)}
+		<span title={t('chat.profile.following')}>★</span>
+	{/if}
+	<UserName {user} />
+{/snippet}
 
 {#if players}
 	<div class="GamePlayersList">
@@ -28,9 +37,8 @@
 				class="GamePlayersList-player GamePlayersList-player1"
 				class:GamePlayersList-winner={won}
 			>
-				{#if won}<span class="sr-only">{t('game.players.winnerPrefix')}</span>{/if}<UserName
-					user={player1}
-				/>
+				{#if won}<span class="sr-only">{t('game.players.winnerPrefix')}</span>{/if}
+				{@render playerName(player1)}
 			</div>
 		{/if}
 		{#if white2}
@@ -40,7 +48,8 @@
 			>
 				{#if winner === 'white'}<span class="sr-only">
 						{t('game.players.winnerPrefix')}
-					</span>{/if}<UserName user={white2} />
+					</span>{/if}
+				{@render playerName(white2)}
 			</div>
 		{/if}
 		{#if player2}
@@ -50,7 +59,8 @@
 			>
 				{#if winner === 'black'}<span class="sr-only">
 						{t('game.players.winnerPrefix')}
-					</span>{/if}<UserName user={player2} />
+					</span>{/if}
+				{@render playerName(player2)}
 			</div>
 		{/if}
 		{#if black2}
@@ -60,7 +70,8 @@
 			>
 				{#if winner === 'black'}<span class="sr-only">
 						{t('game.players.winnerPrefix')}
-					</span>{/if}<UserName user={black2} />
+					</span>{/if}
+				{@render playerName(black2)}
 			</div>
 		{/if}
 	</div>

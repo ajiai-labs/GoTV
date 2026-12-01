@@ -37,6 +37,13 @@ const roomsById = {
 } as never;
 
 describe('GameList', () => {
+	it('shows the full list when games arrive after the initial render', async () => {
+		const screen = await render(GameList, { games: [], onSelect: vi.fn() });
+		const games = Array.from({ length: 25 }, (_, id) => game(id + 1, { name: `Partie ${id + 1}` }));
+		await screen.rerender({ games });
+		await expect.element(page.getByRole('button', { name: /Partie 25/ })).toBeVisible();
+	});
+
 	it('shows the games and calls onSelect with id and game', async () => {
 		const onSelect = vi.fn();
 		const games = [game(1), game(2, { over: true, score: 'B+RESIGN', name: 'Finale' })];

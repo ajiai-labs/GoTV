@@ -33,8 +33,8 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 
 **Erledigt (01.12.):** Meine Mannschaft (4 Namen in den Einstellungen, Aufnehmen im Profil und in der
 Herausforderung, Spieltag-Schalter in den Einstellungen, holt nur unter einem der vier Konten),
-Verbindungsbericht, beendete Partien nie beitreten/sofort verlassen, Kacheln: Gefolgte vorn,
-Byo-Yomi/Zeitnot, beendete Kachel „Partie beendet“, Auf Stream abstimmen, Fehler-Drill,
+Verbindungsbericht, beendete Partien nie beitreten/sofort verlassen, Beobachten als Liste mit
+Sternen für gefolgte Spieler, Auf Stream abstimmen, Fehler-Drill,
 Archiv-Statistik, Meine letzten 10 Partien mit KataGo (Route `/kgs-sgf/`), Release 0.4.3.
 Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldung hing am Formular
 (Partie ohne Spieler im gespeicherten Zustand). README/PRIVACY nachgezogen.
@@ -555,30 +555,13 @@ nur angeboten, wenn KGS in den Listen Zeitsysteme schickt), „Nur Turniere“ (
 gemerkt im `watchFilter` wie Raum und Bots. Logik `model/game/filter.ts` (`filterGames`), von
 `GameList` angewandt (auch Spielen/Herausforderungen: Raum, Bots, Größe, Suche, Sortierung).
 
-## Beobachten als Kacheln mit Brett (29.11.2026)
+## Beobachten als Liste (01.12.2026)
 
-Wunsch des Nutzers: Partien unter Beobachten mit kleiner Brettvorschau, nebeneinander statt
-untereinander, mit den Kacheln der Turnierübersicht. Umschalter „Kacheln | Liste“ unter dem Filter
-(`gotv.watchView`, Vorgabe Kacheln). Kacheln = `BoardPreviewGrid` (neu: `showSource`, `emptyText`,
-`data-game-id`), `ui/game/WatchTiles.svelte`, `model/game/watchTiles.ts`. KGS schickt in den
-Partielisten KEINE Stellungen - ein Brett gibt es erst nach dem Beitritt. Deshalb Seiten zu 24
-Partien oder - neben „Kacheln | Liste“ wählbar - 12 (`gotv.watchPageSize`), 4 Kacheln je Reihe
-(mindestens 200 px breit), „‹ Zurück · Seite N von M · K Partien · Weiter ›“;
-Filter und Sortierung wie die Liste, ein geänderter Filter beginnt auf Seite 1. Seit 01.12.2026
-lösen Anzeigen, Suchen und Blättern keine Partiebeitritte mehr aus. Erst ein Klick öffnet die
-gewählte Partie. Kacheln zeigen vorhandene Stellungen oder „Brett nach Klick“. Private Partien
-ohne bekanntes Brett zeigen „Private Partie“.
-Verlauf (29./30.11.2026): Seiten zu 12 (an echtem KGS vom Nutzer gesehen, 69 Partien, alle Bretter
-geladen) → 24 → Scrollen statt Seiten (nur sichtbare Bretter; Video des Nutzers: beim Scrollen nur
-„Brett lädt …“, viele Bretter dauerten - KGS schickt jedes einzeln, GoTV fragt nacheinander) →
-Scrollen mit Laden je Kachel → zurück zu Seiten zu 12 (Nutzer: „die Hälfte wäre gut pro Seite“) →
-24 je Seite (Nutzer: „24 Bretter wären besser“, dann „zwischen 12 und 24 auswählen“).
-Gefolgte Spieler (01.12.2026): ihre Partien stehen in den Kacheln vorn (also auf Seite 1), mit „★“
-vor dem Namen und hervorgehobener Kachel (`BoardPreviewGrid isMarked`).
-Spannende Partien (01.12.2026): Kachel-Zeichen „Byo-Yomi“ (Nachspielzeit läuft - KGS schickt
-`periodsLeft`/`stonesLeft` erst nach der Hauptzeit) oder „Zeitnot“ (≤ 60 s Haupt-/absolute Zeit),
-`model/game/tension.ts`, `BoardPreviewGrid badge`. Aus bereits bekannten Uhren, ohne Analyse.
-Gegen das Übungs-KGS `--strict` geprüft.
+Die laufenden KGS-Partien stehen in einer filter- und sortierbaren Liste (`GameList`).
+Ein Stern vor dem Namen markiert gefolgte Spieler. Ein Klick öffnet die laufende Partie
+als Zuschauer. Mit dem Haken „Partien in die Brettübersicht holen“ öffnet sie sich in der
+separaten Brettübersicht mit bis zu sechs Brettern. Die Turnierbretter unter Live verwenden
+weiter `BoardPreviewGrid`.
 
 ## Partieliste in Spalten, Zeitregel in Worten (28.11.2026, nach Mockups)
 
@@ -1321,9 +1304,9 @@ versucht es gar nicht; `_leaveFinishedGame` verlässt bei `GAME_OVER` jede nur b
 sofort (nicht die eigene - Ergebnis, „Mit Gegner besprechen“), das Brett behält die letzte Stellung,
 danach kein Partiechat mehr. `KgsClient`: ein `LOGOUT` im Abruf beendet die Sitzung auch für die
 Sende-Schlange - vorher gingen danach bis zu 14 Anfragen an die tote Sitzung (HTTP 404). Tests:
-`gameViews.test.ts`, `KgsClient.test.ts`. Ein Klick auf eine beendete Partie (Liste, Kachel, gefolgte
-Spieler - alles über `app.watchGame`, 01.12.2026) tritt nicht bei: kennt GoTV ihr Brett schon
-(`tree`, z. B. aus einer Kachel), öffnet sie Nachspielen mit KataGo (`suggestGameReplay`), sonst das
+`gameViews.test.ts`, `KgsClient.test.ts`. Beim Klick auf eine beendete Partie entscheidet
+`app.watchGame`: Kennt GoTV das Brett schon, öffnet sich Nachspielen mit KataGo
+(`suggestGameReplay`). Andernfalls öffnet sich das
 Profil des schwarzen Spielers mit dem Archiv („In GoTV nachspielen“) - die Partieliste von KGS hat
 keinen Zeitstempel zum Laden.
 

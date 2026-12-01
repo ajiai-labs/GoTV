@@ -103,11 +103,8 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   move, observers, board and time ("19×19 · 30 Min. + 5×30 Sek. · Japanisch") -
   with a search for players and rooms, filters for board size, pace and tournament
   games, and sorting by strength, observers or "just started". The room is shown
-  for tournament games.
-- **Beobachten as tiles:** browse 12 or 24 games per page ("Kacheln | Liste").
-  A click opens the selected game as an observer. Tiles can show board positions
-  and clock warnings from data GoTV already has. Games of players you follow come
-  first, marked with ★. A click on a finished game opens it for replaying.
+  for tournament games. A ★ marks players you follow. Clicking a running game
+  opens it as an observer. Finished games lead to replay or to the player's archive.
 - **The clock:** big digits, red once the main time is over (byo-yomi), a green bar
   on the player to move.
 - **Sounds while playing:** a stone click on every move, a sound when your game
