@@ -346,6 +346,14 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
   Striche = Fehler) und "Partieentscheidende Fehler" (max. 5; Klick zeigt die Stellung
   vor dem Fehler). Gesamtdauer echte Turnierpartie: ~25 s. Hinweis in der App: das kleine
   Netz ist im Ko-Kampf ungenau.
+  Fehler-Drill (01.12.2026, `model/mistakeDrill.ts`): nach der Auswertung „Fehler als Aufgaben
+  üben (N)“ - GoTV springt zur Stellung vor jedem Fehler, zeigt dort KEINE KataGo-Vorschläge und
+  keine Bewertung (`onMoves(…, null)`), du setzt einen Zug aufs Brett (normale Variante); KataGo
+  urteilt: Zug unter seinen Kandidaten → dessen `pointsLost`, sonst aus der Stellung danach
+  (Vorsprung ist Schwarz' Sicht; vor der Stellung davor ggf. nachgefragt, eine Analyse zur Zeit).
+  Urteile: so gut wie der beste / gut (< 2 bzw. halber Partieverlust) / besser als die Partie /
+  nicht besser / Partiezug; dann „Die Partie spielte X, KataGo empfiehlt Y“, „Nochmal“, „Nächste
+  Aufgabe“, „Auflösen“, „Üben beenden“. Nur beim Nachspielen (beendete Partien).
 - Nachspielen untersuchen und fortsetzen (23.11.2026):
   `src/model/ReplayVariation.js` - Klick auf einen freien Punkt setzt einen eigenen Zug als
   Seitenzweig (neuer GameNode, Partie bleibt erstes Kind = Hauptlinie); Schlagen kommt aus

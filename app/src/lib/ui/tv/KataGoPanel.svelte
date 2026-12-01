@@ -24,6 +24,7 @@
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import GameGraph from './GameGraph.svelte';
+	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
 	let {
 		tree,
@@ -124,6 +125,21 @@
 	let modelName = $state<string | null>(null);
 	let game = $state.raw<GameState>(NO_GAME);
 
+	// Fehler-Drill (model/mistakeDrill.ts): the decisive mistakes as
+	// exercises - the position before one without KataGo's suggestions, a
+	// move placed on the board, then KataGo's verdict.
+	type Drill = {
+		index: number;
+		phase: 'guess' | 'checking' | 'done';
+		before: KataGoAnalysis | null;
+		after: KataGoAnalysis | null;
+		moveNode: number | null;
+		result: DrillResult | null;
+	};
+	let drill = $state.raw<Drill | null>(null);
+	let drillMistake = $derived(drill ? (game.mistakes[drill.index] ?? null) : null);
+	let askingBefore = false;
+
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let mounted = true;
 	let stopGame = false;
@@ -146,7 +162,10 @@
 				status = 'ready';
 				analysis = result;
 				analysedNode = asked;
-				onMoves(asked, result.moves);
+				noteDrillAnalysis(asked, result);
+				// The exercise: no suggestions on the board before the answer.
+				const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
+				onMoves(asked, hide ? null : result.moves);
 			})
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
@@ -254,6 +273,95 @@
 		}
 	}
 
+	function startDrill(index: number) {
+		const mistake = game.mistakes[index];
+		if (!mistake || !onJump) return;
+		drill = { index, phase: 'guess', before: null, after: null, moveNode: null, result: null };
+		onMoves(nodeId, null);
+		onJump(mistake.beforeNodeId);
+	}
+
+	function endDrill() {
+		drill = null;
+		if (analysis && analysedNode === nodeId) onMoves(nodeId, analysis.moves);
+	}
+
+	function revealDrill() {
+		if (drill) drill = { ...drill, phase: 'done' };
+	}
+
+	function noteDrillAnalysis(asked: number, result: KataGoAnalysis) {
+		if (!drill || !drillMistake) return;
+		if (asked === drillMistake.beforeNodeId) drill = { ...drill, before: result };
+		else if (asked === drill.moveNode) drill = { ...drill, after: result };
+		judgeDrill();
+	}
+
+	// The verdict once KataGo knows enough: the position before the mistake
+	// always, the position after the move only for a move not among its
+	// candidates. Placed before KataGo finished the position before: asked
+	// for it afterwards (one analysis at a time).
+	function judgeDrill() {
+		const current = drill;
+		const mistake = drillMistake;
+		if (!current || !mistake || current.phase !== 'checking' || current.moveNode === null) return;
+		const move = nodeMove(tree, current.moveNode);
+		if (!move) return;
+		if (!current.before) {
+			if (current.after && !askingBefore) {
+				askingBefore = true;
+				getKataGoEngine()
+					.analyze(tree, mistake.beforeNodeId, visits)
+					.then((result) => {
+						if (mounted && drill === current) drill = { ...current, before: result };
+						judgeDrill();
+					})
+					.catch(() => {})
+					.finally(() => (askingBefore = false));
+			}
+			return;
+		}
+		const result = judgeDrillMove(mistake, current.moveNode, move, current.before, current.after);
+		if (result) drill = { ...current, phase: 'done', result };
+	}
+
+	// A move placed in the position before the mistake: check it.
+	$effect(() => {
+		const id = nodeId;
+		untrack(() => {
+			const current = drill;
+			const mistake = drillMistake;
+			if (!current || !mistake || current.phase !== 'guess') return;
+			if (tree.nodes[id]?.parent !== mistake.beforeNodeId || !nodeMove(tree, id)) return;
+			drill = { ...current, phase: 'checking', moveNode: id };
+			judgeDrill();
+		});
+	});
+
+	let drillText = $derived.by(() => {
+		if (!drill || !drillMistake) return '';
+		const lost = formatPoints(drillMistake.pointsLost);
+		const result = drill.result;
+		if (!result) return '';
+		const points = formatPoints(result.pointsLost);
+		return t(`replay.drill.verdict.${result.verdict}`, { points, lost });
+	});
+	let drillReveal = $derived.by(() => {
+		if (!drill || !drillMistake) return '';
+		const played = getGameNextMove(tree, drillMistake.beforeNodeId);
+		const best = drill.before?.moves[0];
+		// The size of the exercise position (a placed variation may not be
+		// computed yet).
+		const boardSize = getBoardSize(tree, drillMistake.beforeNodeId);
+		const playedText = played ? formatPoint(played.x, played.y, boardSize) : '?';
+		return best
+			? t('replay.drill.reveal', {
+					played: playedText,
+					best: formatPoint(best.x, best.y, boardSize)
+				})
+			: t('replay.drill.revealPlayed', { played: playedText });
+	});
+
 	let currentMove = $derived.by(() => {
 		const branch = getBranchPoint(tree, nodeId);
 		return Math.max(0, getMainLine(tree).indexOf(typeof branch === 'number' ? branch : nodeId));
@@ -356,7 +464,74 @@
 						{@render graph()}
 					{/if}
 
-					{#if status === 'error'}
+					{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
+						<p class="game">
+							<button type="button" class="small-button" onclick={() => startDrill(0)}>
+								{t('replay.drill.start', { count: game.mistakes.length })}
+							</button>
+							<span class="muted">{t('replay.drill.startHint')}</span>
+						</p>
+					{/if}
+					{#if drill && drillMistake}
+						<div class="drill" role="status">
+							<p class="drill-title">
+								{t('replay.drill.title', { number: drill.index + 1, count: game.mistakes.length })}
+							</p>
+							{#if drill.phase === 'guess'}
+								<p>
+									{t('replay.drill.task', {
+										color: t(drillMistake.color === 'black' ? 'replay.black' : 'replay.white'),
+										move: drillMistake.move,
+										lost: formatPoints(drillMistake.pointsLost)
+									})}
+								</p>
+								{#if nodeId !== drillMistake.beforeNodeId}
+									<button
+										type="button"
+										class="small-button"
+										onclick={() => onJump?.(drillMistake.beforeNodeId)}
+									>
+										{t('replay.drill.back')}
+									</button>
+								{/if}
+								<button type="button" class="link" onclick={revealDrill}>
+									{t('replay.drill.revealButton')}
+								</button>
+							{:else if drill.phase === 'checking'}
+								<p class="muted">{t('replay.drill.checking')}</p>
+							{:else}
+								{#if drillText}<p><strong>{drillText}</strong></p>{/if}
+								<p>{drillReveal}</p>
+							{/if}
+							<p class="drill-actions">
+								{#if drill.phase === 'done'}
+									<button
+										type="button"
+										class="small-button"
+										onclick={() => startDrill(drill!.index)}
+									>
+										{t('replay.drill.again')}
+									</button>
+									{#if drill.index + 1 < game.mistakes.length}
+										<button
+											type="button"
+											class="small-button"
+											onclick={() => startDrill(drill!.index + 1)}
+										>
+											{t('replay.drill.next')}
+										</button>
+									{/if}
+								{/if}
+								<button type="button" class="link" onclick={endDrill}>
+									{t('replay.drill.end')}
+								</button>
+							</p>
+						</div>
+					{/if}
+
+					{#if drill && drill.phase !== 'done'}
+						<!-- No evaluation of the position before the answer. -->
+					{:else if status === 'error'}
 						<p class="error" role="alert">
 							{t('replay.katago.failed', { error: error || t('replay.katago.unknownError') })}
 						</p>
@@ -423,6 +598,32 @@
 {/if}
 
 <style>
+	.drill {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		margin: 8px 0;
+		padding: 10px 12px;
+		border: 1px solid var(--accent);
+		border-radius: var(--radius-s);
+		background: var(--accent-soft);
+	}
+
+	.drill p {
+		margin: 0;
+	}
+
+	.drill-title {
+		font-weight: 650;
+	}
+
+	.drill-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 12px;
+	}
+
 	.blocked-note {
 		margin: 0;
 		color: var(--ink-soft);

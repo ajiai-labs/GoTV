@@ -184,5 +184,25 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.errorFormat': 'The file is not a GoTV backup.',
 	'replay.backup.errorVersion': 'The backup comes from a newer GoTV version. Please update GoTV.',
 	'replay.backup.errorEmpty': 'The backup holds no data.',
-	'replay.backup.errorTooBig': 'The backup is too big.'
+	'replay.backup.errorTooBig': 'The backup is too big.',
+	'replay.drill.start': 'Practise the mistakes ({count})',
+	'replay.drill.startHint':
+		'GoTV shows the position before each mistake - you look for the better move.',
+	'replay.drill.title': 'Exercise {number} of {count}',
+	'replay.drill.task':
+		'{color} to play (move {move}). The game lost {lost} points here - find a better move and place it on the board.',
+	'replay.drill.back': 'Back to the exercise',
+	'replay.drill.revealButton': 'Show the answer',
+	'replay.drill.checking': 'KataGo is checking your move …',
+	'replay.drill.verdict.best': "Strong - as good as KataGo's best move!",
+	'replay.drill.verdict.good': "Good - only {points} points worse than KataGo's best move.",
+	'replay.drill.verdict.better': 'Better than the game: {points} instead of {lost} points lost.',
+	'replay.drill.verdict.notBetter':
+		'Not better than the game: {points} points lost (game: {lost}).',
+	'replay.drill.verdict.gameMove': 'That was the game move - {lost} points lost.',
+	'replay.drill.reveal': 'The game played {played}, KataGo suggests {best}.',
+	'replay.drill.revealPlayed': 'The game played {played}.',
+	'replay.drill.again': 'Again',
+	'replay.drill.next': 'Next exercise',
+	'replay.drill.end': 'Stop practising'
 };

@@ -191,5 +191,25 @@ export const replay = {
 	'replay.backup.errorVersion':
 		'Die Sicherung stammt aus einer neueren GoTV-Version. Bitte GoTV aktualisieren.',
 	'replay.backup.errorEmpty': 'Die Sicherung enthält keine Daten.',
-	'replay.backup.errorTooBig': 'Die Sicherung ist zu groß.'
+	'replay.backup.errorTooBig': 'Die Sicherung ist zu groß.',
+	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',
+	'replay.drill.startHint':
+		'GoTV zeigt die Stellung vor jedem Fehler - du suchst den besseren Zug.',
+	'replay.drill.title': 'Aufgabe {number} von {count}',
+	'replay.drill.task':
+		'{color} ist am Zug (Zug {move}). Die Partie verlor hier {lost} Punkte - finde einen besseren Zug und setze ihn aufs Brett.',
+	'replay.drill.back': 'Zurück zur Aufgabe',
+	'replay.drill.revealButton': 'Auflösen',
+	'replay.drill.checking': 'KataGo prüft deinen Zug …',
+	'replay.drill.verdict.best': 'Stark - so gut wie KataGos bester Zug!',
+	'replay.drill.verdict.good': 'Gut - nur {points} Punkte schlechter als KataGos bester Zug.',
+	'replay.drill.verdict.better': 'Besser als die Partie: {points} statt {lost} Punkte Verlust.',
+	'replay.drill.verdict.notBetter':
+		'Nicht besser als die Partie: {points} Punkte Verlust (Partie: {lost}).',
+	'replay.drill.verdict.gameMove': 'Das war der Partiezug - {lost} Punkte Verlust.',
+	'replay.drill.reveal': 'Die Partie spielte {played}, KataGo empfiehlt {best}.',
+	'replay.drill.revealPlayed': 'Die Partie spielte {played}.',
+	'replay.drill.again': 'Nochmal',
+	'replay.drill.next': 'Nächste Aufgabe',
+	'replay.drill.end': 'Üben beenden'
 } satisfies Record<string, Message>;

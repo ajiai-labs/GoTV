@@ -153,4 +153,31 @@ describe('KataGoPanel', () => {
 		await mistake.click();
 		expect(onJump).toHaveBeenCalledWith(1);
 	});
+
+	it('turns the mistakes into exercises: guess without help, then the verdict', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		// The game played W G3 (gg); a variation W E5 (ee) is the guess.
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc](;W[gg])(;W[ee]))');
+		const onJump = vi.fn();
+		const onMoves = vi.fn();
+		const screen = await render(KataGoPanel, { tree, nodeId: 0, onMoves, onJump });
+		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
+		await page.getByRole('button', { name: 'Fehler als Aufgaben üben (1)' }).click();
+		expect(onJump).toHaveBeenLastCalledWith(1);
+		await screen.rerender({ nodeId: 1 });
+		await expect.element(page.getByText(/Weiß ist am Zug \(Zug 2\)/)).toBeVisible();
+		// No suggestions on the board, no evaluation shown before the answer.
+		await expect.poll(() => engine.analyze.mock.lastCall?.[1]).toBe(1);
+		await expect.poll(() => onMoves.mock.lastCall).toEqual([1, null]);
+		expect(document.querySelector('.moves')).toBeNull();
+		await screen.rerender({ nodeId: 3 }); // W E5 placed
+		await expect.element(page.getByText('Stark - so gut wie KataGos bester Zug!')).toBeVisible();
+		await expect
+			.element(page.getByText('Die Partie spielte G3, KataGo empfiehlt E5.'))
+			.toBeVisible();
+		await page.getByRole('button', { name: 'Üben beenden' }).click();
+		await expect
+			.element(page.getByRole('button', { name: /Fehler als Aufgaben üben/ }))
+			.toBeVisible();
+	});
 });
