@@ -18,6 +18,15 @@ export function parseGameSummary(values: Record<string, any>): GameSummary {
 		size: values.size,
 		komi: values.komi
 	};
+	// Time rules, where KGS sends them in the summary (the profile statistics
+	// sort by pace; review 01.12.2026 - whether KGS sends them is unchecked).
+	const flat = parseFlatRules(values);
+	if (flat?.timeSystem) {
+		rules.timeSystem = flat.timeSystem;
+		for (const key of RULE_NUMBERS) {
+			if (typeof flat[key] === 'number') rules[key] = flat[key];
+		}
+	}
 
 	if (values.handicap) {
 		rules.handicap = values.handicap;

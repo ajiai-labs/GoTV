@@ -3,6 +3,7 @@
 // the Brettübersicht because it was closed when they began (MyTeamWatcher,
 // MyTeamBanner).
 import {
+	MY_TEAM_KEY,
 	MY_TEAM_MAX,
 	addPlayer,
 	cleanPlayers,
@@ -27,6 +28,18 @@ class MyTeamState {
 
 	constructor() {
 		if (typeof localStorage === 'undefined') return;
+		this.reload();
+		// Changed in another GoTV window (a profile in a game window, the
+		// settings in a tab): the main window's watcher follows (review
+		// 01.12.2026).
+		if (typeof window !== 'undefined') {
+			window.addEventListener('storage', (event) => {
+				if (event.key === MY_TEAM_KEY || event.key === null) this.reload();
+			});
+		}
+	}
+
+	reload() {
 		const team = loadMyTeam();
 		this.enabled = team.enabled;
 		this.players = team.players;

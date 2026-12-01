@@ -102,11 +102,16 @@ pub fn kgs_sgf_path(path: &str) -> Option<String> {
         return None;
     }
     let name = file.strip_suffix(".sgf")?;
+    // As in goTV_local.py: name(-name)(-number), the number 1-3 digits.
     let pieces: Vec<&str> = name.split('-').collect();
-    let names_ok = (1..=3).contains(&pieces.len())
-        && pieces
-            .iter()
-            .all(|p| (1..=10).contains(&p.len()) && p.chars().all(|c| c.is_ascii_alphanumeric()));
+    let is_name =
+        |p: &str| (1..=10).contains(&p.len()) && p.chars().all(|c| c.is_ascii_alphanumeric());
+    let names_ok = match pieces.as_slice() {
+        [a] => is_name(a),
+        [a, b] => is_name(a) && is_name(b),
+        [a, b, n] => is_name(a) && is_name(b) && digits(n, 1, 3),
+        _ => false,
+    };
     if !names_ok {
         return None;
     }
@@ -380,6 +385,9 @@ mod tests {
             "/kgs-sgf/games/26/1/1/a.sgf",
             "/kgs-sgf/games/2026/11/30/aaaaaaaaaaaa-b.sgf",
             "/kgs-sgf/elsewhere",
+            "/kgs-sgf/games/2026/11/30/alice-bob-extra.sgf",
+            "/kgs-sgf/games/2026/11/30/a-b-1234.sgf",
+            "/kgs-sgf/games/2026/11/30/a-b-c-1.sgf",
         ] {
             assert_eq!(route(bad), Route::Forbidden, "{bad}");
         }

@@ -221,4 +221,18 @@ describe('KgsClient.sendMessage', () => {
 		expect(sent).toEqual(['JOIN_REQUEST']);
 		expect(client.state.status).toBe('loggedOut');
 	});
+
+	it('asks again right before a queued request goes out (review 01.12.2026)', async () => {
+		const client = new KgsClient({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+		const { sent, answers } = hold(client);
+		const closed = new Set<number>();
+		client.sendCheck = (msg) => !closed.has(msg.channelId as number);
+		void client.sendMessage({ type: 'CHAT', channelId: 1, text: 'hi' });
+		const join = client.sendMessage({ type: 'JOIN_REQUEST', channelId: 2 }); // queued
+		// While it waits, KGS closes channel 2.
+		closed.add(2);
+		answers[0].ok();
+		await join;
+		expect(sent).toEqual(['CHAT']);
+	});
 });

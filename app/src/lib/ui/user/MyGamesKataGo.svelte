@@ -16,6 +16,7 @@
 	import {
 		recentOwnGames,
 		localSgfUrl,
+		ownMistakeCandidates,
 		summarizeMyGames,
 		type GamePhase,
 		type MyGamesReport
@@ -64,8 +65,11 @@
 					() => stop
 				);
 				if (!evals) break;
-				const mine = findMistakes(evals, tree, VERIFY_CANDIDATES).filter(
-					(mistake) => mistake.color === color
+				// All mistakes of the game (still sorted), then the own ones.
+				const mine = ownMistakeCandidates(
+					findMistakes(evals, tree, evals.length),
+					color,
+					VERIFY_CANDIDATES
 				);
 				const verified = await engine.verifyMistakes(
 					tree,

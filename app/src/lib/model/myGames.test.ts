@@ -2,7 +2,13 @@
 // from, and the report by phase.
 import { describe, expect, it } from 'vitest';
 import type { GameMistake } from './KataGoEngine';
-import { gamePhase, localSgfUrl, recentOwnGames, summarizeMyGames } from './myGames';
+import {
+	gamePhase,
+	localSgfUrl,
+	ownMistakeCandidates,
+	recentOwnGames,
+	summarizeMyGames
+} from './myGames';
 import type { GameSummary } from './types';
 
 function summary(
@@ -76,5 +82,16 @@ describe('my games with KataGo', () => {
 		});
 		expect(report.worst.map((m) => m.pointsLost)).toEqual([12, 5, 3]);
 		expect(report.worst[0].sgfUrl).toBe('/kgs-sgf/games/2026/11/30/kim-andy1975.sgf');
+	});
+
+	it('picks the own mistakes before cutting the list (review 01.12.2026)', () => {
+		const mistake = (move: number, color: 'black' | 'white', pointsLost: number) =>
+			({ move, color, pointsLost, nodeId: move, beforeNodeId: move - 1 }) as GameMistake;
+		// Sorted as findMistakes does: ten big ones of the opponent first.
+		const all = [
+			...Array.from({ length: 10 }, (_, i) => mistake(2 * i + 2, 'white', 30 - i)),
+			mistake(41, 'black', 15)
+		];
+		expect(ownMistakeCandidates(all, 'black', 10).map((m) => m.move)).toEqual([41]);
 	});
 });

@@ -141,6 +141,11 @@ export class AppActions {
 			this._channels.allow(args[0]) && !this._joinsFinishedGame(args[0])
 				? send(...args)
 				: Promise.resolve();
+		// Asked again when a queued request leaves: nothing for a channel KGS
+		// closed meanwhile, no join of a game that ended meanwhile.
+		client.sendCheck = (msg) =>
+			!(typeof msg.channelId === 'number' && this._channels.isClosed(msg.channelId)) &&
+			!this._joinsFinishedGame(msg);
 		// A state taken over from another window: the same KGS session goes on,
 		// with what the gate knew there (closed channels, open requests).
 		this._restoreChannels();

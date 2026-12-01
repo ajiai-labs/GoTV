@@ -44,6 +44,20 @@ function _handleGameMessage(prevState: AppState, msg: KgsMessage): AppState {
 		}
 
 		return nextState;
+	} else if (
+		msg.type === 'GAME_OVER' &&
+		typeof chanId === 'number' &&
+		prevState.gamesById[chanId]
+	) {
+		// The game is over from this message on (review 01.12.2026): an UNJOIN in
+		// the same answer must not join it again for an open window - KGS logs
+		// out on a join of a finished game.
+		const game = prevState.gamesById[chanId];
+		if (game.over) return prevState;
+		return {
+			...prevState,
+			gamesById: { ...prevState.gamesById, [chanId]: { ...game, over: true } }
+		};
 	} else if (msg.type === 'GAME_REVIEW' && typeof msg.originalId === 'number' && msg.review) {
 		// A finished game became a review (GAME_START_REVIEW, sent by a player):
 		// KGS moved everybody into a new channel and closes the old one. The

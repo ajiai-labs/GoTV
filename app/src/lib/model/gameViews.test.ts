@@ -211,6 +211,17 @@ describe('game views', () => {
 		expect(sent('JOIN_REQUEST')).toEqual([]);
 	});
 
+	it('does not join again when GAME_OVER and UNJOIN come in one answer', () => {
+		const { actions, sent } = setup([42]);
+		actions.onViewGame(42, 'kacheln');
+		actions.onReceiveServerMessages([{ type: 'GAME_JOIN', channelId: 42, ...game(42) }]);
+		actions.onReceiveServerMessages([
+			{ type: 'GAME_OVER', channelId: 42, score: 'B+Res' },
+			{ type: 'UNJOIN', channelId: 42 }
+		]);
+		expect(sent('JOIN_REQUEST')).toEqual([42]);
+	});
+
 	it('leaves a watched game as soon as it is over, never my own', () => {
 		const { store, actions, sent } = setup([42, 43]);
 		actions.onViewGame(42, 'kacheln');
@@ -218,11 +229,8 @@ describe('game views', () => {
 		actions.onReceiveServerMessages([{ type: 'GAME_JOIN', channelId: 42, ...game(42) }]);
 		actions.onReceiveServerMessages([{ type: 'GAME_OVER', channelId: 42, score: 'W+Res' }]);
 		expect(sent('UNJOIN_REQUEST')).toEqual([42]);
-		// KGS confirms - the window still shows it, but no join of a finished game.
-		store.replaceState({
-			...store.getState(),
-			gamesById: { ...store.getState().gamesById, 42: { ...game(42), over: true } }
-		} as AppState);
+		// KGS confirms - the window still shows it, but no join of a finished
+		// game (GAME_OVER alone marks it over, review 01.12.2026).
 		actions.onReceiveServerMessages([{ type: 'UNJOIN', channelId: 42 }]);
 		expect(sent('JOIN_REQUEST')).toEqual([42]);
 

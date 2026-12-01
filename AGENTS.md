@@ -1352,6 +1352,21 @@ mit dem Zustand gespeichert wurde. Bei jeder Anmeldung brach `getUnfinishedGames
 fehlende Spieler als keine. Test `model/game/strayGame.test.ts`; nachgeprüft mit einer Kopie des
 App-Profils des Nutzers gegen das Übungs-KGS (Playwright, Anfragen an 8788 auf 8797 umgeleitet).
 
+## Codex-Review 01.12.2026 (abends)
+
+Read-only-Review des Tagesstands durch Codex, Befunde im Code nachgeprüft und behoben:
+(1) Eine gewartete Anfrage wird direkt vor dem Senden noch einmal geprüft (`KgsClient.sendCheck`,
+gesetzt in `AppActions`: kein Kanal, den KGS inzwischen geschlossen hat, kein Beitritt zu einer
+inzwischen beendeten Partie). (2) `GAME_OVER` setzt im Zustand `over` (vorher erst ein späterer
+Partiestand) - kam `UNJOIN` im selben Paket, trat ein offenes Fenster der beendeten Partie wieder bei.
+(3) `MyTeamWatcher` nur bei `clientState.status === 'loggedIn'`. (4) Mannschaft folgt Änderungen aus
+anderen Fenstern (`storage`-Ereignis). (5) Volle Brettübersicht: Mannschaftspartie wartet statt zu
+verschwinden. (7) Archiv-Zusammenfassungen behalten Zeitregeln, falls KGS sie schickt. (8) KataGo-
+Bericht: eigene Fehler werden vor dem Kürzen ausgewählt (`ownMistakeCandidates`). (9) `/kgs-sgf/`:
+Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als dritten Namensteil
+nur eine Zahl wie Python. Offen: (6) „Auf Stream abstimmen“ trifft bei Videoverzögerung größer als
+der Zugabstand den falschen Zug (Bedienfrage, Nutzer fragen).
+
 ## Übungs-KGS (27.11.2026)
 
 Wunsch des Nutzers: ausprobieren, wie eine eigene Partie mit drei laufenden Partien daneben

@@ -36,6 +36,17 @@ export function recentOwnGames(
 		.slice(0, count);
 }
 
+// The own mistakes to check with a real search: picked among the own moves
+// only, then the costliest (review 01.12.2026: cut first, ten big mistakes
+// of the opponent pushed out a 15-point mistake of your own).
+export function ownMistakeCandidates(
+	mistakes: Array<GameMistake>,
+	color: PlayerColor,
+	count: number
+): Array<GameMistake> {
+	return mistakes.filter((mistake) => mistake.color === color).slice(0, count);
+}
+
 // The game record through the local server.
 export function localSgfUrl(summary: GameSummary): string {
 	return getKgsSgfUrl(summary).replace('https://files.gokgs.com/', '/kgs-sgf/');

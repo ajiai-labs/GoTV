@@ -68,9 +68,9 @@ class SgfRouteTest(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def get(self, path):
+    def get(self, path, method="GET"):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
-        conn.request("GET", path, headers={"Host": "127.0.0.1:%d" % self.port})
+        conn.request(method, path, headers={"Host": "127.0.0.1:%d" % self.port})
         resp = conn.getresponse()
         body = resp.read()
         conn.close()
@@ -96,9 +96,32 @@ class SgfRouteTest(unittest.TestCase):
             "/kgs-sgf/games/2026/11/30/a.b.sgf",
             "/kgs-sgf/elsewhere",
             "/kgs-sgf/games/2026/11/30/aaaaaaaaaaaa-b.sgf",
+            "/kgs-sgf/games/2026/11/30/alice-bob-extra.sgf",
         ):
             status, _, _ = self.get(path)
             self.assertIn(status, (400, 404), path)
+        self.assertEqual(FakeConnection.requests, [])
+
+
+    def test_only_get(self):
+        # Review 01.12.2026: POST and HEAD got the app's index page with 200.
+        for method in ("POST", "HEAD"):
+            status, body, _ = self.get("/kgs-sgf/games/2026/11/30/andy1975-kim.sgf", method)
+            self.assertEqual(status, 405, method)
+            self.assertEqual(body, b"", method)
+        self.assertEqual(FakeConnection.requests, [])
+
+    def test_other_hosts_are_turned_away(self):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request(
+            "GET",
+            "/kgs-sgf/games/2026/11/30/andy1975-kim.sgf",
+            headers={"Host": "evil.example:%d" % self.port},
+        )
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        self.assertEqual(resp.status, 403)
         self.assertEqual(FakeConnection.requests, [])
 
 

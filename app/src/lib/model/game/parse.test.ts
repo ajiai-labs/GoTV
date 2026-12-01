@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFlatRules, parseGameChannel } from './parse';
+import { parseFlatRules, parseGameChannel, parseGameSummary } from './parse';
 
 // A game list entry as KGS sends it: the rules are fields of the channel.
 const ENTRY = {
@@ -52,5 +52,28 @@ describe('rules of a game list entry', () => {
 
 	it('leaves entries without rules alone', () => {
 		expect(parseFlatRules({ channelId: 1, gameType: 'challenge' })).toBeNull();
+	});
+
+	it('keeps the time rules of an archive summary when KGS sends them (review 01.12.2026)', () => {
+		const summary = parseGameSummary({
+			gameType: 'ranked',
+			timestamp: '2026-11-30T20:00:00.000Z',
+			size: 19,
+			komi: 6.5,
+			timeSystem: 'byo_yomi',
+			mainTime: 600,
+			byoYomiTime: 30,
+			byoYomiPeriods: 5,
+			players: {}
+		});
+		expect(summary.rules).toMatchObject({
+			timeSystem: 'byo_yomi',
+			mainTime: 600,
+			byoYomiPeriods: 5
+		});
+		expect(parseGameSummary({ gameType: 'free', size: 9, komi: 5.5, players: {} }).rules).toEqual({
+			size: 9,
+			komi: 5.5
+		});
 	});
 });

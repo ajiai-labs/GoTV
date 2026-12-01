@@ -141,6 +141,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             return
         if self._maybe_update("POST"):
             return
+        if self._sgf_method_not_allowed():
+            return
         self._handle("POST")
 
     def do_OPTIONS(self):
@@ -153,7 +155,21 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
     def do_HEAD(self):
         if not self._request_allowed():
             return
+        if self._sgf_method_not_allowed():
+            return
         self._handle("HEAD")
+
+    def _sgf_method_not_allowed(self):
+        """Game records only by GET: anything else gets 405, never the app's
+        index page (review 01.12.2026)."""
+        path = urllib.parse.urlparse(self.path).path
+        if not path.startswith(SGF_PREFIX):
+            return False
+        self.send_response(405, "Method Not Allowed")
+        self.send_header("Allow", "GET")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
 
     def _request_allowed(self):
         """DNS-rebinding guard: only local host names and local origins.

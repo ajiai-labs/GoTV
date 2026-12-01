@@ -142,12 +142,18 @@ export class KgsClient {
 	// new queue; what an old session still had queued is dropped, never sent
 	// into the new one (its channels are not the new session's).
 	_sendTail: Promise<unknown> | null = null;
+	// Asked again right before a queued request goes out (review 01.12.2026):
+	// while it waited, KGS may have closed its channel or the game may have
+	// ended - a JOIN_REQUEST sent then logs the whole session out.
+	sendCheck: ((msg: KgsMessage) => boolean) | null = null;
 
 	sendMessage = (msg: KgsMessage, opts: SendMessageOptions = {}): Promise<void> => {
 		if (msg.type === 'LOGIN') this._sendTail = null;
 		const session = this._session;
 		const start = () =>
-			session === this._session ? this._sendNow(msg, opts, session) : Promise.resolve();
+			session === this._session && (!this.sendCheck || this.sendCheck(msg))
+				? this._sendNow(msg, opts, session)
+				: Promise.resolve();
 		// Nothing on its way: the request goes at once (not a moment later).
 		const run = this._sendTail ? this._sendTail.then(start, start) : start();
 		const tail = run.catch(() => {});
