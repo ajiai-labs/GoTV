@@ -21,19 +21,30 @@ function state(partial: Partial<ScriptUpdateStatus>): ScriptUpdateStatus {
 	};
 }
 
-// The local GoTV service: answers per action from a script of states.
+// The local GoTV service: answers per action from a script of states. The
+// status moves past the first one only once the update was started (/run) -
+// polls before it must not use the script up (a slow machine polled through
+// "running" before the click, CI 01.12.2026).
 function service(answers: {
 	status?: Array<ScriptUpdateStatus>;
 	check?: ScriptUpdateStatus;
 	run?: ScriptUpdateStatus;
 }) {
 	const statuses = [...(answers.status ?? [state({})])];
+	// An update already running when the page opens counts as started.
+	let started = statuses[0]?.state === 'running';
 	return vi.fn((url: string, init?: RequestInit) => {
 		const json = (data: unknown) =>
 			Promise.resolve(new Response(JSON.stringify(data), { status: 200 }));
 		if (url.endsWith('/check')) return json(answers.check);
-		if (url.endsWith('/run')) return json(answers.run);
+		if (url.endsWith('/run')) {
+			started = true;
+			// The first status was the one before the update.
+			if (statuses.length > 1) statuses.shift();
+			return json(answers.run);
+		}
 		void init;
+		if (!started) return json(statuses[0]);
 		return json(statuses.length > 1 ? statuses.shift() : statuses[0]);
 	});
 }
