@@ -544,6 +544,13 @@
       "ogs_players": [
         "Lukan",
         "ben0"
+      ],
+      "ogs_game_ids": [
+        92981749,
+        92983181,
+        92984292,
+        92985185,
+        92986018
       ]
     },
     {
@@ -690,6 +697,12 @@
   "videos": [
     {
       "channel": "nihonkiin-youtube",
+      "video_id": "48-4wLUVgZU",
+      "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/12/1】",
+      "published": "2026-12-01T08:00:34Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
       "video_id": "wd52LVSSFY8",
       "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/11/29】",
       "published": "2026-11-29T19:29:05Z"
@@ -723,12 +736,6 @@
       "video_id": "b_APsutX5ss",
       "title": "【最終第5戦】第6回テイケイグループ杯俊英戦リーグ",
       "published": "2026-11-25T05:36:38Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "IvZKpKtX33w",
-      "title": "【第4戦】第6回テイケイグループ杯俊英戦リーグ",
-      "published": "2026-11-25T05:12:23Z"
     },
     {
       "channel": "jupptube-youtube",
