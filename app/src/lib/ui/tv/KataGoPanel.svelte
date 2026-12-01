@@ -153,6 +153,10 @@
 
 	function analyze() {
 		const asked = nodeId;
+		// Closed, or a position without a computed board yet (the tree changed
+		// since the timer started): nothing to ask - analyze() would throw
+		// before its promise could catch it.
+		if (!mounted || !tree.computedState?.[asked]) return;
 		status = 'running';
 		error = null;
 		getKataGoEngine()
