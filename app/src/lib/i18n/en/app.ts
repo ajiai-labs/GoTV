@@ -63,7 +63,14 @@ export const app: Translation<typeof de> = {
 		'{count} games at a time with their board – GoTV only follows the games on screen.',
 	'app.myTeam.title': 'My team',
 	'app.myTeam.hint':
-		'Up to 5 KGS names of your team. On a match day GoTV brings their games into the board overview by itself, your own board joins as a preview.',
+		'Four KGS names: yours and those of your three team mates – each plays with their own account. You can also take players in from their profile (click a name); here you can enter names by hand, e.g. of mates who are not online.',
+	'app.myTeam.enable': 'Turn on the team function',
+	'app.myTeam.enableHint':
+		'Shows “Add to my team” in player profiles and the “Match day” switch under Watch. Turned off, the names stay saved.',
+	'app.myTeam.add': 'Add to my team',
+	'app.myTeam.remove': 'Remove from my team',
+	'app.myTeam.notMine':
+		'You are not logged in with a name of your team – GoTV brings no games then.',
 	'app.myTeam.player': 'Player {number}',
 	'app.myTeam.invalid': 'Not a valid KGS name (letters and digits, at most 10): {names}',
 	'app.myTeam.matchDay': 'Match day – bring games into the board overview automatically',

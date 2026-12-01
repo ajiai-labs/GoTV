@@ -1257,20 +1257,32 @@ nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error�
 
 ## Meine Mannschaft (01.12.2026)
 
-Wunsch des Nutzers (Go-Bundesliga): bis zu 5 KGS-Namen speichern, am Spieltag kommen ihre Partien
-von selbst in die Brettübersicht, das eigene Brett als Vorschau dazu (6 Plätze = 5 + eigenes über
-`gotv.boardsOwnGame`). Beobachten → Feld „Meine Mannschaft“ (`ui/user/MyTeamPanel.svelte`): 5
-Namen (gültige KGS-Namen, `cleanPlayers`), Schalter „Spieltag“ (gilt nur für den Tag des
-Einschaltens - `gotv.myTeam {players, matchDay: 'YYYY-MM-DD'}`; Nutzer wählte „nur am Spieltag“ statt
-Raum oder immer), wer gerade spielt. `MyTeamWatcher` (Hauptfenster, Layout): jede laufende, nicht
-private, nicht beendete Partie eines Mitspielers (`findTeamGames`) einmal je Spieltag
-(`handled` - nach × nicht wieder): ist die Übersicht offen, direkt dazu (`addToOpenBoards`, ohne
-Fenster zu öffnen); sonst wartet sie (`pending`) mit Hinweis oben „Deine Mannschaft spielt: N neue
-Bretter – In die Brettübersicht“ (`MyTeamBanner`, ein Klick = `bringToBoards` für alle) und
-Browser-Benachrichtigung (Schalter/Erlaubnis der Erinnerungen). Grund: ein Fenster ohne Klick lässt
-der Browser nicht zu. Wird die Übersicht inzwischen anders geöffnet, gehen wartende Bretter alle 2 s
-nach. Braucht „Partien in eigenem Fenster öffnen“. Tests: `model/myTeam.test.ts`,
-`MyTeamWatcher.svelte.test.ts`, `MyTeamPanel.svelte.test.ts`. An echtem KGS noch nicht geprüft.
+Wunsch des Nutzers (Go-Bundesliga): Eine Mannschaft sind VIER persönliche KGS-Konten (er und drei
+Mitspieler; kein Mannschaftskonto, jeder meldet sich selbst an). Am Spieltag kommen die Partien der
+Mitspieler von selbst in die Brettübersicht, das eigene Brett als Vorschau dazu (`gotv.boardsOwnGame`).
+Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
+- Einstellungen → „Meine Mannschaft“ (`ui/user/MyTeamSettings.svelte`): Haken „Mannschaftsfunktion
+  aktivieren“, darunter 4 Namensfelder (`MY_TEAM_MAX = 4`, gültige KGS-Namen, `cleanPlayers`), auch
+  für Mitspieler, die nicht online sind. Speichert sofort wie alle Einstellungen. Aus = alles zur
+  Mannschaft unsichtbar, die Namen bleiben (`gotv.myTeam {enabled, players, matchDay}`; alte Einträge
+  ohne `enabled` gelten mit Namen als an).
+- Spielerprofil (`UserDetailsModal`, öffnet sich beim Klick auf jeden Namen in jeder Liste): bei
+  aktiver Funktion „In meine Mannschaft aufnehmen“ / „Aus meiner Mannschaft entfernen“, speichert
+  sofort; bei vier Namen erscheint „Aufnehmen“ nicht mehr. Ein Spielermenü mit „Herausfordern“ gibt
+  es in GoTV nicht (das war CGoban) - deshalb im Profil.
+- Beobachten (`ui/user/MyTeamPanel.svelte`): nur noch eine Zeile mit dem Schalter „Spieltag“ (gilt
+  nur für den Tag des Einschaltens, `matchDay: 'YYYY-MM-DD'`), sichtbar bei aktiver Funktion und
+  eingetragenen Namen; Hinweis, wenn das angemeldete Konto nicht zur Mannschaft gehört.
+- `MyTeamWatcher` (Hauptfenster, Layout) holt nur, wenn Funktion an UND Spieltag UND das angemeldete
+  Konto einer der vier Namen ist (`bringsGamesFor`) - unter einem anderen Konto passiert nichts. Jede
+  laufende, nicht private, nicht beendete Partie eines Mitspielers (`findTeamGames(…, me)`: die eigene
+  Partie nie, sie ist die Vorschau) einmal je Spieltag (`handled` - nach × nicht wieder): ist die
+  Übersicht offen, direkt dazu (`addToOpenBoards`); sonst wartet sie (`pending`) mit Hinweis oben
+  „Deine Mannschaft spielt: N neue Bretter – In die Brettübersicht“ (`MyTeamBanner`, ein Klick =
+  `bringToBoards` für alle) und Browser-Benachrichtigung. Braucht „Partien in eigenem Fenster öffnen“.
+Tests: `model/myTeam.test.ts`, `MyTeamWatcher.svelte.test.ts`, `MyTeamPanel.svelte.test.ts`
+(Einstellungen, Spieltag-Zeile, Hinweis), `UserDetailsModal.svelte.test.ts`. An echtem KGS noch nicht
+geprüft.
 
 ## Verbindungsbericht (01.12.2026)
 

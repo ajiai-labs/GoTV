@@ -1,16 +1,22 @@
-// "Meine Mannschaft" as reactive state (model/myTeam.ts): the names, the
-// match-day switch, and the games waiting for the Brettübersicht because it
-// was closed when they began (MyTeamWatcher, MyTeamBanner).
+// "Meine Mannschaft" as reactive state (model/myTeam.ts): the switch from the
+// settings, the four names, the match-day switch, and the games waiting for
+// the Brettübersicht because it was closed when they began (MyTeamWatcher,
+// MyTeamBanner).
 import {
+	MY_TEAM_MAX,
+	addPlayer,
 	cleanPlayers,
+	isInTeam,
 	isMatchDay,
 	loadMyTeam,
+	removePlayer,
 	saveMyTeam,
 	today,
 	type MyTeam
 } from '#lib/model/myTeam.ts';
 
 class MyTeamState {
+	enabled: boolean = $state(false);
 	players: Array<string> = $state([]);
 	matchDay: string | null = $state(null);
 	// Games of the mates waiting for the overview (it was closed).
@@ -22,20 +28,50 @@ class MyTeamState {
 	constructor() {
 		if (typeof localStorage === 'undefined') return;
 		const team = loadMyTeam();
+		this.enabled = team.enabled;
 		this.players = team.players;
 		this.matchDay = team.matchDay;
 	}
 
 	private get team(): MyTeam {
-		return { players: this.players, matchDay: this.matchDay };
+		return { enabled: this.enabled, players: this.players, matchDay: this.matchDay };
+	}
+
+	get full(): boolean {
+		return this.players.length >= MY_TEAM_MAX;
+	}
+
+	has(name: string | null | undefined): boolean {
+		return isInTeam(this.players, name);
 	}
 
 	isMatchDay(now: Date = new Date()): boolean {
 		return isMatchDay(this.team, now);
 	}
 
+	// Games come in by themselves only for one of the four accounts.
+	bringsGamesFor(me: string | null | undefined, now: Date = new Date()): boolean {
+		return this.enabled && this.isMatchDay(now) && this.has(me);
+	}
+
+	setEnabled(on: boolean) {
+		this.enabled = on;
+		saveMyTeam(this.team);
+		if (!on) this.setMatchDay(false);
+	}
+
 	setPlayers(names: Array<string>) {
 		this.players = cleanPlayers(names);
+		saveMyTeam(this.team);
+	}
+
+	add(name: string) {
+		this.players = addPlayer(this.players, name);
+		saveMyTeam(this.team);
+	}
+
+	remove(name: string) {
+		this.players = removePlayer(this.players, name);
 		saveMyTeam(this.team);
 	}
 

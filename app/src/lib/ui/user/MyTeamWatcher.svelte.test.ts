@@ -44,7 +44,8 @@ describe('MyTeamWatcher', () => {
 			...getInitialState({ status: 'loggedIn', network: 'online', retryTimes: 0 }),
 			currentUser: { name: 'andy1975', rank: '1d' }
 		};
-		myTeam.setPlayers(['anna', 'bert']);
+		myTeam.setEnabled(true);
+		myTeam.setPlayers(['andy1975', 'anna', 'bert']);
 		myTeam.setMatchDay(false);
 	});
 
@@ -54,6 +55,30 @@ describe('MyTeamWatcher', () => {
 		await render(MyTeamWatcher);
 		setGames([game(1, 'anna', 'x')]);
 		expect(myTeam.pending).toEqual([]);
+	});
+
+	it('does nothing for an account outside the team', async () => {
+		myTeam.setMatchDay(true);
+		app.state = { ...app.state, currentUser: { name: 'other', rank: '3k' } };
+		await render(MyTeamWatcher);
+		setGames([game(1, 'anna', 'x')]);
+		expect(myTeam.pending).toEqual([]);
+	});
+
+	it('does nothing with the function turned off', async () => {
+		myTeam.setMatchDay(true);
+		myTeam.setEnabled(false);
+		await render(MyTeamWatcher);
+		setGames([game(1, 'anna', 'x')]);
+		expect(myTeam.pending).toEqual([]);
+		expect(myTeam.players).toEqual(['andy1975', 'anna', 'bert']);
+	});
+
+	it('leaves your own game to the preview', async () => {
+		myTeam.setMatchDay(true);
+		await render(MyTeamWatcher);
+		setGames([game(1, 'andy1975', 'x'), game(2, 'anna', 'y')]);
+		expect(myTeam.pending).toEqual([2]);
 	});
 
 	it('waits with the games while the overview is closed, then adds them once', async () => {

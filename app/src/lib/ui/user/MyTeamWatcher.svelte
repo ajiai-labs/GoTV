@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Runs app-wide in the main window (layout), renders nothing: on a match
-	// day ("Meine Mannschaft", Beobachten) every running game of a team mate
+	// day ("Meine Mannschaft", switch on Beobachten) every running game of a team mate
 	// goes into the Brettübersicht - at once if it is open, otherwise it waits
 	// for one click on the banner (a browser opens no window without a click)
 	// and a notification says so.
@@ -27,9 +27,13 @@
 		}
 	}
 
+	// Only with the function on, on the match day, and logged in with one of
+	// the four names (each plays with their own account; another account of
+	// yours brings nothing).
+	let me = $derived(app.state.currentUser?.name ?? null);
 	let teamGames = $derived(
-		app.state.currentUser && myTeam.isMatchDay() && loadGameWindows()
-			? findTeamGames(app.state.activeGames, myTeam.players)
+		myTeam.bringsGamesFor(me) && loadGameWindows()
+			? findTeamGames(app.state.activeGames, myTeam.players, me)
 			: []
 	);
 

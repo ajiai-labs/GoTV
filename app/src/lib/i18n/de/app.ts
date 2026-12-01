@@ -64,7 +64,14 @@ export const app = {
 	'app.watch.tilesHint': 'Je {count} Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
 	'app.myTeam.title': 'Meine Mannschaft',
 	'app.myTeam.hint':
-		'Bis zu 5 KGS-Namen deiner Mannschaft. Am Spieltag holt GoTV ihre Partien von selbst in die Brettübersicht, dein eigenes Brett kommt als Vorschau dazu.',
+		'Vier KGS-Namen: deiner und die deiner drei Mitspieler – jeder spielt mit seinem eigenen Konto. Spieler aufnehmen geht auch im Profil (Klick auf einen Namen); hier kannst du Namen von Hand eintragen, etwa von Mitspielern, die gerade nicht online sind.',
+	'app.myTeam.enable': 'Mannschaftsfunktion aktivieren',
+	'app.myTeam.enableHint':
+		'Zeigt im Spielerprofil „In meine Mannschaft aufnehmen“ und unter Beobachten den Schalter „Spieltag“. Ausgeschaltet bleiben die Namen gespeichert.',
+	'app.myTeam.add': 'In meine Mannschaft aufnehmen',
+	'app.myTeam.remove': 'Aus meiner Mannschaft entfernen',
+	'app.myTeam.notMine':
+		'Angemeldet bist du nicht mit einem Namen deiner Mannschaft – GoTV holt dann keine Partien.',
 	'app.myTeam.player': 'Spieler {number}',
 	'app.myTeam.invalid': 'Kein gültiger KGS-Name (Buchstaben und Ziffern, höchstens 10): {names}',
 	'app.myTeam.matchDay': 'Spieltag – Partien automatisch in die Brettübersicht holen',

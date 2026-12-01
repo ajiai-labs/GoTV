@@ -7,6 +7,7 @@ import { getInitialState } from '#lib/model/appState.ts';
 import { parseRankGraph } from '#lib/model/user.ts';
 import type { AppState, GameSummary, User, UserDetails } from '#lib/model/types.ts';
 import UserDetailsModal from './UserDetailsModal.svelte';
+import { myTeam } from './myTeam.svelte.ts';
 
 function details(channelId: number, extra: Partial<UserDetails> = {}): UserDetails {
 	return {
@@ -110,6 +111,41 @@ describe('UserDetailsModal', () => {
 
 		await page.getByRole('button', { name: 'Nachricht senden' }).click();
 		expect(fake.onStartChat).toHaveBeenCalledWith(anna);
+	});
+
+	it('takes a player into my team only with the team function on', async () => {
+		localStorage.clear();
+		myTeam.setEnabled(false);
+		myTeam.setPlayers([]);
+		setup({ userDetailsRequest: { name: 'anna', status: 'received' } });
+		const screen = await render(UserDetailsModal);
+		await expect.element(page.getByText('Anna Berg')).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'In meine Mannschaft aufnehmen' }))
+			.not.toBeInTheDocument();
+		await screen.unmount();
+
+		myTeam.setEnabled(true);
+		await render(UserDetailsModal);
+		await page.getByRole('button', { name: 'In meine Mannschaft aufnehmen' }).click();
+		expect(myTeam.players).toEqual(['anna']);
+		await page.getByRole('button', { name: 'Aus meiner Mannschaft entfernen' }).click();
+		expect(myTeam.players).toEqual([]);
+		myTeam.setEnabled(false);
+	});
+
+	it('offers no fifth player for a full team', async () => {
+		localStorage.clear();
+		myTeam.setEnabled(true);
+		myTeam.setPlayers(['a1', 'b1', 'c1', 'd1']);
+		setup({ userDetailsRequest: { name: 'anna', status: 'received' } });
+		await render(UserDetailsModal);
+		await expect.element(page.getByText('Anna Berg')).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'In meine Mannschaft aufnehmen' }))
+			.not.toBeInTheDocument();
+		myTeam.setPlayers([]);
+		myTeam.setEnabled(false);
 	});
 
 	it('requests the rank graph and draws it', async () => {

@@ -93,6 +93,7 @@
 	import MyGamesKataGo from './MyGamesKataGo.svelte';
 	import { config } from '#lib/config.ts';
 	import { followed } from './followed.svelte.ts';
+	import { myTeam } from './myTeam.svelte.ts';
 	import LeaveMessageForm from '#lib/ui/community/LeaveMessageForm.svelte';
 	import { isOnList } from '#lib/model/community.ts';
 	import type { FriendType } from '#lib/model/community.ts';
@@ -275,6 +276,19 @@
 							{:else if isMe}
 								<button class="button" type="button" onclick={() => (editing = true)}>
 									{t('chat.profile.edit')}
+								</button>
+							{/if}
+							{#if myTeam.enabled && !config.guestOnly && (myTeam.has(user.name) || !myTeam.full)}
+								<!-- "Meine Mannschaft" (settings): yours and three mates, saved at once. -->
+								<button
+									class="button"
+									type="button"
+									aria-pressed={myTeam.has(user.name)}
+									onclick={() =>
+										user &&
+										(myTeam.has(user.name) ? myTeam.remove(user.name) : myTeam.add(user.name))}
+								>
+									{myTeam.has(user.name) ? t('app.myTeam.remove') : t('app.myTeam.add')}
 								</button>
 							{/if}
 							{#if !isMe}

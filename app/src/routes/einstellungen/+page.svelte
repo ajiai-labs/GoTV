@@ -24,6 +24,7 @@
 	import DesktopDownloads from '#lib/ui/DesktopDownloads.svelte';
 	import AboutGoTv from '#lib/ui/update/AboutGoTv.svelte';
 	import ConnectionReport from '#lib/ui/ConnectionReport.svelte';
+	import MyTeamSettings from '#lib/ui/user/MyTeamSettings.svelte';
 	import { config } from '#lib/config.ts';
 
 	// Fixed colours per option, so each card shows its own design whatever
@@ -193,6 +194,11 @@
 				</span>
 			</div>
 		{/each}
+	</fieldset>
+
+	<fieldset class="my-team">
+		<legend>{t('app.myTeam.title')}</legend>
+		<MyTeamSettings />
 	</fieldset>
 
 	<fieldset class="windows">
