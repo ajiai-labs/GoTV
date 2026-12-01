@@ -63,13 +63,21 @@ export const app = {
 	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',
 	'app.watch.tilesHint': 'Je {count} Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
 	'app.myTeam.title': 'Meine Mannschaft',
-	'app.myTeam.hint':
-		'Vier KGS-Namen: deiner und die deiner drei Mitspieler – jeder spielt mit seinem eigenen Konto. Spieler aufnehmen geht auch im Profil (Klick auf einen Namen); hier kannst du Namen von Hand eintragen, etwa von Mitspielern, die gerade nicht online sind.',
+	'app.myTeam.howTo': 'So funktioniert es',
+	'app.myTeam.howTo1': 'Haken „Mannschaftsfunktion aktivieren“ setzen.',
+	'app.myTeam.howTo2':
+		'Spieler aufnehmen: unter Spielen eine Herausforderung anklicken → „NAME in meine Mannschaft aufnehmen“, oder auf einen Namen klicken (Profil) → „In meine Mannschaft aufnehmen“. Wer nicht online ist, kommt unten von Hand dazu.',
+	'app.myTeam.howTo3':
+		'Dein eigener Name gehört dazu – das KGS-Konto, mit dem du für die Mannschaft spielst. Vier Namen insgesamt, die Reihenfolge ist egal.',
+	'app.myTeam.howTo4':
+		'Am Spieltag unter Beobachten „Spieltag“ einschalten: GoTV holt dann die Partien deiner Mitspieler in die Brettübersicht, sobald sie beginnen – nur wenn du mit einem der vier Namen angemeldet bist.',
 	'app.myTeam.enable': 'Mannschaftsfunktion aktivieren',
 	'app.myTeam.enableHint':
-		'Zeigt im Spielerprofil „In meine Mannschaft aufnehmen“ und unter Beobachten den Schalter „Spieltag“. Ausgeschaltet bleiben die Namen gespeichert.',
+		'Zeigt bei Herausforderungen und im Spielerprofil „In meine Mannschaft aufnehmen“ und unter Beobachten den Schalter „Spieltag“. Ausgeschaltet bleiben die Namen gespeichert.',
 	'app.myTeam.add': 'In meine Mannschaft aufnehmen',
 	'app.myTeam.remove': 'Aus meiner Mannschaft entfernen',
+	'app.myTeam.addName': '{name} in meine Mannschaft aufnehmen',
+	'app.myTeam.removeName': '{name} aus meiner Mannschaft entfernen',
 	'app.myTeam.notMine':
 		'Angemeldet bist du nicht mit einem Namen deiner Mannschaft – GoTV holt dann keine Partien.',
 	'app.myTeam.player': 'Spieler {number}',

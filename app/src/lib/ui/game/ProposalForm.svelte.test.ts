@@ -12,6 +12,7 @@ import {
 	usersByName
 } from '#lib/model/__fixtures__/challenge.ts';
 import ProposalForm from './ProposalForm.svelte';
+import { myTeam } from '#lib/ui/user/myTeam.svelte.ts';
 
 function callbacks() {
 	return {
@@ -139,5 +140,42 @@ describe('ProposalForm', () => {
 		expect(cb.onChangeVisibility).toHaveBeenLastCalledWith('private');
 		await page.getByRole('combobox', { name: 'Raum' }).selectOptions('Deutscher Spielraum');
 		expect(cb.onChangeRoomId).toHaveBeenLastCalledWith(12);
+	});
+
+	it('takes the other player into my team right in the challenge', async () => {
+		localStorage.clear();
+		myTeam.setPlayers([]);
+		myTeam.setEnabled(false);
+		const props = {
+			currentUser: me,
+			editMode: 'negotiating' as const,
+			proposal: even,
+			prevProposal: annaProposal,
+			notes: '',
+			visibility: 'roomOnly' as const,
+			usersByName,
+			roomsById,
+			room: roomsById[ENGLISH_ROOM],
+			...callbacks()
+		};
+		const screen = await render(ProposalForm, props);
+		await expect
+			.element(page.getByRole('button', { name: 'anna in meine Mannschaft aufnehmen' }))
+			.not.toBeInTheDocument();
+		await screen.unmount();
+
+		myTeam.setEnabled(true);
+		await render(ProposalForm, props);
+		await page.getByRole('button', { name: 'anna in meine Mannschaft aufnehmen' }).click();
+		expect(myTeam.players).toEqual(['anna']);
+		await expect
+			.element(page.getByRole('button', { name: 'anna aus meiner Mannschaft entfernen' }))
+			.toBeVisible();
+		// Never yourself from here: you put your own name in the settings.
+		await expect
+			.element(page.getByRole('button', { name: /gotvfan in meine Mannschaft/ }))
+			.not.toBeInTheDocument();
+		myTeam.setPlayers([]);
+		myTeam.setEnabled(false);
 	});
 });

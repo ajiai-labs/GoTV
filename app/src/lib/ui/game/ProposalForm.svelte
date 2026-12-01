@@ -59,6 +59,7 @@
 	import GameTimeSystem from './GameTimeSystem.svelte';
 	import ProposalPlayers from './ProposalPlayers.svelte';
 	import ProposalFormInput from './ProposalFormInput.svelte';
+	import TeamButton from '#lib/ui/user/TeamButton.svelte';
 	import { language } from '#lib/i18n/index.svelte.ts';
 
 	let {
@@ -92,6 +93,16 @@
 		onChangeVisibility: (visibility: ProposalVisibility) => unknown;
 		onChangeRoomId: (roomId: number) => unknown;
 	} = $props();
+
+	// The other players of the proposal, by name (each once).
+	let otherPlayers = $derived(
+		proposal.players
+			.map((player) => player.name ?? player.user?.name ?? '')
+			.filter(
+				(name, i, all) =>
+					!!name && name.toLowerCase() !== currentUser.name.toLowerCase() && all.indexOf(name) === i
+			)
+	);
 
 	const visibilityOptions: Array<{ value: ProposalVisibility; label: MessageKey }> = [
 		{ value: 'private', label: 'play.visibility.private' },
@@ -284,6 +295,11 @@
 			{#if editMode === 'negotiating'}
 				<p class="ProposalForm-hint muted">{t('play.form.toggleHint')}</p>
 			{/if}
+			<!-- "Meine Mannschaft": take the other player in right here (user,
+			     01.12.2026 - no typing names into the settings). -->
+			{#each otherPlayers as name (name)}
+				<div class="ProposalForm-team"><TeamButton {name} withName /></div>
+			{/each}
 		</div>
 
 		<div class="ProposalForm-summary">
@@ -458,6 +474,10 @@
 	.ProposalForm-hint {
 		margin: 6px 0 0;
 		font-size: 0.88em;
+	}
+
+	.ProposalForm-team {
+		margin-top: 8px;
 	}
 
 	.ProposalForm-summary {

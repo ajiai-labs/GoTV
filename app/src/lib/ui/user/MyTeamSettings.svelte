@@ -28,8 +28,16 @@
 			<span class="muted">{t('app.myTeam.enableHint')}</span>
 		</span>
 	</label>
+	<div class="MyTeamSettings-howto">
+		<span class="name">{t('app.myTeam.howTo')}</span>
+		<ol class="muted">
+			<li>{t('app.myTeam.howTo1')}</li>
+			<li>{t('app.myTeam.howTo2')}</li>
+			<li>{t('app.myTeam.howTo3')}</li>
+			<li>{t('app.myTeam.howTo4')}</li>
+		</ol>
+	</div>
 	{#if myTeam.enabled}
-		<p class="muted">{t('app.myTeam.hint')}</p>
 		<div class="MyTeamSettings-names">
 			{#each fields, i (i)}
 				<input
@@ -80,6 +88,19 @@
 	.MyTeamSettings-switch .name {
 		display: block;
 		font-weight: 600;
+	}
+
+	.MyTeamSettings-howto .name {
+		font-weight: 600;
+	}
+
+	.MyTeamSettings-howto ol {
+		margin: 4px 0 0;
+		padding-left: 1.4em;
+	}
+
+	.MyTeamSettings-howto li + li {
+		margin-top: 2px;
 	}
 
 	.MyTeamSettings-names {

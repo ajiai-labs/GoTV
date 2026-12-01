@@ -1269,7 +1269,11 @@ Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
 - Spielerprofil (`UserDetailsModal`, öffnet sich beim Klick auf jeden Namen in jeder Liste): bei
   aktiver Funktion „In meine Mannschaft aufnehmen“ / „Aus meiner Mannschaft entfernen“, speichert
   sofort; bei vier Namen erscheint „Aufnehmen“ nicht mehr. Ein Spielermenü mit „Herausfordern“ gibt
-  es in GoTV nicht (das war CGoban) - deshalb im Profil.
+  es in GoTV nicht (das war CGoban) - deshalb im Profil. Dazu im Dialog „Herausforderung“ (Klick
+  auf eine Herausforderung unter Spielen, `ProposalForm`): „NAME in meine Mannschaft aufnehmen“ für
+  den anderen Spieler (nie für dich selbst). Gemeinsamer Knopf `ui/user/TeamButton.svelte`.
+  In den Einstellungen steht eine Anleitung „So funktioniert es“ (4 Schritte, auch bei
+  ausgeschaltetem Haken).
 - Beobachten (`ui/user/MyTeamPanel.svelte`): nur noch eine Zeile mit dem Schalter „Spieltag“ (gilt
   nur für den Tag des Einschaltens, `matchDay: 'YYYY-MM-DD'`), sichtbar bei aktiver Funktion und
   eingetragenen Namen; Hinweis, wenn das angemeldete Konto nicht zur Mannschaft gehört.

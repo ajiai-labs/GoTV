@@ -38,6 +38,9 @@ describe('Meine Mannschaft', () => {
 
 	it('turns the function on in the settings and saves four names', async () => {
 		await render(MyTeamSettings);
+		// The steps stand there before the switch is on.
+		await expect.element(page.getByText('So funktioniert es')).toBeVisible();
+		await expect.element(page.getByText(/eine Herausforderung anklicken/)).toBeVisible();
 		await expect.element(page.getByRole('textbox', { name: 'Spieler 1' })).not.toBeInTheDocument();
 		await page.getByRole('checkbox', { name: /Mannschaftsfunktion aktivieren/ }).click();
 		expect(myTeam.enabled).toBe(true);
