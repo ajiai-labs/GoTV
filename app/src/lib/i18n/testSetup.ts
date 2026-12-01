@@ -5,7 +5,9 @@ import { beforeEach } from 'vitest';
 import { language } from './index.svelte.ts';
 
 language.current = 'de';
+language.choice = 'de';
 
 beforeEach(() => {
 	language.current = 'de';
+	language.choice = 'de';
 });

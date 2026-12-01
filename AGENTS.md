@@ -40,7 +40,8 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
 (Partie ohne Spieler im gespeicherten Zustand). README/PRIVACY nachgezogen.
 
 **Offen / nächste Session:**
-1. Ergebnis der Codex-Review vom 01.12. abend abarbeiten (falls nicht schon geschehen).
+1. Codex-Review abgearbeitet (Abschnitt unten), offen nur Befund 6 (Auf Stream abstimmen bei großer
+   Verzögerung: Auswahl der letzten 5 Züge vorgeschlagen, Nutzer fragen).
 2. Fragen an den Nutzer: `MyTeamPanel.svelte` (unbenutzt) löschen? 12 statt 24 Kacheln als Vorgabe
    (jede Kachel = beobachtete Partie = mehr KGS-„Unknown channel“-Abmeldungen)? Verlassen beendeter
    Partien vor andere Abmeldungen ziehen? Englisches Fenster „Watch – GoTV“ = zweite App mit
@@ -1366,6 +1367,25 @@ Bericht: eigene Fehler werden vor dem Kürzen ausgewählt (`ownMistakeCandidates
 Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als dritten Namensteil
 nur eine Zahl wie Python. Offen: (6) „Auf Stream abstimmen“ trifft bei Videoverzögerung größer als
 der Zugabstand den falschen Zug (Bedienfrage, Nutzer fragen).
+
+## Sprachen (01.12.2026)
+
+Wunsch des Nutzers (CGoban hat rund 30 Sprachen + „Systemstandard“), gewählt: wichtige Go-Sprachen.
+`app/src/lib/i18n/`: Deutsch (`de/`, Quelle der Wahrheit) und Englisch (`en/`, Typ `Translation` -
+gleiche Schlüssel Pflicht) wie bisher; dazu maschinelle Übersetzungen aus dem Englischen (je ein
+Agent, NICHT gegengelesen): `fr es it pl ru uk ja zh ko`, je acht Abschnittsdateien wie `en/`, Typ
+`PartialTranslation` (Schlüssel optional, unbekannte sind Typfehler). Fehlt ein Text, zeigt `t()` den
+englischen (mit englischer Mehrzahlregel). **Neue Texte brauchen nur `de` und `en`**; die anderen
+Sprachen bekommen sie bei Gelegenheit nachgetragen. Mehrzahl über `Intl.PluralRules` der Sprache
+(`Plural` hat optional `few`/`many`/…; pl/ru/uk nutzen sie), fehlende Form → `other`.
+Sprachwahl in Einstellungen als Liste (wie CGoban), oben „Systemstandard (…)“ = `gotv.language:
+'system'` bzw. ohne Eintrag; `language.choice` (Wahl) und `language.current` (wirksame Sprache).
+`languageFromBrowser` nimmt den Sprachteil („zh-TW“ → zh), Unbekanntes → Englisch. Bei maschinellen
+Sprachen Hinweis „maschinell übersetzt … Verbesserungen über GitHub“ (`isMachineTranslated`). Datum und
+Zahlen über `locale()` (z. B. Komi im Herausforderungsdialog, Update-Datum - vorher fest de/en).
+Überschrift der Sprachwahl immer „<eigenes Wort> / Language“. Ergebnisse bleiben „Farbe+Ergebnis“
+(SGF-Schreibweise), auch auf Chinesisch/Japanisch. Tests: `i18n.test.ts` (je Sprache: nur bekannte
+Schlüssel, englische Platzhalter, Mehrzahl-Form, keine leeren Texte; Rückfall; Mehrzahlregeln).
 
 ## Übungs-KGS (27.11.2026)
 

@@ -7,7 +7,7 @@
 	// own game runs: no update, no restart of the service, no reload - he
 	// plays in GoTV while it updates and tests its stability that way.
 	import { onDestroy, onMount } from 'svelte';
-	import { t, language, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { t, locale, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import { unloadWithoutAsking } from '#lib/windowFamily.ts';
@@ -133,7 +133,7 @@
 	function formatDate(iso: string): string {
 		const date = new Date(iso);
 		if (Number.isNaN(date.getTime())) return iso;
-		return date.toLocaleString(language.current === 'en' ? 'en-GB' : 'de-DE', {
+		return date.toLocaleString(locale(), {
 			day: '2-digit',
 			month: '2-digit',
 			year: 'numeric',

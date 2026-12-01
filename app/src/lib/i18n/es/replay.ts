@@ -1,0 +1,219 @@
+import type { replay as de } from '../de/replay.ts';
+import type { PartialTranslation } from '../types.ts';
+
+// Spanish, machine-translated from en/replay.ts (not proofread).
+export const replay: PartialTranslation<typeof de> = {
+	// shared
+	'replay.black': 'Negro',
+	'replay.white': 'Blanco',
+	'replay.pass': 'Pasar',
+	'replay.move': 'Jugada {move}',
+	'replay.cancel': 'Cancelar',
+
+	// SgfReplayView
+	'replay.view.koNotice': 'Ko: no puedes recapturar enseguida; juega primero en otro lugar.',
+	'replay.view.suicideNotice': 'Suicidio: la piedra no tendría libertades.',
+	'replay.view.corsError':
+		'No se pudo cargar el SGF. Probablemente el servidor bloquea las peticiones directas (CORS). Sube el archivo o pega el texto SGF.',
+	'replay.view.exampleError':
+		'No se pudo cargar la partida final. Cierra el ejemplo y vuelve a abrirlo.',
+	'replay.view.parseError': 'No se pudo leer el SGF: {error}',
+	'replay.view.untitled': 'Partida SGF',
+	'replay.view.continuationGame': 'Partida {point}',
+	'replay.view.continuationKataGo': 'KataGo {point}',
+	'replay.view.continuationVariation': 'Variante {point}',
+	'replay.view.boardLabel': 'Tablero tras la jugada {move}',
+	'replay.view.boardLabelPlayers': '{black} contra {white}, tablero tras la jugada {move}',
+	'replay.view.colorInParens': '({color})',
+	'replay.view.versus': 'contra',
+	'replay.view.captures': 'Jugada {move} · Capturas: Negro {black}, Blanco {white}',
+	'replay.view.variation': 'Variante desde la jugada {move} · juega {color}',
+	'replay.view.backToGame': 'Volver a la partida',
+	'replay.view.removeVariation': 'Borrar variante',
+	'replay.view.continueWith': 'Continuar con:',
+	'replay.view.comment': 'Comentario:',
+	'replay.view.resumed': 'Continúas en la jugada {move}, donde lo dejaste la última vez.',
+	'replay.view.restart': 'Desde el principio',
+	'replay.view.bookmarks': 'Marcadores',
+	'replay.view.bookmarkNote': 'Jugada {move}: {note}',
+	'replay.view.removeBookmark': 'Borrar el marcador de la jugada {move}',
+	'replay.view.exportBlocked':
+		'Solo cuando la partida haya terminado en KGS: ninguna ayuda durante una partida en curso.',
+	'replay.view.exportSgf': 'Guardar como SGF',
+	'replay.view.copyLink': 'Copiar enlace',
+	'replay.view.linkCopied': 'Enlace copiado',
+	'replay.view.linkField': 'Enlace a esta partida en la jugada {move}',
+	'replay.view.linkSelect': 'El enlace está seleccionado: cópialo con Ctrl+C o con Compartir.',
+	'replay.view.linkNoFile':
+		'Compartir solo funciona con partidas cargadas desde una dirección, no con archivos ni con SGF pegado.',
+	'replay.view.linkNoKgs':
+		'No se puede compartir: las partidas de KGS no tienen dirección pública.',
+	'replay.view.linkNotPublic': 'No se puede compartir: esta dirección no es pública.',
+	'replay.view.addBookmark': 'Marcar la jugada {move}',
+	'replay.view.notePlaceholder': 'p. ej., no entiendo esta lucha',
+	'replay.view.noteLabel': 'Nota sobre la jugada {move}',
+	'replay.view.save': 'Guardar',
+	'replay.view.loadOther': 'Cargar otra partida',
+	'replay.view.load': 'Cargar una partida',
+	'replay.view.sgfFile': 'Archivo SGF:',
+	'replay.view.pasteSgf': 'Pegar SGF:',
+	'replay.view.loadButton': 'Cargar',
+	'replay.view.loadingExample': 'Cargando la partida final …',
+	'replay.view.unknownError': 'Error desconocido',
+
+	// KataGoPanel
+	'replay.katago.percent': '{value}%',
+	'replay.katago.even': 'igualada',
+	'replay.katago.lead': '{color} va por delante por {points} puntos',
+	'replay.katago.lineComment': 'Variante de KataGo: {point} · Negro {winRate} · {lead}',
+	'replay.katago.compareSame':
+		'En la partida se jugó {played}, también la primera opción de KataGo.',
+	'replay.katago.compareWorse':
+		'En la partida se jugó {played}: {points} puntos peor que {best}, según KataGo.',
+	'replay.katago.compareNotListed':
+		'En la partida se jugó {played}, que no está entre las {count} mejores jugadas de KataGo; KataGo prefiere {best}.',
+	'replay.katago.title': 'Análisis de KataGo',
+	'replay.katago.blockedRunning':
+		'KataGo solo está disponible después de la partida: esta partida sigue en curso en KGS. Las variantes y los marcadores ya funcionan.',
+	'replay.katago.visits': 'Visitas',
+	'replay.katago.visitCount': '{visits} visitas',
+	'replay.katago.network': 'Red: {name}',
+	'replay.katago.smallNetwork': 'pequeña (b6, incluida)',
+	'replay.katago.loadNetwork': 'Cargar una red más fuerte …',
+	'replay.katago.offHint':
+		'funciona en el navegador, no se envía nada; muestra la evaluación y mejores jugadas solo cuando está activado',
+	'replay.katago.evaluating': 'Evaluando la partida … jugada {done} de {total}',
+	'replay.katago.checking':
+		'Comprobando jugadas sospechosas con una búsqueda de KataGo … {done} de {total}',
+	'replay.katago.evaluateGame': 'Evaluar toda la partida',
+	'replay.katago.evaluationFailed': 'La evaluación falló: {error}',
+	'replay.katago.evaluateHint':
+		'Gráfico de probabilidad de victoria y los errores más graves; revela cómo fue la partida',
+	'replay.katago.failed': 'KataGo no pudo analizar: {error}',
+	'replay.katago.unknownError': 'error desconocido',
+	'replay.katago.running': 'KataGo está pensando … (la primera vez se carga la red)',
+	'replay.katago.winRate': 'Probabilidad de victoria de Negro {winRate}',
+	'replay.katago.expected': '· secuencia esperada {line}',
+	'replay.katago.layLine': 'Añadir como variante',
+	'replay.katago.startFailed': 'KataGo no pudo iniciarse',
+	'replay.katago.analysisFailed': 'El análisis falló',
+
+	// GameGraph
+	'replay.graph.label': 'Probabilidad de victoria de Negro a lo largo de la partida',
+	'replay.graph.valueText': 'Jugada {move}, Negro {percent} por ciento',
+	'replay.graph.legend':
+		'Negro por delante arriba, Blanco abajo · haz clic en el gráfico para saltar a una jugada · errores según la probabilidad de victoria perdida, puntos comprobados con una búsqueda de KataGo; la pequeña red incluida es imprecisa en las luchas de ko',
+	'replay.graph.mistakesTitle': 'Errores decisivos:',
+	'replay.graph.mistakeTitle':
+		'Mostrar la posición antes de la jugada: allí KataGo muestra la mejor jugada',
+	'replay.graph.mistake': 'Jugada {move} · {color} {point}: −{winRate}% · −{points} puntos',
+	'replay.graph.noMistakes': 'Ninguna jugada perdió 2 puntos o más.',
+
+	// RecentReplays
+	'replay.recent.justEnded': 'Recién terminado: repasa las partidas',
+	'replay.recent.title': 'Partidas de torneo de los últimos {months} meses',
+	'replay.recent.replaySgf': 'Repasar SGF',
+	'replay.recent.empty': 'No hay partidas de torneo de los últimos meses.',
+
+	// RecentlyReplayed
+	'replay.recently.title': 'Repasadas recientemente',
+	'replay.recently.resume': 'continuar en la jugada {move}',
+	'replay.recently.bookmarks': { one: '{count} marcador', other: '{count} marcadores' },
+
+	// ReplayGameList
+	'replay.archive.download': {
+		one: 'Descargar la partida (ZIP)',
+		other: 'Descargar las {count} partidas (ZIP)'
+	},
+	'replay.archive.loading': 'Cargando la partida {done} de {total} …',
+	'replay.archive.done': 'Descargado: archivos SGF y la lista de partidas en un archivo ZIP.',
+	'replay.archive.doneMissing': 'Descargado: faltan {games}, OGS no las entregó en este momento.',
+	'replay.archive.error': 'OGS no entregó ninguna partida. Inténtalo de nuevo más tarde.',
+	'replay.archive.source': 'Partidas de OGS (online-go.com), descargadas con GoTV.',
+	'replay.archive.missingList': 'No cargadas: {games}',
+	'replay.games.ogsUnreachable': 'OGS no disponible',
+	'replay.games.hide': 'Ocultar partidas',
+	'replay.games.replayCount': {
+		one: 'Repasar {count} partida',
+		other: 'Repasar {count} partidas'
+	},
+	'replay.games.replay': 'Repasar partidas',
+	'replay.games.loading': 'Buscando las partidas en OGS …',
+	'replay.games.error': 'No se pudieron cargar las partidas ({error}).',
+	'replay.games.retry': 'Reintentar',
+	'replay.games.none': 'Aún no se ha encontrado ninguna partida terminada.',
+
+	// BackupPanel
+	'replay.backup.favoriteChannels': {
+		one: '{count} canal favorito',
+		other: '{count} canales favoritos'
+	},
+	'replay.backup.favoriteEvents': {
+		one: '{count} torneo favorito',
+		other: '{count} torneos favoritos'
+	},
+	'replay.backup.games': { one: '{count} partida repasada', other: '{count} partidas repasadas' },
+	'replay.backup.bookmarks': { one: '{count} marcador', other: '{count} marcadores' },
+	'replay.backup.variationMoves': {
+		one: '{count} jugada de variante',
+		other: '{count} jugadas de variante'
+	},
+	'replay.backup.settings': { one: '{count} ajuste', other: '{count} ajustes' },
+	'replay.backup.setting.design': 'diseño',
+	'replay.backup.setting.tone': 'tono',
+	'replay.backup.setting.font': 'fuente',
+	'replay.backup.setting.language': 'idioma',
+	'replay.backup.setting.navOrder': 'menú',
+	'replay.backup.setting.sounds': 'sonidos',
+	'replay.backup.setting.stoneSound': 'sonido del clic de piedra',
+	'replay.backup.setting.startSound': 'sonido de inicio de partida',
+	'replay.backup.setting.messageSound': 'sonido de mensaje de chat',
+	'replay.backup.setting.countdownSound': 'sonido de los últimos segundos',
+	'replay.backup.setting.gameWindows': 'ventanas de partida',
+	'replay.backup.setting.katago': 'KataGo',
+	'replay.backup.noData': 'sin datos',
+	'replay.backup.unknownDate': 'una fecha desconocida',
+	'replay.backup.dateTime': '{date}, {time}',
+	'replay.backup.noStorage': 'Este navegador no guarda ningún dato.',
+	'replay.backup.saved': 'Copia de seguridad guardada: {summary}.',
+	'replay.backup.unreadable': 'No se pudo leer el archivo.',
+	'replay.backup.restored': 'Copia de seguridad restaurada. GoTV se está recargando …',
+	'replay.backup.nothingNew': 'No hay nada que restaurar: estos datos ya están aquí.',
+	'replay.backup.title': 'Mis datos',
+	'replay.backup.hint':
+		'Favoritos, partidas repasadas con marcadores y variantes, ajustes: solo en este navegador. Con un archivo de copia de seguridad puedes llevarlos a otro dispositivo.',
+	'replay.backup.save': 'Guardar copia de seguridad',
+	'replay.backup.load': 'Restaurar copia de seguridad …',
+	'replay.backup.pending': 'Copia de seguridad del {date}: {summary}.',
+	'replay.backup.restoreHint':
+		'Restaurar solo añade: lo que ya está guardado aquí se mantiene; para la misma partida gana el estado más reciente.',
+	'replay.backup.restore': 'Restaurar',
+	'replay.backup.fileName': 'gotv-backup-{date}.json',
+	'replay.backup.errorNotJson': 'El archivo no es una copia de seguridad de GoTV (no es JSON).',
+	'replay.backup.errorFormat': 'El archivo no es una copia de seguridad de GoTV.',
+	'replay.backup.errorVersion':
+		'La copia de seguridad procede de una versión más reciente de GoTV. Actualiza GoTV.',
+	'replay.backup.errorEmpty': 'La copia de seguridad no contiene datos.',
+	'replay.backup.errorTooBig': 'La copia de seguridad es demasiado grande.',
+	'replay.drill.start': 'Practicar los errores ({count})',
+	'replay.drill.startHint':
+		'GoTV muestra la posición antes de cada error: tú buscas la mejor jugada.',
+	'replay.drill.title': 'Ejercicio {number} de {count}',
+	'replay.drill.task':
+		'Juega {color} (jugada {move}). Aquí la partida perdió {lost} puntos: busca una jugada mejor y colócala en el tablero.',
+	'replay.drill.back': 'Volver al ejercicio',
+	'replay.drill.revealButton': 'Mostrar la solución',
+	'replay.drill.checking': 'KataGo está comprobando tu jugada …',
+	'replay.drill.verdict.best': '¡Muy bien: tan buena como la mejor jugada de KataGo!',
+	'replay.drill.verdict.good': 'Bien: solo {points} puntos peor que la mejor jugada de KataGo.',
+	'replay.drill.verdict.better':
+		'Mejor que en la partida: {points} puntos perdidos en lugar de {lost}.',
+	'replay.drill.verdict.notBetter':
+		'No es mejor que en la partida: {points} puntos perdidos (partida: {lost}).',
+	'replay.drill.verdict.gameMove': 'Esa fue la jugada de la partida: {lost} puntos perdidos.',
+	'replay.drill.reveal': 'En la partida se jugó {played}, KataGo propone {best}.',
+	'replay.drill.revealPlayed': 'En la partida se jugó {played}.',
+	'replay.drill.again': 'Otra vez',
+	'replay.drill.next': 'Siguiente ejercicio',
+	'replay.drill.end': 'Dejar de practicar'
+};

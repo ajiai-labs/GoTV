@@ -60,7 +60,7 @@
 	import ProposalPlayers from './ProposalPlayers.svelte';
 	import ProposalFormInput from './ProposalFormInput.svelte';
 	import TeamButton from '#lib/ui/user/TeamButton.svelte';
-	import { language } from '#lib/i18n/index.svelte.ts';
+	import { locale } from '#lib/i18n/index.svelte.ts';
 
 	let {
 		currentUser,
@@ -348,9 +348,7 @@
 					onPlus={handiPlus}
 				/>
 				<ProposalFormInput
-					value={language.current === 'de'
-						? String(rules.komi).replace('.', ',')
-						: String(rules.komi)}
+					value={rules.komi.toLocaleString(locale())}
 					label={t('play.form.komi')}
 					readonly={handiKomiReadonly}
 					hilited={prevProposal ? prevProposal.rules.komi !== rules.komi : false}

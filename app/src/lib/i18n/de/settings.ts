@@ -6,6 +6,9 @@ export const settings = {
 	'settings.title': 'Einstellungen',
 	'settings.language': 'Sprache / Language',
 	'settings.languageHint': 'Gilt sofort und bleibt in diesem Browser gespeichert.',
+	'settings.languageSystem': 'Systemstandard ({name})',
+	'settings.machineTranslated':
+		'Diese Sprache ist maschinell übersetzt und noch nicht gegengelesen. Fehlt ein Text, steht er auf Englisch da. Verbesserungen gern über GitHub.',
 	'settings.design': 'Design',
 	'settings.connection.title': 'Verbindung zu KGS',
 	'settings.connection.today': { one: 'Heute 1 Abbruch', other: 'Heute {count} Abbrüche' },

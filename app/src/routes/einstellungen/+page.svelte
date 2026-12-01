@@ -19,7 +19,14 @@
 	import type { GameSoundKind, GameSoundPrefs } from '#lib/sound/gameSounds.ts';
 	import { navOrder } from '#lib/ui/navOrder.svelte.ts';
 	import type { NavOrder } from '#lib/ui/navOrder.svelte.ts';
-	import { LANGUAGES, language, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import {
+		LANGUAGES,
+		isMachineTranslated,
+		language,
+		t,
+		type LanguageChoice,
+		type MessageKey
+	} from '#lib/i18n/index.svelte.ts';
 	import BackupPanel from '#lib/ui/tv/BackupPanel.svelte';
 	import DesktopDownloads from '#lib/ui/DesktopDownloads.svelte';
 	import AboutGoTv from '#lib/ui/update/AboutGoTv.svelte';
@@ -113,20 +120,25 @@
 <fieldset class="language">
 	<legend>{t('settings.language')}</legend>
 	<p class="muted">{t('settings.languageHint')}</p>
-	<div class="languages">
+	<!-- As in CGoban: one list, "Systemstandard" first (user, 01.12.2026). -->
+	<select
+		class="language-select"
+		aria-label={t('settings.language')}
+		value={language.choice}
+		onchange={(event) => language.set(event.currentTarget.value as LanguageChoice)}
+	>
+		<option value="system">
+			{t('settings.languageSystem', {
+				name: LANGUAGES.find((option) => option.id === language.system)?.name ?? ''
+			})}
+		</option>
 		{#each LANGUAGES as option (option.id)}
-			<label class="choice" class:chosen={language.current === option.id}>
-				<input
-					type="radio"
-					name="language"
-					value={option.id}
-					checked={language.current === option.id}
-					onchange={() => language.set(option.id)}
-				/>
-				<span class="name" lang={option.id}>{option.name}</span>
-			</label>
+			<option value={option.id} lang={option.id}>{option.name}</option>
 		{/each}
-	</div>
+	</select>
+	{#if isMachineTranslated(language.current)}
+		<p class="muted machine">{t('settings.machineTranslated')}</p>
+	{/if}
 </fieldset>
 
 <fieldset class="nav-order">
@@ -380,15 +392,16 @@
 		margin-top: calc(var(--gap) * 1.6);
 	}
 
-	.languages {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--gap);
+	.language-select {
+		min-width: 240px;
+		min-height: 34px;
 		margin-top: 12px;
+		padding: 4px 8px;
+		font: inherit;
 	}
 
-	.languages .choice {
-		min-width: 160px;
+	.machine {
+		margin-top: 8px;
 	}
 
 	.choices {

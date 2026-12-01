@@ -23,23 +23,42 @@ describe('Einstellungen', () => {
 			.toHaveTextContent('Einstellungen');
 		await expect.element(page.getByText('Modern dunkel')).toBeVisible();
 
-		await page.getByText('English', { exact: true }).click();
+		const select = page.getByRole('combobox', { name: /Language$/ });
+		await select.selectOptions('en');
 
 		await expect.element(page.getByRole('heading', { level: 1 })).toHaveTextContent('Settings');
 		await expect.element(page.getByText('Modern dark')).toBeVisible();
-		await expect.element(page.getByRole('radio', { name: 'English' })).toBeChecked();
+		await expect.element(select).toHaveValue('en');
 		expect(language.current).toBe('en');
 		expect(window.localStorage.getItem('gotv.language')).toBe('en');
 		expect(document.documentElement.lang).toBe('en');
 		expect(document.title).toBe('Settings – GoTV');
 
-		await page.getByText('Deutsch', { exact: true }).click();
+		await select.selectOptions('de');
 
 		await expect
 			.element(page.getByRole('heading', { level: 1 }))
 			.toHaveTextContent('Einstellungen');
 		expect(window.localStorage.getItem('gotv.language')).toBe('de');
 		expect(document.documentElement.lang).toBe('de');
+	});
+
+	it('offers the system default and says a language is machine-translated', async () => {
+		await render(Page);
+		const select = page.getByRole('combobox', { name: /Language$/ });
+		await expect
+			.element(select.getByRole('option', { name: /^Systemstandard \(/ }))
+			.toBeInTheDocument();
+		await select.selectOptions('fr');
+		expect(language.current).toBe('fr');
+		expect(document.documentElement.lang).toBe('fr');
+		// Without a French text yet: the English one, and the note.
+		await expect
+			.element(page.getByText(/machine-translated|traduction automatique|traduit/i))
+			.toBeVisible();
+		await select.selectOptions('system');
+		expect(window.localStorage.getItem('gotv.language')).toBe('system');
+		expect(language.choice).toBe('system');
 	});
 
 	it('switches the menu order and remembers it', async () => {

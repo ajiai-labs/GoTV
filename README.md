@@ -157,8 +157,12 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   KataGo on - only once the game is over, never during a game.
 - **Share a game:** "Link kopieren" in Nachspielen gives a link that opens the
   same game at the same move in the browser version.
-- **German and English:** the language follows the browser and can be switched
-  in the settings.
+- **Languages:** German and English, plus machine translations (not yet proofread)
+  into French, Spanish, Italian, Polish, Russian, Ukrainian, Japanese, Chinese
+  (simplified) and Korean - a missing text shows in English. "System default"
+  follows the browser's language; any language can be chosen in the settings.
+  Corrections by native speakers are welcome as pull requests
+  (`app/src/lib/i18n/<code>/`).
 - **Kalender** and **Nachspielen:** a tournament calendar that refreshes
   daily (DGoB, EGF Grand Prix, the Twitch schedules of the EGF, the AGA and
   Yunguseng Dojang, and the Speed Go Championship bracket, whose OGS games are

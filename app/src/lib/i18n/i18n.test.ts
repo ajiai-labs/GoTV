@@ -1,11 +1,20 @@
 import { SECTIONS as DE_SECTIONS, de } from './de.ts';
 import { SECTIONS as EN_SECTIONS, en } from './en.ts';
+import { es } from './es.ts';
+import { fr } from './fr.ts';
 import { formatMessage, language, languageFromBrowser, locale, t } from './index.svelte.ts';
+import { it as italian } from './it.ts';
+import { ja } from './ja.ts';
+import { ko } from './ko.ts';
+import { pl } from './pl.ts';
+import { ru } from './ru.ts';
+import { uk } from './uk.ts';
+import { zh } from './zh.ts';
 import type { Message, Translation } from './types.ts';
 
 // Placeholders of a text, sorted: "{count} Partien von {name}" -> count, name.
 function placeholders(message: Message): string {
-	const texts = typeof message === 'string' ? [message] : [message.one, message.other];
+	const texts = typeof message === 'string' ? [message] : Object.values(message);
 	const names = new Set(texts.flatMap((text) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
 	return [...names].sort().join(',');
 }
@@ -24,6 +33,22 @@ describe('formatMessage', () => {
 		expect(formatMessage(games, { count: 1 })).toBe('1 Partie');
 		expect(formatMessage(games, { count: 2 })).toBe('2 Partien');
 		expect(formatMessage(games, { count: 0 })).toBe('0 Partien');
+	});
+
+	it('uses the plural rule of the language', () => {
+		const games = {
+			one: '{count} партия',
+			few: '{count} партии',
+			many: '{count} партий',
+			other: '{count} партии'
+		};
+		expect(formatMessage(games, { count: 1 }, 'ru')).toBe('1 партия');
+		expect(formatMessage(games, { count: 3 }, 'ru')).toBe('3 партии');
+		expect(formatMessage(games, { count: 7 }, 'ru')).toBe('7 партий');
+		// Japanese has one form: "other".
+		expect(formatMessage({ one: '{count}局', other: '{count}局' }, { count: 1 }, 'ja')).toBe('1局');
+		// A form the text lacks: "other".
+		expect(formatMessage({ one: 'a', other: 'b' }, { count: 5 }, 'pl')).toBe('b');
 	});
 });
 
@@ -47,14 +72,68 @@ describe('t', () => {
 });
 
 describe('languageFromBrowser', () => {
-	it('chooses German for every German browser, else English', () => {
+	it('chooses the browser language GoTV has, else English', () => {
 		expect(languageFromBrowser('de-DE')).toBe('de');
 		expect(languageFromBrowser('de-AT')).toBe('de');
 		expect(languageFromBrowser('DE')).toBe('de');
 		expect(languageFromBrowser('en-US')).toBe('en');
-		expect(languageFromBrowser('fr')).toBe('en');
+		expect(languageFromBrowser('fr-CA')).toBe('fr');
+		expect(languageFromBrowser('zh-TW')).toBe('zh');
+		expect(languageFromBrowser('ja')).toBe('ja');
+		expect(languageFromBrowser('nl-NL')).toBe('en');
 		expect(languageFromBrowser(undefined)).toBe('en');
 	});
+});
+
+describe('machine translations', () => {
+	const TRANSLATIONS: Record<string, Partial<Record<string, Message>>> = {
+		fr,
+		es,
+		it: italian,
+		pl,
+		ru,
+		uk,
+		ja,
+		zh,
+		ko
+	};
+	const en2: Record<string, Message> = en;
+
+	it('shows the English text where a translation has none', () => {
+		const saved = fr['settings.title'];
+		delete fr['settings.title'];
+		try {
+			language.current = 'fr';
+			expect(t('settings.title')).toBe('Settings');
+			expect(t('settings.language')).toBe('Langue / Language');
+		} finally {
+			fr['settings.title'] = saved;
+			language.current = 'de';
+		}
+	});
+
+	for (const [code, texts] of Object.entries(TRANSLATIONS)) {
+		it(`${code}: only known keys, the English placeholders and plural shapes, no empty text`, () => {
+			const problems: Array<string> = [];
+			for (const [key, message] of Object.entries(texts)) {
+				const english = en2[key];
+				if (english === undefined || message === undefined) {
+					problems.push(`${key}: unknown`);
+					continue;
+				}
+				if (
+					typeof english === 'string' ? typeof message !== 'string' : typeof message === 'string'
+				) {
+					problems.push(`${key}: plural shape`);
+					continue;
+				}
+				if (placeholders(message) !== placeholders(english)) problems.push(`${key}: placeholders`);
+				const parts = typeof message === 'string' ? [message] : Object.values(message);
+				if (parts.some((part) => !part.trim())) problems.push(`${key}: empty`);
+			}
+			expect(problems).toEqual([]);
+		});
+	}
 });
 
 describe('texts', () => {

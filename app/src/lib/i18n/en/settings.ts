@@ -6,6 +6,9 @@ export const settings: Translation<typeof de> = {
 	'settings.title': 'Settings',
 	'settings.language': 'Sprache / Language',
 	'settings.languageHint': 'Applies at once and is remembered in this browser.',
+	'settings.languageSystem': 'System default ({name})',
+	'settings.machineTranslated':
+		'This language is machine-translated and not yet proofread. A missing text shows in English. Improvements are welcome on GitHub.',
 	'settings.design': 'Design',
 	'settings.connection.title': 'Connection to KGS',
 	'settings.connection.today': { one: 'Today 1 drop', other: 'Today {count} drops' },

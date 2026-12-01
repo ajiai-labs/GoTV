@@ -1,0 +1,243 @@
+import type { replay as de } from '../de/replay.ts';
+import type { PartialTranslation } from '../types.ts';
+
+// Ukrainian, machine-translated from en/replay.ts (not proofread).
+export const replay: PartialTranslation<typeof de> = {
+	// shared
+	'replay.black': 'Чорні',
+	'replay.white': 'Білі',
+	'replay.pass': 'Пас',
+	'replay.move': 'Хід {move}',
+	'replay.cancel': 'Скасувати',
+
+	// SgfReplayView
+	'replay.view.koNotice': 'Ко: забрати одразу не можна – спершу зіграй в іншому місці.',
+	'replay.view.suicideNotice': 'Самогубство: у каменя не залишилося б жодного дихання.',
+	'replay.view.corsError':
+		'Не вдалося завантажити SGF. Імовірно, сервер блокує прямі запити (CORS). Натомість завантаж файл або встав текст SGF.',
+	'replay.view.exampleError':
+		'Не вдалося завантажити фінальну партію. Закрий приклад і відкрий його знову.',
+	'replay.view.parseError': 'Не вдалося прочитати SGF: {error}',
+	'replay.view.untitled': 'Партія SGF',
+	'replay.view.continuationGame': 'Партія {point}',
+	'replay.view.continuationKataGo': 'KataGo {point}',
+	'replay.view.continuationVariation': 'Варіант {point}',
+	'replay.view.boardLabel': 'Дошка після ходу {move}',
+	'replay.view.boardLabelPlayers': '{black} проти {white}, дошка після ходу {move}',
+	'replay.view.colorInParens': '({color})',
+	'replay.view.versus': 'проти',
+	'replay.view.captures': 'Хід {move} · Полонені: чорні {black}, білі {white}',
+	'replay.view.variation': 'Варіант від ходу {move} · хід: {color}',
+	'replay.view.backToGame': 'Назад до партії',
+	'replay.view.removeVariation': 'Видалити варіант',
+	'replay.view.continueWith': 'Продовжити з:',
+	'replay.view.comment': 'Коментар:',
+	'replay.view.resumed': 'Продовження з ходу {move} – там, де ти зупинився минулого разу.',
+	'replay.view.restart': 'З початку',
+	'replay.view.bookmarks': 'Закладки',
+	'replay.view.bookmarkNote': 'Хід {move}: {note}',
+	'replay.view.removeBookmark': 'Видалити закладку на ході {move}',
+	'replay.view.exportBlocked':
+		'Лише після завершення партії на KGS – жодної допомоги під час поточної партії.',
+	'replay.view.exportSgf': 'Зберегти як SGF',
+	'replay.view.copyLink': 'Копіювати посилання',
+	'replay.view.linkCopied': 'Посилання скопійовано',
+	'replay.view.linkField': 'Посилання на цю партію на ході {move}',
+	'replay.view.linkSelect': 'Посилання виділено: скопіюй його через Ctrl+C або «Поділитися».',
+	'replay.view.linkNoFile':
+		'Поділитися можна лише партіями, завантаженими за адресою, а не файлами чи вставленим SGF.',
+	'replay.view.linkNoKgs': 'Поділитися неможливо: партії KGS не мають публічної адреси.',
+	'replay.view.linkNotPublic': 'Поділитися неможливо: ця адреса не публічна.',
+	'replay.view.addBookmark': 'Закладка на ході {move}',
+	'replay.view.notePlaceholder': 'напр. не розумію цієї бійки',
+	'replay.view.noteLabel': 'Примітка до ходу {move}',
+	'replay.view.save': 'Зберегти',
+	'replay.view.loadOther': 'Завантажити іншу партію',
+	'replay.view.load': 'Завантажити партію',
+	'replay.view.sgfFile': 'Файл SGF:',
+	'replay.view.pasteSgf': 'Вставити SGF:',
+	'replay.view.loadButton': 'Завантажити',
+	'replay.view.loadingExample': 'Завантаження фінальної партії …',
+	'replay.view.unknownError': 'Невідома помилка',
+
+	// KataGoPanel
+	'replay.katago.percent': '{value}%',
+	'replay.katago.even': 'рівно',
+	'replay.katago.lead': '{color} попереду на {points} очок',
+	'replay.katago.lineComment': 'Варіант KataGo: {point} · чорні {winRate} · {lead}',
+	'replay.katago.compareSame': 'У партії зіграно {played} – це й перший вибір KataGo.',
+	'replay.katago.compareWorse':
+		'У партії зіграно {played}: за KataGo, на {points} очок гірше, ніж {best}.',
+	'replay.katago.compareNotListed':
+		'У партії зіграно {played} – цього ходу немає серед {count} найкращих ходів KataGo; KataGo віддає перевагу {best}.',
+	'replay.katago.title': 'Аналіз KataGo',
+	'replay.katago.blockedRunning':
+		'KataGo доступний лише після партії – ця партія ще триває на KGS. Варіанти й закладки вже працюють.',
+	'replay.katago.visits': 'Візити',
+	'replay.katago.visitCount': 'візитів: {visits}',
+	'replay.katago.network': 'Мережа: {name}',
+	'replay.katago.smallNetwork': 'мала (b6, у комплекті)',
+	'replay.katago.loadNetwork': 'Завантажити сильнішу мережу …',
+	'replay.katago.offHint':
+		'працює в браузері, нічого не надсилається; оцінку й кращі ходи показує лише після увімкнення',
+	'replay.katago.evaluating': 'Оцінювання партії … хід {done} з {total}',
+	'replay.katago.checking': 'Перевірка підозрілих ходів пошуком KataGo … {done} з {total}',
+	'replay.katago.evaluateGame': 'Оцінити всю партію',
+	'replay.katago.evaluationFailed': 'Оцінювання не вдалося: {error}',
+	'replay.katago.evaluateHint':
+		'Графік шансів на перемогу й найбільші помилки; розкриває перебіг партії',
+	'replay.katago.failed': 'KataGo не зміг проаналізувати: {error}',
+	'replay.katago.unknownError': 'невідома помилка',
+	'replay.katago.running': 'KataGo думає … (першого разу завантажується мережа)',
+	'replay.katago.winRate': 'Шанс чорних на перемогу {winRate}',
+	'replay.katago.expected': '· очікується {line}',
+	'replay.katago.layLine': 'Додати як варіант',
+	'replay.katago.startFailed': 'Не вдалося запустити KataGo',
+	'replay.katago.analysisFailed': 'Аналіз не вдався',
+
+	// GameGraph
+	'replay.graph.label': 'Шанс чорних на перемогу протягом усієї партії',
+	'replay.graph.valueText': 'Хід {move}, чорні {percent} відсотків',
+	'replay.graph.legend':
+		'Перевага чорних угорі, білих унизу · натисни на графік, щоб перейти до ходу · помилки за втраченим шансом на перемогу, очки перевірено пошуком KataGo; мала вбудована мережа неточна в ко-боротьбі',
+	'replay.graph.mistakesTitle': 'Вирішальні помилки:',
+	'replay.graph.mistakeTitle': 'Показати позицію перед ходом – KataGo покаже там кращий хід',
+	'replay.graph.mistake': 'Хід {move} · {color} {point}: −{winRate}% · −{points} очок',
+	'replay.graph.noMistakes': 'Немає ходів, що втратили 2 очки або більше.',
+
+	// RecentReplays
+	'replay.recent.justEnded': 'Щойно завершилося – відтвори партії',
+	'replay.recent.title': 'Турнірні партії за останні місяці: {months}',
+	'replay.recent.replaySgf': 'Відтворити SGF',
+	'replay.recent.empty': 'За останні місяці турнірних партій немає.',
+
+	// RecentlyReplayed
+	'replay.recently.title': 'Нещодавно відтворені',
+	'replay.recently.resume': 'продовжити з ходу {move}',
+	'replay.recently.bookmarks': {
+		one: '{count} закладка',
+		few: '{count} закладки',
+		many: '{count} закладок',
+		other: '{count} закладки'
+	},
+
+	// ReplayGameList
+	'replay.archive.download': {
+		one: 'Завантажити {count} партію (ZIP)',
+		few: 'Завантажити всі {count} партії (ZIP)',
+		many: 'Завантажити всі {count} партій (ZIP)',
+		other: 'Завантажити всі {count} партії (ZIP)'
+	},
+	'replay.archive.loading': 'Завантаження партії {done} з {total} …',
+	'replay.archive.done': 'Завантажено: файли SGF і список партій в одному ZIP-файлі.',
+	'replay.archive.doneMissing': 'Завантажено – бракує {games}, OGS зараз їх не надав.',
+	'replay.archive.error': 'OGS не надав жодної партії. Будь ласка, спробуй пізніше.',
+	'replay.archive.source': 'Партії з OGS (online-go.com), завантажено за допомогою GoTV.',
+	'replay.archive.missingList': 'Не завантажено: {games}',
+	'replay.games.ogsUnreachable': 'OGS недоступний',
+	'replay.games.hide': 'Сховати партії',
+	'replay.games.replayCount': {
+		one: 'Відтворити {count} партію',
+		few: 'Відтворити {count} партії',
+		many: 'Відтворити {count} партій',
+		other: 'Відтворити {count} партії'
+	},
+	'replay.games.replay': 'Відтворити партії',
+	'replay.games.loading': 'Пошук партій на OGS …',
+	'replay.games.error': 'Не вдалося завантажити партії ({error}).',
+	'replay.games.retry': 'Спробувати ще раз',
+	'replay.games.none': 'Завершених партій ще не знайдено.',
+
+	// BackupPanel
+	'replay.backup.favoriteChannels': {
+		one: '{count} улюблений канал',
+		few: '{count} улюблені канали',
+		many: '{count} улюблених каналів',
+		other: '{count} улюбленого каналу'
+	},
+	'replay.backup.favoriteEvents': {
+		one: '{count} улюблений турнір',
+		few: '{count} улюблені турніри',
+		many: '{count} улюблених турнірів',
+		other: '{count} улюбленого турніру'
+	},
+	'replay.backup.games': {
+		one: '{count} відтворена партія',
+		few: '{count} відтворені партії',
+		many: '{count} відтворених партій',
+		other: '{count} відтвореної партії'
+	},
+	'replay.backup.bookmarks': {
+		one: '{count} закладка',
+		few: '{count} закладки',
+		many: '{count} закладок',
+		other: '{count} закладки'
+	},
+	'replay.backup.variationMoves': {
+		one: '{count} хід у варіантах',
+		few: '{count} ходи у варіантах',
+		many: '{count} ходів у варіантах',
+		other: '{count} ходу у варіантах'
+	},
+	'replay.backup.settings': {
+		one: '{count} налаштування',
+		few: '{count} налаштування',
+		many: '{count} налаштувань',
+		other: '{count} налаштування'
+	},
+	'replay.backup.setting.design': 'оформлення',
+	'replay.backup.setting.tone': 'відтінок',
+	'replay.backup.setting.font': 'шрифт',
+	'replay.backup.setting.language': 'мова',
+	'replay.backup.setting.navOrder': 'меню',
+	'replay.backup.setting.sounds': 'звуки',
+	'replay.backup.setting.stoneSound': 'звук каменя',
+	'replay.backup.setting.startSound': 'звук початку партії',
+	'replay.backup.setting.messageSound': 'звук повідомлення в чаті',
+	'replay.backup.setting.countdownSound': 'звук останніх секунд',
+	'replay.backup.setting.gameWindows': 'вікна партій',
+	'replay.backup.setting.katago': 'KataGo',
+	'replay.backup.noData': 'немає даних',
+	'replay.backup.unknownDate': 'невідома дата',
+	'replay.backup.dateTime': '{date}, {time}',
+	'replay.backup.noStorage': 'Цей браузер не зберігає жодних даних.',
+	'replay.backup.saved': 'Резервну копію збережено: {summary}.',
+	'replay.backup.unreadable': 'Не вдалося прочитати файл.',
+	'replay.backup.restored': 'Резервну копію відновлено. GoTV перезавантажується …',
+	'replay.backup.nothingNew': 'Нічого відновлювати – ці дані вже є тут.',
+	'replay.backup.title': 'Мої дані',
+	'replay.backup.hint':
+		'Улюблене, відтворені партії із закладками й варіантами, налаштування – лише в цьому браузері. За допомогою файлу резервної копії їх можна перенести на інший пристрій.',
+	'replay.backup.save': 'Зберегти резервну копію',
+	'replay.backup.load': 'Відновити резервну копію …',
+	'replay.backup.pending': 'Резервна копія від {date}: {summary}.',
+	'replay.backup.restoreHint':
+		'Відновлення лише додає: те, що вже збережено тут, залишається; для тієї самої партії перемагає новіший стан.',
+	'replay.backup.restore': 'Відновити',
+	'replay.backup.fileName': 'gotv-backup-{date}.json',
+	'replay.backup.errorNotJson': 'Файл не є резервною копією GoTV (не JSON).',
+	'replay.backup.errorFormat': 'Файл не є резервною копією GoTV.',
+	'replay.backup.errorVersion':
+		'Резервна копія походить із новішої версії GoTV. Будь ласка, онови GoTV.',
+	'replay.backup.errorEmpty': 'Резервна копія не містить даних.',
+	'replay.backup.errorTooBig': 'Резервна копія завелика.',
+	'replay.drill.start': 'Потренувати помилки ({count})',
+	'replay.drill.startHint': 'GoTV показує позицію перед кожною помилкою – ти шукаєш кращий хід.',
+	'replay.drill.title': 'Вправа {number} з {count}',
+	'replay.drill.task':
+		'Хід: {color} (хід {move}). Тут у партії втрачено {lost} очок – знайди кращий хід і постав його на дошку.',
+	'replay.drill.back': 'Назад до вправи',
+	'replay.drill.revealButton': 'Показати відповідь',
+	'replay.drill.checking': 'KataGo перевіряє твій хід …',
+	'replay.drill.verdict.best': 'Сильно – так само добре, як найкращий хід KataGo!',
+	'replay.drill.verdict.good': 'Добре – лише на {points} очок гірше за найкращий хід KataGo.',
+	'replay.drill.verdict.better': 'Краще, ніж у партії: втрачено {points} очок замість {lost}.',
+	'replay.drill.verdict.notBetter':
+		'Не краще, ніж у партії: втрачено {points} очок (у партії: {lost}).',
+	'replay.drill.verdict.gameMove': 'Це був хід із партії – втрачено {lost} очок.',
+	'replay.drill.reveal': 'У партії зіграно {played}, KataGo пропонує {best}.',
+	'replay.drill.revealPlayed': 'У партії зіграно {played}.',
+	'replay.drill.again': 'Ще раз',
+	'replay.drill.next': 'Наступна вправа',
+	'replay.drill.end': 'Завершити тренування'
+};
