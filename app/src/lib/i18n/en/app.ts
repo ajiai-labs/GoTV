@@ -59,6 +59,28 @@ export const app: Translation<typeof de> = {
 	'app.watch.page': 'Page {page} of {pages} · {count} games',
 	'app.watch.tilesHint':
 		'{count} games at a time with their board – GoTV only follows the games on screen.',
+	'app.myTeam.title': 'My team',
+	'app.myTeam.hint':
+		'Up to 5 KGS names of your team. On a match day GoTV brings their games into the board overview by itself, your own board joins as a preview.',
+	'app.myTeam.player': 'Player {number}',
+	'app.myTeam.invalid': 'Not a valid KGS name (letters and digits, at most 10): {names}',
+	'app.myTeam.matchDay': 'Match day – bring games into the board overview automatically',
+	'app.myTeam.matchDayHint':
+		'For today only. If the board overview is closed, one click on the notice at the top does it.',
+	'app.myTeam.needsWindows': 'Needs “Open games in their own window” in the settings.',
+	'app.myTeam.matchDayOn': 'Match day',
+	'app.myTeam.waiting': {
+		one: 'Your team is playing: 1 new board',
+		other: 'Your team is playing: {count} new boards'
+	},
+	'app.myTeam.open': 'To the board overview',
+	'app.myTeam.dismiss': 'Do not bring',
+	'app.myTeam.full': {
+		one: 'The board overview is full – 1 board is missing.',
+		other: 'The board overview is full – {count} boards are missing.'
+	},
+	'app.myTeam.notifyTitle': '{name} is playing on KGS now',
+	'app.myTeam.notifyBody': 'Your team – click “To the board overview” in GoTV',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Play – GoTV',

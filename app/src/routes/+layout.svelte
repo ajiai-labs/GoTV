@@ -16,6 +16,8 @@
 	import UnderConstructionModal from '#lib/ui/UnderConstructionModal.svelte';
 	import ReminderWatcher from '#lib/ui/tv/ReminderWatcher.svelte';
 	import FollowWatcher from '#lib/ui/user/FollowWatcher.svelte';
+	import MyTeamWatcher from '#lib/ui/user/MyTeamWatcher.svelte';
+	import MyTeamBanner from '#lib/ui/user/MyTeamBanner.svelte';
 	import FavoriteRoomsWatcher from '#lib/ui/chat/FavoriteRoomsWatcher.svelte';
 	import HomeScreenHint from '#lib/ui/HomeScreenHint.svelte';
 	import DesktopUpdateBanner from '#lib/ui/update/DesktopUpdateBanner.svelte';
@@ -323,6 +325,7 @@
 	{/if}
 	{#if !config.guestOnly && !mirror}
 		<MailboxNotice />
+		<MyTeamBanner />
 	{/if}
 
 	{#if mainGone}
@@ -358,6 +361,7 @@
 	{#if !config.guestOnly && !mirror}
 		<FollowWatcher />
 		<FavoriteRoomsWatcher />
+		<MyTeamWatcher />
 	{/if}
 
 	{#if appState.showUnderConstruction}

@@ -152,6 +152,20 @@ export function bringToBoards(
 	return 'shown';
 }
 
+// "Meine Mannschaft" on a match day: a game goes onto the overview only if
+// it is open already - a window opened without a click is refused by the
+// browser (or would pop up uninvited). 'closed': not open, nothing done.
+export function addToOpenBoards(
+	gameId: number,
+	isKnown?: (id: number) => boolean
+): 'added' | 'full' | 'closed' {
+	if (!isBoardsWindowOpen()) return 'closed';
+	const boards = addBoard(loadBoards(), gameId, isKnown);
+	if (!boards) return 'full';
+	saveBoards(boards);
+	return 'added';
+}
+
 // "Partien in die Brettübersicht holen" (switch on Beobachten): while it is
 // on, every game clicked in the list goes to the Brettübersicht.
 export const BOARDS_MODE_KEY = 'gotv.boardsMode';

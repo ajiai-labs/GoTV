@@ -60,6 +60,28 @@ export const app = {
 	'app.watch.next': 'Weiter ›',
 	'app.watch.page': 'Seite {page} von {pages} · {count} Partien',
 	'app.watch.tilesHint': 'Je {count} Partien mit Brett – GoTV schaut bei KGS nur den gezeigten zu.',
+	'app.myTeam.title': 'Meine Mannschaft',
+	'app.myTeam.hint':
+		'Bis zu 5 KGS-Namen deiner Mannschaft. Am Spieltag holt GoTV ihre Partien von selbst in die Brettübersicht, dein eigenes Brett kommt als Vorschau dazu.',
+	'app.myTeam.player': 'Spieler {number}',
+	'app.myTeam.invalid': 'Kein gültiger KGS-Name (Buchstaben und Ziffern, höchstens 10): {names}',
+	'app.myTeam.matchDay': 'Spieltag – Partien automatisch in die Brettübersicht holen',
+	'app.myTeam.matchDayHint':
+		'Gilt nur heute. Ist die Brettübersicht zu, genügt ein Klick auf den Hinweis oben.',
+	'app.myTeam.needsWindows': 'Braucht „Partien in eigenem Fenster öffnen“ in den Einstellungen.',
+	'app.myTeam.matchDayOn': 'Spieltag',
+	'app.myTeam.waiting': {
+		one: 'Deine Mannschaft spielt: 1 neues Brett',
+		other: 'Deine Mannschaft spielt: {count} neue Bretter'
+	},
+	'app.myTeam.open': 'In die Brettübersicht',
+	'app.myTeam.dismiss': 'Nicht holen',
+	'app.myTeam.full': {
+		one: 'Die Brettübersicht ist voll – 1 Brett fehlt.',
+		other: 'Die Brettübersicht ist voll – {count} Bretter fehlen.'
+	},
+	'app.myTeam.notifyTitle': '{name} spielt jetzt auf KGS',
+	'app.myTeam.notifyBody': 'Deine Mannschaft – in GoTV „In die Brettübersicht“ klicken',
 
 	// Spielen (routes/spielen)
 	'app.play.pageTitle': 'Spielen – GoTV',

@@ -1039,8 +1039,9 @@ die schon offen sind, kommen nach vorn statt doppelt.
   `window.focus()` auf ein anderes Fenster stillschweigend nichts - der Klick wirkte wie tot
   (Befund 26.11.2026, ein verstecktes altes Brettübersicht-Fenster). Partie- und
   Brettübersicht-Seite treten einer Partie wieder bei, sobald KGS die Mitgliedschaft beendet
-  (das ersetzte Fenster verlässt beobachtete Partien beim Schließen). Eine Aufstellung per Namenseingabe hat der Nutzer abgelehnt
-  ("die Fenster holt man sich über Beobachten oder das Profil"). Für Turnierübertragungen
+  (das ersetzte Fenster verlässt beobachtete Partien beim Schließen). Eine Aufstellung per Namenseingabe hatte der Nutzer
+  am 26.11. abgelehnt ("die Fenster holt man sich über Beobachten oder das Profil") - am 01.12.2026 doch gewünscht, als
+  „Meine Mannschaft“ für den Spieltag (Abschnitt unten). Für Turnierübertragungen
   (mehrere Bretter) später dieselbe Steuerung - noch nicht gebaut.
 - Ein KGS-Abo pro Partie für alle Ansichten (26.11.2026, nach "Unknown channel"-Abmeldung durch
   KGS im Test des Nutzers): Partiefenster und Brettübersicht melden sich beim Besitzer-Fenster mit
@@ -1234,6 +1235,23 @@ erst nach 2 s - ein Folgefenster hört „abgemeldet“ kurz bevor es von der Ne
 Banner sagt „GoTV meldet dich neu an …“. Abmelden von Hand bricht ab. Tests:
 `model/autoRelogin.test.ts`. NOCH NICHT an einer echten KGS-Sitzung geprüft (der Fehler lässt sich
 nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error“ schicken).
+
+## Meine Mannschaft (01.12.2026)
+
+Wunsch des Nutzers (Go-Bundesliga): bis zu 5 KGS-Namen speichern, am Spieltag kommen ihre Partien
+von selbst in die Brettübersicht, das eigene Brett als Vorschau dazu (6 Plätze = 5 + eigenes über
+`gotv.boardsOwnGame`). Beobachten → Feld „Meine Mannschaft“ (`ui/user/MyTeamPanel.svelte`): 5
+Namen (gültige KGS-Namen, `cleanPlayers`), Schalter „Spieltag“ (gilt nur für den Tag des
+Einschaltens - `gotv.myTeam {players, matchDay: 'YYYY-MM-DD'}`; Nutzer wählte „nur am Spieltag“ statt
+Raum oder immer), wer gerade spielt. `MyTeamWatcher` (Hauptfenster, Layout): jede laufende, nicht
+private, nicht beendete Partie eines Mitspielers (`findTeamGames`) einmal je Spieltag
+(`handled` - nach × nicht wieder): ist die Übersicht offen, direkt dazu (`addToOpenBoards`, ohne
+Fenster zu öffnen); sonst wartet sie (`pending`) mit Hinweis oben „Deine Mannschaft spielt: N neue
+Bretter – In die Brettübersicht“ (`MyTeamBanner`, ein Klick = `bringToBoards` für alle) und
+Browser-Benachrichtigung (Schalter/Erlaubnis der Erinnerungen). Grund: ein Fenster ohne Klick lässt
+der Browser nicht zu. Wird die Übersicht inzwischen anders geöffnet, gehen wartende Bretter alle 2 s
+nach. Braucht „Partien in eigenem Fenster öffnen“. Tests: `model/myTeam.test.ts`,
+`MyTeamWatcher.svelte.test.ts`, `MyTeamPanel.svelte.test.ts`. An echtem KGS noch nicht geprüft.
 
 ## Beendete Partien: nie beitreten, sofort verlassen (30.11.2026)
 
