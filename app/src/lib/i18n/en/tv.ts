@@ -48,6 +48,11 @@ export const tv: Translation<typeof de> = {
 	'tv.delay.off': 'off',
 	'tv.delay.earlier': 'Board {seconds} seconds earlier',
 	'tv.delay.later': 'Board {seconds} seconds later',
+	'tv.delay.sync': 'In the video now: move {move}',
+	'tv.delay.syncWait': 'Sync: waiting for the next move …',
+	'tv.delay.syncHint':
+		'Click right when this move is played in the video - GoTV sets the delay to match.',
+	'tv.delay.synced': 'Delay set to {seconds} s',
 
 	// BroadcastCard: assigning an OGS game link
 	'tv.link.assign': 'Assign OGS game link',

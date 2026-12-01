@@ -258,6 +258,11 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
   Sekunden war. Verzögert wird der ganze Partie-Schnappschuss, also Züge, Ergebnis,
   Uhren, Chat, Brettliste und Statuszeile gemeinsam — nichts nimmt das Video vorweg.
   Gilt für KGS- und OGS-Bretter; ein 500-ms-Timer läuft nur bei Verzögerung > 0.
+  „Auf Stream abstimmen“ (01.12.2026, `model/streamSync.ts`): neben der Verzögerung der Knopf „Im
+  Video jetzt: Zug N“ - GoTV merkt sich, wann jeder Zug des gezeigten Bretts unverzögert ankam
+  (`MoveArrivals`, nur Züge, die bei offener Übertragung kamen - der Zug beim Öffnen kann alt sein,
+  bis dahin „warte auf den nächsten Zug“); ein Klick in dem Moment, in dem das Video den Zug zeigt,
+  setzt die Verzögerung auf die Zeit dazwischen (`delayForVideo`, 0-120 s, gemerkt wie von Hand).
 - Kalender-Tab: `src/ui/tv/CalendarMonth.js` + `src/model/tvCalendar.js` — Monatsblatt
   (Montag zuerst, mehrtägige Turniere als durchgehender Balken, "Heute", Blättern,
   Klick auf einen Tag zeigt dessen Turnierkarten). `CalendarView` schaltet zwischen

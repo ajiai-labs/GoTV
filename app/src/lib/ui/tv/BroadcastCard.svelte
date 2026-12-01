@@ -98,6 +98,7 @@
 	import type { TvBroadcast } from '#lib/model/tv.ts';
 	import { parseOgsGameLink } from '#lib/model/OgsLinks.ts';
 	import { DelayBuffer } from '#lib/model/DelayBuffer.ts';
+	import { MoveArrivals, delayForVideo, liveMoveNumber } from '#lib/model/streamSync.ts';
 	import {
 		DELAY_MAX_SECONDS,
 		DELAY_STEP_SECONDS,
@@ -442,6 +443,34 @@
 		saveDelay(broadcast.event, seconds);
 	}
 
+	// "Auf Stream abstimmen": when the moves of the board shown arrived live
+	// (undelayed), and the latest of them for the button.
+	const arrivals = new MoveArrivals();
+	let syncTick = $state(0);
+	let syncNote: string | null = $state(null);
+	let liveSelected = $derived(
+		selectedGame
+			? [...kgsGames, ...ogsGames].find((game) => getGameKey(game) === getGameKey(selectedGame))
+			: undefined
+	);
+	$effect(() => {
+		const game = liveSelected;
+		if (!game || game.over) return;
+		arrivals.note(getGameKey(game), liveMoveNumber(game), Date.now());
+		untrack(() => syncTick++);
+	});
+	let latestArrival = $derived.by(() => {
+		void syncTick;
+		return liveSelected ? arrivals.latest(getGameKey(liveSelected)) : null;
+	});
+
+	function syncToVideo() {
+		if (!latestArrival?.fresh) return;
+		const seconds = delayForVideo(latestArrival.at, Date.now());
+		setDelay(seconds);
+		syncNote = t('tv.delay.synced', { seconds });
+	}
+
 	function onSubmitLink(e: SubmitEvent) {
 		e.preventDefault();
 		const gameId = parseOgsGameLink(linkInput);
@@ -502,6 +531,22 @@
 		>
 			+{DELAY_STEP_SECONDS} s
 		</button>
+		{#if showVideo && latestArrival && !liveSelected?.over}
+			<button
+				type="button"
+				class="button BroadcastCard-delay-sync"
+				disabled={!latestArrival.fresh}
+				title={t('tv.delay.syncHint')}
+				onclick={syncToVideo}
+			>
+				{latestArrival.fresh
+					? t('tv.delay.sync', { move: latestArrival.move })
+					: t('tv.delay.syncWait')}
+			</button>
+		{/if}
+		{#if syncNote}
+			<span class="BroadcastCard-delay-note" role="status">{syncNote}</span>
+		{/if}
 	</div>
 {/snippet}
 
@@ -903,6 +948,11 @@
 	.BroadcastCard-delay input {
 		width: 110px;
 		accent-color: var(--accent);
+	}
+
+	.BroadcastCard-delay-note {
+		color: var(--ink-soft);
+		font-size: 0.9em;
 	}
 
 	.BroadcastCard-delay-value {

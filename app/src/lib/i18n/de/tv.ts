@@ -53,6 +53,11 @@ export const tv = {
 	'tv.delay.off': 'aus',
 	'tv.delay.earlier': 'Brett {seconds} Sekunden früher',
 	'tv.delay.later': 'Brett {seconds} Sekunden später',
+	'tv.delay.sync': 'Im Video jetzt: Zug {move}',
+	'tv.delay.syncWait': 'Abstimmen: warte auf den nächsten Zug …',
+	'tv.delay.syncHint':
+		'Genau dann klicken, wenn dieser Zug im Video gespielt wird - GoTV stellt die Verzögerung passend ein.',
+	'tv.delay.synced': 'Verzögerung auf {seconds} s gestellt',
 
 	// BroadcastCard: assigning an OGS game link
 	'tv.link.assign': 'OGS-Partielink zuordnen',

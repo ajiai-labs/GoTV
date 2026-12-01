@@ -263,6 +263,23 @@ describe('BroadcastCard', () => {
 		expect(top('.CalendarEvent-notes')).toBeGreaterThan(top('.StreamEmbed-frame'));
 	});
 
+	it('sets the delay with one click when the video shows the move', async () => {
+		const ogs = mockOgs();
+		await render(BroadcastCard, {
+			broadcast: { event: { ...EVENT, ogs_game_id: 7 }, games: [] }
+		});
+		await loadStream();
+		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb])', 2) }));
+		// The move on the board at opening may be old: wait for a new one.
+		await expect.element(page.getByText(/warte auf den nächsten Zug/)).toBeVisible();
+		ogs.deliver(ogsGame({ tvLive: true, tree: liveTree('(;SZ[9];B[aa];W[bb];B[cc])', 3) }));
+		const sync = page.getByRole('button', { name: 'Im Video jetzt: Zug 3' });
+		await expect.element(sync).toBeEnabled();
+		await new Promise((done) => setTimeout(done, 1100));
+		await sync.click();
+		await expect.element(page.getByText('Verzögerung auf 1 s gestellt')).toBeVisible();
+	});
+
 	it('with a board delay, shows no moves before the delay has passed', async () => {
 		const ogs = mockOgs();
 		window.localStorage.setItem('gotv.boardDelay', '30');
