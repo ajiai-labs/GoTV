@@ -69,7 +69,9 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   can be dragged in the normal view too.
 - **Brett-Verzögerung:** delay the boards by 0-120 s (slider or ±5 s
   buttons) so moves never get ahead of the video commentary; GoTV
-  remembers the delay per channel.
+  remembers the delay per channel. Or let GoTV measure it: click **"Im Video
+  jetzt: Zug N"** the moment the stream shows that move, and the delay is set
+  to the time between.
 - **Watch without a KGS login:** Live, Kalender, Kanäle and Nachspielen work
   without an account; KGS (Beobachten, Spielen, Chat) asks for the login.
 - **Playing on KGS:** challenges, your own games with clocks, undo, scoring -
@@ -101,6 +103,12 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   with a search for players and rooms, filters for board size, pace and tournament
   games, and sorting by strength, observers or "just started". The room is shown
   for tournament games.
+- **Beobachten as tiles:** the games as small live boards side by side, 12 or 24 a
+  page ("Kacheln | Liste"). KGS sends a board only to observers, so GoTV watches the
+  games of the page shown and leaves them when you turn the page. Games of players
+  you follow come first, marked with ★; a tile says "Byo-Yomi" or "Zeitnot" when a
+  clock runs low - from the clocks only, no engine. A click on a finished game
+  opens it for replaying instead of joining it.
 - **The clock:** big digits, red once the main time is over (byo-yomi), a green bar
   on the player to move.
 - **Sounds while playing:** a stone click on every move, a sound when your game
@@ -109,7 +117,8 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   variants (e.g. stone on a kaya, thick or table board; gong, singing bowl, bass
   pulse) and can be switched off in the settings.
 - **Designs:** Modern and Classic, each light and dark, in five background tones
-  (warm paper, yellow, red, blue, green) - chosen in the settings.
+  (warm paper, yellow, red, blue, green), and the font (Noto Sans, Bricolage or
+  the classic Tahoma) - chosen in the settings.
 - **Changed challenge terms:** if the challenge's creator answers with other
   terms, GoTV shows them with the changes highlighted to accept or decline.
 - **Unfinished and archived games:** all unfinished games of yours are listed
@@ -129,6 +138,17 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   players and your mailbox, "Keine Unterhaltungen" (decline private chats),
   creating a room and the KGS server statistics. A player's rank graph shows the
   daily ups and downs with a line for every rank, as in CGoban.
+- **Player statistics:** the "Statistik" tab of a profile counts the KGS archive -
+  wins and losses in all, by colour, against stronger/equal/weaker players, ranked
+  or not, by board size, pace and how games ended, and the last ten results.
+- **Your last 10 games with KataGo:** in your own profile, GoTV evaluates your ten
+  latest finished games and tells where you lose the most points - opening, middle
+  game or endgame - with your three costliest mistakes to open (desktop app; the
+  game records come from the KGS archive).
+- **Connection report:** Settings → "Verbindung zu KGS" shows how often KGS ended
+  the session today and in the last 7 days, and why (time and kind only, kept in
+  this browser). After a KGS-side "Internal error" GoTV logs in again by itself if
+  the password is saved.
 - **Follow KGS players:** "Folgen" in a player's profile; "Gefolgte Spieler"
   shows who plays right now with a link to the game, and GoTV notifies you
   when one starts a game (while GoTV is open). Favourite KGS rooms are joined
@@ -154,6 +174,9 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 - **Whole-game review:** "Ganze Partie auswerten" draws the win-chance
   curve of the game and lists the game-deciding mistakes, checked with a
   KataGo search; a click jumps to the position before the mistake.
+  **"Fehler als Aufgaben üben"** turns them into exercises: GoTV shows the
+  position before each mistake without KataGo's suggestions, you place a move,
+  and KataGo judges it against the game's move and its own.
 - **KataGo analysis in the browser:** while replaying, switch on
   "KataGo-Analyse" for the win chance, the score and KataGo's five best
   moves on the board, and how the game's move compares ("Die Partie
@@ -255,6 +278,21 @@ follow side by side - in a window of its own, so your own game stays undisturbed
   several boards); with all six taken, a clicked game opens in its own window and
   *Beobachten* says why.
 
+### Meine Mannschaft (match day)
+
+A Go-Bundesliga team is four personal KGS accounts - yours and your three mates'.
+Settings → **"Meine Mannschaft"**:
+
+1. Tick **"Mannschaftsfunktion aktivieren"**.
+2. Take players in: click a challenge under *Spielen* → "NAME in meine Mannschaft
+   aufnehmen", or click any name (profile) → "In meine Mannschaft aufnehmen". Mates
+   who are not online go in by hand. Four names, yours included.
+3. On match day tick **"Spieltag"** (it holds for that day only). Every game a mate
+   starts comes into the board overview by itself; if the overview is closed, one
+   click on the notice at the top brings them in. This happens only while you are
+   logged in with one of the four names - with another account of yours nothing
+   moves.
+
 ## KGS client
 
 Logged in to KGS, GoTV is a complete KGS client: game lists, watching games with
@@ -264,7 +302,8 @@ games in their own windows and the board overview,
 playing, score estimate, local copies, copying a game into a room, friend/ignore/fan
 lists, messages and mailbox, declining private chats, creating rooms and server
 statistics, KGS reviews with control, marks and saving in the archive, comments on
-archive games and SGF download. Not available: rengo/simul, recorded KGS lectures (the KGS interface
+archive games and SGF download, player statistics from the archive, a team for match
+days and a connection report. Not available: rengo/simul, recorded KGS lectures (the KGS interface
 GoTV uses carries no sound for them) and admin tools.
 
 ## Rebuilt interface (Svelte 5)
