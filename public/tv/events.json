@@ -696,6 +696,18 @@
   ],
   "videos": [
     {
+      "channel": "baduk-tv",
+      "video_id": "4JAWsiA7gOM",
+      "title": "Mango Jelly Bar",
+      "published": "2026-12-02T17:45:59Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "ODjZMLih1gg",
+      "title": "【ドラフト会議】第3回日本女子囲碁リーグ（愛称：Liリーグ）",
+      "published": "2026-12-02T07:21:55Z"
+    },
+    {
       "channel": "nihonkiin-youtube",
       "video_id": "48-4wLUVgZU",
       "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/12/1】",
@@ -730,12 +742,6 @@
       "video_id": "RJJOyI7ROEc",
       "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/11/27】",
       "published": "2026-11-27T07:35:02Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "b_APsutX5ss",
-      "title": "【最終第5戦】第6回テイケイグループ杯俊英戦リーグ",
-      "published": "2026-11-25T05:36:38Z"
     },
     {
       "channel": "jupptube-youtube",
