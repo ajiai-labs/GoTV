@@ -40,12 +40,19 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
 (Partie ohne Spieler im gespeicherten Zustand). README/PRIVACY nachgezogen.
 
 **Offen / nächste Session:**
-1. Codex-Review vollständig abgearbeitet (Befund 6 = „Anderer Zug …“).
-2. Fragen an den Nutzer: `MyTeamPanel.svelte` (unbenutzt) löschen? Verlassen beendeter
-   Partien vor andere Abmeldungen ziehen? Englisches Fenster „Watch – GoTV“ = zweite App mit
-   demselben Konto (RECONNECT 20:12-20:15)?
+1. Release `desktop-v0.4.4` am 04.12.2026 abends getaggt (Build lief auf GitHub, Rechner war aus) -
+   prüfen: `gh release view desktop-v0.4.4` (alle drei Builds grün, veröffentlicht?). Nutzer
+   installiert das `.deb` auf dem Notebook (0.4.3 dort hatte noch die Beobachten-Kacheln mit
+   automatischem Beitritt).
+2. Fragen an den Nutzer: 0.4.3-Installationsdateien auf GitHub entfernen/als veraltet markieren
+   (enthielten die Kacheln)? Toten Code löschen (`PlayerBar.svelte`, `WinCurve.svelte`,
+   `MyTeamPanel.svelte`, `escapeHtml`/`nl2br`/`isAncestor`, `formatGameTimeSystem`,
+   `getUserAuthName`, `isValidNav`, `OGS_GAME_URL`, Typen `MessageDispatcher`/`SgfEventType`)?
+   Irreführende Protokollzeile „keine JSON-Antwort (2 Bytes)“ abstellen? Englisches Fenster
+   „Watch – GoTV“ = zweite App mit demselben Konto?
 3. Automatische Neuanmeldung greift nur mit gespeichertem Passwort - der Nutzer hatte es nicht.
-4. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
+4. Wackelnder Test „Frame was detached“ in ganzen Testläufen (`docs/agent-befunde.md`).
+5. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
    (welche App, wo) offen; macOS ungeprüft; Rengo/Simul zurückgestellt.
 
 **Git:** alles auf `feature/go-tv` und `master` gepusht.
