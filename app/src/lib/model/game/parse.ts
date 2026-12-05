@@ -39,7 +39,9 @@ export function parseGameSummary(values: Record<string, any>): GameSummary {
 		players: values.players
 	};
 
-	if (values.score) {
+	// 0 is a result too (jigo) - dropping it made a finished archive game
+	// count as running (Codex, 05.12.2026).
+	if (values.score !== undefined && values.score !== null && values.score !== '') {
 		summary.score = values.score;
 	}
 

@@ -595,9 +595,12 @@ export class KataGoEngine {
 						pointsLost = Math.max(0, candidate.color === 'black' ? -change : change);
 					}
 
+					// Stopped while this search ran: its answer is not used.
+					if (shouldStop()) return null;
 					verified.push({ ...candidate, pointsLost });
 					break;
 				} catch (err) {
+					if (shouldStop()) return null;
 					if (errorMessage(err) !== 'canceled') {
 						throw err;
 					}

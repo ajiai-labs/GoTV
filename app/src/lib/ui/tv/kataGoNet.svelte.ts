@@ -41,6 +41,9 @@ function inOrder<T>(job: () => Promise<T>): Promise<T> {
 // Once per page: the kept net, if there is one - unless a net was chosen
 // (or the small one) while it was read.
 export function restoreKataGoNet(): Promise<void> {
+	// A net chosen already: nothing to read, the analysis need not wait for
+	// its save (Codex, 05.12.2026).
+	if (choice > 0 || kataGoNet.name) return Promise.resolve();
 	const at = choice;
 	restoring ??= inOrder(loadSavedNet).then((net) => {
 		if (!net || kataGoNet.name || choice !== at) return;
@@ -76,6 +79,7 @@ export async function useSmallKataGoNet(): Promise<void> {
 // Tests: start again as a fresh page.
 export function resetKataGoNetForTests() {
 	restoring = null;
+	choice = 0;
 	if (objectUrl) URL.revokeObjectURL(objectUrl);
 	objectUrl = null;
 	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);

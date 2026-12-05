@@ -129,10 +129,11 @@ class ProtocolLog:
             return
         with self.lock:
             entries = summarize_response(response_body, self.game_channels)
+        # A failed GET always names its status (also with a body).
+        if method == "GET" and status != 200:
+            entries = ["HTTP %s" % status] + entries
         if entries:
             self.write("<- " + ", ".join(entries))
-        elif method == "GET" and status != 200:
-            self.write("<- HTTP %s" % status)
 
     def error(self, method, body, err):
         what = summarize_request(body) if method == "POST" else "Abruf"

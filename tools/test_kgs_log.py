@@ -57,6 +57,9 @@ class SummaryTest(unittest.TestCase):
             log.request("GET", None, 200, b"OK")
             with open(path, encoding="utf-8") as handle:
                 self.assertIn("keine JSON-Antwort (2 Bytes)", handle.read())
+            log.request("GET", None, 503, b"OK")
+            with open(path, encoding="utf-8") as handle:
+                self.assertIn("<- HTTP 503, ?? keine JSON-Antwort", handle.read())
 
 
 class GameChannelNamesTest(unittest.TestCase):

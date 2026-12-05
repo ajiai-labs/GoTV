@@ -77,3 +77,16 @@ describe('rules of a game list entry', () => {
 		});
 	});
 });
+
+describe('parseGameSummary - a draw (Codex, 05.12.2026)', () => {
+	it('keeps the score 0 (jigo) - else a finished archive game counts as running', () => {
+		const summary = parseGameSummary({
+			gameType: 'ranked',
+			timestamp: '2026-12-05T10:00:00Z',
+			size: 19,
+			players: {},
+			score: 0
+		});
+		expect(summary.score).toBe(0);
+	});
+});

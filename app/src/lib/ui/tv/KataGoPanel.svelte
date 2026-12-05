@@ -290,9 +290,16 @@
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
 				if (!mounted || message === 'canceled') return;
-				// Only for the search on screen: a replaced one's error must not
-				// cover the analysis shown (Codex follow-up, 05.12.2026).
-				if (!enabled || asked !== nodeId || !sameRegion(region, askedRegion)) return;
+				// Only for the search on screen: a replaced one's error (other
+				// region, other net) must not cover the analysis shown (Codex, 05.12.2026).
+				if (
+					!enabled ||
+					asked !== nodeId ||
+					!sameRegion(region, askedRegion) ||
+					engine.getModelEpoch() !== epoch
+				) {
+					return;
+				}
 				status = 'error';
 				error = message;
 			});
@@ -445,7 +452,9 @@
 			game = { ...game, evals, step: 'check', done: 0 };
 			const candidates = findMistakes(evals, evaluated, VERIFY_CANDIDATES);
 			const verified = await engine.verifyMistakes(evaluated, candidates, progress('check'), stop);
-			if (!verified || !mounted || engine.getModelEpoch() !== epoch) {
+			// stop(): also switched off meanwhile (the last candidate's search
+			// could still finish) - Codex, 05.12.2026.
+			if (!verified || stop()) {
 				if (mounted) game = NO_GAME;
 				return;
 			}
