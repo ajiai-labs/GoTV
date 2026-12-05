@@ -1,5 +1,6 @@
 import { parseSgf } from './sgf';
 import {
+	followLine,
 	getContinuations,
 	getVariationEntries,
 	applyVariationEntries,
@@ -303,5 +304,28 @@ describe('stored variations', () => {
 			} // taken point
 		]);
 		expect(getVariationEntries(restored)).toEqual([]);
+	});
+
+	it('follows a laid line by its points, also when it starts with the game move (05.12.2026)', () => {
+		// The game: B aa, W bb, B cc. A KataGo line from the start: B aa (the
+		// game's move), then W dd - it leaves the game after one move.
+		const tree = parseSgf('(;SZ[9];B[aa];W[bb];B[cc])');
+		const laid = playVariationLine(tree, tree.rootNode, [
+			{ x: 0, y: 0 },
+			{ x: 3, y: 3 }
+		])!;
+		const target = followLine(
+			laid.tree,
+			tree.rootNode,
+			[
+				{ x: 0, y: 0 },
+				{ x: 3, y: 3 }
+			],
+			2
+		);
+		const move = laid.tree.nodes[target].props.find((prop) => prop.name === 'MOVE') as {
+			loc: { x: number; y: number };
+		};
+		expect(move.loc).toEqual({ x: 3, y: 3 });
 	});
 });

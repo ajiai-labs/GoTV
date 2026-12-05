@@ -72,6 +72,33 @@ function findChildWithMove(
 	);
 }
 
+// The node `count` moves down a line of points from nodeId, following the
+// child that plays each point - not the first child: a laid KataGo line can
+// start with the game's own move and then leave the game (05.12.2026).
+export function followLine(
+	tree: GameTree,
+	nodeId: number,
+	points: Array<Point>,
+	count: number
+): number {
+	let current = nodeId;
+	for (const point of points.slice(0, count)) {
+		const next = tree.nodes[current]?.children.find((childId) =>
+			tree.nodes[childId].props.some(
+				(prop) =>
+					prop.name === 'MOVE' &&
+					prop.loc &&
+					prop.loc !== 'PASS' &&
+					prop.loc.x === point.x &&
+					prop.loc.y === point.y
+			)
+		);
+		if (typeof next !== 'number') break;
+		current = next;
+	}
+	return current;
+}
+
 export type MoveError = 'occupied' | 'suicide' | 'ko';
 type MoveAttempt =
 	| {

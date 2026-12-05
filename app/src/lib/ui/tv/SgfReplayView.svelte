@@ -36,6 +36,7 @@
 		getNodeMove,
 		getVariationEntries,
 		playVariationLine,
+		followLine,
 		playVariationMove,
 		removeVariation,
 		returnToGame,
@@ -507,14 +508,8 @@
 		if (!laid) return;
 		tree = laid.tree;
 		saveVariations(laid.tree);
-		let target = laid.firstNodeId;
-		for (let step = 1; step < moves; step++) {
-			const next = laid.tree.nodes[target]?.children[0];
-			if (typeof next !== 'number') break;
-			target = next;
-		}
 		listPreview = null;
-		changeCurrentNode(target);
+		changeCurrentNode(followLine(laid.tree, currentNode, points, moves));
 	}
 
 	function onKataGoMoves(nodeId: number, moves: Array<KataGoMove> | null) {
