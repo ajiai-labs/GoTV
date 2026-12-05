@@ -414,6 +414,25 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
     gegen den besten Zug) - vorher KataGos `pointsLost` (misst gegen die Stellungsbewertung).
   - „Klick aufs Brett“: Zug setzen / Zug bewerten (beliebiger freier Punkt, „Bewertet: …“ in der
     Liste) / Bereich wählen (zwei Ecken → `regionOfInterest`, blauer Rahmen, „Ganzes Brett“).
+  - Ziffern 1-5 der Liste in den Farben ihrer Kreise (`--tone-*` in `app.css`, einmal für Brett und
+    Liste). „Werte auf dem Brett“ seit 05.12.2026 unter `gotv.katagoBoardValues` (ein altes „aus“
+    unter `gotv.katagoValues` zählt nicht mehr - Nutzer: Vorgabe an).
+  - Stärkeres Netz merken (`model/kataGoNet.ts`, IndexedDB `gotv.katagoNet` per idb-keyval, nicht in
+    „Meine Daten“; `ui/tv/kataGoNet.svelte.ts` für alle Felder einer Seite), „Kleines Netz
+    verwenden“ vergisst es.
+  - „Weiterrechnen“ (`gotv.katagoContinue`, Vorgabe aus): Stufen 100, 200 … 12.800 Visits mit
+    `reuseTree`/`positionId` des Workers (der Baum wird weiterverwendet; gemessen ~7.800 Visits in
+    30 s statt ~5.500 frisch). Stufen statt einer langen Suche, weil der Worker Anfragen nacheinander
+    abarbeitet - dazwischen kommen „Zug bewerten“ und die Gesamtauswertung dran. Eine Stufe, die an
+    `MAX_ANALYSIS_MS` stößt, fragt dasselbe Ziel nochmal, solange die Visits wachsen.
+  - Bilanz je Spieler unter der Gewinnkurve: nur die mit Suche bestätigten Fehler
+    (`mistakeSummaries`, alle ≥ 2 Punkte, nicht nur die 5 gezeigten). KEIN Durchschnitt über alle
+    Züge: das Netz ohne Suche überschätzt in Kämpfen die Seite am Zug, die Werte springen Zug um Zug
+    (EM-Finale Züge 150-155: 38, 13, 43, 15) - ergab 5 Punkte Verlust je Zug in einer Profipartie.
+  - „‹ Voriger / Nächster Fehler ›“ und Bild ↑/↓ (`neighbourMistakes`) durch alle bestätigten Fehler.
+  - Beispiel unter Live (EM-Finale, nur wenn nichts live ist): „Video ausblenden – mit KataGo
+    analysieren“ zeigt in der Karte das ganze Nachspielen (`SgfReplayView embedded`, ohne „Andere
+    Partie laden“) am selben Zug, KataGo an; „Video zuschalten“ zurück. Nur für Aufzeichnungen.
 - Kanäle-Ausbau (23.11.2026): oben im Tab der Wochenplan (`ChannelWeek.js`, Mo-So, feste
   Sendezeiten, heute markiert, laufende rot). Jede Kanalkarte hat "Auf YouTube/Twitch
   öffnen (mit Chat)" (`getChannelLiveUrl`: YouTube `/channel/<UC>/live` führt zur laufenden
