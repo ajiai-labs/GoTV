@@ -6,7 +6,13 @@
 import { errorMessage } from '../util/error';
 import { getMainLine, getColorToPlay } from './ReplayVariation';
 import { computeGameNodeStates, getGameLine } from './game/tree';
-import { strongMoveTask, type ProTask } from './proMoves';
+import {
+	guessesSide,
+	keyMoveTask,
+	type TrainSide,
+	type TrainTarget,
+	type TrainTask
+} from './training.ts';
 import { gamePhase, type GamePhase } from './myGames';
 import type { GameTree, PlayerColor } from './types';
 import { config } from '../config';
@@ -107,6 +113,10 @@ export type AnalyzeOptions = {
 	// Keep the search tree of this position, so a next request with more
 	// visits goes on from here ("Weiterrechnen", 05.12.2026).
 	reuse?: boolean;
+	// A background search's own worker group: in one group the newest request
+	// replaces the older one - the training's task search and its rating of
+	// your move must not cancel each other (Codex, 05.12.2026).
+	group?: string;
 };
 
 export type KataGoAnalysis = {
@@ -310,6 +320,8 @@ type Pending = {
 	toPlay: PlayerColor;
 	// "background": the whole-game check, not cancelled by moving around.
 	kind: 'analyze' | 'batch' | 'background';
+	// the worker group of a background request
+	group?: string;
 };
 // One position of a whole game, black's view, straight from the network
 // (no search): fast enough for every move of a game.
@@ -339,6 +351,10 @@ export const VERIFY_VISITS = 60;
 // at most this many tasks per game.
 const PRO_TASK_START = 10;
 const PRO_TASK_LIMIT = 12;
+// Worker groups of the training (Züge finden): the task search, the rating
+// of your move.
+export const SEARCH_GROUP = 'training-search';
+export const RATING_GROUP = 'training-rating';
 const VERIFY_ATTEMPTS = 3;
 // The same position, the same key: board, side to move, komi and the moves
 // that led there (ko). The worker reuses its search tree only for it.
@@ -456,17 +472,19 @@ export class KataGoEngine {
 		}
 
 		const id = this._nextId++;
+		const group = background ? (options.group ?? 'background') : 'interactive';
 		return new Promise((resolve, reject) => {
 			this._pending[id] = {
 				resolve,
 				reject,
 				toPlay: position.currentPlayer,
-				kind: background ? 'background' : 'analyze'
+				kind: background ? 'background' : 'analyze',
+				group
 			};
 			worker.postMessage({
 				type: 'katago:analyze',
 				id,
-				analysisGroup: background ? 'background' : 'interactive',
+				analysisGroup: group,
 				modelUrl: new URL(this._modelUrl, window.location.href).href,
 				backend: 'webgpu',
 				board: position.board,
@@ -506,9 +524,13 @@ export class KataGoEngine {
 		tree: GameTree,
 		nodeId: number,
 		point: { x: number; y: number },
-		visits: number = DEFAULT_VISITS
+		visits: number = DEFAULT_VISITS,
+		group?: string
 	): Promise<KataGoMove | null> {
-		const analysis = await this.analyze(tree, nodeId, visits, true, { onlyMoves: [point] });
+		const analysis = await this.analyze(tree, nodeId, visits, true, {
+			onlyMoves: [point],
+			group
+		});
 		return analysis.moves.find((move) => move.x === point.x && move.y === point.y) ?? null;
 	}
 
@@ -584,14 +606,14 @@ export class KataGoEngine {
 	// Re-checks the candidates of findMistakes with a real search: the
 	// network alone swings in ko fights. The loss is what the played move
 	// gives up against KataGo's best move in the position before it.
-	// "Finde den Profizug": goes through the game's line with a search in the
-	// background and reports every position where the game move was KataGo's
-	// best and the rest clearly worse (model/proMoves.ts). Tasks come one by
-	// one (onTask), so practice can start while it still searches.
+	// "Züge finden", key moves: goes through the game's line with a search in
+	// the background and reports every position with one clearly best move -
+	// the game's, KataGo's or either (model/training.ts keyMoveTask). Tasks
+	// come one by one (onTask), so practice can start while it still searches.
 	async findStrongMoves(
 		tree: GameTree,
 		options: {
-			onTask: (task: ProTask) => unknown;
+			onTask: (task: TrainTask) => unknown;
 			onProgress: (done: number, total: number) => unknown;
 			shouldStop: () => boolean;
 			visits?: number;
@@ -599,6 +621,11 @@ export class KataGoEngine {
 			limit?: number;
 			// only this part of the game (Eröffnung / Mittelspiel / Endspiel)
 			phase?: GamePhase | null;
+			// whose moves, and what counts (the game's move, KataGo's, either)
+			side?: TrainSide;
+			target?: TrainTarget;
+			// move numbers that are tasks already (prepared ones)
+			skip?: Array<number>;
 		}
 	): Promise<number | null> {
 		const { onTask, onProgress, shouldStop } = options;
@@ -613,8 +640,14 @@ export class KataGoEngine {
 		const size = shown.computedState[tree.rootNode]?.board.length ?? 19;
 		// The positions to look at: before move index + 1, in the chosen phase.
 		const indexes: Array<number> = [];
+		const side = options.side ?? 'both';
 		for (let index = first; index + 1 < mainLine.length; index++) {
-			if (!options.phase || gamePhase(index + 1, size) === options.phase) indexes.push(index);
+			if (options.phase && gamePhase(index + 1, size) !== options.phase) continue;
+			if (options.skip?.includes(index + 1)) continue;
+			// Only the chosen side's moves (before the search and its limit).
+			const next = getGameNextMove(shown, mainLine[index]);
+			if (next && !guessesSide(side, next.color)) continue;
+			indexes.push(index);
 		}
 		const total = indexes.length;
 		let found = 0;
@@ -627,7 +660,7 @@ export class KataGoEngine {
 			let analysis: KataGoAnalysis | null = null;
 			for (let attempt = 0; attempt < VERIFY_ATTEMPTS && !analysis; attempt++) {
 				try {
-					analysis = await this.analyze(shown, nodeId, visits, true);
+					analysis = await this.analyze(shown, nodeId, visits, true, { group: SEARCH_GROUP });
 				} catch (err) {
 					if (shouldStop()) return null;
 					if (errorMessage(err) !== 'canceled') throw err;
@@ -635,7 +668,14 @@ export class KataGoEngine {
 			}
 			if (shouldStop()) return null;
 			if (!analysis) continue;
-			const task = strongMoveTask(analysis, nodeId, index + 1, move.color, move);
+			const task = keyMoveTask(
+				analysis,
+				nodeId,
+				index + 1,
+				move.color,
+				{ x: move.x, y: move.y },
+				options.target ?? 'game'
+			);
 			if (task) {
 				onTask(task);
 				found++;
@@ -705,6 +745,23 @@ export class KataGoEngine {
 		}
 
 		return verified;
+	}
+
+	// Ends the background requests of the groups starting with this name (the
+	// training stops: your own game began).
+	cancelGroup(prefix: string) {
+		const worker = this._worker;
+		for (const id of Object.keys(this._pending)) {
+			const pending = this._pending[Number(id)];
+			if (pending.kind !== 'background' || !pending.group?.startsWith(prefix)) continue;
+			worker?.postMessage({
+				type: 'katago:cancel',
+				id: Number(id),
+				analysisGroup: pending.group
+			});
+			pending.reject(new Error('canceled'));
+			delete this._pending[Number(id)];
+		}
 	}
 
 	cancel() {

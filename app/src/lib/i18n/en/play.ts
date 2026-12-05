@@ -86,7 +86,7 @@ export const play: Translation<typeof de> = {
 	'play.automatch.fast': 'Fast',
 	'play.automatch.blitz': 'Blitz',
 	'play.automatch.trainHint': 'While you wait:',
-	'play.automatch.train': 'Find the pro moves (European final 2026)',
+	'play.automatch.train': 'Find the moves · European final 2026',
 	'play.automatch.searching': 'Searching – KGS is looking for an opponent …',
 	'play.automatch.start': 'Find an opponent automatically',
 	'play.automatch.summaryMax': 'max. rank difference {max}',

@@ -1,0 +1,471 @@
+// "Züge finden" (user, 05.12.2026): one training tool in the replay. Guess
+// every move of the game (the other side plays by itself) or only its key
+// moves (found by KataGo in the background); for one side or both, in the
+// whole game or one phase. A hit is the game's move, KataGo's best, or
+// either. Every answer is rated by KataGo - your move shaded on the board
+// with its value, the game's move and KataGo's best beside it - and the
+// position stays until "Weiter": nothing moves on while a question is open,
+// so neither the arrows nor the tree give the answer away.
+import {
+	DEFAULT_VISITS,
+	getKataGoEngine,
+	getPvPoints,
+	RATING_GROUP,
+	SEARCH_GROUP,
+	type KataGoMove
+} from '#lib/model/KataGoEngine.ts';
+import { getMainLine, getNodeMove } from '#lib/model/ReplayVariation.ts';
+import type { GamePhase } from '#lib/model/myGames.ts';
+import {
+	guessesSide,
+	phaseMoves,
+	rateMove,
+	type TrainAnswer,
+	type TrainSide,
+	type TrainSource,
+	type TrainTarget,
+	type TrainTask
+} from '#lib/model/training.ts';
+import type { GameTree, PlayerColor, Point } from '#lib/model/types.ts';
+
+export type TrainSettings = {
+	source: TrainSource;
+	target: TrainTarget;
+	side: TrainSide;
+	phase: GamePhase | null;
+};
+
+const SETTINGS_KEY = 'gotv.training';
+// The other side's moves play by themselves, one by one.
+export const STEP_MS = 700;
+
+export const DEFAULT_SETTINGS: TrainSettings = {
+	source: 'every',
+	target: 'game',
+	side: 'black',
+	phase: null
+};
+
+export function loadTrainSettings(): TrainSettings {
+	try {
+		const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') as Partial<TrainSettings>;
+		return {
+			source: saved.source === 'key' ? 'key' : 'every',
+			target: saved.target === 'kataGo' || saved.target === 'either' ? saved.target : 'game',
+			side: saved.side === 'white' || saved.side === 'both' ? saved.side : 'black',
+			phase:
+				saved.phase === 'opening' || saved.phase === 'middle' || saved.phase === 'endgame'
+					? saved.phase
+					: null
+		};
+	} catch {
+		return { ...DEFAULT_SETTINGS };
+	}
+}
+
+function saveTrainSettings(settings: TrainSettings) {
+	try {
+		localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+	} catch {
+		// not remembered without storage
+	}
+}
+
+export type TrainQuestion = {
+	// the position shown, the move to find (its number on the game's line)
+	nodeId: number;
+	move: number;
+	color: PlayerColor;
+	gamePoint: Point | null;
+	// a key move: its task (KataGo's list of the position comes with it)
+	task: TrainTask | null;
+};
+
+// The replay view, as the training sees it.
+export type TrainHost = {
+	tree: () => GameTree | null;
+	node: () => number;
+	jump: (nodeId: number) => unknown;
+	// KataGo not allowed (a running game) or your own game began
+	blocked: () => boolean;
+	// KataGo's whole-board list of this position, when the panel has one
+	shownMoves: (nodeId: number) => Array<KataGoMove> | null;
+	size: () => number;
+};
+
+const at = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+const sameAnswer = (a: TrainAnswer, b: TrainAnswer) => a.move === b.move && a.nodeId === b.nodeId;
+
+export class Training {
+	settings = $state<TrainSettings>(
+		typeof localStorage === 'undefined' ? { ...DEFAULT_SETTINGS } : loadTrainSettings()
+	);
+	// The round's settings (fixed while it runs); null: no round.
+	round = $state.raw<TrainSettings | null>(null);
+	range = $state.raw<{ first: number; last: number } | null>(null);
+	question = $state.raw<TrainQuestion | null>(null);
+	// The answer to the question on the board (until "Weiter").
+	answer = $state.raw<TrainAnswer | null>(null);
+	answers = $state.raw<Array<TrainAnswer>>([]);
+	finished = $state(false);
+	// the other side's move is about to be played
+	waiting = $state(false);
+	// your own game began: the round ended
+	paused = $state(false);
+	// the chosen phase has no moves in this game
+	empty = $state(false);
+	// key moves
+	search = $state<'idle' | 'searching' | 'done'>('idle');
+	searchDone = $state(0);
+	searchTotal = $state(0);
+	tasks = $state.raw<Array<TrainTask>>([]);
+	taskIndex = $state<number | null>(null);
+	// "Folge zeigen": a line after the answer (yours, the game's, KataGo's)
+	compare = $state<'own' | 'game' | 'best' | null>(null);
+
+	#host: TrainHost;
+	#timer: ReturnType<typeof setTimeout> | null = null;
+	#run = 0;
+	#rating = 0;
+	// tasks prepared beforehand (move numbers), not searched again
+	#prepared: Array<number> = [];
+
+	constructor(host: TrainHost) {
+		this.#host = host;
+	}
+
+	// A question waits for its answer: the board stays (no navigation).
+	get open(): boolean {
+		return !!this.question && !this.answer;
+	}
+
+	get running(): boolean {
+		return !!this.round;
+	}
+
+	set(patch: Partial<TrainSettings>) {
+		if (this.round) this.stop();
+		this.settings = { ...this.settings, ...patch };
+		saveTrainSettings(this.settings);
+	}
+
+	// The moves the round covers; null: none in this phase.
+	#range(settings: TrainSettings) {
+		const tree = this.#host.tree();
+		if (!tree) return null;
+		return phaseMoves(getMainLine(tree).length - 1, this.#host.size(), settings.phase);
+	}
+
+	// "Ab hier" is possible: on the game's line, not after the phase.
+	canStartHere(): boolean {
+		const tree = this.#host.tree();
+		if (!tree || this.#host.blocked()) return false;
+		const index = getMainLine(tree).indexOf(this.#host.node());
+		const range = this.#range(this.settings);
+		return index >= 0 && !!range && index + 1 <= range.last;
+	}
+
+	#begin(): TrainSettings | null {
+		this.stop();
+		this.paused = false;
+		this.empty = false;
+		const settings = { ...this.settings };
+		const range = this.#range(settings);
+		if (!range) {
+			this.empty = true;
+			return null;
+		}
+		this.round = settings;
+		this.range = range;
+		return settings;
+	}
+
+	// Every move: from the start of the chosen part, or from here.
+	startEvery(fromStart: boolean) {
+		const tree = this.#host.tree();
+		if (!tree || this.#host.blocked()) return;
+		if (!fromStart && !this.canStartHere()) return;
+		if (!this.#begin() || !this.range) return;
+		const main = getMainLine(tree);
+		const index = main.indexOf(this.#host.node());
+		if (fromStart || index + 1 < this.range.first) this.#host.jump(main[this.range.first - 1]);
+		this.#step();
+	}
+
+	// The game's next move after the shown position, on the game's line.
+	#next() {
+		const tree = this.#host.tree();
+		if (!tree) return null;
+		const main = getMainLine(tree);
+		const index = main.indexOf(this.#host.node());
+		if (index < 0 || index + 1 >= main.length) return null;
+		const nodeId = main[index + 1];
+		const prop = tree.nodes[nodeId].props.find((item) => item.name === 'MOVE');
+		const color = prop?.color === 'black' || prop?.color === 'white' ? prop.color : null;
+		return { nodeId, move: index + 1, color, point: getNodeMove(tree, nodeId) ?? null };
+	}
+
+	// Plays the moves not guessed (the other side, passes) until a question.
+	#step() {
+		this.#clearTimer();
+		const round = this.round;
+		const range = this.range;
+		if (!round || !range) return;
+		const next = this.#next();
+		if (!next || next.move > range.last) {
+			this.question = null;
+			this.finished = true;
+			return;
+		}
+		if (next.point && next.color && guessesSide(round.side, next.color)) {
+			this.question = {
+				nodeId: this.#host.node(),
+				move: next.move,
+				color: next.color,
+				gamePoint: next.point,
+				task: null
+			};
+			this.answer = null;
+			this.compare = null;
+			return;
+		}
+		this.waiting = true;
+		this.#timer = setTimeout(() => {
+			this.#timer = null;
+			this.waiting = false;
+			if (!this.round) return;
+			this.#host.jump(next.nodeId);
+			this.#step();
+		}, STEP_MS);
+	}
+
+	// Key moves: KataGo searches in the background; the first task comes as
+	// soon as it is found. Prepared tasks (move numbers) come first.
+	searchKeys(prepared: Array<{ move: number; gap: number }> = []) {
+		const tree = this.#host.tree();
+		if (!tree || this.#host.blocked()) return;
+		const settings = this.#begin();
+		if (!settings) return;
+		const main = getMainLine(tree);
+		this.#prepared = [];
+		const ready: Array<TrainTask> = [];
+		for (const { move, gap } of prepared) {
+			const nodeId = main[move - 1];
+			const point = typeof main[move] === 'number' ? getNodeMove(tree, main[move]) : null;
+			const prop = point ? tree.nodes[main[move]].props.find((p) => p.name === 'MOVE') : null;
+			const color = prop?.color === 'black' || prop?.color === 'white' ? prop.color : null;
+			if (typeof nodeId !== 'number' || !point || !color || !guessesSide(settings.side, color))
+				continue;
+			ready.push({ nodeId, move, color, gamePoint: point, best: point, gap, moves: [] });
+			this.#prepared.push(move);
+		}
+		this.tasks = ready;
+		if (ready.length) this.#present(0);
+		const engine = getKataGoEngine();
+		if (!engine) {
+			this.search = 'done';
+			if (!ready.length) this.finished = true;
+			return;
+		}
+		const run = ++this.#run;
+		const stopped = () => run !== this.#run || !this.round;
+		this.search = 'searching';
+		this.searchDone = 0;
+		this.searchTotal = 0;
+		void engine
+			.findStrongMoves(tree, {
+				onTask: (task) => {
+					if (stopped()) return;
+					this.tasks = [...this.tasks, task];
+					// Waiting for the next task (or the first): here it is.
+					if (!this.question && !this.finished) this.#present(this.tasks.length - 1);
+				},
+				onProgress: (done, total) => {
+					if (stopped()) return;
+					this.searchDone = done;
+					this.searchTotal = total;
+				},
+				shouldStop: stopped,
+				phase: settings.phase,
+				side: settings.side,
+				target: settings.target,
+				skip: this.#prepared
+			})
+			.catch(() => null)
+			.then(() => {
+				if (stopped()) return;
+				this.search = 'done';
+				if (!this.question) this.finished = true;
+			});
+	}
+
+	#present(index: number) {
+		const task = this.tasks[index];
+		if (!task) return;
+		this.taskIndex = index;
+		this.#host.jump(task.nodeId);
+		this.question = {
+			nodeId: task.nodeId,
+			move: task.move,
+			color: task.color,
+			gamePoint: task.gamePoint,
+			task
+		};
+		this.answer = null;
+		this.compare = null;
+	}
+
+	// A click on the board (a point) or "Überspringen" (null).
+	guess(point: Point | null) {
+		const question = this.question;
+		const tree = this.#host.tree();
+		if (!question || this.answer || !tree) return;
+		const engine = this.#host.blocked() ? null : getKataGoEngine();
+		const answer: TrainAnswer = {
+			move: question.move,
+			nodeId: question.nodeId,
+			color: question.color,
+			guess: point,
+			gamePoint: question.gamePoint,
+			rating: null,
+			ratingStatus: point && engine ? 'pending' : 'none'
+		};
+		this.answer = answer;
+		this.answers = [...this.answers, answer];
+		if (point && engine) void this.#rate(tree, question, answer);
+	}
+
+	// KataGo on your move: its list of the position (from the task or the
+	// panel, otherwise its own search), your move and the game's rated on
+	// their own if not in it. Each answer has its own worker group, so the
+	// ratings queue instead of cancelling each other or the task search.
+	async #rate(tree: GameTree, question: TrainQuestion, answer: TrainAnswer) {
+		const engine = getKataGoEngine();
+		const point = answer.guess;
+		if (!engine || !point) return;
+		const group = `${RATING_GROUP}-${++this.#rating}`;
+		const run = this.#run;
+		const epoch = engine.getModelEpoch();
+		const known = question.task?.moves.length
+			? question.task.moves
+			: this.#host.shownMoves(question.nodeId);
+		let result: TrainAnswer;
+		try {
+			const moves = known?.length
+				? known
+				: (await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group })).moves;
+			const best = moves.find((m) => !m.pass);
+			if (!best) throw new Error('no moves');
+			const find = (p: Point) => moves.find((m) => !m.pass && at(m, p));
+			const own =
+				find(point) ??
+				(await engine.evaluateMove(tree, question.nodeId, point, DEFAULT_VISITS, group));
+			const gamePoint = question.gamePoint;
+			const game = !gamePoint
+				? null
+				: at(gamePoint, point)
+					? own
+					: (find(gamePoint) ??
+						(await engine.evaluateMove(tree, question.nodeId, gamePoint, DEFAULT_VISITS, group)));
+			if (!own) throw new Error('not rated');
+			result = {
+				...answer,
+				rating: rateMove(best, game, own, question.color),
+				ratingStatus: 'done'
+			};
+		} catch {
+			result = { ...answer, ratingStatus: 'failed' };
+		}
+		// Another net meanwhile, or the round ended: no answer of the old one.
+		if (engine.getModelEpoch() !== epoch && result.ratingStatus === 'done') {
+			result = { ...answer, ratingStatus: 'failed' };
+		}
+		if (run !== this.#run || !this.round) return;
+		this.answers = this.answers.map((item) => (sameAnswer(item, answer) ? result : item));
+		if (this.answer && sameAnswer(this.answer, answer)) this.answer = result;
+	}
+
+	// "Erneut bewerten" after a failed rating.
+	retryRating() {
+		const question = this.question;
+		const answer = this.answer;
+		const tree = this.#host.tree();
+		if (!question || !answer || !tree || answer.ratingStatus !== 'failed') return;
+		const pending: TrainAnswer = { ...answer, ratingStatus: 'pending' };
+		this.answer = pending;
+		this.answers = this.answers.map((item) => (sameAnswer(item, answer) ? pending : item));
+		void this.#rate(tree, question, pending);
+	}
+
+	// "Weiter": the game's move on the board and on to the next question.
+	next() {
+		const question = this.question;
+		const tree = this.#host.tree();
+		if (!question || !this.answer || !tree || !this.round) return;
+		this.compare = null;
+		if (this.round.source === 'every') {
+			const after = getMainLine(tree)[question.move];
+			this.question = null;
+			this.answer = null;
+			if (typeof after === 'number') this.#host.jump(after);
+			this.#step();
+			return;
+		}
+		const index = (this.taskIndex ?? -1) + 1;
+		if (index < this.tasks.length) {
+			this.#present(index);
+			return;
+		}
+		this.question = null;
+		this.answer = null;
+		// The search goes on: the next task comes when found.
+		if (this.search !== 'searching') this.finished = true;
+	}
+
+	// The line after the answer (numbered stones from the position).
+	comparePoints(): Array<Point> {
+		const rating = this.answer?.rating;
+		if (!rating || !this.compare) return [];
+		const move =
+			this.compare === 'own'
+				? rating.moves.own
+				: this.compare === 'game'
+					? rating.moves.game
+					: rating.moves.best;
+		return move ? getPvPoints(move, this.#host.size()) : [];
+	}
+
+	#clearTimer() {
+		if (this.#timer) clearTimeout(this.#timer);
+		this.#timer = null;
+		this.waiting = false;
+	}
+
+	// Ends the round: timers, KataGo's searches and ratings for it.
+	stop() {
+		this.#clearTimer();
+		this.#run++;
+		const engine = getKataGoEngine();
+		engine?.cancelGroup(SEARCH_GROUP);
+		engine?.cancelGroup(RATING_GROUP);
+		this.round = null;
+		this.range = null;
+		this.question = null;
+		this.answer = null;
+		this.answers = [];
+		this.finished = false;
+		this.search = 'idle';
+		this.searchDone = 0;
+		this.searchTotal = 0;
+		this.tasks = [];
+		this.taskIndex = null;
+		this.compare = null;
+	}
+
+	// Your own game began (e.g. the automatic opponent search found one).
+	pause() {
+		if (!this.round) return;
+		this.stop();
+		this.paused = true;
+	}
+}

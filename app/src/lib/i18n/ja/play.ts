@@ -137,5 +137,5 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.won': '勝ち: ',
 	'play.summary.lost': '負け: ',
 	'play.automatch.trainHint': '待っている間に：',
-	'play.automatch.train': 'プロの手を探す（2026年欧州選手権決勝）'
+	'play.automatch.train': '手を見つける · 2026年欧州選手権決勝'
 };

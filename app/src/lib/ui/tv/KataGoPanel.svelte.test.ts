@@ -283,7 +283,7 @@ describe('KataGoPanel', () => {
 		expect(engine.analyze).toHaveBeenCalledTimes(2);
 	});
 
-	it('shows nothing of its analysis while the viewer guesses (05.12.2026)', async () => {
+	it('shows nothing of its analysis while the viewer practises (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		const onMoves = vi.fn();
@@ -293,7 +293,7 @@ describe('KataGoPanel', () => {
 			onMoves,
 			concealed: true
 		});
-		await expect.element(page.getByText(/Beim Raten verdeckt/)).toBeVisible();
+		await expect.element(page.getByText(/bleibt KataGo verdeckt/)).toBeVisible();
 		// It still analyses, to compare a guess with its best moves ...
 		await expect.poll(() => onMoves.mock.calls.length).toBeGreaterThan(0);
 		// ... but lists nothing.

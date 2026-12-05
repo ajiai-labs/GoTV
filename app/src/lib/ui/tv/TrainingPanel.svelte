@@ -1,0 +1,429 @@
+<script lang="ts">
+	// "Züge finden" (user, 05.12.2026): one training tool - the choices
+	// before a round, the question, the answer with KataGo's rating of your
+	// move, the score. The replay view (ui/tv/training.svelte.ts) does the
+	// work: board clicks, the other side's moves, KataGo.
+	import { formatPoint } from '#lib/model/KataGoEngine.ts';
+	import {
+		answerHit,
+		trainSummary,
+		type TrainSide,
+		type TrainSource,
+		type TrainTarget
+	} from '#lib/model/training.ts';
+	import type { GamePhase } from '#lib/model/myGames.ts';
+	import type { PlayerColor, Point } from '#lib/model/types.ts';
+	import { locale, t } from '#lib/i18n/index.svelte.ts';
+	import type { Training } from './training.svelte.ts';
+
+	let {
+		training,
+		size,
+		blocked,
+		ownGame,
+		kept,
+		onKeep
+	}: {
+		training: Training;
+		size: number;
+		// KataGo not allowed here (a game still running)
+		blocked: boolean;
+		// your own game is on
+		ownGame: boolean;
+		// the shown question is kept to repeat
+		kept: boolean;
+		onKeep: (() => unknown) | null;
+	} = $props();
+
+	const uid = $props.id();
+	const SOURCES: Array<TrainSource> = ['every', 'key'];
+	const TARGETS: Array<TrainTarget> = ['game', 'kataGo', 'either'];
+	const SIDES: Array<TrainSide> = ['black', 'white', 'both'];
+	const PHASES: Array<GamePhase | null> = [null, 'opening', 'middle', 'endgame'];
+	// Within this many points two moves count as equally good.
+	const EQUAL = 0.5;
+
+	let settings = $derived(training.settings);
+	let round = $derived(training.round);
+	let question = $derived(training.question);
+	let answer = $derived(training.answer);
+	let rating = $derived(answer?.rating ?? null);
+	let summary = $derived(trainSummary(training.answers, round?.target ?? 'game'));
+	let hit = $derived(answer && round ? answerHit(answer, round.target) : null);
+	let disabled = $derived(blocked || ownGame);
+
+	const point = (p: Point) => formatPoint(p.x, p.y, size);
+	const samePoint = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
+	const colorName = (color: PlayerColor) =>
+		t(color === 'black' ? 'replay.train.black' : 'replay.train.white');
+	const points = (value: number) =>
+		Math.abs(value).toLocaleString(locale(), {
+			minimumFractionDigits: 1,
+			maximumFractionDigits: 1
+		});
+	const percent = (value: number) => Math.round(value * 100);
+	const phaseKey = (phase: GamePhase | null) =>
+		phase ? (`replay.train.phase.${phase}` as const) : ('replay.train.phase.all' as const);
+	let roundInfo = $derived(
+		round
+			? [
+					t(round.source === 'every' ? 'replay.train.source.every' : 'replay.train.source.key'),
+					t(`replay.train.side.${round.side}`),
+					t(`replay.train.target.${round.target}`),
+					t(phaseKey(round.phase))
+				].join(' · ')
+			: ''
+	);
+</script>
+
+<section class="training panel" aria-labelledby="{uid}-title">
+	<h2 id="{uid}-title" class="panel-title">{t('replay.train.title')}</h2>
+	<div class="body">
+		{#if !round}
+			<p class="muted">
+				{t(settings.source === 'every' ? 'replay.train.introEvery' : 'replay.train.introKey')}
+			</p>
+			{@render choice(
+				'replay.train.sourceLabel',
+				SOURCES,
+				(o) => settings.source === o,
+				(o) => training.set({ source: o }),
+				(o) => t(`replay.train.source.${o}`)
+			)}
+			{@render choice(
+				'replay.train.targetLabel',
+				TARGETS,
+				(o) => settings.target === o,
+				(o) => training.set({ target: o }),
+				(o) => t(`replay.train.target.${o}`)
+			)}
+			{@render choice(
+				'replay.train.sideLabel',
+				SIDES,
+				(o) => settings.side === o,
+				(o) => training.set({ side: o }),
+				(o) => t(`replay.train.side.${o}`)
+			)}
+			{@render choice(
+				'replay.train.phaseLabel',
+				PHASES,
+				(o) => settings.phase === o,
+				(o) => training.set({ phase: o }),
+				(o) => t(phaseKey(o))
+			)}
+			<p class="row">
+				{#if settings.source === 'every'}
+					<button
+						type="button"
+						class="small-button primary"
+						disabled={disabled || !training.canStartHere()}
+						onclick={() => training.startEvery(false)}
+					>
+						{t('replay.train.startHere')}
+					</button>
+					<button
+						type="button"
+						class="small-button"
+						{disabled}
+						onclick={() => training.startEvery(true)}
+					>
+						{t('replay.train.fromStart')}
+					</button>
+				{:else}
+					<button
+						type="button"
+						class="small-button primary"
+						{disabled}
+						onclick={() => training.searchKeys()}
+					>
+						{t('replay.train.search')}
+					</button>
+				{/if}
+			</p>
+			{#if ownGame || training.paused}
+				<p class="notice" role="status">{t('replay.train.paused')}</p>
+			{:else if blocked}
+				<p class="muted">{t('replay.train.blocked')}</p>
+			{:else if training.empty}
+				<p class="muted" role="status">{t('replay.train.empty')}</p>
+			{/if}
+		{:else}
+			<p class="muted small">{roundInfo}</p>
+			{#if round.source === 'key' && training.search === 'searching'}
+				<p class="muted small" role="status">
+					{t('replay.train.searching', {
+						done: training.searchDone,
+						total: training.searchTotal,
+						found: training.tasks.length
+					})}
+				</p>
+			{/if}
+
+			{#if question && !answer}
+				<p>
+					<strong>
+						{training.taskIndex !== null
+							? t('replay.train.askTask', {
+									number: training.taskIndex + 1,
+									move: question.move,
+									color: colorName(question.color)
+								})
+							: t('replay.train.ask', { move: question.move, color: colorName(question.color) })}
+					</strong>
+				</p>
+				<p class="row">
+					<button type="button" class="small-button" onclick={() => training.guess(null)}>
+						{t('replay.train.skip')}
+					</button>
+				</p>
+			{:else if question && answer}
+				{@render verdict()}
+				{@render ratingText()}
+				<p class="row">
+					<button type="button" class="small-button primary" onclick={() => training.next()}>
+						{t(round.source === 'every' ? 'replay.train.next' : 'replay.train.nextTask')}
+					</button>
+					{#if onKeep}
+						<button type="button" class="small-button" aria-pressed={kept} onclick={onKeep}>
+							{t(kept ? 'replay.moments.kept' : 'replay.moments.keep')}
+						</button>
+					{/if}
+				</p>
+			{:else if training.waiting}
+				<p class="muted" role="status">{t('replay.train.waiting')}</p>
+			{:else if training.finished}
+				<p role="status">
+					<strong>
+						{round.source === 'key' && !training.tasks.length
+							? t('replay.train.noTasks')
+							: t('replay.train.done')}
+					</strong>
+				</p>
+			{:else if round.source === 'key'}
+				<p class="muted" role="status">{t('replay.train.waitTask')}</p>
+			{/if}
+
+			{#if summary.decided || summary.open}
+				<p class="score">
+					{t('replay.train.score', {
+						hits: summary.hits,
+						total: summary.decided,
+						percent: summary.percent
+					})}
+					{#if summary.skipped}
+						· {t('replay.train.skipped', { count: summary.skipped })}
+					{/if}
+				</p>
+			{/if}
+			<p class="row">
+				{#if training.finished}
+					<button
+						type="button"
+						class="small-button"
+						{disabled}
+						onclick={() =>
+							round.source === 'every' ? training.startEvery(true) : training.searchKeys()}
+					>
+						{t('replay.train.again')}
+					</button>
+				{/if}
+				<button type="button" class="link" onclick={() => training.stop()}>
+					{t('replay.train.stop')}
+				</button>
+			</p>
+		{/if}
+	</div>
+</section>
+
+{#snippet choice<T>(
+	label:
+		| 'replay.train.sourceLabel'
+		| 'replay.train.targetLabel'
+		| 'replay.train.sideLabel'
+		| 'replay.train.phaseLabel',
+	options: Array<T>,
+	pressed: (option: T) => boolean,
+	pick: (option: T) => unknown,
+	name: (option: T) => string
+)}
+	<p class="row" role="group" aria-label={t(label)}>
+		<span class="choice">{t(label)}</span>
+		{#each options as option, index (index)}
+			<button
+				type="button"
+				class="small-button"
+				aria-pressed={pressed(option)}
+				onclick={() => pick(option)}
+			>
+				{name(option)}
+			</button>
+		{/each}
+	</p>
+{/snippet}
+
+{#snippet verdict()}
+	{#if question && answer && round}
+		{@const game = answer.gamePoint ? point(answer.gamePoint) : ''}
+		{#if !answer.guess}
+			<p role="status">{t('replay.train.skippedAnswer', { game })}</p>
+		{:else if hit === null}
+			<p class="muted" role="status">{t('replay.train.judging')}</p>
+		{:else if hit}
+			<p class="hit" role="status">
+				{answer.gamePoint &&
+				answer.guess.x === answer.gamePoint.x &&
+				answer.guess.y === answer.gamePoint.y
+					? t('replay.train.hitGame', { point: game })
+					: t('replay.train.hitKataGo', { point: point(answer.guess) })}
+			</p>
+		{:else}
+			<p class="miss" role="status">
+				{round.target !== 'game' && rating
+					? t('replay.train.missKataGo', { best: point(rating.best), game })
+					: t('replay.train.miss', { game })}
+			</p>
+		{/if}
+	{/if}
+{/snippet}
+
+{#snippet ratingText()}
+	{#if answer?.guess}
+		{#if answer.ratingStatus === 'pending'}
+			<p class="muted">{t('replay.train.ratingPending')}</p>
+		{:else if answer.ratingStatus === 'failed'}
+			<p class="row">
+				<span class="muted">{t('replay.train.ratingFailed')}</span>
+				<button type="button" class="small-button" onclick={() => training.retryRating()}>
+					{t('replay.train.retry')}
+				</button>
+			</p>
+		{:else if rating}
+			<p class="rating">
+				{rating.behindBest < 0.05
+					? t('replay.train.ratingBest', {
+							point: point(rating.point),
+							win: percent(rating.winRate)
+						})
+					: t('replay.train.rating', {
+							point: point(rating.point),
+							win: percent(rating.winRate),
+							drop: percent(rating.bestWinRate - rating.winRate),
+							points: points(rating.behindBest),
+							best: point(rating.best)
+						})}
+				{#if rating.vsGame !== null && answer.gamePoint && !samePoint(answer.gamePoint, rating.point) && !samePoint(answer.gamePoint, rating.best)}
+					{@const game = point(answer.gamePoint)}
+					<strong class:better={rating.vsGame >= EQUAL} class:worse={rating.vsGame <= -EQUAL}>
+						{rating.vsGame >= EQUAL
+							? t('replay.train.vsGameBetter', { points: points(rating.vsGame), game })
+							: rating.vsGame <= -EQUAL
+								? t('replay.train.vsGameWorse', { points: points(rating.vsGame), game })
+								: t('replay.train.vsGameEqual', { game })}
+					</strong>
+				{/if}
+			</p>
+			<p class="row" role="group" aria-label={t('replay.train.showLine')}>
+				<span class="choice">{t('replay.train.showLine')}</span>
+				{#each ['own', 'game', 'best'] as const as line (line)}
+					{#if line !== 'game' || rating.moves.game}
+						<button
+							type="button"
+							class="small-button"
+							aria-pressed={training.compare === line}
+							onclick={() => (training.compare = training.compare === line ? null : line)}
+						>
+							{t(`replay.train.line.${line}`)}
+						</button>
+					{/if}
+				{/each}
+			</p>
+			<p class="muted small">{t('replay.train.estimate')}</p>
+		{/if}
+	{/if}
+{/snippet}
+
+<style>
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 10px 16px 14px;
+	}
+
+	.body p {
+		margin: 0;
+	}
+
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.choice {
+		min-width: 7.5em;
+		color: var(--muted);
+		font-size: 0.9em;
+	}
+
+	.small {
+		font-size: 0.85em;
+	}
+
+	.small-button {
+		padding: 4px 12px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+
+	.small-button[aria-pressed='true'],
+	.small-button.primary {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
+	}
+
+	.small-button:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	.link {
+		align-self: flex-start;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--accent);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	.hit,
+	.better {
+		color: var(--tone-good, #2e8b57);
+		font-weight: 650;
+	}
+
+	.miss,
+	.worse {
+		color: var(--tone-poor, #c0462f);
+	}
+
+	.notice {
+		font-weight: 600;
+	}
+
+	.score {
+		font-weight: 600;
+	}
+
+	:global([data-design='oldschool']) .small-button {
+		padding: 2px 8px;
+		border-radius: 0;
+	}
+</style>

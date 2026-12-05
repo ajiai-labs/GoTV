@@ -137,5 +137,5 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.won': 'Vinta: ',
 	'play.summary.lost': 'Persa: ',
 	'play.automatch.trainHint': 'Mentre aspetti:',
-	'play.automatch.train': 'Trova le mosse pro (finale europea 2026)'
+	'play.automatch.train': 'Trova le mosse · finale europea 2026'
 };

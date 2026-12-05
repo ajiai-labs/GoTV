@@ -156,7 +156,7 @@
 					initialMove={linkedMove}
 					kataGo={replayKataGo}
 					ownGameRunning={hasOwnRunningGame(app.state)}
-					proTraining={page.url.searchParams.get('training') === 'profizug'}
+					trainOnOpen={page.url.searchParams.get('training') === 'zuege'}
 				/>
 			{/if}
 		{/key}

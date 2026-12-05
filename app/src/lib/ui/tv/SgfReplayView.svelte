@@ -63,23 +63,24 @@
 	import { getReplayShareLink } from '#lib/model/ReplayLink.ts';
 	import type { GameTree, PlayerColor, Point, SgfProp } from '#lib/model/types.ts';
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { kataGoLabels, moveTone, pointsBehind } from '#lib/model/kataGoLabels.ts';
+	import {
+		formatLead,
+		kataGoLabels,
+		moveTone,
+		pointsBehind,
+		type MoveLabel
+	} from '#lib/model/kataGoLabels.ts';
 	import { kataGoLineComment } from './kataGoLine.ts';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import GameTreeView from './GameTreeView.svelte';
-	import GuessPanel from './GuessPanel.svelte';
-	import ProMovesPanel from './ProMovesPanel.svelte';
-	import { judgeProGuess, type ProTask, type ProVerdict } from '#lib/model/proMoves.ts';
-	import type { GamePhase } from '#lib/model/myGames.ts';
+	import TrainingPanel from './TrainingPanel.svelte';
+	import { Training } from './training.svelte.ts';
+	import { keptMoments } from './keptMoments.svelte.ts';
+	import { isMomentKept } from '#lib/model/learningMoments.ts';
+	import { preparedTasks } from '#lib/model/trainingPresets.ts';
 	import { loadFold, media, saveFold } from '#lib/ui/media.svelte.ts';
-	import {
-		guessesTurn,
-		judgeGuess,
-		type GuessResult,
-		type GuessSide
-	} from '#lib/model/guessMoves.ts';
 	import { kataGoNet } from './kataGoNet.svelte.ts';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
@@ -94,7 +95,7 @@
 		embedded = false,
 		onmove,
 		ownGameRunning = false,
-		proTraining = false
+		trainOnOpen = false
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
@@ -117,7 +118,7 @@
 		// Your own KGS game runs: "Finde den Profizug" ends (focus on the game).
 		ownGameRunning?: boolean;
 		// Open with "Finde den Profizug" searching (waiting for an opponent).
-		proTraining?: boolean;
+		trainOnOpen?: boolean;
 	} = $props();
 
 	const MOVE_NOTICE: Record<string, MessageKey | null> = {
@@ -211,7 +212,7 @@
 	let copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
 	onDestroy(() => {
-		clearGuessTimer();
+		training.stop();
 		if (copiedTimer) clearTimeout(copiedTimer);
 	});
 
@@ -311,8 +312,7 @@
 		// Another game: no ratings or guessing round of the one before
 		// (Codex review, 05.12.2026).
 		ratedMoves = {};
-		stopGuessing();
-		stopPro();
+		training.stop();
 		moveNotice = null;
 		source = url ? 'url' : fromGame ? 'game' : 'text';
 		shareState = 'idle';
@@ -460,127 +460,6 @@
 		kataGoTool = 'play';
 	}
 
-	// "Nächsten Zug raten" (05.12.2026): guess the game's next move of one
-	// side; the other side's moves play by themselves. Only on the game's
-	// line; KataGo keeps analysing hidden to compare a guess with its best.
-	const GUESS_SIDE_KEY = 'gotv.guessSide';
-	const GUESS_STEP_MS = 700;
-	function loadGuessSide(): GuessSide {
-		try {
-			const saved = localStorage.getItem(GUESS_SIDE_KEY);
-			return saved === 'white' || saved === 'both' ? saved : 'black';
-		} catch {
-			return 'black';
-		}
-	}
-	let guessSide = $state<GuessSide>(loadGuessSide());
-	let guess = $state.raw<{
-		side: GuessSide;
-		results: Array<GuessResult>;
-		last: GuessResult | null;
-		finished: boolean;
-	} | null>(null);
-	let guessTimer: ReturnType<typeof setTimeout> | null = null;
-	let guessWaiting = $state(false);
-
-	function setGuessSide(side: GuessSide) {
-		guessSide = side;
-		try {
-			localStorage.setItem(GUESS_SIDE_KEY, side);
-		} catch {
-			// not remembered without storage
-		}
-	}
-
-	// The game's next move after the shown position, on the game's line.
-	function gameNext() {
-		if (!tree) return null;
-		const main = getMainLine(tree);
-		const index = main.indexOf(currentNode);
-		if (index < 0 || index + 1 >= main.length) return null;
-		const nodeId = main[index + 1];
-		const prop = tree.nodes[nodeId].props.find((item) => item.name === 'MOVE');
-		const color = prop?.color === 'black' || prop?.color === 'white' ? prop.color : null;
-		return { nodeId, move: index + 1, color, point: getNodeMove(tree, nodeId) ?? null };
-	}
-	let onGameLine = $derived(!!tree && getMainLine(tree).includes(currentNode));
-	let guessTurn = $derived.by(() => {
-		void currentNode;
-		const next = guess && !guess.finished ? gameNext() : null;
-		return next && next.color && next.point && guess && guessesTurn(guess.side, next.color)
-			? { move: next.move, color: next.color }
-			: null;
-	});
-
-	function clearGuessTimer() {
-		if (guessTimer) clearTimeout(guessTimer);
-		guessTimer = null;
-		guessWaiting = false;
-	}
-
-	// Plays the moves that are not guessed (the other side, passes) one by one.
-	function guessStep() {
-		clearGuessTimer();
-		const current = guess;
-		if (!current || !tree || !getMainLine(tree).includes(currentNode)) return;
-		const next = gameNext();
-		if (!next) {
-			guess = { ...current, finished: true };
-			return;
-		}
-		if (next.point && next.color && guessesTurn(current.side, next.color)) return;
-		guessWaiting = true;
-		guessTimer = setTimeout(() => {
-			guessTimer = null;
-			guessWaiting = false;
-			if (!guess) return;
-			changeCurrentNode(next.nodeId);
-			guessStep();
-		}, GUESS_STEP_MS);
-	}
-
-	// Moved by hand while guessing (arrow keys): go on from there.
-	$effect(() => {
-		void currentNode;
-		if (untrack(() => !!guess)) untrack(guessStep);
-	});
-
-	function startGuessing() {
-		if (!onGameLine) return;
-		// Guessing is ranked against the whole board, and clicks are guesses.
-		kataGoRegion = null;
-		kataGoTool = 'play';
-		guess = { side: guessSide, results: [], last: null, finished: false };
-		guessStep();
-	}
-
-	function restartGuessing() {
-		if (!tree) return;
-		kataGoRegion = null;
-		kataGoTool = 'play';
-		changeCurrentNode(tree.rootNode);
-		guess = { side: guessSide, results: [], last: null, finished: false };
-		guessStep();
-	}
-
-	function stopGuessing() {
-		clearGuessTimer();
-		guess = null;
-	}
-
-	function guessAt(loc: Point) {
-		const current = guess;
-		if (!current || current.finished || guessTimer) return;
-		const next = gameNext();
-		if (!next || !next.point || !next.color || !guessesTurn(current.side, next.color)) return;
-		// Only a whole-board search ranks a guess (a region's best is no rank).
-		const shown = kataGoMoves?.nodeId === currentNode && !kataGoRegion ? kataGoMoves.moves : null;
-		const result = judgeGuess(next.move, next.color, next.point, loc, shown);
-		guess = { ...current, results: [...current.results, result], last: result };
-		changeCurrentNode(next.nodeId);
-		guessStep();
-	}
-
 	// Tablet: the tree folded on narrow screens; on a touch screen a first
 	// tap on a KataGo suggestion shows its line, a second tap plays it
 	// (there is no pointing without a click).
@@ -624,134 +503,113 @@
 		return true;
 	}
 
-	// "Finde den Profizug" (05.12.2026): positions where the game move was
-	// KataGo's best by far, found in the background; then find the move. While
-	// a task waits for its answer nothing gives it away. Your own game ends it.
-	type ProState = {
-		status: 'searching' | 'done';
-		tasks: Array<ProTask>;
-		index: number | null;
-		answered: boolean;
-		last: ProVerdict | null;
-		verdicts: Array<ProVerdict>;
-		done: number;
-		total: number;
-	};
-	let pro = $state.raw<ProState | null>(null);
-	// The part of the game to train (user, 05.12.2026), remembered.
-	const PRO_PHASE_KEY = 'gotv.proPhase';
-	function loadProPhase(): GamePhase | null {
-		try {
-			const saved = localStorage.getItem(PRO_PHASE_KEY);
-			return saved === 'opening' || saved === 'middle' || saved === 'endgame' ? saved : null;
-		} catch {
-			return null;
-		}
-	}
-	let proPhase = $state<GamePhase | null>(loadProPhase());
-	function setProPhase(phase: GamePhase | null) {
-		proPhase = phase;
-		try {
-			localStorage.setItem(PRO_PHASE_KEY, phase ?? 'all');
-		} catch {
-			// not remembered without storage
-		}
-	}
-	let proStopped = false;
-	let proPaused = $state(false);
-	let proActive = $derived(!!pro && pro.index !== null && !pro.answered);
-
-	function searchProMoves() {
-		const game = tree;
-		if (!game || kataGoBlocked || ownGameRunning) return;
-		proStopped = false;
-		proPaused = false;
-		pro = {
-			status: 'searching',
-			tasks: [],
-			index: null,
-			answered: false,
-			last: null,
-			verdicts: [],
-			done: 0,
-			total: 0
-		};
-		const stop = () => proStopped || !pro;
-		getKataGoEngine()
-			.findStrongMoves(game, {
-				onTask: (task) => {
-					if (pro && !stop()) pro = { ...pro, tasks: [...pro.tasks, task] };
-				},
-				onProgress: (done, total) => {
-					if (pro && !stop()) pro = { ...pro, done, total };
-				},
-				shouldStop: stop,
-				phase: proPhase
-			})
-			.then((found) => {
-				if (pro && found !== null && !stop()) pro = { ...pro, status: 'done' };
-			})
-			.catch(() => {
-				if (pro && !stop()) pro = { ...pro, status: 'done' };
-			});
-	}
-
-	function practicePro(index: number) {
-		const current = pro;
-		const task = current?.tasks[index];
-		if (!current || !task) return;
-		kataGoTool = 'play';
-		kataGoRegion = null;
-		pro = { ...current, index, answered: false, last: null };
-		changeCurrentNode(task.nodeId);
-	}
-
-	function guessPro(loc: Point) {
-		const current = pro;
-		const task = current && current.index !== null ? current.tasks[current.index] : null;
-		if (!current || !task || current.answered || !tree) return;
-		const verdict = judgeProGuess(task, loc);
-		pro = { ...current, answered: true, last: verdict, verdicts: [...current.verdicts, verdict] };
-		// The game's move on the board.
-		const after = getMainLine(tree)[task.move];
-		if (typeof after === 'number') changeCurrentNode(after);
-	}
-
-	function stopPro() {
-		proStopped = true;
-		pro = null;
-	}
+	// "Züge finden" (user, 05.12.2026): one training tool below KataGo -
+	// every move or the key moves, rated by KataGo (ui/tv/training.svelte.ts).
+	const training = new Training({
+		tree: () => tree,
+		node: () => currentNode,
+		jump: (nodeId: number) => changeCurrentNode(nodeId),
+		blocked: () => kataGoBlocked || ownGameRunning,
+		shownMoves: (nodeId: number) =>
+			kataGoMoves && kataGoMoves.nodeId === nodeId && !kataGoRegion ? kataGoMoves.moves : null,
+		size: () => (tree ? (tree.computedState[tree.rootNode]?.board.length ?? 19) : 19)
+	});
 
 	// Your own game began (e.g. the automatic opponent search found one): the
-	// training ends at once, KataGo stops searching for it (user, 05.12.2026).
+	// training ends at once, KataGo stops working for it (user, 05.12.2026).
 	$effect(() => {
 		if (!ownGameRunning) return;
+		untrack(() => training.pause());
+	});
+
+	// Opened to train (?training=zuege, while waiting for an opponent): key
+	// moves of this game, the prepared ones at once, once.
+	let trainStarted = false;
+	$effect(() => {
+		if (!trainOnOpen || trainStarted || status !== 'ready' || !tree) return;
+		trainStarted = true;
 		untrack(() => {
-			if (pro) {
-				stopPro();
-				proPaused = true;
-			}
+			training.set({ source: 'key', target: 'game' });
+			training.searchKeys(preparedTasks(progressUrl));
 		});
 	});
 
-	// Opened to train (?training=profizug): search right away, once.
-	let proAutoStarted = false;
-	$effect(() => {
-		if (!proTraining || proAutoStarted || status !== 'ready' || !tree) return;
-		proAutoStarted = true;
-		untrack(searchProMoves);
+	// Moving by hand: not while a question waits or the other side plays.
+	function userJump(nodeId: number) {
+		if (training.open || training.waiting) return;
+		changeCurrentNode(nodeId);
+	}
+
+	// "Zum Wiederholen merken" in the training: the position of the question.
+	let trainingKept = $derived(
+		!!progressKey &&
+			!!training.question &&
+			isMomentKept(keptMoments.list, progressKey, training.question.move - 1)
+	);
+	function keepTraining() {
+		const question = training.question;
+		if (!question || !progressKey || !tree) return;
+		const move = question.move - 1;
+		if (trainingKept) keptMoments.forget(progressKey, move);
+		else
+			keptMoments.keep({
+				game: progressKey,
+				url: progressUrl,
+				title: getTitle(tree),
+				move,
+				color: question.color,
+				pointsLost: training.answer?.rating?.behindBest ?? 0,
+				savedAt: Date.now()
+			});
+	}
+
+	// The answer on the board: your move shaded with its values, the game's
+	// move ringed, KataGo's best in blue - at the question's position.
+	let trainingLabels = $derived.by((): Array<MoveLabel> => {
+		const question = training.question;
+		const answer = training.answer;
+		if (!question || !answer || currentNode !== question.nodeId) return [];
+		const same = (a: Point | null, b: Point | null) => !!a && !!b && a.x === b.x && a.y === b.y;
+		const black = question.color === 'black';
+		const value = (move: KataGoMove) => ({
+			text: String(Math.round((black ? move.winRate : 1 - move.winRate) * 100)),
+			sub: formatLead(black ? move.scoreLead : -move.scoreLead, locale())
+		});
+		const own = (label: MoveLabel): MoveLabel =>
+			same(label, answer.guess) ? { ...label, own: question.color } : label;
+		const rating = answer.rating;
+		const out: Array<MoveLabel> = [];
+		if (rating) {
+			const { best, game, own: mine } = rating.moves;
+			out.push({
+				...rating.best,
+				...value(best),
+				tone: 'best',
+				ring: same(rating.best, question.gamePoint)
+			});
+			if (game && question.gamePoint && !same(rating.best, question.gamePoint)) {
+				const behind = pointsBehind(best, game, question.color);
+				out.push({ ...question.gamePoint, ...value(game), tone: moveTone(1, behind), ring: true });
+			}
+			if (!same(rating.point, rating.best) && !same(rating.point, question.gamePoint)) {
+				out.push({ ...rating.point, ...value(mine), tone: moveTone(1, rating.behindBest) });
+			}
+		} else {
+			if (question.gamePoint) out.push({ ...question.gamePoint, text: '•', ring: true });
+			if (answer.guess && !same(answer.guess, question.gamePoint)) {
+				out.push({ ...answer.guess, text: answer.ratingStatus === 'pending' ? '…' : '' });
+			}
+		}
+		return out.map(own);
 	});
 
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
-		if (proActive) {
-			if (!color) guessPro(loc);
+		if (training.running) {
+			// A round: a click answers the open question, nothing else.
+			if (training.open && !color) training.guess(loc);
 			return;
 		}
-		if (!guess && !color && tapPreview(loc)) return;
-		if (guess) {
-			if (!color) guessAt(loc);
-			return;
-		}
+		if (!color && tapPreview(loc)) return;
 		if (kataGoTool === 'region') {
 			pickRegion(loc);
 			return;
@@ -936,7 +794,7 @@
 
 	function onJumpToBookmark(move: number) {
 		const nodeId = tree ? getMainLine(tree)[move] : undefined;
-		if (typeof nodeId === 'number') changeCurrentNode(nodeId);
+		if (typeof nodeId === 'number') userJump(nodeId);
 	}
 
 	function onRemoveBookmark(move: number) {
@@ -1053,8 +911,13 @@
 		if (!tree || !computed) return [];
 		const first = getColorToPlay(tree, currentNode);
 		const other = first === 'black' ? 'white' : 'black';
-		const points =
-			previewMove && previewMove.pv.length
+		const trainPoints =
+			training.compare && training.question?.nodeId === currentNode
+				? training.comparePoints()
+				: null;
+		const points = trainPoints
+			? trainPoints
+			: previewMove && previewMove.pv.length
 				? getPvPoints(previewMove, computed.board.length)
 				: comparison?.nodeId === currentNode
 					? comparison.points
@@ -1176,7 +1039,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if continuations.length && !guess && !proActive}
+	{#if continuations.length && !training.running}
 		<div class="continuations">
 			<span class="muted">{t('replay.view.continueWith')}</span>
 			{#each continuations as continuation (continuation.nodeId)}
@@ -1353,16 +1216,22 @@
 		<Board
 			board={position.board}
 			markup={position.markup}
-			labels={guess || proActive || preview.length ? [] : labels}
-			ownership={guess || proActive ? [] : ownership}
-			preview={guess || proActive ? [] : preview}
+			labels={training.running
+				? training.compare
+					? []
+					: trainingLabels
+				: preview.length
+					? []
+					: labels}
+			ownership={training.running ? [] : ownership}
+			preview={training.running && !training.compare ? [] : preview}
 			region={regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
 			onpoint={onClickPoint}
 		/>
 		<BoardNav
-			bind:move={() => moveNum, (move: number) => changeCurrentNode(line[move])}
+			bind:move={() => moveNum, (move: number) => userJump(line[move])}
 			total={Math.max(0, line.length - 1)}
 		/>
 		{#if tappedPreview && !compact}
@@ -1406,9 +1275,9 @@
 					region={kataGoRegion}
 					onClearRegion={() => (kataGoRegion = null)}
 					{onLayLine}
-					onJump={changeCurrentNode}
+					onJump={userJump}
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
-					concealed={!!guess || proActive}
+					concealed={training.running && !training.answer}
 					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
 					reviewKey={progressKey}
 					reviewUrl={progressUrl}
@@ -1438,8 +1307,8 @@
 										<GameTreeView
 											{tree}
 											{currentNode}
-											onJump={changeCurrentNode}
-											suggestions={guess || proActive ? [] : treeSuggestions}
+											onJump={userJump}
+											suggestions={training.running && !training.answer ? [] : treeSuggestions}
 											onLaySuggestion={laySuggestion}
 											onPreview={(move: KataGoMove | null) => (listPreview = move)}
 											mistakes={mistakeNodes}
@@ -1469,38 +1338,13 @@
 								{@render controls()}
 								{@render progress()}
 								<!-- Below KataGo, the real analysis tool (user, 05.12.2026). -->
-								<GuessPanel
-									active={!!guess}
-									side={guessSide}
-									onSide={setGuessSide}
-									onStart={startGuessing}
-									onRestart={restartGuessing}
-									onStop={stopGuessing}
-									results={guess?.results ?? []}
-									last={guess?.last ?? null}
-									finished={!!guess?.finished}
-									waiting={guessWaiting}
-									turn={guessTurn}
-									canStart={onGameLine}
+								<TrainingPanel
+									{training}
 									size={position.board.length}
-								/>
-								<ProMovesPanel
-									status={pro ? pro.status : 'idle'}
-									tasks={pro?.tasks ?? []}
-									index={pro?.index ?? null}
-									answered={!!pro?.answered}
-									last={pro?.last ?? null}
-									verdicts={pro?.verdicts ?? []}
-									done={pro?.done ?? 0}
-									total={pro?.total ?? 0}
 									blocked={kataGoBlocked}
-									paused={proPaused}
-									size={position.board.length}
-									phase={proPhase}
-									onPhase={setProPhase}
-									onSearch={searchProMoves}
-									onPractice={practicePro}
-									onStop={stopPro}
+									ownGame={ownGameRunning}
+									kept={trainingKept}
+									onKeep={progressKey ? keepTraining : null}
 								/>
 								{@render commentBox()}
 								{#if !embedded}
@@ -1972,8 +1816,7 @@
 			order: 7;
 		}
 
-		.side > :global(.guess),
-		.side > :global(.pro) {
+		.side > :global(.training) {
 			order: 8;
 		}
 

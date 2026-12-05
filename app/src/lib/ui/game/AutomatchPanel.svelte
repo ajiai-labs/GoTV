@@ -107,7 +107,7 @@
 				<button
 					type="button"
 					class="button"
-					onclick={() => app.openReplay(TRAINING_SGF, undefined, { training: 'profizug' })}
+					onclick={() => app.openReplay(TRAINING_SGF, undefined, { training: 'zuege' })}
 				>
 					{t('play.automatch.train')}
 				</button>

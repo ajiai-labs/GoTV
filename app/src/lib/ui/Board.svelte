@@ -31,6 +31,9 @@
 		// The game's move (ring) / a move rated on request (dashed).
 		ring?: boolean;
 		rated?: boolean;
+		// Your answer in "Züge finden": a see-through stone of this colour
+		// with the values on it, ringed in the tone's colour.
+		own?: 'black' | 'white';
 	};
 
 	let {
@@ -394,7 +397,33 @@
 		{#if item.ring}
 			<circle class="label-ring" cx={item.x} cy={item.y} r="0.58" />
 		{/if}
-		{#if item.sub !== undefined}
+		{#if item.own}
+			<g class="label-own tone-{item.tone ?? 'fair'}">
+				<circle
+					class="own-stone"
+					cx={item.x}
+					cy={item.y}
+					r={radius(item.own)}
+					fill="url(#{uid}-{item.own})"
+				/>
+				{#if item.tone}
+					<circle class="own-ring" cx={item.x} cy={item.y} r="0.5" />
+				{/if}
+				<text
+					class="value"
+					class:dark={item.own === 'white'}
+					x={item.x}
+					y={item.y + (item.sub !== undefined ? 0.02 : 0.15)}
+				>
+					{item.text}
+				</text>
+				{#if item.sub !== undefined}
+					<text class="sub" class:dark={item.own === 'white'} x={item.x} y={item.y + 0.3}>
+						{item.sub}
+					</text>
+				{/if}
+			</g>
+		{:else if item.sub !== undefined}
 			<g class="label label-value tone-{item.tone ?? 'fair'}" class:label-rated={item.rated}>
 				<circle cx={item.x} cy={item.y} r="0.47" />
 				<text class="value" x={item.x} y={item.y + 0.02}>{item.text}</text>
@@ -620,6 +649,57 @@
 
 	.label.label-value text {
 		fill: #ffffff;
+	}
+
+	/* Your answer (Züge finden): a see-through stone, ringed in its tone. */
+	.label-own {
+		pointer-events: none;
+	}
+
+	.label-own .own-stone {
+		opacity: 0.55;
+	}
+
+	.label-own .own-ring {
+		fill: none;
+		stroke-width: 0.09;
+		stroke-dasharray: 0.16 0.08;
+	}
+
+	.label-own.tone-best .own-ring {
+		stroke: var(--tone-best, #1f6fd1);
+	}
+
+	.label-own.tone-good .own-ring {
+		stroke: var(--tone-good, #2e8b57);
+	}
+
+	.label-own.tone-fair .own-ring {
+		stroke: var(--tone-fair, #c99a12);
+	}
+
+	.label-own.tone-poor .own-ring {
+		stroke: var(--tone-poor, #c0462f);
+	}
+
+	.label-own text {
+		font-family: var(--font-ui);
+		font-weight: 700;
+		text-anchor: middle;
+		fill: #ffffff;
+	}
+
+	.label-own text.dark {
+		fill: #1d2421;
+	}
+
+	.label-own text.value {
+		font-size: 0.34px;
+	}
+
+	.label-own text.sub {
+		font-size: 0.22px;
+		font-weight: 600;
 	}
 
 	/* The game's move: a violet ring (none of the tone colours). */

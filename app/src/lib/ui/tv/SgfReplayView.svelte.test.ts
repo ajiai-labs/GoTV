@@ -25,6 +25,26 @@ function clickPoint(container: HTMLElement, x: number, y: number) {
 	hits[y * 9 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
 }
 
+// A KataGo candidate (black's view) and an analysis with these moves.
+const candidate = (x: number, y: number, scoreLead: number, winRate: number) => ({
+	x,
+	y,
+	winRate,
+	scoreLead,
+	visits: 40,
+	pointsLost: 0,
+	order: 0,
+	pv: []
+});
+const analysisOf = (moves: Array<ReturnType<typeof candidate>>): KataGoAnalysis => ({
+	winRate: 0.5,
+	scoreLead: 0,
+	visits: 100,
+	toPlay: 'black',
+	backend: 'wasm',
+	moves
+});
+
 const next = () => page.getByRole('button', { name: 'Ein Zug vor' }).click();
 const back = () => page.getByRole('button', { name: 'Ein Zug zurück' }).click();
 const last = () => page.getByRole('button', { name: 'Zum letzten Zug' }).click();
@@ -143,7 +163,7 @@ describe('SgfReplayView', () => {
 		await render(SgfReplayView, { initialTree: parseSgf(sgf), replayKey: 'kgs-1' });
 		await expect.element(page.getByText(/Weiter bei Zug 2/)).toBeVisible();
 		await expect.element(page.getByText(/Zug 2 · Gefangene/)).toBeVisible();
-		await page.getByRole('button', { name: 'Von vorn' }).click();
+		await page.getByRole('button', { name: 'Von vorn', exact: true }).click();
 		await expect.element(page.getByText(/Zug 0 · Gefangene/)).toBeVisible();
 		await page.getByRole('button', { name: 'Zug 2: Kampf unklar' }).click();
 		await expect.element(page.getByText(/Zug 2 · Gefangene/)).toBeVisible();
@@ -531,39 +551,80 @@ describe('SgfReplayView', () => {
 		resetKataGoNetForTests();
 	});
 
-	it('guesses the next moves of one side, the other side plays by itself (05.12.2026)', async () => {
+	it('Züge finden: every move of one side, rated by KataGo, the other side plays (05.12.2026)', async () => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
+			const engine = getKataGoEngine();
+			// KataGo: E5 best (+3 for black), A9 one point (+1).
+			const analyze = vi
+				.spyOn(engine, 'analyze')
+				.mockResolvedValue(analysisOf([candidate(4, 4, 3, 0.6), candidate(0, 0, 1, 0.5)]));
+			const rate = vi.spyOn(engine, 'evaluateMove').mockResolvedValue(candidate(2, 2, 1, 0.5));
 			const { container } = await render(SgfReplayView, {
 				initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc];W[dd];B[ee])')
 			});
-			await page.getByRole('button', { name: 'Schwarz', exact: true }).click();
-			await page.getByRole('button', { name: 'Ab hier raten' }).click();
-			await expect
-				.element(page.getByText('Zug 1: Wo spielt Schwarz? Klick aufs Brett.'))
-				.toBeVisible();
-			// Right: A9 (aa).
+			await page.getByRole('button', { name: 'Ab hier üben' }).click();
+			const ask1 = page.getByText('Zug 1: Schwarz am Zug – setze deinen Zug aufs Brett.');
+			await expect.element(ask1).toBeVisible();
+			// The board stays while the question is open (no peeking ahead).
+			await next();
+			await expect.element(ask1).toBeVisible();
+			// The game's move A9 (aa).
 			clickPoint(container, 0, 0);
-			await expect.element(page.getByText('Getroffen – A9!')).toBeVisible();
+			await expect.element(page.getByText('Getroffen – A9 ist der Partiezug!')).toBeVisible();
+			await expect.element(page.getByText(/2,0 Punkte hinter KataGos bestem Zug E5/)).toBeVisible();
+			expect(container.querySelector('.label-own')).not.toBeNull();
+			await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 			// White's move plays by itself.
 			await vi.advanceTimersByTimeAsync(800);
 			await expect
-				.element(page.getByText('Zug 3: Wo spielt Schwarz? Klick aufs Brett.'))
+				.element(page.getByText('Zug 3: Schwarz am Zug – setze deinen Zug aufs Brett.'))
 				.toBeVisible();
-			// Wrong: E5 instead of C7 (cc).
+			// E5 instead of the game's C7: KataGo's best, better than C7.
 			clickPoint(container, 4, 4);
-			await expect.element(page.getByText('Daneben – die Partie spielte C7, du E5.')).toBeVisible();
+			await expect
+				.element(page.getByText('Nicht getroffen – die Partie spielte C7.'))
+				.toBeVisible();
+			await expect
+				.element(page.getByText(/Dein Zug E5 ist KataGos bester Zug – Gewinnchance 60 %/))
+				.toBeVisible();
+			await expect.element(page.getByText('2,0 Punkte besser als der Partiezug C7!')).toBeVisible();
+			expect(rate).toHaveBeenCalled();
+			// Its line on the board.
+			await page.getByRole('button', { name: 'Dein Zug', exact: true }).click();
+			await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 			await vi.advanceTimersByTimeAsync(800);
-			clickPoint(container, 4, 4);
-			await expect.element(page.getByText('Partie zu Ende.')).toBeVisible();
-			await expect.element(page.getByText('2 von 3 getroffen (67 %)')).toBeVisible();
-			// No hints while guessing: the continuations are hidden.
+			await page.getByRole('button', { name: 'Überspringen' }).click();
+			await expect.element(page.getByText('Übersprungen – die Partie spielte E5.')).toBeVisible();
+			await page.getByRole('button', { name: 'Weiter', exact: true }).click();
+			await expect.element(page.getByText('Fertig – Ende des Abschnitts.')).toBeVisible();
+			await expect.element(page.getByText(/1 von 3 getroffen \(33 %\)/)).toBeVisible();
+			await expect.element(page.getByText(/1 übersprungen/)).toBeVisible();
+			// No hints during a round: the continuations are hidden.
 			expect(page.getByText(/Weiter mit/).query()).toBeNull();
-			await page.getByRole('button', { name: 'Raten beenden' }).click();
-			await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
+			expect(analyze).toHaveBeenCalled();
+			await page.getByRole('button', { name: 'Training beenden' }).click();
+			await expect.element(page.getByRole('button', { name: 'Ab hier üben' })).toBeVisible();
 		} finally {
 			vi.useRealTimers();
 		}
+	});
+
+	it("Züge finden: KataGo's move counts when that is the target (05.12.2026)", async () => {
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(4, 4, 3, 0.6), candidate(0, 0, 1, 0.5)])
+		);
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await page.getByRole('button', { name: 'KataGos Zug' }).click();
+		await page.getByRole('button', { name: 'Von vorn üben' }).click();
+		clickPoint(container, 4, 4);
+		await expect
+			.element(page.getByText('Getroffen – E5 ist so gut wie KataGos bester Zug!'))
+			.toBeVisible();
+		await expect.element(page.getByText(/1 von 1 getroffen/)).toBeVisible();
 	});
 
 	it('on a tablet: tree and KataGo settings fold, a tap shows the line first (05.12.2026)', async () => {
@@ -664,14 +725,14 @@ describe('SgfReplayView', () => {
 		expect(container.querySelectorAll('.label-rated')).toHaveLength(0);
 	});
 
-	it('ends a guessing round when another game is loaded (Codex, 05.12.2026)', async () => {
+	it('ends a training round when another game is loaded (Codex, 05.12.2026)', async () => {
 		const view = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
-		await page.getByRole('button', { name: 'Von vorn raten' }).click();
-		await expect.element(page.getByRole('button', { name: 'Raten beenden' })).toBeVisible();
+		await page.getByRole('button', { name: 'Von vorn üben' }).click();
+		await expect.element(page.getByRole('button', { name: 'Training beenden' })).toBeVisible();
 		await view.rerender({ initialTree: parseSgf('(;SZ[9]PB[c]PW[d];B[cc])') });
-		await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Ab hier üben' })).toBeVisible();
 	});
 
 	it('takes in the variations another tab saved for the same game (Codex, 05.12.2026)', async () => {
@@ -690,39 +751,46 @@ describe('SgfReplayView', () => {
 		window.localStorage.removeItem('gotv.replays');
 	});
 
-	it('trains "Finde den Profizug" and stops when the own game begins (05.12.2026)', async () => {
+	it('Züge finden: key moves, kept to repeat, ended when the own game begins (05.12.2026)', async () => {
 		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])');
 		const engine = getKataGoEngine();
 		const task = {
 			nodeId: getMainLine(tree)[2],
 			move: 3,
 			color: 'black' as const,
-			point: { x: 2, y: 2 },
+			gamePoint: { x: 2, y: 2 },
+			best: { x: 2, y: 2 },
 			gap: 4,
-			moves: [
-				{ x: 2, y: 2, winRate: 0.6, scoreLead: 5, visits: 40, pointsLost: 0, order: 0, pv: [] },
-				{ x: 6, y: 6, winRate: 0.4, scoreLead: 1, visits: 10, pointsLost: 4, order: 1, pv: [] }
-			]
+			moves: [candidate(2, 2, 5, 0.6), candidate(6, 6, 1, 0.4)]
 		};
 		const search = vi.spyOn(engine, 'findStrongMoves').mockImplementation((_tree, options) => {
 			options.onTask(task);
 			return Promise.resolve(1);
 		});
-		const view = await render(SgfReplayView, { initialTree: tree, replayKey: 'pro-test' });
-		await page.getByRole('button', { name: 'Mittelspiel' }).click();
+		const cancel = vi.spyOn(engine, 'cancelGroup');
+		const view = await render(SgfReplayView, { initialTree: tree, replayKey: 'key-test' });
+		await page.getByRole('button', { name: 'Schlüsselzüge' }).click();
+		await page.getByRole('button', { name: 'Eröffnung' }).click();
 		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();
-		expect(search.mock.calls[0][1].phase).toBe('middle');
-		await page.getByRole('button', { name: 'Üben (1 Aufgabe)' }).click();
-		await expect.element(page.getByText(/^Zug 3: Schwarz hat hier einen Zug/)).toBeVisible();
-		await expect.element(page.getByText(/^Zug 2 ·/).first()).toBeVisible();
-		const { container } = view;
-		clickPoint(container, 2, 2);
-		await expect.element(page.getByText('Gefunden – C7 ist der Profizug!')).toBeVisible();
-		await expect.element(page.getByText(/^Zug 3 ·/).first()).toBeVisible();
-		// The own game begins: the training ends at once.
-		await view.rerender({ initialTree: tree, replayKey: 'pro-test', ownGameRunning: true });
+		expect(search.mock.calls[0][1]).toMatchObject({
+			phase: 'opening',
+			side: 'black',
+			target: 'game'
+		});
+		// The first task comes at once.
+		await expect
+			.element(page.getByText('Aufgabe 1 · Zug 3: Schwarz am Zug – finde den besten Zug.'))
+			.toBeVisible();
+		clickPoint(view.container, 2, 2);
+		await expect.element(page.getByText('Getroffen – C7 ist der Partiezug!')).toBeVisible();
+		await expect.element(page.getByText(/Dein Zug C7 ist KataGos bester Zug/)).toBeVisible();
+		await page.getByRole('button', { name: 'Zum Wiederholen merken' }).click();
+		await expect.element(page.getByRole('button', { name: /Gemerkt/ })).toBeVisible();
+		// The own game begins: the training ends at once, KataGo stops for it.
+		await view.rerender({ initialTree: tree, replayKey: 'key-test', ownGameRunning: true });
 		await expect.element(page.getByText(/Deine Partie hat begonnen/)).toBeVisible();
-		window.localStorage.removeItem('gotv.proPhase');
+		expect(cancel).toHaveBeenCalledWith('training-search');
+		window.localStorage.removeItem('gotv.reviewMoments');
 	});
 
 	it('shows the territory map when switched on (05.12.2026)', async () => {

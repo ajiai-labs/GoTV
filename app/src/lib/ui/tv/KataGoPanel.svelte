@@ -1092,7 +1092,7 @@
 					{/if}
 
 					{#if concealed}
-						<p class="muted">{t('replay.guess.concealed')}</p>
+						<p class="muted">{t('replay.train.concealed')}</p>
 					{:else if drill && drill.phase !== 'done'}
 						<!-- No evaluation of the position before the answer. -->
 					{:else if status === 'error'}

@@ -142,5 +142,5 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.won': 'Виграно: ',
 	'play.summary.lost': 'Програно: ',
 	'play.automatch.trainHint': 'Поки чекаєте:',
-	'play.automatch.train': 'Знайти ходи профі (фінал ЧЄ 2026)'
+	'play.automatch.train': 'Знайти ходи · фінал ЧЄ 2026'
 };

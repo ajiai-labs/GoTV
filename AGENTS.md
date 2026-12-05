@@ -1472,20 +1472,42 @@ Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shink
 - Offen (Befund): eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
   (`docs/agent-befunde.md`).
 
-## Finde den Profizug (05.12.2026)
+## Züge finden – ein Trainingswerkzeug (05.12.2026)
 
-Codex-Idee nach Fox, vom Nutzer gewünscht (auch während die Automatik-Gegnerwahl wartet):
-`model/proMoves.ts` (`strongMoveTask`: Partiezug ≤ 0,5 hinter KataGos bestem UND jeder andere
-geprüfte Zug ≥ 3 Punkte schlechter; `judgeProGuess`: gefunden / auch gut ≤ 1 Punkt / schlechter /
-nicht gelistet), `KataGoEngine.findStrongMoves` (Hintergrundsuche ab Zug 10, 60 Visits, max. 12
-Aufgaben, Aufgaben einzeln per `onTask`, Abschnitt per `phase`: Eröffnung / Mittelspiel /
-Endspiel wie `myGames.gamePhase`), `ui/tv/ProMovesPanel.svelte` unter „Nächsten Zug raten“
-(Abschnitt gemerkt in `gotv.proPhase`). Während einer Aufgabe ist alles verdeckt wie beim Raten.
-Geht in jeder beendeten Partie, auch eigenen. Einstieg: „Spielen“ → laufende Automatik-Gegnerwahl
-→ „Profizüge finden (EM-Finale 2026)“ (`app.openReplay(url, undefined, {training: 'profizug'})`,
-`?training=profizug` startet die Suche). **Beginnt die eigene Partie, endet das Training sofort**
-(`ownGameRunning` aus `hasOwnRunningGame`, Nutzer: auf die Partie konzentrieren). Gemessen: erste
-Aufgabe im Mittelspiel des EM-Finales nach 23 s (WASM), ganzes Mittelspiel ~2,5 Min.
+Nutzer: „Nächsten Zug raten“ und „Finde den Profizug“ waren zweimal Raten – „ein Werkzeug wäre
+besser“; die EM-Spieler sind Europas Spitze, keine Profis (kein „Profi“ in den Texten); KataGo soll
+den EIGENEN Zug immer bewerten, er kann KataGos Zug sein und besser als der Partiezug. Bedienung nach
+Codex-Vorschlag. Ein Feld „Züge finden“ unter KataGo (`ui/tv/TrainingPanel.svelte`, Ablauf
+`ui/tv/training.svelte.ts` `Training`, Logik `model/training.ts`, Einstellungen `gotv.training`):
+- Modus *Jeden Zug* (die Gegenseite und Passen ziehen nach 700 ms selbst; „Ab hier üben“ / „Von
+  vorn üben“) oder *Schlüsselzüge* („Aufgaben suchen“: `KataGoEngine.findStrongMoves` im
+  Hintergrund ab Zug 10, 60 Visits, max. 12, die erste Aufgabe kommt sofort, `keyMoveTask`: ein Zug
+  ≥ 3 Punkte besser als jeder andere geprüfte; Ziel „KataGo“ nimmt auch Fehler der Partie, ein
+  Passen auf Platz 1 lässt die Stellung aus). *Treffer zählt bei* Partiezug / KataGos Zug (≤ 0,5
+  Punkte hinter seinem besten) / einem von beiden. *Seite* (vor der Suche gefiltert), *Abschnitt*
+  wie `myGames.gamePhase` nach der Nummer des zu ratenden Zugs (`phaseMoves`, eine kurze Partie hat
+  evtl. kein Endspiel → Hinweis).
+- Jede Antwort bleibt stehen bis „Weiter“: das Brett zeigt deinen Zug als durchscheinenden Stein
+  mit Gewinnchance und Vorsprung (Ring in der Farbe wie die Vorschlagskreise, `Board` Label `own`),
+  den Partiezug violett umrandet, KataGos besten Zug blau; Text: Gewinnchance (Prozentpunkte
+  weniger), Punkte hinter KataGos bestem, Punkte besser/schlechter als der Partiezug. „Folge
+  zeigen“ (Dein Zug / Partie / KataGo), „Zum Wiederholen merken“ (Lernmomente-Liste),
+  „Überspringen“, „Erneut bewerten“ nach einem Fehler.
+- Bewertung (`Training.#rate`): KataGos Liste der Stellung (aus der Aufgabe oder dem KataGo-Feld,
+  sonst eigene Suche), eigener Zug und Partiezug per `evaluateMove`, wenn nicht darin. Jede Antwort
+  eine eigene Worker-Gruppe (`training-rating-N`), die Aufgabensuche `training-search` - in einer
+  Gruppe bricht die neueste Anfrage die vorige ab (Codex-Befund). Werte aus getrennten Suchen,
+  das steht dabei.
+- Solange eine Frage offen ist oder die Gegenseite zieht, steht das Brett (Pfeile, Spielbaum,
+  Fehlerliste, Lesezeichen: `userJump`), alles Verratende ist verdeckt (Kreise, Gebietskarte,
+  Vorschau, KataGo-Äste, „Weiter mit“, KataGo-Feld `concealed`). Ein Klick aufs Brett ist nur die
+  Antwort.
+- Einstieg bei der Automatik-Gegnerwahl: „Züge finden · EM-Finale 2026“ (`?training=zuege`):
+  Schlüsselzüge, Ziel Partiezug, **16 vorbereitete Aufgaben** (`model/trainingPresets.ts`, einmal mit
+  KataGo im Browser gesucht, 189 s) - die erste steht nach 1,6 s da, die Bewertung nach ~6 s
+  (gemessen, WASM). **Beginnt die eigene Partie, endet das Training sofort** (Eingaben aus, Timer
+  aus, KataGo-Aufträge des Trainings abgebrochen, `Training.pause`).
+- Ersetzt `GuessPanel`/`guessMoves.ts` und `ProMovesPanel`/`proMoves.ts` (entfernt).
 
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
@@ -1509,16 +1531,9 @@ Aufgabe im Mittelspiel des EM-Finales nach 23 s (WASM), ganzes Mittelspiel ~2,5 
   Vorschau.
 - Asiatische Turniere: keine erlaubte SGF-Quelle gefunden, `docs/asien-quellen.md`.
 
-## Nächsten Zug raten, Punktekurve (05.12.2026)
+## Punktekurve (05.12.2026)
 
-- **Nächsten Zug raten** (`model/guessMoves.ts`, `ui/tv/GuessPanel.svelte`, Logik in
-  `SgfReplayView`): Seite wählen (Schwarz/Weiß/Beide, `gotv.guessSide`), „Ab hier raten“ (nur auf
-  der Partielinie) oder „Von vorn raten“; ein Klick auf einen freien Punkt ist der Tipp, GoTV zeigt
-  den Partiezug, die Gegenseite (und Passen) zieht nach 700 ms selbst. Stand „N von M getroffen
-  (P %)“, mit eingeschaltetem KataGo zusätzlich „K unter KataGos besten 3“ und der Rang des Tipps.
-  Beim Raten ist alles verdeckt, was die Antwort verrät: Brett-Kreise, Gebietskarte, Vorschau,
-  KataGo-Äste im Baum, „Weiter mit“, und das KataGo-Feld (`concealed`: rechnet weiter, zeigt
-  nichts). Blättern von Hand geht weiter von dort.
+- **Nächsten Zug raten**: aufgegangen in „Züge finden“ (Abschnitt oben).
 - **Punktekurve** (`GameGraph`, „Gewinnchance | Punkte“, `gotv.graphMode`): Schwarz' Vorsprung,
   Skala ±10 … ±60, gemittelt über je zwei Stellungen (das Netz ohne Suche überschätzt in Kämpfen
   die Seite am Zug - roh springen die Werte Zug um Zug), Legende sagt das.

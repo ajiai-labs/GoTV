@@ -18,6 +18,8 @@ export type MoveLabel = {
 	ring?: boolean;
 	// Rated on request, not one of KataGo's suggestions (dashed outline).
 	rated?: boolean;
+	// Your answer in "Züge finden" (a see-through stone).
+	own?: PlayerColor;
 };
 
 // Points lost against KataGo's best move: up to 1 good, up to 3 fair.
@@ -29,7 +31,7 @@ export function moveTone(index: number, pointsLost: number): MoveTone {
 }
 
 // "+1.3" / "−0.4" in the locale's digits, from the mover's side.
-function formatLead(lead: number, locale: string): string {
+export function formatLead(lead: number, locale: string): string {
 	const text = Math.abs(lead).toLocaleString(locale, {
 		minimumFractionDigits: 1,
 		maximumFractionDigits: 1

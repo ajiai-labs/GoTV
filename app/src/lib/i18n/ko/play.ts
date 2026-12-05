@@ -137,5 +137,5 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.won': '승: ',
 	'play.summary.lost': '패: ',
 	'play.automatch.trainHint': '기다리는 동안:',
-	'play.automatch.train': '프로의 수 찾기 (2026 유럽선수권 결승)'
+	'play.automatch.train': '수 찾기 · 2026 유럽선수권 결승'
 };
