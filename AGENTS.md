@@ -29,33 +29,27 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (01.12.2026)
+## Letzter Stand (05.12.2026)
 
-**Erledigt (01.12.):** Meine Mannschaft (4 Namen in den Einstellungen, Aufnehmen im Profil und in der
-Herausforderung, Spieltag-Schalter in den Einstellungen, holt nur unter einem der vier Konten),
-Verbindungsbericht, beendete Partien nie beitreten/sofort verlassen, Beobachten als Liste mit
-Sternen für gefolgte Spieler, Auf Stream abstimmen, Fehler-Drill,
-Archiv-Statistik, Meine letzten 10 Partien mit KataGo (Route `/kgs-sgf/`), Release 0.4.3.
-Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldung hing am Formular
-(Partie ohne Spieler im gespeicherten Zustand). README/PRIVACY nachgezogen.
+**Erledigt (05.12.):** KataGo-Analyse stark ausgebaut (Werte auf dem Brett, Gebietskarte, erwartete
+Folge, Partiezug, Zug bewerten, Bereich, Netz merken, Weiterrechnen, Bilanz, Fehler-Sprung,
+Punktekurve), Spielbaum mit KataGo-Ästen und Markierungen, Drei Lernmomente, Nächsten Zug raten,
+KataGo im Beispiel unter Live, Korrekturen aus zwei Prüfberichten, Fair-Play-Regel (Abschnitt
+„Regeln“), `npm run test:webkit` (WebKit lokal im Container), 9 Sprachen nachgetragen.
+Desktop-Release 0.4.4 läuft (Windows-11-VM geprüft); alles danach ist nur in der Web-Version und
+der Linux-Skriptinstallation, nicht in den Tauri-Apps.
 
 **Offen / nächste Session:**
-1. Release `desktop-v0.4.4` am 04.12.2026 abends getaggt (Build lief auf GitHub, Rechner war aus) -
-   prüfen: `gh release view desktop-v0.4.4` (alle drei Builds grün, veröffentlicht?). Nutzer
-   installiert das `.deb` auf dem Notebook (0.4.3 dort hatte noch die Beobachten-Kacheln mit
-   automatischem Beitritt).
-2. Fragen an den Nutzer: 0.4.3-Installationsdateien auf GitHub entfernen/als veraltet markieren
-   (enthielten die Kacheln)? Irreführende Protokollzeile „keine JSON-Antwort (2 Bytes)“ abstellen?
-   Englisches Fenster „Watch – GoTV“ = zweite App mit demselben Konto?
-   Erledigt 05.12.2026: toter Code gelöscht (Commit 93c03fb); Repo-Beschreibung und Themen hat der
-   Nutzer selbst gesetzt (geprüft); Prüfauftrag für DeepSeek `docs/analyse-prompt-features.md`.
-3. Automatische Neuanmeldung greift nur mit gespeichertem Passwort - der Nutzer hatte es nicht.
-4. Release 0.4.4 läuft (vom Nutzer in der Windows-11-VM installiert, 05.12.2026 - Windows verlangte
-   „Trotzdem ausführen“, weil unsigniert; Anleitung jetzt auch oben in der README). Reddit-Beitrag für r/baduk
-   geschrieben (Nutzer postet selbst).
-5. Wackelnder Test „Frame was detached“ in ganzen Testläufen (`docs/agent-befunde.md`).
-6. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
-   (welche App, wo) offen; macOS ungeprüft; Rengo/Simul zurückgestellt.
+1. Neues Desktop-Release (0.4.5) mit dem Stand vom 05.12.? Nutzer fragen (öffentlich).
+2. Tablet-Leiste unter dem Brett (schmale Fenster); `SgfReplayView.svelte` (~1.700 Zeilen) und
+   `KataGoPanel.svelte` (~1.300) aufteilen - in einer ruhigen Phase.
+3. Befunde in `docs/agent-befunde.md`: Selbstschlag nach Regelwerk, wackelnder Test „Frame was
+   detached“.
+4. Fragen an den Nutzer von früher: 0.4.3-Downloads entfernen? Protokollzeile „keine
+   JSON-Antwort (2 Bytes)“? Englisches Fenster „Watch – GoTV“? Asiatische Turniere nur mit
+   frei abrufbaren SGFs (Quelle prüfen).
+5. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
+   offen; macOS ungeprüft; Rengo/Simul zurückgestellt.
 
 **Git:** alles auf `feature/go-tv` und `master` gepusht.
 
