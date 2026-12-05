@@ -7,15 +7,26 @@ const NET_KEY = 'gotv.katagoNet';
 
 export type SavedNet = { name: string; data: Blob };
 
-function isSavedNet(value: unknown): value is SavedNet {
-	const net = value as SavedNet | null;
-	return !!net && typeof net.name === 'string' && net.data instanceof Blob;
+// Stored as plain bytes: WebKit (Safari, iPad) refuses a File/Blob in
+// IndexedDB in some setups (found in CI, 05.12.2026); an ArrayBuffer works
+// everywhere. A Blob saved by an earlier version is read as well.
+type StoredNet = { name: string; data: ArrayBuffer | Blob };
+
+function isStoredNet(value: unknown): value is StoredNet {
+	const net = value as StoredNet | null;
+	return (
+		!!net &&
+		typeof net.name === 'string' &&
+		(net.data instanceof ArrayBuffer || net.data instanceof Blob)
+	);
 }
 
 export async function loadSavedNet(): Promise<SavedNet | null> {
 	try {
 		const value: unknown = await get(NET_KEY);
-		return isSavedNet(value) ? value : null;
+		if (!isStoredNet(value)) return null;
+		const data = value.data instanceof Blob ? value.data : new Blob([value.data]);
+		return { name: value.name, data };
 	} catch {
 		return null;
 	}
@@ -25,7 +36,8 @@ export async function loadSavedNet(): Promise<SavedNet | null> {
 // counts only until the page closes.
 export async function saveNet(file: File): Promise<boolean> {
 	try {
-		await set(NET_KEY, { name: file.name, data: file });
+		const stored: StoredNet = { name: file.name, data: await file.arrayBuffer() };
+		await set(NET_KEY, stored);
 		return true;
 	} catch {
 		return false;
