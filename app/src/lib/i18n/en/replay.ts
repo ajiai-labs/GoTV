@@ -235,6 +235,39 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.errorVersion': 'The backup comes from a newer GoTV version. Please update GoTV.',
 	'replay.backup.errorEmpty': 'The backup holds no data.',
 	'replay.backup.errorTooBig': 'The backup is too big.',
+	'replay.moments.title': 'Learning moment {number} of {count}',
+	'replay.moments.start': 'Review – 3 learning moments:',
+	'replay.moments.side.black': {
+		one: 'Black ({count})',
+		other: 'Black ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'White ({count})',
+		other: 'White ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Both ({count})',
+		other: 'Both ({count})'
+	},
+	'replay.moments.startHint':
+		'the costliest confirmed mistakes: play your own move first, then compare the game and KataGo, then keep it to repeat',
+	'replay.moments.compare': 'Compare:',
+	'replay.moments.showGame': 'Show the game',
+	'replay.moments.showKataGo': 'Show KataGo',
+	'replay.moments.gameLine': 'Game: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Keep to repeat',
+	'replay.moments.kept': 'Kept ✓ – stop keeping',
+	'replay.moments.done': {
+		one: 'Review done: {count} learning moment, {kept} kept.',
+		other: 'Review done: {count} learning moments, {kept} kept.'
+	},
+	'replay.moments.keptTitle': 'Kept to repeat:',
+	'replay.moments.keptEntry': 'Move {move} · {color} · −{points}',
+	'replay.moments.forget': 'Stop keeping move {move}',
+	'replay.moments.listTitle': 'Kept to repeat',
+	'replay.moments.noAddress':
+		'This game has no address – it opens only when you load it yourself again; the position is then listed in its KataGo panel.',
 	'replay.drill.start': 'Practise the mistakes ({count})',
 	'replay.drill.startHint':
 		'GoTV shows the position before each mistake - you look for the better move.',

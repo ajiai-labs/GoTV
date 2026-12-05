@@ -341,6 +341,65 @@ describe('KataGoPanel', () => {
 		expect(onJump.mock.calls).toEqual([[line[2]]]);
 	});
 
+	it('reviews three learning moments: guess, compare both lines, keep (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc](;W[gg])(;W[ee]))');
+		const onJump = vi.fn();
+		const onCompare = vi.fn();
+		const props = {
+			tree,
+			nodeId: 0,
+			onMoves: vi.fn(),
+			onJump,
+			onCompare,
+			reviewKey: 'url:/x.sgf',
+			reviewUrl: '/x.sgf',
+			reviewTitle: 'a – b'
+		};
+		const screen = await render(KataGoPanel, props);
+		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
+		// White's move 2 is the one confirmed mistake: one moment for white.
+		await expect.element(page.getByRole('button', { name: 'Schwarz (0)' })).toBeDisabled();
+		await page.getByRole('button', { name: 'Weiß (1)' }).click();
+		expect(onJump).toHaveBeenLastCalledWith(1);
+		await expect.element(page.getByText('Lernmoment 1 von 1')).toBeVisible();
+		// At the position before the mistake KataGo's analysis arrives.
+		await screen.rerender({ ...props, nodeId: 1 });
+		await page.getByRole('button', { name: 'Auflösen' }).click();
+
+		await page.getByRole('button', { name: 'Partie zeigen' }).click();
+		expect(onCompare).toHaveBeenLastCalledWith({ nodeId: 1, points: [{ x: 6, y: 6 }] });
+		await expect.element(page.getByText('Partie: G3')).toBeVisible();
+		await page.getByRole('button', { name: 'KataGo zeigen' }).click();
+		expect(onCompare).toHaveBeenLastCalledWith({
+			nodeId: 1,
+			points: [
+				{ x: 4, y: 4 },
+				{ x: 5, y: 5 }
+			]
+		});
+
+		await page.getByRole('button', { name: 'Zum Wiederholen merken' }).click();
+		await expect
+			.element(page.getByText('Nachbesprechung fertig: 1 Lernmoment, 1 gemerkt.'))
+			.toBeVisible();
+		expect(JSON.parse(window.localStorage.getItem('gotv.reviewMoments') || '[]')).toMatchObject([
+			{
+				game: 'url:/x.sgf',
+				url: '/x.sgf',
+				title: 'a – b',
+				move: 1,
+				color: 'white',
+				pointsLost: 4.2
+			}
+		]);
+		// After the review: the kept position stays listed for this game.
+		await page.getByRole('button', { name: 'Üben beenden' }).click();
+		expect(onCompare).toHaveBeenLastCalledWith(null);
+		await page.getByRole('button', { name: 'Zug 2 · Weiß · −4,2' }).click();
+		expect(onJump).toHaveBeenLastCalledWith(1);
+	});
+
 	it('turns the mistakes into exercises: guess without help, then the verdict', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		// The game played W G3 (gg); a variation W E5 (ee) is the guess.

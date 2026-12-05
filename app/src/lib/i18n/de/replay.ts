@@ -243,6 +243,39 @@ export const replay = {
 		'Die Sicherung stammt aus einer neueren GoTV-Version. Bitte GoTV aktualisieren.',
 	'replay.backup.errorEmpty': 'Die Sicherung enthält keine Daten.',
 	'replay.backup.errorTooBig': 'Die Sicherung ist zu groß.',
+	'replay.moments.title': 'Lernmoment {number} von {count}',
+	'replay.moments.start': 'Nachbesprechung – 3 Lernmomente:',
+	'replay.moments.side.black': {
+		one: 'Schwarz ({count})',
+		other: 'Schwarz ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Weiß ({count})',
+		other: 'Weiß ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Beide ({count})',
+		other: 'Beide ({count})'
+	},
+	'replay.moments.startHint':
+		'die teuersten bestätigten Fehler: erst selbst ziehen, dann Partie und KataGo vergleichen, dann zum Wiederholen merken',
+	'replay.moments.compare': 'Vergleichen:',
+	'replay.moments.showGame': 'Partie zeigen',
+	'replay.moments.showKataGo': 'KataGo zeigen',
+	'replay.moments.gameLine': 'Partie: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Zum Wiederholen merken',
+	'replay.moments.kept': 'Gemerkt ✓ – nicht mehr merken',
+	'replay.moments.done': {
+		one: 'Nachbesprechung fertig: {count} Lernmoment, {kept} gemerkt.',
+		other: 'Nachbesprechung fertig: {count} Lernmomente, {kept} gemerkt.'
+	},
+	'replay.moments.keptTitle': 'Zum Wiederholen gemerkt:',
+	'replay.moments.keptEntry': 'Zug {move} · {color} · −{points}',
+	'replay.moments.forget': 'Zug {move} nicht mehr merken',
+	'replay.moments.listTitle': 'Zum Wiederholen gemerkt',
+	'replay.moments.noAddress':
+		'Diese Partie hat keine Adresse – sie öffnet sich nur, wenn du sie selbst wieder lädst; dort steht die Stellung im KataGo-Feld.',
 	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',
 	'replay.drill.startHint':
 		'GoTV zeigt die Stellung vor jedem Fehler - du suchst den besseren Zug.',

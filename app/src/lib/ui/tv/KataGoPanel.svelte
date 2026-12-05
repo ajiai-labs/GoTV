@@ -12,6 +12,7 @@
 		getKataGoEngine,
 		positionKeyOf,
 		getPvPoints,
+		MAX_PV_MOVES,
 		VERIFY_CANDIDATES
 	} from '#lib/model/KataGoEngine.ts';
 	import type {
@@ -40,6 +41,8 @@
 
 	type KataGoTool = 'play' | 'rate' | 'region';
 	import { kataGoLineComment } from './kataGoLine.ts';
+	import { isMomentKept, pickMoments, type MomentSide } from '#lib/model/learningMoments.ts';
+	import { keptMoments } from './keptMoments.svelte.ts';
 	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
@@ -57,6 +60,10 @@
 		onClearRegion,
 		onJump,
 		onMistakes,
+		onCompare,
+		reviewKey = null,
+		reviewUrl = null,
+		reviewTitle = '',
 		onLayLine,
 		startEnabled = false,
 		blocked = false,
@@ -90,6 +97,15 @@
 		onJump?: (nodeId: number) => unknown;
 		// The moves KataGo confirmed as mistakes (node ids), for the game tree.
 		onMistakes?: (nodeIds: Array<number>) => unknown;
+		// Lernmomente: the game's or KataGo's line at the position before a
+		// mistake, shown on the board there (null: none).
+		onCompare?: (
+			view: { nodeId: number; points: Array<{ x: number; y: number }> } | null
+		) => unknown;
+		// The game for "Zum Wiederholen merken": its replay key, address, title.
+		reviewKey?: string | null;
+		reviewUrl?: string | null;
+		reviewTitle?: string;
 		// "Variante legen": KataGo's expected line into the game tree.
 		onLayLine?: (points: Array<{ x: number; y: number }>, comment: string) => unknown;
 		layout?: Snippet<[controls: Snippet, graph: Snippet]>;
@@ -190,6 +206,11 @@
 	// exercises - the position before one without KataGo's suggestions, a
 	// move placed on the board, then KataGo's verdict.
 	type Drill = {
+		// the exercises: all decisive mistakes, or the Lernmomente
+		list: Array<GameMistake>;
+		moments: boolean;
+		// Lernmomente: which line the board shows after the answer
+		view: 'game' | 'katago' | null;
 		index: number;
 		phase: 'guess' | 'checking' | 'done';
 		before: KataGoAnalysis | null;
@@ -198,7 +219,7 @@
 		result: DrillResult | null;
 	};
 	let drill = $state.raw<Drill | null>(null);
-	let drillMistake = $derived(drill ? (game.mistakes[drill.index] ?? null) : null);
+	let drillMistake = $derived(drill ? (drill.list[drill.index] ?? null) : null);
 	let askingBefore = false;
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
@@ -410,17 +431,107 @@
 		}
 	}
 
-	function startDrill(index: number) {
-		const mistake = game.mistakes[index];
+	function startDrill(
+		index: number,
+		list: Array<GameMistake> = drill?.list ?? game.mistakes,
+		moments: boolean = drill?.moments ?? false
+	) {
+		const mistake = list[index];
 		if (!mistake || !onJump) return;
-		drill = { index, phase: 'guess', before: null, after: null, moveNode: null, result: null };
+		onCompare?.(null);
+		drill = {
+			list,
+			moments,
+			view: null,
+			index,
+			phase: 'guess',
+			before: null,
+			after: null,
+			moveNode: null,
+			result: null
+		};
 		onMoves(nodeId, null);
 		onOwnership?.(nodeId, null);
 		onJump(mistake.beforeNodeId);
 	}
 
+	// Drei Lernmomente (05.12.2026): the drill over the costliest confirmed
+	// mistakes of one side, then both lines side by side, then keep it.
+	const MOMENT_SIDES: Array<MomentSide> = ['black', 'white', 'both'];
+	let momentCounts = $derived({
+		black: pickMoments(game.confirmed, 'black').length,
+		white: pickMoments(game.confirmed, 'white').length,
+		both: pickMoments(game.confirmed, 'both').length
+	});
+	function startMoments(side: MomentSide) {
+		const list = pickMoments(game.confirmed, side);
+		if (list.length) startDrill(0, list, true);
+	}
+
+	// The game's moves after a position, as far as KataGo's lines go.
+	function gameLinePoints(before: number): Array<{ x: number; y: number }> {
+		const main = getMainLine(tree);
+		const points = [];
+		for (const id of main.slice(main.indexOf(before) + 1).slice(0, MAX_PV_MOVES)) {
+			const move = nodeMove(tree, id);
+			if (!move) break;
+			points.push({ x: move.x, y: move.y });
+		}
+		return points;
+	}
+	let comparisonLines = $derived.by(() => {
+		if (!drill?.moments || drill.phase !== 'done' || !drillMistake) return null;
+		const before = drillMistake.beforeNodeId;
+		const size = getBoardSize(tree, before);
+		const best = drill.before?.moves[0];
+		const game = gameLinePoints(before);
+		const kataGo = best && !best.pass ? getPvPoints(best, size) : [];
+		const text = (points: Array<{ x: number; y: number }>) =>
+			points.map((point) => formatPoint(point.x, point.y, size)).join(' ');
+		return { game, kataGo, gameText: text(game), kataGoText: text(kataGo) };
+	});
+	// Shows a line at the position before the mistake (going back there).
+	function showComparison(view: 'game' | 'katago') {
+		const lines = comparisonLines;
+		if (!drill || !drillMistake || !lines) return;
+		const before = drillMistake.beforeNodeId;
+		drill = { ...drill, view };
+		if (nodeId !== before) onJump?.(before);
+		onCompare?.({ nodeId: before, points: view === 'game' ? lines.game : lines.kataGo });
+	}
+
+	let kept = $derived(keptMoments.list);
+	let keptHere = $derived(reviewKey ? kept.filter((moment) => moment.game === reviewKey) : []);
+	// The position before the mistake, as a move number of the game's line.
+	let momentMove = $derived(drillMistake ? drillMistake.move - 1 : -1);
+	let momentKept = $derived(!!reviewKey && isMomentKept(kept, reviewKey, momentMove));
+	function toggleKeep() {
+		if (!reviewKey || !drillMistake) return;
+		if (momentKept) keptMoments.forget(reviewKey, momentMove);
+		else
+			keptMoments.keep({
+				game: reviewKey,
+				url: reviewUrl,
+				title: reviewTitle,
+				move: momentMove,
+				color: drillMistake.color,
+				pointsLost: drillMistake.pointsLost,
+				savedAt: Date.now()
+			});
+	}
+	function jumpToKept(move: number) {
+		const id = getMainLine(tree)[move];
+		if (typeof id === 'number') onJump?.(id);
+	}
+	let momentsKept = $derived(
+		drill?.moments && reviewKey
+			? drill.list.filter((mistake) => isMomentKept(kept, reviewKey, mistake.move - 1)).length
+			: 0
+	);
+
 	function endDrill() {
 		drill = null;
+		onCompare?.(null);
 		if (analysis && analysedNode === nodeId) {
 			onMoves(nodeId, analysis.moves);
 			onOwnership?.(nodeId, analysis.ownership ?? null);
@@ -720,16 +831,70 @@
 
 					{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
 						<p class="game">
-							<button type="button" class="small-button" onclick={() => startDrill(0)}>
+							<button
+								type="button"
+								class="small-button"
+								onclick={() => startDrill(0, game.mistakes, false)}
+							>
 								{t('replay.drill.start', { count: game.mistakes.length })}
 							</button>
 							<span class="muted">{t('replay.drill.startHint')}</span>
 						</p>
 					{/if}
+					{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
+						<p class="game moments-start">
+							<span>{t('replay.moments.start')}</span>
+							{#each MOMENT_SIDES as side (side)}
+								<button
+									type="button"
+									class="small-button"
+									disabled={!momentCounts[side]}
+									onclick={() => startMoments(side)}
+								>
+									{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
+								</button>
+							{/each}
+							<span class="muted">{t('replay.moments.startHint')}</span>
+						</p>
+					{/if}
+					{#if enabled && keptHere.length && onJump && !drill}
+						<p class="game kept-moments">
+							<span>{t('replay.moments.keptTitle')}</span>
+							{#each keptHere as moment (moment.move)}
+								<span class="kept-moment">
+									<button
+										type="button"
+										class="small-button"
+										onclick={() => jumpToKept(moment.move)}
+									>
+										{t('replay.moments.keptEntry', {
+											move: moment.move + 1,
+											color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
+											points: formatPoints(moment.pointsLost)
+										})}
+									</button>
+									<button
+										type="button"
+										class="link"
+										aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
+										title={t('replay.moments.forget', { move: moment.move + 1 })}
+										onclick={() => {
+											if (reviewKey) keptMoments.forget(reviewKey, moment.move);
+										}}
+									>
+										×
+									</button>
+								</span>
+							{/each}
+						</p>
+					{/if}
 					{#if drill && drillMistake}
 						<div class="drill" role="status">
 							<p class="drill-title">
-								{t('replay.drill.title', { number: drill.index + 1, count: game.mistakes.length })}
+								{t(drill.moments ? 'replay.moments.title' : 'replay.drill.title', {
+									number: drill.index + 1,
+									count: drill.list.length
+								})}
 							</p>
 							{#if drill.phase === 'guess'}
 								<p>
@@ -756,6 +921,57 @@
 							{:else}
 								{#if drillText}<p><strong>{drillText}</strong></p>{/if}
 								<p>{drillReveal}</p>
+								{#if drill.moments && comparisonLines}
+									<p class="compare-lines" role="group" aria-label={t('replay.moments.compare')}>
+										<span>{t('replay.moments.compare')}</span>
+										<button
+											type="button"
+											class="small-button"
+											class:active={drill.view === 'game'}
+											aria-pressed={drill.view === 'game'}
+											disabled={!comparisonLines.game.length}
+											onclick={() => showComparison('game')}
+										>
+											{t('replay.moments.showGame')}
+										</button>
+										<button
+											type="button"
+											class="small-button"
+											class:active={drill.view === 'katago'}
+											aria-pressed={drill.view === 'katago'}
+											disabled={!comparisonLines.kataGo.length}
+											onclick={() => showComparison('katago')}
+										>
+											{t('replay.moments.showKataGo')}
+										</button>
+									</p>
+									{#if drill.view}
+										<p class="muted">
+											{drill.view === 'game'
+												? t('replay.moments.gameLine', { moves: comparisonLines.gameText })
+												: t('replay.moments.kataGoLine', { moves: comparisonLines.kataGoText })}
+										</p>
+									{/if}
+									{#if reviewKey}
+										<p>
+											<button
+												type="button"
+												class="small-button"
+												aria-pressed={momentKept}
+												onclick={toggleKeep}
+											>
+												{momentKept ? t('replay.moments.kept') : t('replay.moments.keep')}
+											</button>
+										</p>
+									{/if}
+									{#if drill.index + 1 >= drill.list.length}
+										<p>
+											<strong>
+												{t('replay.moments.done', { count: drill.list.length, kept: momentsKept })}
+											</strong>
+										</p>
+									{/if}
+								{/if}
 							{/if}
 							<p class="drill-actions">
 								{#if drill.phase === 'done'}
@@ -766,7 +982,7 @@
 									>
 										{t('replay.drill.again')}
 									</button>
-									{#if drill.index + 1 < game.mistakes.length}
+									{#if drill.index + 1 < drill.list.length}
 										<button
 											type="button"
 											class="small-button"
@@ -984,6 +1200,27 @@
 
 	.hint {
 		font-size: 0.9em;
+	}
+
+	.compare-lines,
+	.moments-start,
+	.kept-moments {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.compare-lines .active {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
+	}
+
+	.kept-moment {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
 	}
 
 	.small-button {

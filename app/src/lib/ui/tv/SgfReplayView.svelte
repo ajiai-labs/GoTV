@@ -699,11 +699,21 @@
 		const at = (m: KataGoMove) => m.x === point.x && m.y === point.y;
 		return kataGoMoves.moves.find(at) ?? ratedMoves[currentNode]?.find(at) ?? null;
 	});
+	// Lernmomente: the game's line or KataGo's line at the position before a
+	// mistake, side by side (KataGoPanel onCompare) - shown while that
+	// position is on the board.
+	let comparison = $state.raw<{ nodeId: number; points: Array<Point> } | null>(null);
 	let preview = $derived.by(() => {
-		if (!previewMove || !tree || !computed || !previewMove.pv.length) return [];
+		if (!tree || !computed) return [];
 		const first = getColorToPlay(tree, currentNode);
 		const other = first === 'black' ? 'white' : 'black';
-		return getPvPoints(previewMove, computed.board.length).map((point, index) => ({
+		const points =
+			previewMove && previewMove.pv.length
+				? getPvPoints(previewMove, computed.board.length)
+				: comparison?.nodeId === currentNode
+					? comparison.points
+					: [];
+		return points.map((point, index) => ({
 			...point,
 			color: index % 2 === 0 ? first : other,
 			n: index + 1
@@ -1049,6 +1059,10 @@
 					{onLayLine}
 					onJump={changeCurrentNode}
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
+					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
+					reviewKey={progressKey}
+					reviewUrl={progressUrl}
+					reviewTitle={getTitle(tree)}
 				>
 					{#snippet layout(controls: Snippet, graph: Snippet)}
 						<div

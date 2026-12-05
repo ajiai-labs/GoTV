@@ -19,6 +19,7 @@
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import RecentlyReplayed from '#lib/ui/tv/RecentlyReplayed.svelte';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
+	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 
 	// Calendar data and "now" are refreshed like the old TV screen did.
@@ -159,6 +160,7 @@
 
 	<div class="lists">
 		<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
+		<KeptMomentsList onOpen={(url: string, move: number) => app.openReplay(url, move)} />
 		<RecentReplays {events} {now} onOpenReplay={openReplay} />
 	</div>
 </div>
