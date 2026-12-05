@@ -307,6 +307,43 @@ describe('SgfReplayView', () => {
 			.toBeVisible();
 	});
 
+	it("shows KataGo's expected line while pointing at a suggestion (05.12.2026)", async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: [
+				{
+					x: 4,
+					y: 4,
+					winRate: 0.6,
+					scoreLead: 1,
+					visits: 80,
+					pointsLost: 0,
+					order: 0,
+					pv: ['E5', 'F4', 'D4']
+				}
+			]
+		});
+		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		const row = page.getByText(/^E5/).first();
+		await expect.element(row).toBeVisible();
+		await row.hover();
+		await expect.poll(() => container.querySelectorAll('.preview').length).toBe(3);
+		const numbers = [...container.querySelectorAll('.preview text')].map((el) => el.textContent);
+		expect(numbers).toEqual(['1', '2', '3']);
+		// The labels make room meanwhile.
+		expect(container.querySelectorAll('.label')).toHaveLength(0);
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');

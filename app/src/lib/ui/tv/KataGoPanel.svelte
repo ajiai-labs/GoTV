@@ -34,6 +34,7 @@
 		onMoves,
 		onOwnership,
 		rated = [],
+		onPreview,
 		onJump,
 		onLayLine,
 		startEnabled = false,
@@ -54,6 +55,8 @@
 		// bewerten): the comparison uses the game's move from here when it
 		// was no suggestion.
 		rated?: Array<KataGoMove>;
+		// Pointing at a suggestion in the list: its expected line on the board.
+		onPreview?: (move: KataGoMove | null) => unknown;
 		// KataGo's ownership of the shown position (Gebietskarte), or null.
 		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
@@ -610,7 +613,10 @@
 							</p>
 							<ol class="moves">
 								{#each analysis.moves as move, index (move.x + '-' + move.y)}
-									<li>
+									<li
+										onpointerenter={() => onPreview?.(move)}
+										onpointerleave={() => onPreview?.(null)}
+									>
 										<span class="badge" aria-hidden="true">{index + 1}</span>
 										<span class="move-text">
 											<strong>{formatPoint(move.x, move.y, size)}</strong> · {toMoveName}

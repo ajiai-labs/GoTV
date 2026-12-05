@@ -41,7 +41,12 @@
 		returnToGame,
 		showContinuation
 	} from '#lib/model/ReplayVariation.ts';
-	import { formatPoint, getGameNextMove, getKataGoEngine } from '#lib/model/KataGoEngine.ts';
+	import {
+		formatPoint,
+		getGameNextMove,
+		getKataGoEngine,
+		getPvPoints
+	} from '#lib/model/KataGoEngine.ts';
 	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
 	import {
 		addReplayBookmark,
@@ -450,11 +455,6 @@
 	function onKataGoOwnership(nodeId: number, values: Array<number> | null) {
 		kataGoOwnership = values ? { nodeId, values } : null;
 	}
-	let ownership = $derived(
-		kataGoOwnershipMap.on && computed && kataGoOwnership?.nodeId === currentNode
-			? ownershipSquares(kataGoOwnership.values, computed.board)
-			: []
-	);
 
 	// The game with all variations and comments as a file to keep or to open
 	// in another Go program.
@@ -565,6 +565,39 @@
 			gameMove
 		});
 	});
+	// KataGo's expected line while pointing at a suggestion, on the board or
+	// in the list (05.12.2026): numbered see-through stones, the labels
+	// make room meanwhile.
+	let hoverPoint = $state<Point | null>(null);
+	let listPreview = $state.raw<KataGoMove | null>(null);
+	let previewMove = $derived.by(() => {
+		if (listPreview) return listPreview;
+		const point = hoverPoint;
+		if (!point || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return null;
+		const at = (m: KataGoMove) => m.x === point.x && m.y === point.y;
+		return kataGoMoves.moves.find(at) ?? ratedMoves[currentNode]?.find(at) ?? null;
+	});
+	let preview = $derived.by(() => {
+		if (!previewMove || !tree || !computed || !previewMove.pv.length) return [];
+		const first = getColorToPlay(tree, currentNode);
+		const other = first === 'black' ? 'white' : 'black';
+		return getPvPoints(previewMove, computed.board.length).map((point, index) => ({
+			...point,
+			color: index % 2 === 0 ? first : other,
+			n: index + 1
+		}));
+	});
+	// A new position ends the preview.
+	$effect(() => {
+		void currentNode;
+		listPreview = null;
+	});
+
+	let ownership = $derived(
+		kataGoOwnershipMap.on && computed && kataGoOwnership?.nodeId === currentNode
+			? ownershipSquares(kataGoOwnership.values, computed.board)
+			: []
+	);
 	let continuations = $derived.by(() => {
 		if (!tree) return [];
 		const game = tree;
@@ -842,8 +875,10 @@
 		<Board
 			board={position.board}
 			markup={position.markup}
-			{labels}
+			labels={preview.length ? [] : labels}
 			{ownership}
+			{preview}
+			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
 			onpoint={onClickPoint}
 		/>
@@ -883,6 +918,7 @@
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
 					rated={ratedMoves[currentNode] ?? []}
+					onPreview={(move: KataGoMove | null) => (listPreview = move)}
 					{onLayLine}
 					onJump={changeCurrentNode}
 				>

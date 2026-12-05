@@ -39,6 +39,8 @@
 		lastMove = null,
 		labels = [],
 		ownership = [],
+		preview = [],
+		onhover,
 		coordinates = true,
 		label,
 		ghost = null,
@@ -58,6 +60,11 @@
 			strength: number;
 			dead: boolean;
 		}>;
+		// KataGo's expected line, shown while pointing at a suggestion:
+		// see-through stones numbered in order (05.12.2026).
+		preview?: Array<{ x: number; y: number; color: 'black' | 'white'; n: number }>;
+		// The point under the pointer (or null when it leaves the board).
+		onhover?: (point: Point | null) => unknown;
 		coordinates?: boolean;
 		label?: string;
 		ghost?: 'black' | 'white' | null;
@@ -127,6 +134,16 @@
 	let ink = (x: number, y: number) => (colorAt(x, y) === 'black' ? '#ffffff' : '#1d2421');
 
 	let hover = $state<Point | null>(null);
+	function trackHover(event: PointerEvent) {
+		const point = pointFrom(event);
+		if (point?.x === hover?.x && point?.y === hover?.y) return;
+		hover = point;
+		onhover?.(point);
+	}
+	function leaveBoard() {
+		hover = null;
+		onhover?.(null);
+	}
 	let showGhost = $derived(
 		!!ghost && !!hover && !colorAt(hover.x, hover.y) && !markAt(hover.x, hover.y)
 	);
@@ -149,8 +166,8 @@
 	viewBox={view}
 	role="img"
 	aria-label={label ?? t('app.board.label')}
-	onpointermove={ghost ? (e) => (hover = pointFrom(e)) : undefined}
-	onpointerleave={ghost ? () => (hover = null) : undefined}
+	onpointermove={ghost || onhover ? trackHover : undefined}
+	onpointerleave={ghost || onhover ? leaveBoard : undefined}
 >
 	<defs>
 		<!-- Black: matte slate with a soft sheen. -->
@@ -388,6 +405,15 @@
 		{/if}
 	{/each}
 
+	{#each preview as stone (stone.x + '-' + stone.y + '-' + stone.n)}
+		<g class="preview">
+			<circle cx={stone.x} cy={stone.y} r={radius(stone.color)} fill="url(#{uid}-{stone.color})" />
+			<text x={stone.x} y={stone.y + 0.15} fill={stone.color === 'black' ? '#ffffff' : '#1d2421'}>
+				{stone.n}
+			</text>
+		</g>
+	{/each}
+
 	{#if showGhost && hover && ghost}
 		<circle class="ghost" cx={hover.x} cy={hover.y} r={radius(ghost)} fill="url(#{uid}-{ghost})" />
 	{/if}
@@ -615,6 +641,19 @@
 		opacity: 0.85;
 		stroke: #c0462f;
 		stroke-width: 0.05;
+	}
+
+	/* KataGo's expected line (05.12.2026). */
+	.preview {
+		opacity: 0.72;
+		pointer-events: none;
+	}
+
+	.preview text {
+		font-family: var(--font-ui);
+		font-size: 0.42px;
+		font-weight: 700;
+		text-anchor: middle;
 	}
 
 	.hit {
