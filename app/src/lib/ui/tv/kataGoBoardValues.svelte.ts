@@ -25,3 +25,33 @@ class KataGoBoardValues {
 }
 
 export const kataGoBoardValues = new KataGoBoardValues();
+
+// "Gebietskarte" (KataGo panel, user 05.12.2026): KataGo's ownership as
+// squares on the board. Off by default, remembered in this browser.
+const OWNERSHIP_KEY = 'gotv.katagoOwnership';
+
+class KataGoOwnershipMap {
+	on: boolean = $state(
+		typeof localStorage === 'undefined' ? false : readFlag(OWNERSHIP_KEY, false)
+	);
+
+	set(on: boolean) {
+		this.on = on;
+		try {
+			localStorage.setItem(OWNERSHIP_KEY, on ? '1' : '0');
+		} catch {
+			// not remembered without storage
+		}
+	}
+}
+
+function readFlag(key: string, fallback: boolean): boolean {
+	try {
+		const value = localStorage.getItem(key);
+		return value === null ? fallback : value === '1';
+	} catch {
+		return fallback;
+	}
+}
+
+export const kataGoOwnershipMap = new KataGoOwnershipMap();

@@ -268,6 +268,39 @@ describe('SgfReplayView', () => {
 		await expect.poll(boardWidth).toBeLessThan(414);
 	});
 
+	it('shows the territory map when switched on (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		window.localStorage.removeItem('gotv.katagoOwnership');
+		const engine = getKataGoEngine();
+		// 9x9: the left three columns black's, the right three white's.
+		const ownership = Array.from({ length: 81 }, (_, i) =>
+			i % 9 < 3 ? 0.9 : i % 9 > 5 ? -0.9 : 0
+		);
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.5,
+			scoreLead: 0,
+			visits: 100,
+			toPlay: 'white',
+			backend: 'wasm',
+			moves: [],
+			ownership
+		});
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[ee])')
+		});
+		await next();
+		// Off by default.
+		await expect.element(page.getByRole('checkbox', { name: 'Gebietskarte' })).toBeVisible();
+		expect(container.querySelectorAll('rect.owner')).toHaveLength(0);
+		await page.getByRole('checkbox', { name: 'Gebietskarte' }).click();
+		await expect.poll(() => container.querySelectorAll('rect.owner-black').length).toBe(27);
+		expect(container.querySelectorAll('rect.owner-white')).toHaveLength(27);
+		expect(window.localStorage.getItem('gotv.katagoOwnership')).toBe('1');
+		await page.getByRole('checkbox', { name: 'Gebietskarte' }).click();
+		await expect.poll(() => container.querySelectorAll('rect.owner').length).toBe(0);
+	});
+
 	it("lays KataGo's line as a variation and switches between the lines", async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const engine = getKataGoEngine();

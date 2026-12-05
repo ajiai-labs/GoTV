@@ -35,6 +35,7 @@
 		markup = null,
 		lastMove = null,
 		labels = [],
+		ownership = [],
 		coordinates = true,
 		label,
 		ghost = null,
@@ -45,6 +46,15 @@
 		markup?: BoardMarkup | null;
 		lastMove?: Point | null;
 		labels?: Array<Label>;
+		// KataGo's Gebietskarte: squares by owner, bigger when surer; a dead
+		// stone gets the owner's square on top (model/ownership.ts).
+		ownership?: Array<{
+			x: number;
+			y: number;
+			owner: 'black' | 'white';
+			strength: number;
+			dead: boolean;
+		}>;
 		coordinates?: boolean;
 		label?: string;
 		ghost?: 'black' | 'white' | null;
@@ -270,6 +280,18 @@
 			</g>
 		{/each}
 	</g>
+
+	{#each ownership as sq (sq.x + '-' + sq.y)}
+		{@const side = sq.dead ? 0.5 : 0.25 + 0.5 * sq.strength}
+		<rect
+			class="owner owner-{sq.owner}"
+			class:owner-dead={sq.dead}
+			x={sq.x - side / 2}
+			y={sq.y - side / 2}
+			width={side}
+			height={side}
+		/>
+	{/each}
 
 	{#each marks as m (m.x + '-' + m.y)}
 		{#if m.mark === 'pendingBlack' || m.mark === 'pendingWhite'}
@@ -553,6 +575,26 @@
 
 	.label.label-value text {
 		fill: #ffffff;
+	}
+
+	/* Gebietskarte (05.12.2026) */
+	.owner {
+		opacity: 0.55;
+		pointer-events: none;
+	}
+
+	.owner-black {
+		fill: #111111;
+	}
+
+	.owner-white {
+		fill: #ffffff;
+	}
+
+	.owner-dead {
+		opacity: 0.85;
+		stroke: #c0462f;
+		stroke-width: 0.05;
 	}
 
 	.hit {

@@ -23,7 +23,7 @@
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
-	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
+	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -31,6 +31,7 @@
 		tree,
 		nodeId,
 		onMoves,
+		onOwnership,
 		onJump,
 		onLayLine,
 		startEnabled = false,
@@ -47,6 +48,8 @@
 		blocked?: boolean;
 		// Top moves for the board labels (null: none to show).
 		onMoves: (nodeId: number, moves: Array<KataGoMove> | null) => unknown;
+		// KataGo's ownership of the shown position (Gebietskarte), or null.
+		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
 		onJump?: (nodeId: number) => unknown;
 		// "Variante legen": KataGo's expected line into the game tree.
@@ -160,6 +163,7 @@
 	function schedule() {
 		if (timer) clearTimeout(timer);
 		onMoves(nodeId, null);
+		onOwnership?.(nodeId, null);
 		timer = setTimeout(analyze, DEBOUNCE_MS);
 	}
 
@@ -182,6 +186,8 @@
 				// The exercise: no suggestions on the board before the answer.
 				const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
 				onMoves(asked, hide ? null : result.moves);
+				// The exercise shows no ownership either (it would give the answer away).
+				onOwnership?.(asked, hide ? null : (result.ownership ?? null));
 			})
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
@@ -223,6 +229,7 @@
 			if (timer) clearTimeout(timer);
 			getKataGoEngine().cancel();
 			onMoves(nodeId, null);
+			onOwnership?.(nodeId, null);
 		}
 	}
 
@@ -294,12 +301,16 @@
 		if (!mistake || !onJump) return;
 		drill = { index, phase: 'guess', before: null, after: null, moveNode: null, result: null };
 		onMoves(nodeId, null);
+		onOwnership?.(nodeId, null);
 		onJump(mistake.beforeNodeId);
 	}
 
 	function endDrill() {
 		drill = null;
-		if (analysis && analysedNode === nodeId) onMoves(nodeId, analysis.moves);
+		if (analysis && analysedNode === nodeId) {
+			onMoves(nodeId, analysis.moves);
+			onOwnership?.(nodeId, analysis.ownership ?? null);
+		}
 	}
 
 	function revealDrill() {
@@ -445,6 +456,14 @@
 								onchange={(event) => kataGoBoardValues.set(event.currentTarget.checked)}
 							/>
 							{t('replay.katago.boardValues')}
+						</label>
+						<label title={t('replay.katago.ownershipHint')}>
+							<input
+								type="checkbox"
+								checked={kataGoOwnershipMap.on}
+								onchange={(event) => kataGoOwnershipMap.set(event.currentTarget.checked)}
+							/>
+							{t('replay.katago.ownership')}
 						</label>
 						<span class="model">
 							{t('replay.katago.network', { name: modelName || t('replay.katago.smallNetwork') })}

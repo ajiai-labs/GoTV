@@ -74,6 +74,9 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.boardValuesHint':
 		'Shows win rate and lead for the player to move in the circles; off: the ranks 1–5',
 	'replay.katago.winRateFor': '{color}’s win rate {winRate}',
+	'replay.katago.ownership': 'Territory map',
+	'replay.katago.ownershipHint':
+		'Shades every point by who KataGo thinks owns it at the end – the bigger the square, the surer; dead stones get a square with a red frame',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.network': 'Network: {name}',

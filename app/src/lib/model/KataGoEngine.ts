@@ -98,6 +98,9 @@ export type KataGoAnalysis = {
 	moves: Array<KataGoMove>;
 	toPlay: PlayerColor;
 	backend: string | null | undefined;
+	// Who owns each point at the end, -1 (white) .. +1 (black), row by row
+	// (Gebietskarte, 05.12.2026); missing when the worker sent none.
+	ownership?: Array<number> | null;
 };
 type Position = {
 	board: Array<Array<PlayerColor | null | undefined>>;
@@ -178,8 +181,16 @@ export function toAnalysis(
 		visits: payload.rootVisits,
 		moves,
 		toPlay,
-		backend: backend || null
+		backend: backend || null,
+		ownership: toOwnership(payload.ownership)
 	};
+}
+
+// The worker sends a Float32Array (or an array): a plain array of numbers.
+function toOwnership(value: unknown): Array<number> | null {
+	if (!value || typeof (value as ArrayLike<number>).length !== 'number') return null;
+	const list = Array.from(value as ArrayLike<number>, Number);
+	return list.length && list.every(Number.isFinite) ? list : null;
 }
 // The game's next move after nodeId on the main line, if any.
 export function getGameNextMove(

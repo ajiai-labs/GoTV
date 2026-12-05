@@ -57,7 +57,8 @@
 	import type { GameTree, PlayerColor, Point, SgfProp } from '#lib/model/types.ts';
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { kataGoLabels } from '#lib/model/kataGoLabels.ts';
-	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
+	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
+	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
@@ -412,6 +413,17 @@
 	function onKataGoMoves(nodeId: number, moves: Array<KataGoMove> | null) {
 		kataGoMoves = moves ? { nodeId, moves } : null;
 	}
+
+	// KataGo's ownership of the shown position (Gebietskarte).
+	let kataGoOwnership = $state.raw<{ nodeId: number; values: Array<number> } | null>(null);
+	function onKataGoOwnership(nodeId: number, values: Array<number> | null) {
+		kataGoOwnership = values ? { nodeId, values } : null;
+	}
+	let ownership = $derived(
+		kataGoOwnershipMap.on && computed && kataGoOwnership?.nodeId === currentNode
+			? ownershipSquares(kataGoOwnership.values, computed.board)
+			: []
+	);
 
 	// The game with all variations and comments as a file to keep or to open
 	// in another Go program.
@@ -798,6 +810,7 @@
 			board={position.board}
 			markup={position.markup}
 			{labels}
+			{ownership}
 			label={boardLabel}
 			onpoint={onClickPoint}
 		/>
@@ -835,6 +848,7 @@
 					startEnabled={kataGoStart && !kataGoBlocked}
 					blocked={kataGoBlocked}
 					onMoves={onKataGoMoves}
+					onOwnership={onKataGoOwnership}
 					{onLayLine}
 					onJump={changeCurrentNode}
 				>

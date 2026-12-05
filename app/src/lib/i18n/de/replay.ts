@@ -76,6 +76,9 @@ export const replay = {
 	'replay.katago.boardValuesHint':
 		'Zeigt in den Kreisen die Gewinnchance und den Vorsprung für den Spieler am Zug; aus: die Rangfolge 1–5',
 	'replay.katago.winRateFor': 'Gewinnchance {color} {winRate}',
+	'replay.katago.ownership': 'Gebietskarte',
+	'replay.katago.ownershipHint':
+		'Färbt jeden Punkt nach dem, dem er laut KataGo am Ende gehört – je größer das Feld, desto sicherer; tote Steine bekommen ein Feld mit rotem Rand',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.network': 'Netz: {name}',
