@@ -238,5 +238,38 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'У партії зіграно {played}.',
 	'replay.drill.again': 'Ще раз',
 	'replay.drill.next': 'Наступна вправа',
-	'replay.drill.end': 'Завершити тренування'
+	'replay.drill.end': 'Завершити тренування',
+	'replay.katago.boardValues': 'Значення на дошці',
+	'replay.katago.boardValuesHint':
+		'Показує в кружках шанс на перемогу й перевагу гравця, чий хід; вимк.: місця 1–5',
+	'replay.katago.winRateFor': 'Шанс на перемогу {color} {winRate}',
+	'replay.katago.ownership': 'Карта території',
+	'replay.katago.ownershipHint':
+		'Зафарбовує кожен пункт за тим, кому він, на думку KataGo, дістанеться наприкінці – що більший квадрат, то певніше; мертві камені отримують квадрат із червоною рамкою',
+	'replay.katago.tool': 'Клік по дошці:',
+	'replay.katago.toolPlay': 'Зробити хід',
+	'replay.katago.toolRate': 'Оцінити хід',
+	'replay.katago.toolRegion': 'Вибрати область',
+	'replay.katago.toolRateHint': 'Клацніть вільний пункт: KataGo оцінить саме цей хід.',
+	'replay.katago.toolRegionHint': 'Клацніть два протилежні кути: KataGo шукатиме лише всередині.',
+	'replay.katago.region': 'Лише область {from}–{to}',
+	'replay.katago.regionClear': 'Уся дошка',
+	'replay.katago.rated': 'Оцінено: {point} · {color} {winRate} · на {points} оч. гірше за {best}',
+	'replay.katago.continue': 'Рахувати далі',
+	'replay.katago.continueHint':
+		'KataGo далі аналізує показану позицію (до 12 800 візитів); значення стають точнішими. Навантажує комп’ютер.',
+	'replay.katago.continuing': 'рахує далі …',
+	'replay.katago.networkKept': '(збережено в цьому браузері)',
+	'replay.katago.networkNotKept': '(не вдалося зберегти – до закриття сторінки)',
+	'replay.katago.useSmallNetwork': 'Використати малу мережу',
+	'replay.graph.summary': {
+		one: '{count} помилка, разом {points} оч.',
+		few: '{count} помилки, разом {points} оч.',
+		many: '{count} помилок, разом {points} оч.',
+		other: '{count} помилки, разом {points} оч.'
+	},
+	'replay.graph.previousMistake': '‹ Попередня помилка',
+	'replay.graph.nextMistake': 'Наступна помилка ›',
+	'replay.graph.previousMistakeKey': 'Клавіша Page Up',
+	'replay.graph.nextMistakeKey': 'Клавіша Page Down'
 };

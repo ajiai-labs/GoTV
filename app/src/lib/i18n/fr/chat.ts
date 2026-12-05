@@ -183,5 +183,6 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.rank': 'Rang',
 	'chat.profile.noGames': 'Aucune partie dans les archives.',
 	'chat.profile.loading': 'Chargement du profil …',
-	'chat.profile.notFound': 'Joueur « {name} » introuvable.'
+	'chat.profile.notFound': 'Joueur « {name} » introuvable.',
+	'chat.userNotFound': 'KGS ne connaît aucun joueur « {name} » – vérifiez l’orthographe.'
 };

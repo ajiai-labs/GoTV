@@ -214,5 +214,38 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'En la partida se jugó {played}.',
 	'replay.drill.again': 'Otra vez',
 	'replay.drill.next': 'Siguiente ejercicio',
-	'replay.drill.end': 'Dejar de practicar'
+	'replay.drill.end': 'Dejar de practicar',
+	'replay.katago.boardValues': 'Valores en el tablero',
+	'replay.katago.boardValuesHint':
+		'Muestra en los círculos la probabilidad de ganar y la ventaja del jugador que mueve; desactivado: los puestos 1–5',
+	'replay.katago.winRateFor': 'Probabilidad de ganar de {color} {winRate}',
+	'replay.katago.ownership': 'Mapa de territorio',
+	'replay.katago.ownershipHint':
+		'Sombrea cada punto según quién lo posee al final según KataGo – cuanto mayor el cuadrado, más seguro; las piedras muertas llevan un cuadrado con borde rojo',
+	'replay.katago.tool': 'Clic en el tablero:',
+	'replay.katago.toolPlay': 'Jugar una jugada',
+	'replay.katago.toolRate': 'Evaluar una jugada',
+	'replay.katago.toolRegion': 'Elegir una zona',
+	'replay.katago.toolRateHint': 'Haz clic en un punto libre: KataGo evalúa exactamente esa jugada.',
+	'replay.katago.toolRegionHint':
+		'Haz clic en dos esquinas opuestas: KataGo busca solo dentro de esa zona.',
+	'replay.katago.region': 'Solo la zona {from}–{to}',
+	'replay.katago.regionClear': 'Tablero completo',
+	'replay.katago.rated':
+		'Evaluada: {point} · {color} {winRate} · {points} puntos por detrás de {best}',
+	'replay.katago.continue': 'Seguir calculando',
+	'replay.katago.continueHint':
+		'KataGo sigue analizando la posición mostrada (hasta 12 800 visitas); los valores se vuelven más precisos. Mantiene ocupado el ordenador.',
+	'replay.katago.continuing': 'sigue calculando …',
+	'replay.katago.networkKept': '(guardada en este navegador)',
+	'replay.katago.networkNotKept': '(no se pudo guardar – válida hasta cerrar la página)',
+	'replay.katago.useSmallNetwork': 'Usar la red pequeña',
+	'replay.graph.summary': {
+		one: '{count} error, {points} puntos en total',
+		other: '{count} errores, {points} puntos en total'
+	},
+	'replay.graph.previousMistake': '‹ Error anterior',
+	'replay.graph.nextMistake': 'Error siguiente ›',
+	'replay.graph.previousMistakeKey': 'Tecla Re Pág',
+	'replay.graph.nextMistakeKey': 'Tecla Av Pág'
 };

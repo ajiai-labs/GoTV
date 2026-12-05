@@ -204,5 +204,35 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': '実戦は {played} でした。',
 	'replay.drill.again': 'もう一度',
 	'replay.drill.next': '次の問題',
-	'replay.drill.end': '練習を終える'
+	'replay.drill.end': '練習を終える',
+	'replay.katago.boardValues': '盤上に数値',
+	'replay.katago.boardValuesHint': '手番側の勝率とリードを円の中に表示。オフ: 順位 1–5',
+	'replay.katago.winRateFor': '{color}の勝率 {winRate}',
+	'replay.katago.ownership': '地合いマップ',
+	'replay.katago.ownershipHint':
+		'KataGo が終局時の所有者と見る側で各点を塗ります – 四角が大きいほど確実。死に石には赤枠の四角',
+	'replay.katago.tool': '盤のクリック:',
+	'replay.katago.toolPlay': '着手',
+	'replay.katago.toolRate': '手を評価',
+	'replay.katago.toolRegion': '範囲を選択',
+	'replay.katago.toolRateHint': '空点をクリック: KataGo がその手を評価します。',
+	'replay.katago.toolRegionHint':
+		'向かい合う二つの角をクリック: KataGo はその範囲だけを探索します。',
+	'replay.katago.region': '範囲 {from}–{to} のみ',
+	'replay.katago.regionClear': '盤全体',
+	'replay.katago.rated': '評価: {point} · {color} {winRate} · {best} より {points} 目悪い',
+	'replay.katago.continue': '計算を続ける',
+	'replay.katago.continueHint':
+		'表示中の局面を KataGo が計算し続けます (最大 12,800 visits)。数値がより正確になります。コンピューターに負荷がかかります。',
+	'replay.katago.continuing': '計算中 …',
+	'replay.katago.networkKept': '(このブラウザーに保存)',
+	'replay.katago.networkNotKept': '(保存できませんでした – ページを閉じるまで有効)',
+	'replay.katago.useSmallNetwork': '小さいネットを使う',
+	'replay.graph.summary': {
+		other: 'ミス {count} 回、合計 {points} 目'
+	},
+	'replay.graph.previousMistake': '‹ 前のミス',
+	'replay.graph.nextMistake': '次のミス ›',
+	'replay.graph.previousMistakeKey': 'Page Up キー',
+	'replay.graph.nextMistakeKey': 'Page Down キー'
 };

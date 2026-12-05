@@ -178,5 +178,6 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.rank': '기력',
 	'chat.profile.noGames': '기보 보관함에 대국이 없습니다.',
 	'chat.profile.loading': '프로필을 불러오는 중 …',
-	'chat.profile.notFound': '“{name}” 기사를 찾을 수 없습니다.'
+	'chat.profile.notFound': '“{name}” 기사를 찾을 수 없습니다.',
+	'chat.userNotFound': 'KGS에 "{name}" 기사가 없습니다 – 철자를 확인하세요.'
 };

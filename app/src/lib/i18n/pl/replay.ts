@@ -237,5 +237,39 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'W partii zagrano {played}.',
 	'replay.drill.again': 'Jeszcze raz',
 	'replay.drill.next': 'Następne zadanie',
-	'replay.drill.end': 'Zakończ ćwiczenie'
+	'replay.drill.end': 'Zakończ ćwiczenie',
+	'replay.katago.boardValues': 'Wartości na planszy',
+	'replay.katago.boardValuesHint':
+		'Pokazuje w kółkach szansę wygranej i przewagę gracza na ruchu; wyłączone: miejsca 1–5',
+	'replay.katago.winRateFor': 'Szansa wygranej {color} {winRate}',
+	'replay.katago.ownership': 'Mapa terytorium',
+	'replay.katago.ownershipHint':
+		'Zaznacza każdy punkt według tego, kto według KataGo posiada go na końcu – im większy kwadrat, tym pewniej; martwe kamienie mają kwadrat z czerwoną ramką',
+	'replay.katago.tool': 'Kliknięcie na planszy:',
+	'replay.katago.toolPlay': 'Zagraj ruch',
+	'replay.katago.toolRate': 'Oceń ruch',
+	'replay.katago.toolRegion': 'Wybierz obszar',
+	'replay.katago.toolRateHint': 'Kliknij wolny punkt: KataGo oceni dokładnie ten ruch.',
+	'replay.katago.toolRegionHint':
+		'Kliknij dwa przeciwległe rogi: KataGo szuka wtedy tylko w tym obszarze.',
+	'replay.katago.region': 'Tylko obszar {from}–{to}',
+	'replay.katago.regionClear': 'Cała plansza',
+	'replay.katago.rated': 'Oceniono: {point} · {color} {winRate} · {points} pkt za {best}',
+	'replay.katago.continue': 'Licz dalej',
+	'replay.katago.continueHint':
+		'KataGo dalej analizuje pokazaną pozycję (do 12 800 wizyt); wartości stają się dokładniejsze. Obciąża komputer.',
+	'replay.katago.continuing': 'liczy dalej …',
+	'replay.katago.networkKept': '(zachowana w tej przeglądarce)',
+	'replay.katago.networkNotKept': '(nie udało się zachować – do zamknięcia strony)',
+	'replay.katago.useSmallNetwork': 'Użyj małej sieci',
+	'replay.graph.summary': {
+		one: '{count} błąd, razem {points} pkt',
+		few: '{count} błędy, razem {points} pkt',
+		many: '{count} błędów, razem {points} pkt',
+		other: '{count} błędu, razem {points} pkt'
+	},
+	'replay.graph.previousMistake': '‹ Poprzedni błąd',
+	'replay.graph.nextMistake': 'Następny błąd ›',
+	'replay.graph.previousMistakeKey': 'Klawisz Page Up',
+	'replay.graph.nextMistakeKey': 'Klawisz Page Down'
 };

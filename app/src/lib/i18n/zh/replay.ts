@@ -189,5 +189,34 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': '实战下在 {played}。',
 	'replay.drill.again': '再来一次',
 	'replay.drill.next': '下一题',
-	'replay.drill.end': '结束练习'
+	'replay.drill.end': '结束练习',
+	'replay.katago.boardValues': '棋盘上显示数值',
+	'replay.katago.boardValuesHint': '在圆圈中显示轮走方的胜率和领先目数；关闭：名次 1–5',
+	'replay.katago.winRateFor': '{color}胜率 {winRate}',
+	'replay.katago.ownership': '地域图',
+	'replay.katago.ownershipHint':
+		'按 KataGo 认为终局时归属的一方给每个点着色 – 方块越大越确定；死子显示带红框的方块',
+	'replay.katago.tool': '点击棋盘：',
+	'replay.katago.toolPlay': '落子',
+	'replay.katago.toolRate': '评估一手',
+	'replay.katago.toolRegion': '选择区域',
+	'replay.katago.toolRateHint': '点击一个空点：KataGo 评估这一手。',
+	'replay.katago.toolRegionHint': '点击两个对角：KataGo 只在该区域内搜索。',
+	'replay.katago.region': '仅区域 {from}–{to}',
+	'replay.katago.regionClear': '整个棋盘',
+	'replay.katago.rated': '已评估：{point} · {color} {winRate} · 比 {best} 差 {points} 目',
+	'replay.katago.continue': '继续计算',
+	'replay.katago.continueHint':
+		'KataGo 持续分析当前局面（最多 12,800 次访问），数值会更准确。会占用电脑。',
+	'replay.katago.continuing': '继续计算中 …',
+	'replay.katago.networkKept': '（已保存在此浏览器中）',
+	'replay.katago.networkNotKept': '（无法保存 – 关闭页面前有效）',
+	'replay.katago.useSmallNetwork': '使用小网络',
+	'replay.graph.summary': {
+		other: '{count} 个错误，共 {points} 目'
+	},
+	'replay.graph.previousMistake': '‹ 上一个错误',
+	'replay.graph.nextMistake': '下一个错误 ›',
+	'replay.graph.previousMistakeKey': 'Page Up 键',
+	'replay.graph.nextMistakeKey': 'Page Down 键'
 };

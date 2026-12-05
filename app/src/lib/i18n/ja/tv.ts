@@ -223,5 +223,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: '碁盤一覧がいっぱいです – {count} 面だけ追加できました。',
 		other: '碁盤一覧がいっぱいです – {count} 面だけ追加できました。'
-	}
+	},
+	'tv.broadcast.analyse': '動画を隠して KataGo で解析'
 };

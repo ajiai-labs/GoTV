@@ -216,5 +216,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: '바둑판 모아보기가 가득 찼습니다 – 바둑판 {count}개만 더 들어갔습니다.',
 		other: '바둑판 모아보기가 가득 찼습니다 – 바둑판 {count}개만 더 들어갔습니다.'
-	}
+	},
+	'tv.broadcast.analyse': '영상 숨기기 – KataGo로 분석'
 };

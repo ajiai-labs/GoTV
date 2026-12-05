@@ -232,5 +232,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: 'La vista de tableros está llena: solo cupo {count} tablero.',
 		other: 'La vista de tableros está llena: solo cupieron {count} tableros.'
-	}
+	},
+	'tv.broadcast.analyse': 'Ocultar el vídeo – analizar con KataGo'
 };

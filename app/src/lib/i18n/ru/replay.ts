@@ -239,5 +239,39 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'В партии сыграли {played}.',
 	'replay.drill.again': 'Ещё раз',
 	'replay.drill.next': 'Следующая задача',
-	'replay.drill.end': 'Закончить тренировку'
+	'replay.drill.end': 'Закончить тренировку',
+	'replay.katago.boardValues': 'Значения на доске',
+	'replay.katago.boardValuesHint':
+		'Показывает в кружках шанс на победу и перевес игрока, чей ход; выкл.: места 1–5',
+	'replay.katago.winRateFor': 'Шанс на победу {color} {winRate}',
+	'replay.katago.ownership': 'Карта территории',
+	'replay.katago.ownershipHint':
+		'Закрашивает каждый пункт по тому, кому он, по мнению KataGo, достанется в конце – чем больше квадрат, тем увереннее; мёртвые камни получают квадрат с красной рамкой',
+	'replay.katago.tool': 'Щелчок по доске:',
+	'replay.katago.toolPlay': 'Сделать ход',
+	'replay.katago.toolRate': 'Оценить ход',
+	'replay.katago.toolRegion': 'Выбрать область',
+	'replay.katago.toolRateHint': 'Щёлкните свободный пункт: KataGo оценит именно этот ход.',
+	'replay.katago.toolRegionHint':
+		'Щёлкните два противоположных угла: KataGo будет искать только внутри.',
+	'replay.katago.region': 'Только область {from}–{to}',
+	'replay.katago.regionClear': 'Вся доска',
+	'replay.katago.rated': 'Оценено: {point} · {color} {winRate} · на {points} очк. хуже {best}',
+	'replay.katago.continue': 'Считать дальше',
+	'replay.katago.continueHint':
+		'KataGo продолжает анализировать показанную позицию (до 12 800 визитов); значения становятся точнее. Нагружает компьютер.',
+	'replay.katago.continuing': 'считает дальше …',
+	'replay.katago.networkKept': '(сохранена в этом браузере)',
+	'replay.katago.networkNotKept': '(не удалось сохранить – до закрытия страницы)',
+	'replay.katago.useSmallNetwork': 'Использовать малую сеть',
+	'replay.graph.summary': {
+		one: '{count} ошибка, всего {points} очк.',
+		few: '{count} ошибки, всего {points} очк.',
+		many: '{count} ошибок, всего {points} очк.',
+		other: '{count} ошибки, всего {points} очк.'
+	},
+	'replay.graph.previousMistake': '‹ Предыдущая ошибка',
+	'replay.graph.nextMistake': 'Следующая ошибка ›',
+	'replay.graph.previousMistakeKey': 'Клавиша Page Up',
+	'replay.graph.nextMistakeKey': 'Клавиша Page Down'
 };

@@ -314,5 +314,15 @@ export const app: PartialTranslation<typeof de> = {
 		'GoTV 中的日程、对局和视频来自其主办方和平台：KGS、OGS（online-go.com）、欧洲围棋联合会、德国围棋协会、Speed Go Championship、YouTube 和 Twitch。GoTV 展示这些内容并链接到来源；相关权利归其所有。',
 	'app.update.noAiTraining':
 		'不允许为训练 AI 模型而自动读取 GoTV 及其日历文件（文本与数据挖掘）——依据欧盟第 2019/790 号指令第 4 条（德国《著作权法》第 44b 条）保留权利。',
-	'app.update.web': '网页版——始终是最新的。'
+	'app.update.web': '网页版——始终是最新的。',
+	'app.boards.teamScore': '队伍 {wins} : {losses}',
+	'app.boards.teamRunning': {
+		other: '{count} 盘进行中'
+	},
+	'app.boards.saveFinished': {
+		other: '保存 {count} 盘已结束的对局 (ZIP)'
+	},
+	'app.boards.archiveFolder': '比赛日 {date}',
+	'app.boards.archiveList': '结果',
+	'app.boards.ownGame': '我的对局'
 };

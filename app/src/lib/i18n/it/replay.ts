@@ -210,5 +210,37 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'Nella partita si è giocato {played}.',
 	'replay.drill.again': 'Di nuovo',
 	'replay.drill.next': 'Esercizio successivo',
-	'replay.drill.end': 'Termina l’esercitazione'
+	'replay.drill.end': 'Termina l’esercitazione',
+	'replay.katago.boardValues': 'Valori sul goban',
+	'replay.katago.boardValuesHint':
+		'Mostra nei cerchi la probabilità di vittoria e il vantaggio di chi muove; disattivato: le posizioni 1–5',
+	'replay.katago.winRateFor': 'Probabilità di vittoria {color} {winRate}',
+	'replay.katago.ownership': 'Mappa del territorio',
+	'replay.katago.ownershipHint':
+		'Colora ogni punto secondo chi lo possiede alla fine per KataGo – più grande il quadrato, più è sicuro; le pietre morte hanno un quadrato con bordo rosso',
+	'replay.katago.tool': 'Clic sul goban:',
+	'replay.katago.toolPlay': 'Gioca una mossa',
+	'replay.katago.toolRate': 'Valuta una mossa',
+	'replay.katago.toolRegion': 'Scegli una zona',
+	'replay.katago.toolRateHint':
+		'Clicca su un punto libero: KataGo valuta esattamente quella mossa.',
+	'replay.katago.toolRegionHint': 'Clicca due angoli opposti: KataGo cerca solo all’interno.',
+	'replay.katago.region': 'Solo la zona {from}–{to}',
+	'replay.katago.regionClear': 'Tutto il goban',
+	'replay.katago.rated': 'Valutata: {point} · {color} {winRate} · {points} punti dietro {best}',
+	'replay.katago.continue': 'Continua a calcolare',
+	'replay.katago.continueHint':
+		'KataGo continua ad analizzare la posizione mostrata (fino a 12.800 visite); i valori diventano più precisi. Tiene occupato il computer.',
+	'replay.katago.continuing': 'continua a calcolare …',
+	'replay.katago.networkKept': '(conservata in questo browser)',
+	'replay.katago.networkNotKept': '(impossibile conservarla – vale fino alla chiusura)',
+	'replay.katago.useSmallNetwork': 'Usa la rete piccola',
+	'replay.graph.summary': {
+		one: '{count} errore, {points} punti in tutto',
+		other: '{count} errori, {points} punti in tutto'
+	},
+	'replay.graph.previousMistake': '‹ Errore precedente',
+	'replay.graph.nextMistake': 'Errore successivo ›',
+	'replay.graph.previousMistakeKey': 'Tasto Pag su',
+	'replay.graph.nextMistakeKey': 'Tasto Pag giù'
 };

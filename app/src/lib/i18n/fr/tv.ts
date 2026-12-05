@@ -225,5 +225,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: 'La vue des plateaux est pleine – seul {count} plateau a pu y entrer.',
 		other: 'La vue des plateaux est pleine – seuls {count} plateaux ont pu y entrer.'
-	}
+	},
+	'tv.broadcast.analyse': 'Masquer la vidéo – analyser avec KataGo'
 };

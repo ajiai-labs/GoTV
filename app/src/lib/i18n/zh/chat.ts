@@ -164,5 +164,6 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.rank': '段级位',
 	'chat.profile.noGames': '存档中没有对局。',
 	'chat.profile.loading': '正在加载资料……',
-	'chat.profile.notFound': '未找到棋手“{name}”。'
+	'chat.profile.notFound': '未找到棋手“{name}”。',
+	'chat.userNotFound': 'KGS 上没有棋手“{name}”– 请检查拼写。'
 };

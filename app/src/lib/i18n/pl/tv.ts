@@ -261,5 +261,6 @@ export const tv: PartialTranslation<typeof de> = {
 		few: 'Przegląd plansz jest pełny – zmieściły się jeszcze {count} plansze.',
 		many: 'Przegląd plansz jest pełny – zmieściło się jeszcze {count} plansz.',
 		other: 'Przegląd plansz jest pełny – zmieściło się jeszcze {count} planszy.'
-	}
+	},
+	'tv.broadcast.analyse': 'Ukryj wideo – analizuj z KataGo'
 };

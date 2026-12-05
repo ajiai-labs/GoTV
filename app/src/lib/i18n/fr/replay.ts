@@ -215,5 +215,37 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': 'La partie a joué {played}.',
 	'replay.drill.again': 'Recommencer',
 	'replay.drill.next': 'Exercice suivant',
-	'replay.drill.end': 'Arrêter l’exercice'
+	'replay.drill.end': 'Arrêter l’exercice',
+	'replay.katago.boardValues': 'Valeurs sur le plateau',
+	'replay.katago.boardValuesHint':
+		'Affiche dans les cercles le taux de victoire et l’avance du joueur au trait ; désactivé : les rangs 1–5',
+	'replay.katago.winRateFor': 'Taux de victoire {color} {winRate}',
+	'replay.katago.ownership': 'Carte du territoire',
+	'replay.katago.ownershipHint':
+		'Colore chaque point selon qui le possède à la fin d’après KataGo – plus le carré est grand, plus c’est sûr ; les pierres mortes ont un carré au bord rouge',
+	'replay.katago.tool': 'Clic sur le plateau :',
+	'replay.katago.toolPlay': 'Jouer un coup',
+	'replay.katago.toolRate': 'Évaluer un coup',
+	'replay.katago.toolRegion': 'Choisir une zone',
+	'replay.katago.toolRateHint': 'Cliquez sur un point libre : KataGo évalue exactement ce coup.',
+	'replay.katago.toolRegionHint':
+		'Cliquez sur deux coins opposés : KataGo ne cherche alors que dans cette zone.',
+	'replay.katago.region': 'Zone {from}–{to} seulement',
+	'replay.katago.regionClear': 'Plateau entier',
+	'replay.katago.rated': 'Évalué : {point} · {color} {winRate} · {points} points derrière {best}',
+	'replay.katago.continue': 'Continuer à calculer',
+	'replay.katago.continueHint':
+		'KataGo continue d’analyser la position affichée (jusqu’à 12 800 visites) ; les valeurs deviennent plus précises. Occupe l’ordinateur.',
+	'replay.katago.continuing': 'calcule encore …',
+	'replay.katago.networkKept': '(conservé dans ce navigateur)',
+	'replay.katago.networkNotKept': '(impossible à conserver – valable jusqu’à la fermeture)',
+	'replay.katago.useSmallNetwork': 'Utiliser le petit réseau',
+	'replay.graph.summary': {
+		one: '{count} erreur, {points} points au total',
+		other: '{count} erreurs, {points} points au total'
+	},
+	'replay.graph.previousMistake': '‹ Erreur précédente',
+	'replay.graph.nextMistake': 'Erreur suivante ›',
+	'replay.graph.previousMistakeKey': 'Touche Page préc.',
+	'replay.graph.nextMistakeKey': 'Touche Page suiv.'
 };

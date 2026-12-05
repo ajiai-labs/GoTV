@@ -201,5 +201,34 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.drill.revealPlayed': '실전은 {played}였습니다.',
 	'replay.drill.again': '다시',
 	'replay.drill.next': '다음 문제',
-	'replay.drill.end': '연습 끝내기'
+	'replay.drill.end': '연습 끝내기',
+	'replay.katago.boardValues': '바둑판에 수치 표시',
+	'replay.katago.boardValuesHint': '둘 차례인 쪽의 승률과 우세를 원 안에 표시; 끄면: 순위 1–5',
+	'replay.katago.winRateFor': '{color} 승률 {winRate}',
+	'replay.katago.ownership': '집 지도',
+	'replay.katago.ownershipHint':
+		'KataGo가 보는 최종 소유자에 따라 각 점을 칠합니다 – 사각형이 클수록 확실; 죽은 돌은 빨간 테두리 사각형',
+	'replay.katago.tool': '바둑판 클릭:',
+	'replay.katago.toolPlay': '착수',
+	'replay.katago.toolRate': '수 평가',
+	'replay.katago.toolRegion': '영역 선택',
+	'replay.katago.toolRateHint': '빈 점을 클릭: KataGo가 바로 그 수를 평가합니다.',
+	'replay.katago.toolRegionHint': '마주 보는 두 모서리를 클릭: KataGo가 그 안에서만 탐색합니다.',
+	'replay.katago.region': '{from}–{to} 영역만',
+	'replay.katago.regionClear': '바둑판 전체',
+	'replay.katago.rated': '평가: {point} · {color} {winRate} · {best}보다 {points}집 손해',
+	'replay.katago.continue': '계속 계산',
+	'replay.katago.continueHint':
+		'KataGo가 표시된 국면을 계속 분석합니다 (최대 12,800 방문). 수치가 더 정확해집니다. 컴퓨터를 계속 사용합니다.',
+	'replay.katago.continuing': '계속 계산 중 …',
+	'replay.katago.networkKept': '(이 브라우저에 저장됨)',
+	'replay.katago.networkNotKept': '(저장할 수 없음 – 페이지를 닫을 때까지 유효)',
+	'replay.katago.useSmallNetwork': '작은 네트워크 사용',
+	'replay.graph.summary': {
+		other: '실수 {count}개, 합계 {points}집'
+	},
+	'replay.graph.previousMistake': '‹ 이전 실수',
+	'replay.graph.nextMistake': '다음 실수 ›',
+	'replay.graph.previousMistakeKey': 'Page Up 키',
+	'replay.graph.nextMistakeKey': 'Page Down 키'
 };

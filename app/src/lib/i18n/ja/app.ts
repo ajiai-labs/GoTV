@@ -341,5 +341,15 @@ export const app: PartialTranslation<typeof de> = {
 		'GoTV の日程、対局、動画は、それぞれの主催者やプラットフォームから提供されています: KGS、OGS（online-go.com）、European Go Federation、ドイツ囲碁協会、Speed Go Championship、YouTube、Twitch。GoTV はそれらを表示し出典にリンクしています。権利はそれぞれの権利者に帰属します。',
 	'app.update.noAiTraining':
 		'AI モデルの学習（テキストおよびデータマイニング）を目的とした GoTV およびそのカレンダーファイルの自動読み取りは許可されていません – EU 指令 2019/790 第4条（§ 44b UrhG）に基づく権利の留保。',
-	'app.update.web': 'ウェブ版 – 常に最新です。'
+	'app.update.web': 'ウェブ版 – 常に最新です。',
+	'app.boards.teamScore': 'チーム {wins} : {losses}',
+	'app.boards.teamRunning': {
+		other: '{count} 局対局中'
+	},
+	'app.boards.saveFinished': {
+		other: '終局した {count} 局を保存 (ZIP)'
+	},
+	'app.boards.archiveFolder': '対局日 {date}',
+	'app.boards.archiveList': '結果',
+	'app.boards.ownGame': '自分の対局'
 };

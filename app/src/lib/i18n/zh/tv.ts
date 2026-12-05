@@ -193,5 +193,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: '棋盘总览已满——只放入了 {count} 个棋盘。',
 		other: '棋盘总览已满——只放入了 {count} 个棋盘。'
-	}
+	},
+	'tv.broadcast.analyse': '隐藏视频 – 用 KataGo 分析'
 };

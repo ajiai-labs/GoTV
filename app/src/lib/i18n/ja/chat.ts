@@ -180,5 +180,6 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.rank': '段級位',
 	'chat.profile.noGames': 'アーカイブに対局はありません。',
 	'chat.profile.loading': 'プロフィールを読み込み中 …',
-	'chat.profile.notFound': 'プレイヤー「{name}」が見つかりません。'
+	'chat.profile.notFound': 'プレイヤー「{name}」が見つかりません。',
+	'chat.userNotFound': 'KGS にプレイヤー「{name}」はいません – 綴りを確認してください。'
 };

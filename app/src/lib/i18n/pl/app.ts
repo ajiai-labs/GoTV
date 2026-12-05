@@ -369,5 +369,21 @@ export const app: PartialTranslation<typeof de> = {
 		'Terminy, partie i filmy w GoTV pochodzą od ich organizatorów i platform: KGS, OGS (online-go.com), Europejskiej Federacji Go, Niemieckiego Związku Go, Speed Go Championship, YouTube i Twitch. GoTV je pokazuje i linkuje do źródeł; prawa pozostają przy nich.',
 	'app.update.noAiTraining':
 		'Automatyczne odczytywanie GoTV i jego pliku kalendarza w celu trenowania modeli AI (eksploracja tekstów i danych) jest niedozwolone – zastrzeżenie praw zgodnie z art. 4 dyrektywy UE 2019/790 (§ 44b UrhG).',
-	'app.update.web': 'Wersja webowa – zawsze aktualna.'
+	'app.update.web': 'Wersja webowa – zawsze aktualna.',
+	'app.boards.teamScore': 'Drużyna {wins} : {losses}',
+	'app.boards.teamRunning': {
+		one: '1 partia trwa',
+		few: '{count} partie trwają',
+		many: '{count} partii trwa',
+		other: '{count} partii trwa'
+	},
+	'app.boards.saveFinished': {
+		one: 'Zapisz zakończoną partię (ZIP)',
+		few: 'Zapisz {count} zakończone partie (ZIP)',
+		many: 'Zapisz {count} zakończonych partii (ZIP)',
+		other: 'Zapisz {count} zakończonych partii (ZIP)'
+	},
+	'app.boards.archiveFolder': 'Kolejka {date}',
+	'app.boards.archiveList': 'Wyniki',
+	'app.boards.ownGame': 'Moja partia'
 };

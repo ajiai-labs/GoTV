@@ -258,5 +258,6 @@ export const tv: PartialTranslation<typeof de> = {
 		few: 'Огляд дошок заповнено – вмістилися ще {count} дошки.',
 		many: 'Огляд дошок заповнено – вмістилося ще {count} дошок.',
 		other: 'Огляд дошок заповнено – вмістилося ще {count} дошки.'
-	}
+	},
+	'tv.broadcast.analyse': 'Сховати відео – аналіз із KataGo'
 };

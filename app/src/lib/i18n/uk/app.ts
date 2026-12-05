@@ -366,5 +366,21 @@ export const app: PartialTranslation<typeof de> = {
 		'Дати, партії та відео в GoTV надходять від їхніх організаторів і платформ: KGS, OGS (online-go.com), Європейської федерації ґо, Німецької асоціації ґо, Speed Go Championship, YouTube і Twitch. GoTV показує їх і посилається на джерела; права залишаються за ними.',
 	'app.update.noAiTraining':
 		'Автоматизоване зчитування GoTV та його файлу календаря для навчання моделей ШІ (аналіз тексту й даних) заборонено – застереження прав відповідно до ст. 4 Директиви ЄС 2019/790 (§ 44b UrhG).',
-	'app.update.web': 'Вебверсія – завжди актуальна.'
+	'app.update.web': 'Вебверсія – завжди актуальна.',
+	'app.boards.teamScore': 'Команда {wins} : {losses}',
+	'app.boards.teamRunning': {
+		one: '{count} партія триває',
+		few: '{count} партії тривають',
+		many: '{count} партій тривають',
+		other: '{count} партії тривають'
+	},
+	'app.boards.saveFinished': {
+		one: 'Зберегти {count} завершену партію (ZIP)',
+		few: 'Зберегти {count} завершені партії (ZIP)',
+		many: 'Зберегти {count} завершених партій (ZIP)',
+		other: 'Зберегти {count} завершеної партії (ZIP)'
+	},
+	'app.boards.archiveFolder': 'Тур {date}',
+	'app.boards.archiveList': 'Результати',
+	'app.boards.ownGame': 'Своя партія'
 };

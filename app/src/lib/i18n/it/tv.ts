@@ -219,5 +219,6 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.kgsNow.boardsFull': {
 		one: 'La panoramica goban è piena – c’era ancora posto per {count} goban.',
 		other: 'La panoramica goban è piena – c’era ancora posto per {count} goban.'
-	}
+	},
+	'tv.broadcast.analyse': 'Nascondi il video – analizza con KataGo'
 };
