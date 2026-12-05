@@ -60,6 +60,7 @@
 		onClearRegion,
 		onJump,
 		onMistakes,
+		concealed = false,
 		onCompare,
 		reviewKey = null,
 		reviewUrl = null,
@@ -97,6 +98,9 @@
 		onJump?: (nodeId: number) => unknown;
 		// The moves KataGo confirmed as mistakes (node ids), for the game tree.
 		onMistakes?: (nodeIds: Array<number>) => unknown;
+		// "Nächsten Zug raten": KataGo keeps analysing (to compare a guess
+		// with its best moves) but shows nothing that gives the move away.
+		concealed?: boolean;
 		// Lernmomente: the game's or KataGo's line at the position before a
 		// mistake, shown on the board there (null: none).
 		onCompare?: (
@@ -999,7 +1003,9 @@
 						</div>
 					{/if}
 
-					{#if drill && drill.phase !== 'done'}
+					{#if concealed}
+						<p class="muted">{t('replay.guess.concealed')}</p>
+					{:else if drill && drill.phase !== 'done'}
 						<!-- No evaluation of the position before the answer. -->
 					{:else if status === 'error'}
 						<p class="error" role="alert">

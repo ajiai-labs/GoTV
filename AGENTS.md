@@ -1473,6 +1473,20 @@ Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shink
 - Offen (Befund): eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
   (`docs/agent-befunde.md`).
 
+## Nächsten Zug raten, Punktekurve (05.12.2026)
+
+- **Nächsten Zug raten** (`model/guessMoves.ts`, `ui/tv/GuessPanel.svelte`, Logik in
+  `SgfReplayView`): Seite wählen (Schwarz/Weiß/Beide, `gotv.guessSide`), „Ab hier raten“ (nur auf
+  der Partielinie) oder „Von vorn raten“; ein Klick auf einen freien Punkt ist der Tipp, GoTV zeigt
+  den Partiezug, die Gegenseite (und Passen) zieht nach 700 ms selbst. Stand „N von M getroffen
+  (P %)“, mit eingeschaltetem KataGo zusätzlich „K unter KataGos besten 3“ und der Rang des Tipps.
+  Beim Raten ist alles verdeckt, was die Antwort verrät: Brett-Kreise, Gebietskarte, Vorschau,
+  KataGo-Äste im Baum, „Weiter mit“, und das KataGo-Feld (`concealed`: rechnet weiter, zeigt
+  nichts). Blättern von Hand geht weiter von dort.
+- **Punktekurve** (`GameGraph`, „Gewinnchance | Punkte“, `gotv.graphMode`): Schwarz' Vorsprung,
+  Skala ±10 … ±60, gemittelt über je zwei Stellungen (das Netz ohne Suche überschätzt in Kämpfen
+  die Seite am Zug - roh springen die Werte Zug um Zug), Legende sagt das.
+
 ## DeepSeek-Analyse 05.12.2026, umgesetzt
 
 Analyse: `docs/analyse-features-2026-12-05-deepseek.md` (15 Vorschläge), gegen den Code geprüft.

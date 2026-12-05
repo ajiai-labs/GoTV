@@ -340,5 +340,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'У этой партии нет адреса – она откроется, только если загрузить её снова; позиция будет в её панели KataGo.',
 	'replay.moments.next': 'Следующий момент',
-	'replay.moments.end': 'Закончить разбор'
+	'replay.moments.end': 'Закончить разбор',
+	'replay.graph.mode': 'Кривая показывает',
+	'replay.graph.modeWinRate': 'Шанс на победу',
+	'replay.graph.modePoints': 'Очки',
+	'replay.graph.legendPoints':
+		'Перевес в очках: вверху впереди чёрные, внизу белые, шкала ±{scale} · щелчок переходит к ходу · среднее за два хода, так как одна сеть переоценивает в схватках сторону, чей ход',
+	'replay.guess.title': 'Угадай следующий ход',
+	'replay.guess.intro':
+		'Пройдите партию и угадывайте, куда будет сделан каждый ход – в конце увидите, как часто вы играли как в партии (и как KataGo, если он включён).',
+	'replay.guess.side': 'Угадываю:',
+	'replay.guess.sides.black': 'Чёрные',
+	'replay.guess.sides.white': 'Белые',
+	'replay.guess.sides.both': 'Обе стороны',
+	'replay.guess.start': 'Угадывать отсюда',
+	'replay.guess.fromStart': 'Угадывать с начала',
+	'replay.guess.onlyGame': 'только на линии партии, не в варианте',
+	'replay.guess.ask': 'Ход {move}: где играет {color}? Щёлкните по доске.',
+	'replay.guess.waiting': 'Другая сторона ходит …',
+	'replay.guess.hit': 'Угадано – {point}!',
+	'replay.guess.miss': 'Мимо – в партии сыграно {played}, у вас {guess}.',
+	'replay.guess.kataGo': 'Ваш ход – предложение {rank} KataGo.',
+	'replay.guess.score': 'Угадано {hits} из {total} ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} среди {top} лучших KataGo',
+	'replay.guess.done': 'Конец партии.',
+	'replay.guess.again': 'Ещё раз с начала',
+	'replay.guess.stop': 'Закончить угадывание',
+	'replay.guess.concealed':
+		'Скрыто во время угадывания – KataGo продолжает считать, чтобы сравнить ваши ходы.'
 };

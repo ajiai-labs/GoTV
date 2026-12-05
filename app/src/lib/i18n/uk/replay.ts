@@ -338,5 +338,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'Ця партія не має адреси – вона відкриється, лише якщо завантажити її знову; позиція буде в її панелі KataGo.',
 	'replay.moments.next': 'Наступний момент',
-	'replay.moments.end': 'Завершити розбір'
+	'replay.moments.end': 'Завершити розбір',
+	'replay.graph.mode': 'Крива показує',
+	'replay.graph.modeWinRate': 'Шанс на перемогу',
+	'replay.graph.modePoints': 'Очки',
+	'replay.graph.legendPoints':
+		'Перевага в очках: угорі попереду чорні, унизу білі, шкала ±{scale} · клік переходить до ходу · середнє за два ходи, бо сама мережа переоцінює в сутичках сторону, чий хід',
+	'replay.guess.title': 'Вгадай наступний хід',
+	'replay.guess.intro':
+		'Пройдіть партію й вгадуйте, куди буде зроблено кожен хід – наприкінці побачите, як часто ви грали як у партії (і як KataGo, якщо він увімкнений).',
+	'replay.guess.side': 'Вгадую:',
+	'replay.guess.sides.black': 'Чорні',
+	'replay.guess.sides.white': 'Білі',
+	'replay.guess.sides.both': 'Обидві сторони',
+	'replay.guess.start': 'Вгадувати звідси',
+	'replay.guess.fromStart': 'Вгадувати з початку',
+	'replay.guess.onlyGame': 'лише на лінії партії, не у варіанті',
+	'replay.guess.ask': 'Хід {move}: де грає {color}? Клацніть по дошці.',
+	'replay.guess.waiting': 'Інша сторона ходить …',
+	'replay.guess.hit': 'Вгадано – {point}!',
+	'replay.guess.miss': 'Мимо – у партії зіграно {played}, у вас {guess}.',
+	'replay.guess.kataGo': 'Ваш хід – пропозиція {rank} KataGo.',
+	'replay.guess.score': 'Вгадано {hits} з {total} ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} серед {top} найкращих KataGo',
+	'replay.guess.done': 'Кінець партії.',
+	'replay.guess.again': 'Ще раз з початку',
+	'replay.guess.stop': 'Завершити вгадування',
+	'replay.guess.concealed':
+		'Приховано під час вгадування – KataGo рахує далі, щоб порівняти ваші ходи.'
 };

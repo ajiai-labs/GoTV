@@ -304,5 +304,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'Cette partie n’a pas d’adresse – elle ne s’ouvre que si vous la rechargez ; la position figure alors dans son panneau KataGo.',
 	'replay.moments.next': 'Moment suivant',
-	'replay.moments.end': 'Terminer la revue'
+	'replay.moments.end': 'Terminer la revue',
+	'replay.graph.mode': 'La courbe montre',
+	'replay.graph.modeWinRate': 'Taux de victoire',
+	'replay.graph.modePoints': 'Points',
+	'replay.graph.legendPoints':
+		'Avance en points : Noir devant en haut, Blanc en bas, échelle ±{scale} · un clic va au coup · moyenne sur deux coups, car le réseau seul surestime le camp au trait dans les combats',
+	'replay.guess.title': 'Deviner le coup suivant',
+	'replay.guess.intro':
+		'Rejouez la partie et devinez où se joue chaque coup – à la fin, vous voyez combien de fois vous avez joué comme la partie (et comme KataGo, s’il est activé).',
+	'replay.guess.side': 'Je devine :',
+	'replay.guess.sides.black': 'Noir',
+	'replay.guess.sides.white': 'Blanc',
+	'replay.guess.sides.both': 'Les deux camps',
+	'replay.guess.start': 'Deviner à partir d’ici',
+	'replay.guess.fromStart': 'Deviner depuis le début',
+	'replay.guess.onlyGame': 'seulement sur la ligne de la partie, pas dans une variante',
+	'replay.guess.ask': 'Coup {move} : où joue {color} ? Cliquez sur le plateau.',
+	'replay.guess.waiting': 'L’autre camp joue …',
+	'replay.guess.hit': 'Trouvé – {point} !',
+	'replay.guess.miss': 'Manqué – la partie a joué {played}, vous {guess}.',
+	'replay.guess.kataGo': 'Votre coup est la suggestion {rank} de KataGo.',
+	'replay.guess.score': '{hits} sur {total} trouvés ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} parmi les {top} meilleurs de KataGo',
+	'replay.guess.done': 'Fin de la partie.',
+	'replay.guess.again': 'Recommencer depuis le début',
+	'replay.guess.stop': 'Arrêter de deviner',
+	'replay.guess.concealed':
+		'Masqué pendant la devinette – KataGo continue de calculer pour comparer vos coups.'
 };

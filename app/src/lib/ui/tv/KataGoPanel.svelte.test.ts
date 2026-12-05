@@ -283,6 +283,24 @@ describe('KataGoPanel', () => {
 		expect(engine.analyze).toHaveBeenCalledTimes(2);
 	});
 
+	it('shows nothing of its analysis while the viewer guesses (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const onMoves = vi.fn();
+		const { container } = await render(KataGoPanel, {
+			tree,
+			nodeId: tree.rootNode,
+			onMoves,
+			concealed: true
+		});
+		await expect.element(page.getByText(/Beim Raten verdeckt/)).toBeVisible();
+		// It still analyses, to compare a guess with its best moves ...
+		await expect.poll(() => onMoves.mock.calls.length).toBeGreaterThan(0);
+		// ... but lists nothing.
+		expect(container.querySelectorAll('.moves li')).toHaveLength(0);
+		expect(page.getByText(/Gewinnchance/).query()).toBeNull();
+	});
+
 	it('asks again with the chosen visits', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');

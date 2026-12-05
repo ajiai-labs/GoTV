@@ -304,5 +304,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'Esta partida no tiene dirección: solo se abre si la vuelves a cargar; la posición aparece entonces en su panel de KataGo.',
 	'replay.moments.next': 'Siguiente momento',
-	'replay.moments.end': 'Terminar el repaso'
+	'replay.moments.end': 'Terminar el repaso',
+	'replay.graph.mode': 'La curva muestra',
+	'replay.graph.modeWinRate': 'Probabilidad de ganar',
+	'replay.graph.modePoints': 'Puntos',
+	'replay.graph.legendPoints':
+		'Ventaja en puntos: arriba Negras por delante, abajo Blancas, escala ±{scale} · un clic salta a la jugada · media de dos jugadas, porque la red sola sobrevalora al bando que mueve en los combates',
+	'replay.guess.title': 'Adivinar la siguiente jugada',
+	'replay.guess.intro':
+		'Repasa la partida y adivina dónde va cada jugada; al final verás cuántas veces jugaste como la partida (y como KataGo, si está activado).',
+	'replay.guess.side': 'Adivino:',
+	'replay.guess.sides.black': 'Negras',
+	'replay.guess.sides.white': 'Blancas',
+	'replay.guess.sides.both': 'Ambos bandos',
+	'replay.guess.start': 'Adivinar desde aquí',
+	'replay.guess.fromStart': 'Adivinar desde el principio',
+	'replay.guess.onlyGame': 'solo en la línea de la partida, no en una variante',
+	'replay.guess.ask': 'Jugada {move}: ¿dónde juega {color}? Haz clic en el tablero.',
+	'replay.guess.waiting': 'El otro bando juega …',
+	'replay.guess.hit': 'Acierto – {point}!',
+	'replay.guess.miss': 'Fallo: la partida jugó {played}, tú {guess}.',
+	'replay.guess.kataGo': 'Tu jugada es la sugerencia {rank} de KataGo.',
+	'replay.guess.score': '{hits} de {total} acertadas ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} entre las {top} mejores de KataGo',
+	'replay.guess.done': 'Fin de la partida.',
+	'replay.guess.again': 'Otra vez desde el principio',
+	'replay.guess.stop': 'Dejar de adivinar',
+	'replay.guess.concealed':
+		'Oculto mientras adivinas: KataGo sigue calculando para comparar tus jugadas.'
 };

@@ -273,5 +273,31 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'此对局没有地址 – 只有你重新载入时才会打开；该局面会出现在它的 KataGo 面板中。',
 	'replay.moments.next': '下一个要点',
-	'replay.moments.end': '结束复盘'
+	'replay.moments.end': '结束复盘',
+	'replay.graph.mode': '曲线显示',
+	'replay.graph.modeWinRate': '胜率',
+	'replay.graph.modePoints': '目数',
+	'replay.graph.legendPoints':
+		'领先目数：上方黑优，下方白优，刻度 ±{scale} · 点击跳到该手 · 取两手平均，因为未经搜索的网络在战斗中会高估轮走方',
+	'replay.guess.title': '猜下一手',
+	'replay.guess.intro':
+		'跟着棋谱走，每一手前猜它下在哪里——最后能看到你有多少次与实战一致（若开启 KataGo，也与 KataGo 比较）。',
+	'replay.guess.side': '我猜：',
+	'replay.guess.sides.black': '黑',
+	'replay.guess.sides.white': '白',
+	'replay.guess.sides.both': '双方',
+	'replay.guess.start': '从这里开始猜',
+	'replay.guess.fromStart': '从头开始猜',
+	'replay.guess.onlyGame': '只能在实战主线上，不能在变化中',
+	'replay.guess.ask': '第 {move} 手：{color}下在哪里？点击棋盘。',
+	'replay.guess.waiting': '对方在下 …',
+	'replay.guess.hit': '猜中 – {point}！',
+	'replay.guess.miss': '没猜中 – 实战下在 {played}，你下在 {guess}。',
+	'replay.guess.kataGo': '你的着法是 KataGo 的第 {rank} 推荐。',
+	'replay.guess.score': '{total} 手中猜中 {hits} 手 ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} 手在 KataGo 前 {top} 推荐中',
+	'replay.guess.done': '对局结束。',
+	'replay.guess.again': '从头再来',
+	'replay.guess.stop': '停止猜棋',
+	'replay.guess.concealed': '猜棋时隐藏 – KataGo 会在后台继续计算以比较你的着法。'
 };

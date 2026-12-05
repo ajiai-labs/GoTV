@@ -340,5 +340,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'Ta partia nie ma adresu – otworzy się tylko, gdy wczytasz ją ponownie; pozycja będzie wtedy w jej panelu KataGo.',
 	'replay.moments.next': 'Następny moment',
-	'replay.moments.end': 'Zakończ omówienie'
+	'replay.moments.end': 'Zakończ omówienie',
+	'replay.graph.mode': 'Krzywa pokazuje',
+	'replay.graph.modeWinRate': 'Szansa wygranej',
+	'replay.graph.modePoints': 'Punkty',
+	'replay.graph.legendPoints':
+		'Przewaga w punktach: u góry prowadzą czarne, na dole białe, skala ±{scale} · kliknięcie przechodzi do ruchu · średnia z dwóch ruchów, bo sama sieć przecenia stronę na ruchu w walkach',
+	'replay.guess.title': 'Zgadnij następny ruch',
+	'replay.guess.intro':
+		'Przejdź partię i zgaduj, gdzie pada każdy ruch – na końcu zobaczysz, jak często grałeś jak w partii (i jak KataGo, jeśli jest włączone).',
+	'replay.guess.side': 'Zgaduję:',
+	'replay.guess.sides.black': 'Czarne',
+	'replay.guess.sides.white': 'Białe',
+	'replay.guess.sides.both': 'Obie strony',
+	'replay.guess.start': 'Zgaduj od tego miejsca',
+	'replay.guess.fromStart': 'Zgaduj od początku',
+	'replay.guess.onlyGame': 'tylko na linii partii, nie w wariancie',
+	'replay.guess.ask': 'Ruch {move}: gdzie gra {color}? Kliknij planszę.',
+	'replay.guess.waiting': 'Druga strona gra …',
+	'replay.guess.hit': 'Trafione – {point}!',
+	'replay.guess.miss': 'Pudło – w partii zagrano {played}, ty {guess}.',
+	'replay.guess.kataGo': 'Twój ruch to propozycja {rank} KataGo.',
+	'replay.guess.score': 'Trafione {hits} z {total} ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} wśród {top} najlepszych KataGo',
+	'replay.guess.done': 'Koniec partii.',
+	'replay.guess.again': 'Jeszcze raz od początku',
+	'replay.guess.stop': 'Zakończ zgadywanie',
+	'replay.guess.concealed':
+		'Ukryte podczas zgadywania – KataGo liczy dalej w tle, by porównać twoje ruchy.'
 };

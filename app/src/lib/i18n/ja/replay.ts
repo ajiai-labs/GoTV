@@ -290,5 +290,31 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'この対局にはアドレスがありません。自分で読み込み直したときだけ開き、その局面は KataGo 欄に表示されます。',
 	'replay.moments.next': '次の学習ポイント',
-	'replay.moments.end': '振り返りを終える'
+	'replay.moments.end': '振り返りを終える',
+	'replay.graph.mode': 'カーブの表示',
+	'replay.graph.modeWinRate': '勝率',
+	'replay.graph.modePoints': '目数',
+	'replay.graph.legendPoints':
+		'目数の差：上が黒優勢、下が白優勢、目盛り ±{scale} · クリックでその手へ · 探索なしのネットは戦いで手番側を高く見るため 2 手平均',
+	'replay.guess.title': '次の一手を当てる',
+	'replay.guess.intro':
+		'棋譜を並べながら次の一手を当ててください。最後に本譜と何回一致したか（KataGo がオンなら KataGo とも）が分かります。',
+	'replay.guess.side': '当てる側:',
+	'replay.guess.sides.black': '黒',
+	'replay.guess.sides.white': '白',
+	'replay.guess.sides.both': '両方',
+	'replay.guess.start': 'ここから当てる',
+	'replay.guess.fromStart': '最初から当てる',
+	'replay.guess.onlyGame': '本譜の上だけ（変化の中では不可）',
+	'replay.guess.ask': '{move} 手目：{color}はどこに打つ？ 盤をクリック。',
+	'replay.guess.waiting': '相手が打っています …',
+	'replay.guess.hit': '正解 – {point}！',
+	'replay.guess.miss': '不正解 – 本譜は {played}、あなたは {guess}。',
+	'replay.guess.kataGo': 'あなたの手は KataGo の候補 {rank} です。',
+	'replay.guess.score': '{total} 手中 {hits} 手正解 ({percent} %)',
+	'replay.guess.scoreKataGo': 'KataGo の上位 {top} 手に {count} 手',
+	'replay.guess.done': '終局です。',
+	'replay.guess.again': '最初からもう一度',
+	'replay.guess.stop': '当てるのをやめる',
+	'replay.guess.concealed': '当てている間は非表示 – KataGo は比較のため裏で計算を続けます。'
 };

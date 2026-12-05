@@ -68,6 +68,13 @@
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import GameTreeView from './GameTreeView.svelte';
+	import GuessPanel from './GuessPanel.svelte';
+	import {
+		guessesTurn,
+		judgeGuess,
+		type GuessResult,
+		type GuessSide
+	} from '#lib/model/guessMoves.ts';
 	import { kataGoNet } from './kataGoNet.svelte.ts';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
@@ -193,6 +200,7 @@
 	let copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
 	onDestroy(() => {
+		clearGuessTimer();
 		if (copiedTimer) clearTimeout(copiedTimer);
 	});
 
@@ -421,7 +429,126 @@
 		kataGoTool = 'play';
 	}
 
+	// "Nächsten Zug raten" (05.12.2026): guess the game's next move of one
+	// side; the other side's moves play by themselves. Only on the game's
+	// line; KataGo keeps analysing hidden to compare a guess with its best.
+	const GUESS_SIDE_KEY = 'gotv.guessSide';
+	const GUESS_STEP_MS = 700;
+	function loadGuessSide(): GuessSide {
+		try {
+			const saved = localStorage.getItem(GUESS_SIDE_KEY);
+			return saved === 'white' || saved === 'both' ? saved : 'black';
+		} catch {
+			return 'black';
+		}
+	}
+	let guessSide = $state<GuessSide>(loadGuessSide());
+	let guess = $state.raw<{
+		side: GuessSide;
+		results: Array<GuessResult>;
+		last: GuessResult | null;
+		finished: boolean;
+	} | null>(null);
+	let guessTimer: ReturnType<typeof setTimeout> | null = null;
+	let guessWaiting = $state(false);
+
+	function setGuessSide(side: GuessSide) {
+		guessSide = side;
+		try {
+			localStorage.setItem(GUESS_SIDE_KEY, side);
+		} catch {
+			// not remembered without storage
+		}
+	}
+
+	// The game's next move after the shown position, on the game's line.
+	function gameNext() {
+		if (!tree) return null;
+		const main = getMainLine(tree);
+		const index = main.indexOf(currentNode);
+		if (index < 0 || index + 1 >= main.length) return null;
+		const nodeId = main[index + 1];
+		const prop = tree.nodes[nodeId].props.find((item) => item.name === 'MOVE');
+		const color = prop?.color === 'black' || prop?.color === 'white' ? prop.color : null;
+		return { nodeId, move: index + 1, color, point: getNodeMove(tree, nodeId) ?? null };
+	}
+	let onGameLine = $derived(!!tree && getMainLine(tree).includes(currentNode));
+	let guessTurn = $derived.by(() => {
+		void currentNode;
+		const next = guess && !guess.finished ? gameNext() : null;
+		return next && next.color && next.point && guess && guessesTurn(guess.side, next.color)
+			? { move: next.move, color: next.color }
+			: null;
+	});
+
+	function clearGuessTimer() {
+		if (guessTimer) clearTimeout(guessTimer);
+		guessTimer = null;
+		guessWaiting = false;
+	}
+
+	// Plays the moves that are not guessed (the other side, passes) one by one.
+	function guessStep() {
+		clearGuessTimer();
+		const current = guess;
+		if (!current || !tree || !getMainLine(tree).includes(currentNode)) return;
+		const next = gameNext();
+		if (!next) {
+			guess = { ...current, finished: true };
+			return;
+		}
+		if (next.point && next.color && guessesTurn(current.side, next.color)) return;
+		guessWaiting = true;
+		guessTimer = setTimeout(() => {
+			guessTimer = null;
+			guessWaiting = false;
+			if (!guess) return;
+			changeCurrentNode(next.nodeId);
+			guessStep();
+		}, GUESS_STEP_MS);
+	}
+
+	// Moved by hand while guessing (arrow keys): go on from there.
+	$effect(() => {
+		void currentNode;
+		if (untrack(() => !!guess)) untrack(guessStep);
+	});
+
+	function startGuessing() {
+		if (!onGameLine) return;
+		guess = { side: guessSide, results: [], last: null, finished: false };
+		guessStep();
+	}
+
+	function restartGuessing() {
+		if (!tree) return;
+		changeCurrentNode(tree.rootNode);
+		guess = { side: guessSide, results: [], last: null, finished: false };
+		guessStep();
+	}
+
+	function stopGuessing() {
+		clearGuessTimer();
+		guess = null;
+	}
+
+	function guessAt(loc: Point) {
+		const current = guess;
+		if (!current || current.finished || guessTimer) return;
+		const next = gameNext();
+		if (!next || !next.point || !next.color || !guessesTurn(current.side, next.color)) return;
+		const shown = kataGoMoves?.nodeId === currentNode ? kataGoMoves.moves : null;
+		const result = judgeGuess(next.move, next.color, next.point, loc, shown);
+		guess = { ...current, results: [...current.results, result], last: result };
+		changeCurrentNode(next.nodeId);
+		guessStep();
+	}
+
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
+		if (guess) {
+			if (!color) guessAt(loc);
+			return;
+		}
 		if (kataGoTool === 'region') {
 			pickRegion(loc);
 			return;
@@ -830,7 +957,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if continuations.length}
+	{#if continuations.length && !guess}
 		<div class="continuations">
 			<span class="muted">{t('replay.view.continueWith')}</span>
 			{#each continuations as continuation (continuation.nodeId)}
@@ -1007,9 +1134,9 @@
 		<Board
 			board={position.board}
 			markup={position.markup}
-			labels={preview.length ? [] : labels}
-			{ownership}
-			{preview}
+			labels={guess || preview.length ? [] : labels}
+			ownership={guess ? [] : ownership}
+			preview={guess ? [] : preview}
 			region={regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
@@ -1059,6 +1186,7 @@
 					{onLayLine}
 					onJump={changeCurrentNode}
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
+					concealed={!!guess}
 					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
 					reviewKey={progressKey}
 					reviewUrl={progressUrl}
@@ -1080,7 +1208,7 @@
 										{tree}
 										{currentNode}
 										onJump={changeCurrentNode}
-										suggestions={treeSuggestions}
+										suggestions={guess ? [] : treeSuggestions}
 										onLaySuggestion={laySuggestion}
 										onPreview={(move: KataGoMove | null) => (listPreview = move)}
 										mistakes={mistakeNodes}
@@ -1106,6 +1234,21 @@
 									{@render captures()}
 								</header>
 								{@render navigation()}
+								<GuessPanel
+									active={!!guess}
+									side={guessSide}
+									onSide={setGuessSide}
+									onStart={startGuessing}
+									onRestart={restartGuessing}
+									onStop={stopGuessing}
+									results={guess?.results ?? []}
+									last={guess?.last ?? null}
+									finished={!!guess?.finished}
+									waiting={guessWaiting}
+									turn={guessTurn}
+									canStart={onGameLine}
+									size={position.board.length}
+								/>
 								{@render controls()}
 								{@render progress()}
 								{@render commentBox()}

@@ -299,5 +299,32 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'Questa partita non ha un indirizzo: si apre solo se la ricarichi tu; la posizione compare poi nel suo pannello KataGo.',
 	'replay.moments.next': 'Momento successivo',
-	'replay.moments.end': 'Termina la revisione'
+	'replay.moments.end': 'Termina la revisione',
+	'replay.graph.mode': 'La curva mostra',
+	'replay.graph.modeWinRate': 'Probabilità di vittoria',
+	'replay.graph.modePoints': 'Punti',
+	'replay.graph.legendPoints':
+		'Vantaggio in punti: in alto avanti il Nero, in basso il Bianco, scala ±{scale} · un clic salta alla mossa · media su due mosse, perché la rete da sola sopravvaluta chi muove nei combattimenti',
+	'replay.guess.title': 'Indovina la prossima mossa',
+	'replay.guess.intro':
+		'Ripercorri la partita e indovina dove va ogni mossa – alla fine vedi quante volte hai giocato come la partita (e come KataGo, se è attivo).',
+	'replay.guess.side': 'Indovino:',
+	'replay.guess.sides.black': 'Nero',
+	'replay.guess.sides.white': 'Bianco',
+	'replay.guess.sides.both': 'Entrambi',
+	'replay.guess.start': 'Indovina da qui',
+	'replay.guess.fromStart': 'Indovina dall’inizio',
+	'replay.guess.onlyGame': 'solo sulla linea della partita, non in una variante',
+	'replay.guess.ask': 'Mossa {move}: dove gioca {color}? Clicca sul goban.',
+	'replay.guess.waiting': 'L’altro lato gioca …',
+	'replay.guess.hit': 'Colpito – {point}!',
+	'replay.guess.miss': 'Mancato – la partita ha giocato {played}, tu {guess}.',
+	'replay.guess.kataGo': 'La tua mossa è il suggerimento {rank} di KataGo.',
+	'replay.guess.score': '{hits} su {total} indovinate ({percent} %)',
+	'replay.guess.scoreKataGo': '{count} tra le {top} migliori di KataGo',
+	'replay.guess.done': 'Fine della partita.',
+	'replay.guess.again': 'Di nuovo dall’inizio',
+	'replay.guess.stop': 'Smetti di indovinare',
+	'replay.guess.concealed':
+		'Nascosto mentre indovini – KataGo continua a calcolare per confrontare le tue mosse.'
 };

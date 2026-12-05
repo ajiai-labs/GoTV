@@ -286,5 +286,31 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.noAddress':
 		'이 대국에는 주소가 없어 직접 다시 불러올 때만 열리며, 그 국면은 KataGo 창에 표시됩니다.',
 	'replay.moments.next': '다음 학습 포인트',
-	'replay.moments.end': '복기 끝내기'
+	'replay.moments.end': '복기 끝내기',
+	'replay.graph.mode': '곡선 표시',
+	'replay.graph.modeWinRate': '승률',
+	'replay.graph.modePoints': '집',
+	'replay.graph.legendPoints':
+		'집 차이: 위쪽 흑 우세, 아래쪽 백 우세, 눈금 ±{scale} · 클릭하면 그 수로 이동 · 탐색 없는 네트워크는 전투에서 둘 차례인 쪽을 과대평가하므로 두 수 평균',
+	'replay.guess.title': '다음 수 맞히기',
+	'replay.guess.intro':
+		'기보를 따라가며 매 수 어디에 둘지 맞혀 보세요. 마지막에 실전과 몇 번 같았는지(KataGo가 켜져 있으면 KataGo와도) 보여 줍니다.',
+	'replay.guess.side': '맞힐 쪽:',
+	'replay.guess.sides.black': '흑',
+	'replay.guess.sides.white': '백',
+	'replay.guess.sides.both': '양쪽',
+	'replay.guess.start': '여기서부터 맞히기',
+	'replay.guess.fromStart': '처음부터 맞히기',
+	'replay.guess.onlyGame': '실전 줄에서만 가능, 변화도에서는 안 됨',
+	'replay.guess.ask': '{move}수: {color}은(는) 어디에 둘까요? 바둑판을 클릭하세요.',
+	'replay.guess.waiting': '상대가 두고 있습니다 …',
+	'replay.guess.hit': '정답 – {point}!',
+	'replay.guess.miss': '오답 – 실전은 {played}, 당신은 {guess}.',
+	'replay.guess.kataGo': '당신의 수는 KataGo의 {rank}번째 추천입니다.',
+	'replay.guess.score': '{total}수 중 {hits}수 정답 ({percent} %)',
+	'replay.guess.scoreKataGo': 'KataGo 상위 {top}수 안에 {count}수',
+	'replay.guess.done': '대국 끝.',
+	'replay.guess.again': '처음부터 다시',
+	'replay.guess.stop': '맞히기 끝내기',
+	'replay.guess.concealed': '맞히는 동안 숨김 – KataGo는 비교를 위해 뒤에서 계속 계산합니다.'
 };

@@ -529,6 +529,41 @@ describe('SgfReplayView', () => {
 		resetKataGoNetForTests();
 	});
 
+	it('guesses the next moves of one side, the other side plays by itself (05.12.2026)', async () => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		try {
+			const { container } = await render(SgfReplayView, {
+				initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc];W[dd];B[ee])')
+			});
+			await page.getByRole('button', { name: 'Schwarz', exact: true }).click();
+			await page.getByRole('button', { name: 'Ab hier raten' }).click();
+			await expect
+				.element(page.getByText('Zug 1: Wo spielt Schwarz? Klick aufs Brett.'))
+				.toBeVisible();
+			// Right: A9 (aa).
+			clickPoint(container, 0, 0);
+			await expect.element(page.getByText('Getroffen – A9!')).toBeVisible();
+			// White's move plays by itself.
+			await vi.advanceTimersByTimeAsync(800);
+			await expect
+				.element(page.getByText('Zug 3: Wo spielt Schwarz? Klick aufs Brett.'))
+				.toBeVisible();
+			// Wrong: E5 instead of C7 (cc).
+			clickPoint(container, 4, 4);
+			await expect.element(page.getByText('Daneben – die Partie spielte C7, du E5.')).toBeVisible();
+			await vi.advanceTimersByTimeAsync(800);
+			clickPoint(container, 4, 4);
+			await expect.element(page.getByText('Partie zu Ende.')).toBeVisible();
+			await expect.element(page.getByText('2 von 3 getroffen (67 %)')).toBeVisible();
+			// No hints while guessing: the continuations are hidden.
+			expect(page.getByText(/Weiter mit/).query()).toBeNull();
+			await page.getByRole('button', { name: 'Raten beenden' }).click();
+			await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
