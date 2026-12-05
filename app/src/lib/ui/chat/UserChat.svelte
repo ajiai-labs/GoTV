@@ -60,6 +60,12 @@
 			</button>
 		</span>
 	</div>
+	{#if conversation.status === 'userNotFound'}
+		<!-- Outside the head: that one is hidden on narrow screens. -->
+		<p class="UserChat-error" role="alert">
+			{t('chat.userNotFound', { name: user.name })}
+		</p>
+	{/if}
 	<div
 		class="UserChat-messages"
 		{@attach keepNewestInView(() => [conversation.id, conversation.messages.length])}
@@ -72,6 +78,12 @@
 </div>
 
 <style>
+	.UserChat-error {
+		margin: 8px 12px;
+		color: var(--danger, #b3261e);
+		font-weight: 600;
+	}
+
 	.UserChat-buttons {
 		display: flex;
 		flex-wrap: wrap;

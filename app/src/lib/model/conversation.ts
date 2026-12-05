@@ -169,7 +169,24 @@ export function handleConversationMessage(prevState: AppState, msg: KgsMessage):
 			}
 		};
 	} else if (msg.type === 'CONVO_NO_SUCH_USER') {
-		// TODO
+		// A private chat with a name KGS does not know (a typo): the chat says
+		// so instead of a dead input line (DeepSeek review, 05.12.2026). KGS
+		// answers with our callback key.
+		const key = msg.callbackKey;
+		const convoId = Object.keys(prevState.conversationsById).find(
+			(cid) =>
+				!!key &&
+				prevState.conversationsById[cid].callbackKey === key &&
+				prevState.conversationsById[cid].status === 'pending'
+		);
+		if (!convoId) return prevState;
+		return {
+			...prevState,
+			conversationsById: {
+				...prevState.conversationsById,
+				[convoId]: { ...prevState.conversationsById[convoId], status: 'userNotFound' }
+			}
+		};
 	} else if (msg.type === 'CLOSE_CONVERSATION') {
 		const convoId = msg.conversationId;
 		const conversationsById: Index<Conversation> = { ...prevState.conversationsById };

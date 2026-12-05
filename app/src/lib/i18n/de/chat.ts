@@ -19,6 +19,7 @@ export const chat = {
 	'chat.page.noChat': 'Kein Chat offen. Über „Raum betreten …“ findest du alle Räume.',
 	'chat.page.rooms': 'Räume',
 	// ChatMessageBar
+	'chat.userNotFound': 'KGS kennt keinen Spieler „{name}“ – prüfe die Schreibweise.',
 	'chat.disabled': 'Chat ist abgeschaltet',
 	'chat.bar.label': 'Chatnachricht',
 	'chat.bar.placeholder': 'Nachricht schreiben …',

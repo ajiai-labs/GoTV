@@ -18,6 +18,7 @@ export const chat: Translation<typeof de> = {
 	'chat.page.noChat': 'No chat open. “Join a room …” lists all rooms.',
 	'chat.page.rooms': 'Rooms',
 	// ChatMessageBar
+	'chat.userNotFound': 'KGS has no player “{name}” – check the spelling.',
 	'chat.disabled': 'Chat is turned off',
 	'chat.bar.label': 'Chat message',
 	'chat.bar.placeholder': 'Write a message …',
