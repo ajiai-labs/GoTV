@@ -14,6 +14,10 @@ export type MoveLabel = {
 	text: string;
 	sub?: string;
 	tone?: MoveTone;
+	// The move the game played here (a ring around it).
+	ring?: boolean;
+	// Rated on request, not one of KataGo's suggestions (dashed outline).
+	rated?: boolean;
 };
 
 // Points lost against KataGo's best move: up to 1 good, up to 3 fair.
@@ -33,7 +37,57 @@ function formatLead(lead: number, locale: string): string {
 	return (lead < 0 ? '−' : '+') + text;
 }
 
+// How many points a move loses against the best one, for the side to move
+// (KataGo's own pointsLost measures against the position's value).
+export function pointsBehind(best: KataGoMove, move: KataGoMove, toMove: PlayerColor): number {
+	const sign = toMove === 'black' ? 1 : -1;
+	return Math.max(0, sign * (best.scoreLead - move.scoreLead));
+}
+
 export function kataGoLabels(
+	moves: Array<KataGoMove>,
+	board: BoardState,
+	options: {
+		values: boolean;
+		toMove: PlayerColor;
+		locale: string;
+		// Moves rated on request (the game's move, "Zug bewerten").
+		rated?: Array<KataGoMove>;
+		// The game's move here, ringed.
+		gameMove?: { x: number; y: number } | null;
+	}
+): Array<MoveLabel> {
+	const rated = (options.rated ?? []).filter(
+		(move) => !moves.some((candidate) => candidate.x === move.x && candidate.y === move.y)
+	);
+	const ring = (move: { x: number; y: number }) =>
+		!!options.gameMove && options.gameMove.x === move.x && options.gameMove.y === move.y;
+	const labels = candidateLabels(moves, board, options).map((label) =>
+		ring(label) ? { ...label, ring: true } : label
+	);
+	if (!moves.length) return labels;
+	for (const move of rated) {
+		if (!board[move.y] || board[move.y][move.x]) continue;
+		const black = options.toMove === 'black';
+		const behind = pointsBehind(moves[0], move, options.toMove);
+		labels.push({
+			x: move.x,
+			y: move.y,
+			...(options.values
+				? {
+						text: String(Math.round((black ? move.winRate : 1 - move.winRate) * 100)),
+						sub: formatLead(black ? move.scoreLead : -move.scoreLead, options.locale),
+						tone: moveTone(1, behind)
+					}
+				: { text: '•' }),
+			rated: true,
+			...(ring(move) ? { ring: true } : {})
+		});
+	}
+	return labels;
+}
+
+function candidateLabels(
 	moves: Array<KataGoMove>,
 	board: BoardState,
 	options: { values: boolean; toMove: PlayerColor; locale: string }

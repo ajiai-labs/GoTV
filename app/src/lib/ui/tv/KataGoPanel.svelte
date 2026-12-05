@@ -24,6 +24,7 @@
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
+	import { pointsBehind } from '#lib/model/kataGoLabels.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -32,6 +33,7 @@
 		nodeId,
 		onMoves,
 		onOwnership,
+		rated = [],
 		onJump,
 		onLayLine,
 		startEnabled = false,
@@ -48,6 +50,10 @@
 		blocked?: boolean;
 		// Top moves for the board labels (null: none to show).
 		onMoves: (nodeId: number, moves: Array<KataGoMove> | null) => unknown;
+		// Moves rated on request at this position (the game's move, Zug
+		// bewerten): the comparison uses the game's move from here when it
+		// was no suggestion.
+		rated?: Array<KataGoMove>;
 		// KataGo's ownership of the shown position (Gebietskarte), or null.
 		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
@@ -404,10 +410,17 @@
 		const played = formatPoint(gameMove.x, gameMove.y, size);
 		if (!comparison) return t('replay.katago.compareSame', { played });
 		const best = formatPoint(comparison.best.x, comparison.best.y, size);
-		if (comparison.played) {
+		// The game's move rated on its own when KataGo did not suggest it.
+		const playedMove =
+			comparison.played ??
+			rated.find((move) => move.x === gameMove.x && move.y === gameMove.y) ??
+			null;
+		if (playedMove) {
+			// Against the best move named, for the side to move (not KataGo's
+			// pointsLost, which measures against the position's value).
 			return t('replay.katago.compareWorse', {
 				played,
-				points: formatPoints(comparison.played.pointsLost),
+				points: formatPoints(pointsBehind(comparison.best, playedMove, toMove)),
 				best
 			});
 		}

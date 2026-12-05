@@ -1,7 +1,7 @@
 // KataGo's values on the board: win rate and lead for the player to move.
 import { describe, expect, it } from 'vitest';
 import type { KataGoMove } from './KataGoEngine';
-import { kataGoLabels, moveTone } from './kataGoLabels';
+import { kataGoLabels, moveTone, pointsBehind } from './kataGoLabels';
 import type { BoardState } from './types';
 
 function move(x: number, y: number, winRate: number, scoreLead: number, pointsLost: number) {
@@ -60,5 +60,39 @@ describe('KataGo labels', () => {
 			'fair',
 			'poor'
 		]);
+	});
+
+	it('rings the game move and adds moves rated on request', () => {
+		const rated = [move(8, 8, 0.4, -2.2, 0), move(2, 2, 0.52, 1.3, 0)]; // second is a candidate
+		const labels = kataGoLabels(moves, empty, {
+			values: true,
+			toMove: 'black',
+			locale: 'en-GB',
+			rated,
+			gameMove: { x: 8, y: 8 }
+		});
+		expect(labels).toHaveLength(4);
+		expect(labels[3]).toEqual({
+			x: 8,
+			y: 8,
+			text: '40',
+			sub: '−2.2',
+			tone: 'poor',
+			rated: true,
+			ring: true
+		});
+		// A ringed candidate keeps its values.
+		const ringed = kataGoLabels(moves, empty, {
+			values: false,
+			toMove: 'black',
+			locale: 'en-GB',
+			gameMove: { x: 4, y: 4 }
+		});
+		expect(ringed[1]).toEqual({ x: 4, y: 4, text: '2', ring: true });
+	});
+
+	it('counts the points behind the best move for the side to move', () => {
+		expect(pointsBehind(moves[0], moves[2], 'black')).toBeCloseTo(5.2);
+		expect(pointsBehind(moves[2], moves[0], 'white')).toBeCloseTo(5.2);
 	});
 });

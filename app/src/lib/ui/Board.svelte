@@ -28,6 +28,9 @@
 		text: string;
 		sub?: string;
 		tone?: 'best' | 'good' | 'fair' | 'poor';
+		// The game's move (ring) / a move rated on request (dashed).
+		ring?: boolean;
+		rated?: boolean;
 	};
 
 	let {
@@ -368,8 +371,11 @@
 	{/each}
 
 	{#each labels as item (item.x + '-' + item.y)}
+		{#if item.ring}
+			<circle class="label-ring" cx={item.x} cy={item.y} r="0.58" />
+		{/if}
 		{#if item.sub !== undefined}
-			<g class="label label-value tone-{item.tone ?? 'fair'}">
+			<g class="label label-value tone-{item.tone ?? 'fair'}" class:label-rated={item.rated}>
 				<circle cx={item.x} cy={item.y} r="0.47" />
 				<text class="value" x={item.x} y={item.y + 0.02}>{item.text}</text>
 				<text class="sub" x={item.x} y={item.y + 0.3}>{item.sub}</text>
@@ -575,6 +581,20 @@
 
 	.label.label-value text {
 		fill: #ffffff;
+	}
+
+	/* The game's move: a violet ring (none of the tone colours). */
+	.label-ring {
+		fill: none;
+		stroke: #7b2cbf;
+		stroke-width: 0.09;
+	}
+
+	/* Rated on request, not a KataGo suggestion. */
+	.label.label-value.label-rated circle {
+		stroke: #ffffff;
+		stroke-width: 0.06;
+		stroke-dasharray: 0.12 0.08;
 	}
 
 	/* Gebietskarte (05.12.2026) */

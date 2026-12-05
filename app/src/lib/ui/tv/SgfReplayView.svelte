@@ -41,7 +41,7 @@
 		returnToGame,
 		showContinuation
 	} from '#lib/model/ReplayVariation.ts';
-	import { formatPoint } from '#lib/model/KataGoEngine.ts';
+	import { formatPoint, getGameNextMove, getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
 	import {
 		addReplayBookmark,
@@ -414,6 +414,37 @@
 		kataGoMoves = moves ? { nodeId, moves } : null;
 	}
 
+	// Moves KataGo rated on request at a position: the game's move when it
+	// was no suggestion, and points the viewer asked about (Zug bewerten).
+	let ratedMoves = $state.raw<Record<number, Array<KataGoMove>>>({});
+	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
+	function addRated(nodeId: number, move: KataGoMove) {
+		const list = (ratedMoves[nodeId] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
+		ratedMoves = { ...ratedMoves, [nodeId]: [...list, move] };
+	}
+	// The game's move not among the suggestions: rate it, once per position.
+	let ratingGameMove: string | null = null;
+	$effect(() => {
+		const shown = kataGoMoves;
+		const played = gameMove;
+		const game = tree;
+		if (!shown || !played || !game || shown.nodeId !== currentNode) return;
+		if (shown.moves.some((m) => m.x === played.x && m.y === played.y)) return;
+		const nodeId = currentNode;
+		if (ratedMoves[nodeId]?.some((m) => m.x === played.x && m.y === played.y)) return;
+		const key = `${nodeId}:${played.x},${played.y}`;
+		if (ratingGameMove === key) return;
+		ratingGameMove = key;
+		getKataGoEngine()
+			.evaluateMove(game, nodeId, played)
+			.then((move) => {
+				if (move) addRated(nodeId, move);
+			})
+			.catch(() => {
+				// not rated (canceled, worker gone): the panel says "not listed"
+			});
+	});
+
 	// KataGo's ownership of the shown position (Gebietskarte).
 	let kataGoOwnership = $state.raw<{ nodeId: number; values: Array<number> } | null>(null);
 	function onKataGoOwnership(nodeId: number, values: Array<number> | null) {
@@ -529,7 +560,9 @@
 		return kataGoLabels(kataGoMoves.moves, computed.board, {
 			values: kataGoBoardValues.on,
 			toMove: getColorToPlay(tree, currentNode),
-			locale: locale()
+			locale: locale(),
+			rated: ratedMoves[currentNode],
+			gameMove
 		});
 	});
 	let continuations = $derived.by(() => {
@@ -849,6 +882,7 @@
 					blocked={kataGoBlocked}
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
+					rated={ratedMoves[currentNode] ?? []}
 					{onLayLine}
 					onJump={changeCurrentNode}
 				>

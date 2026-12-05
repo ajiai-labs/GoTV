@@ -268,6 +268,45 @@ describe('SgfReplayView', () => {
 		await expect.poll(boardWidth).toBeLessThan(414);
 	});
 
+	it("rates the game's move when KataGo did not suggest it, and rings it (05.12.2026)", async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		window.localStorage.removeItem('gotv.katagoOwnership');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: [
+				{ x: 4, y: 4, winRate: 0.6, scoreLead: 1, visits: 80, pointsLost: 0, order: 0, pv: [] }
+			]
+		});
+		const rate = vi.spyOn(engine, 'evaluateMove').mockResolvedValue({
+			x: 0,
+			y: 0,
+			winRate: 0.3,
+			scoreLead: -3,
+			visits: 20,
+			pointsLost: 2,
+			order: 0,
+			pv: []
+		});
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])')
+		});
+		// At the start: black to move, the game played A9 (0,0) next.
+		await expect.poll(() => rate.mock.calls.length).toBeGreaterThan(0);
+		expect(rate.mock.calls[0][2]).toMatchObject({ x: 0, y: 0 });
+		await expect.poll(() => container.querySelectorAll('.label-ring').length).toBe(1);
+		expect(container.querySelector('.label-rated text')?.textContent).toBe('30');
+		// 4 points behind E5 for black (1 against -3), not KataGo's pointsLost.
+		await expect
+			.element(page.getByText(/Die Partie spielte A9: laut KataGo 4,0 Punkte schlechter als E5/))
+			.toBeVisible();
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
