@@ -124,6 +124,7 @@ export const replay: Translation<typeof de> = {
 	'replay.graph.previousMistakeKey': 'Page Up key',
 	'replay.graph.nextMistakeKey': 'Page Down key',
 	'replay.tree.label': 'Game tree: game and variations',
+	'replay.tree.suggestion': 'KataGo suggestion {rank}, move {move} – click lays the line',
 	'replay.tree.start': 'Start',
 	'replay.tree.move': 'Move {move}, {color}',
 	'replay.graph.label': 'Black’s win rate over the whole game',

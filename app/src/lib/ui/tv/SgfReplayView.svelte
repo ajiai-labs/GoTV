@@ -61,7 +61,8 @@
 	import { getReplayShareLink } from '#lib/model/ReplayLink.ts';
 	import type { GameTree, PlayerColor, Point, SgfProp } from '#lib/model/types.ts';
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { kataGoLabels } from '#lib/model/kataGoLabels.ts';
+	import { kataGoLabels, moveTone, pointsBehind } from '#lib/model/kataGoLabels.ts';
+	import { kataGoLineComment } from './kataGoLine.ts';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
@@ -480,6 +481,40 @@
 			saveProgress(laid.tree, laid.firstNodeId);
 			saveVariations(laid.tree);
 		}
+	}
+
+	// KataGo's suggestions as branches of the game tree, coloured as on the
+	// board (05.12.2026); a click lays the line up to that move.
+	let treeSuggestions = $derived.by(() => {
+		if (!tree || !computed || kataGoMoves?.nodeId !== currentNode || !kataGoMoves.moves.length) {
+			return [];
+		}
+		const first = getColorToPlay(tree, currentNode);
+		const best = kataGoMoves.moves[0];
+		const size = computed.board.length;
+		return kataGoMoves.moves.map((move, index) => ({
+			move,
+			tone: moveTone(index, pointsBehind(best, move, first)),
+			points: getPvPoints(move, size),
+			first
+		}));
+	});
+	function laySuggestion(move: KataGoMove, moves: number) {
+		if (!tree || !computed) return;
+		const size = computed.board.length;
+		const points = getPvPoints(move, size);
+		const laid = playVariationLine(tree, currentNode, points, kataGoLineComment(move, size));
+		if (!laid) return;
+		tree = laid.tree;
+		saveVariations(laid.tree);
+		let target = laid.firstNodeId;
+		for (let step = 1; step < moves; step++) {
+			const next = laid.tree.nodes[target]?.children[0];
+			if (typeof next !== 'number') break;
+			target = next;
+		}
+		listPreview = null;
+		changeCurrentNode(target);
 	}
 
 	function onKataGoMoves(nodeId: number, moves: Array<KataGoMove> | null) {
@@ -1009,7 +1044,14 @@
 								{@render board(position)}
 								<!-- The tree with every variation, always shown (user, 05.12.2026). -->
 								{#if tree}
-									<GameTreeView {tree} {currentNode} onJump={changeCurrentNode} />
+									<GameTreeView
+										{tree}
+										{currentNode}
+										onJump={changeCurrentNode}
+										suggestions={treeSuggestions}
+										onLaySuggestion={laySuggestion}
+										onPreview={(move: KataGoMove | null) => (listPreview = move)}
+									/>
 								{/if}
 								{@render graph()}
 							</div>

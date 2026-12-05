@@ -38,6 +38,7 @@
 	import type { KataGoRegion } from '#lib/model/KataGoEngine.ts';
 
 	type KataGoTool = 'play' | 'rate' | 'region';
+	import { kataGoLineComment } from './kataGoLine.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -320,15 +321,7 @@
 	function layLine(move: KataGoMove) {
 		if (!onLayLine) return;
 		const size = getBoardSize(tree, nodeId);
-		onLayLine(
-			getPvPoints(move, size),
-			// Starts with "KataGo" in both languages: SgfReplayView recognises it.
-			t('replay.katago.lineComment', {
-				point: formatPoint(move.x, move.y, size),
-				winRate: formatPercent(move.winRate),
-				lead: formatLead(move.scoreLead)
-			})
-		);
+		onLayLine(getPvPoints(move, size), kataGoLineComment(move, size));
 	}
 
 	// 1. every position from the network alone (seconds), 2. the most

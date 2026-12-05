@@ -4,17 +4,37 @@
 	// position; the shown line is solid, everything else faded; the shown
 	// position has a red frame and stays in view.
 	import { layoutTree, type TreeCell } from '#lib/model/treeLayout.ts';
-	import type { GameTree } from '#lib/model/types.ts';
+	import type { GameTree, PlayerColor } from '#lib/model/types.ts';
+	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
+	import type { MoveTone } from '#lib/model/kataGoLabels.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { isKataGoLineStart } from './kataGoLine.ts';
+
+	// KataGo's suggestions at the shown position, as on the board (05.12.2026).
+	export type TreeSuggestion = {
+		move: KataGoMove;
+		tone: MoveTone;
+		// the expected line, its first move by `first`
+		points: Array<{ x: number; y: number }>;
+		first: PlayerColor;
+	};
 
 	let {
 		tree,
 		currentNode,
-		onJump
+		onJump,
+		suggestions = [],
+		onLaySuggestion,
+		onPreview
 	}: {
 		tree: GameTree;
 		currentNode: number;
 		onJump: (nodeId: number) => unknown;
+		// Ghost branches at the shown position; a click lays the line up to
+		// that move, pointing shows it on the board.
+		suggestions?: Array<TreeSuggestion>;
+		onLaySuggestion?: (move: KataGoMove, moves: number) => unknown;
+		onPreview?: (move: KataGoMove | null) => unknown;
 	} = $props();
 
 	const CELL = 26;
@@ -28,6 +48,48 @@
 	let byId = $derived(new Map(layout.cells.map((cell) => [cell.id, cell])));
 	let onLine = $derived(new Set(tree.currentLine));
 	let current = $derived(byId.get(currentNode));
+
+	// Laid KataGo lines: from the move with the KataGo comment on along its
+	// first children - drawn with a dashed rim.
+	let kataGoNodes = $derived.by(() => {
+		const found = new Set<number>();
+		for (const cell of layout.cells) {
+			const node = nodes[cell.id];
+			const comment = node?.props.find((prop) => prop.name === 'COMMENT') as
+				{ text?: unknown } | undefined;
+			const parent = cell.parent === null ? undefined : nodes[cell.parent];
+			if (
+				isKataGoLineStart(comment ? String(comment.text) : null) ||
+				(cell.parent !== null && found.has(cell.parent) && parent?.children[0] === cell.id)
+			) {
+				found.add(cell.id);
+			}
+		}
+		return found;
+	});
+
+	// The suggestions below all rows, starting one column after the shown move.
+	let ghosts = $derived(
+		current
+			? suggestions.map((suggestion, index) => ({
+					suggestion,
+					row: layout.rows + index,
+					stones: suggestion.points.map((point, step) => ({
+						col: current.col + 1 + step,
+						color:
+							step % 2 === 0
+								? suggestion.first
+								: suggestion.first === 'black'
+									? ('white' as const)
+									: ('black' as const)
+					}))
+				}))
+			: []
+	);
+	let width = $derived(
+		Math.max(layout.cols, ...ghosts.map((ghost) => (current?.col ?? 0) + 1 + ghost.stones.length))
+	);
+	let height = $derived(layout.rows + ghosts.length);
 
 	const cx = (cell: TreeCell) => cell.col * CELL + CELL / 2;
 	const cy = (cell: TreeCell) => cell.row * CELL + CELL / 2;
@@ -68,16 +130,20 @@
 </script>
 
 <div class="tree" bind:this={scroller}>
-	<svg
-		width={layout.cols * CELL}
-		height={layout.rows * CELL}
-		role="group"
-		aria-label={t('replay.tree.label')}
-	>
+	<svg width={width * CELL} height={height * CELL} role="group" aria-label={t('replay.tree.label')}>
 		{#each layout.cells as cell (cell.id)}
 			{@const path = linePath(cell)}
 			{#if path}
 				<path d={path} class="edge" class:faded={!onLine.has(cell.id)} />
+			{/if}
+		{/each}
+		{#each ghosts as ghost, index (index)}
+			{@const first = ghost.stones[0]}
+			{#if current && first}
+				<path
+					d={`M${cx(current)},${cy(current)}V${ghost.row * CELL - CELL / 2}L${first.col * CELL + CELL / 2},${ghost.row * CELL + CELL / 2}H${(first.col + ghost.stones.length - 1) * CELL + CELL / 2}`}
+					class="edge ghost-edge tone-{ghost.suggestion.tone}"
+				/>
 			{/if}
 		{/each}
 		{#if current}
@@ -101,7 +167,13 @@
 				onkeydown={(event) => event.key === 'Enter' && onJump(cell.id)}
 			>
 				{#if cell.color}
-					<circle cx={cx(cell)} cy={cy(cell)} r={RADIUS} class={cell.color} />
+					<circle
+						cx={cx(cell)}
+						cy={cy(cell)}
+						r={RADIUS}
+						class={cell.color}
+						class:kataGo={kataGoNodes.has(cell.id)}
+					/>
 					<text x={cx(cell)} y={cy(cell)} class={cell.color} class:small={cell.col >= 100}>
 						{cell.col}
 					</text>
@@ -110,12 +182,32 @@
 				{/if}
 			</g>
 		{/each}
+		{#each ghosts as ghost, index (index)}
+			{#each ghost.stones as stone, step (step)}
+				{@const x = stone.col * CELL + CELL / 2}
+				{@const y = ghost.row * CELL + CELL / 2}
+				<g
+					class="node ghost tone-{ghost.suggestion.tone}"
+					role="button"
+					tabindex="-1"
+					aria-label={t('replay.tree.suggestion', { rank: index + 1, move: stone.col })}
+					onclick={() => onLaySuggestion?.(ghost.suggestion.move, step + 1)}
+					onkeydown={(event) =>
+						event.key === 'Enter' && onLaySuggestion?.(ghost.suggestion.move, step + 1)}
+					onpointerenter={() => onPreview?.(ghost.suggestion.move)}
+					onpointerleave={() => onPreview?.(null)}
+				>
+					<circle cx={x} cy={y} r={RADIUS} class="{stone.color} ghost-stone" />
+					<text {x} {y} class={stone.color} class:small={stone.col >= 100}>{stone.col}</text>
+				</g>
+			{/each}
+		{/each}
 	</svg>
 </div>
 
 <style>
 	.tree {
-		max-height: 150px;
+		max-height: 200px;
 		overflow: auto;
 		padding: 4px;
 		border: var(--panel-border);
@@ -157,6 +249,47 @@
 
 	circle.empty {
 		fill: #4a3b22;
+	}
+
+	/* A laid KataGo line: dashed rim. */
+	circle.kataGo {
+		stroke: #1f6fd1;
+		stroke-width: 1.6;
+		stroke-dasharray: 2.5 1.5;
+	}
+
+	/* KataGo's suggestions: the colours of their circles on the board. */
+	.ghost {
+		opacity: 0.85;
+	}
+
+	.ghost-stone {
+		stroke-width: 2.5;
+	}
+
+	.ghost-edge {
+		stroke-width: 2;
+		stroke-dasharray: 3 2;
+	}
+
+	.tone-best .ghost-stone,
+	.ghost-edge.tone-best {
+		stroke: var(--tone-best, #1f6fd1);
+	}
+
+	.tone-good .ghost-stone,
+	.ghost-edge.tone-good {
+		stroke: var(--tone-good, #2e8b57);
+	}
+
+	.tone-fair .ghost-stone,
+	.ghost-edge.tone-fair {
+		stroke: var(--tone-fair, #c99a12);
+	}
+
+	.tone-poor .ghost-stone,
+	.ghost-edge.tone-poor {
+		stroke: var(--tone-poor, #c0462f);
 	}
 
 	text {

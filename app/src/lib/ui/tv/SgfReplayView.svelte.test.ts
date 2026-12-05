@@ -418,6 +418,57 @@ describe('SgfReplayView', () => {
 		expect(container.querySelectorAll('.tree .node.faded')).toHaveLength(1);
 	});
 
+	it("shows KataGo's suggestions as branches of the tree and lays one on click (05.12.2026)", async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: [
+				{
+					x: 4,
+					y: 4,
+					winRate: 0.6,
+					scoreLead: 1,
+					visits: 80,
+					pointsLost: 0,
+					order: 0,
+					pv: ['E5', 'F4', 'D4']
+				},
+				{
+					x: 2,
+					y: 6,
+					winRate: 0.4,
+					scoreLead: -4,
+					visits: 10,
+					pointsLost: 5,
+					order: 1,
+					pv: ['C3', 'G7']
+				}
+			]
+		});
+		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await expect.poll(() => container.querySelectorAll('.tree .ghost').length).toBe(5);
+		// Coloured as on the board: the best line blue, the one 5 points behind red.
+		expect(container.querySelectorAll('.tree .ghost.tone-best')).toHaveLength(3);
+		expect(container.querySelectorAll('.tree .ghost.tone-poor')).toHaveLength(2);
+
+		container
+			.querySelector('.tree .ghost[aria-label^="KataGo-Vorschlag 1, Zug 2"]')!
+			.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		// The line lies in the tree now, shown at its second move (F4).
+		await expect.element(page.getByText(/^Zug 2 ·/).first()).toBeVisible();
+		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
+		expect(container.querySelectorAll('.tree circle.kataGo')).toHaveLength(3);
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
