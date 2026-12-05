@@ -1,0 +1,68 @@
+# test-webkit-container - Komponententests der App nur in WebKit (Safari, iPad),
+# im offiziellen Playwright-Container. Auf dem Rechner fehlen die
+# Systembibliotheken von WebKit; sie werden nicht installiert (kein sudo, kein apt).
+# Kein Shebang und kein Ausrufezeichen im Skript (Regel: zsh History Expansion).
+#
+# Aufruf (aus app/):   npm run test:webkit [-- vitest-Argumente]
+#   z. B.              npm run test:webkit -- src/lib/ui/tv/KataGoPanel.svelte.test.ts
+# Direkt:              sh tools/test-webkit-container [vitest-Argumente]
+# Exit-Code = Exit-Code der Tests (2 = podman fehlt / nicht rootless / kein Playwright).
+#
+# Das Image-Tag folgt der installierten Playwright-Version (app/node_modules),
+# Ubuntu wie die CI: ubuntu-latest ist dort 26.04 = resolute (geprueft 05.12.2026,
+# "Image: ubuntu-26.04" im CI-Log). Das zaehlt: 24.04 (noble) hat eine aeltere ICU
+# und schreibt z. B. englische Daten anders. GOTV_PLAYWRIGHT_UBUNTU aendert es.
+# Das node_modules des Rechners bleibt unberuehrt: der Container bekommt ein
+# eigenes (benanntes Volume pro Playwright-Version), `npm ci` laeuft darin nur,
+# wenn sich package-lock.json geaendert hat. Eingehaengt werden app/ und, nur
+# lesend, public/ (app/static/katago und app/static/tv sind Verknuepfungen
+# nach ../../public - ohne public/ zeigen sie ins Leere und Vite meldet Fehler).
+
+set -u
+
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+APP_DIR="$ROOT_DIR/app"
+PW_PACKAGE="$APP_DIR/node_modules/playwright/package.json"
+UBUNTU="${GOTV_PLAYWRIGHT_UBUNTU:-resolute}"
+
+fail() {
+	echo "test-webkit-container: $1" >&2
+	exit 2
+}
+
+command -v podman >/dev/null 2>&1 || fail "podman fehlt."
+ROOTLESS=$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)
+[ "$ROOTLESS" = "true" ] || fail "podman laeuft nicht rootless (Ergebnis: '${ROOTLESS}')."
+
+[ -f "$PW_PACKAGE" ] || fail "Playwright nicht installiert - zuerst in app/: npm ci"
+VERSION=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$PW_PACKAGE" | head -n 1)
+[ -n "$VERSION" ] || fail "Playwright-Version in $PW_PACKAGE nicht gefunden."
+
+IMAGE="mcr.microsoft.com/playwright:v${VERSION}-${UBUNTU}"
+VOLUME="gotv-webkit-node-modules-${VERSION}-${UBUNTU}"
+LOCK_HASH=$(sha256sum "$APP_DIR/package-lock.json" | cut -d ' ' -f 1)
+
+echo "test-webkit-container: $IMAGE, node_modules im Volume $VOLUME" >&2
+
+# Im Container ist root der eigene Benutzer (rootless): neue Dateien in app/
+# (.svelte-kit, Fehlerbilder) gehoeren danach dem Benutzer, nicht root.
+podman run --rm --init --ipc=host \
+	-v "$APP_DIR:/work/app" \
+	-v "$ROOT_DIR/public:/work/public:ro" \
+	-v "$VOLUME:/work/app/node_modules" \
+	-w /work/app \
+	-e CI=true \
+	-e TEST_BROWSERS=webkit \
+	-e GOTV_LOCK_HASH="$LOCK_HASH" \
+	"$IMAGE" \
+	sh -c '
+		set -e
+		if [ "$(cat node_modules/.gotv-lock-hash 2>/dev/null)" = "$GOTV_LOCK_HASH" ]; then
+			:
+		else
+			echo "test-webkit-container: npm ci im Container ..." >&2
+			npm ci --no-audit --no-fund
+			echo "$GOTV_LOCK_HASH" > node_modules/.gotv-lock-hash
+		fi
+		exec npx vitest run "$@"
+	' sh "$@"

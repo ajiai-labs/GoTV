@@ -7,6 +7,8 @@ node_modules
 .wrangler
 /.svelte-kit
 /build
+# Failure screenshots of the browser tests
+/.vitest
 
 # OS
 .DS_Store
