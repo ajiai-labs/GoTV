@@ -260,6 +260,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': '{count} saltadas',
 	'replay.train.again': 'Otra vez',
 	'replay.train.stop': 'Terminar el entrenamiento',
+	'replay.train.eta': '· quedan unos {minutes} min',
+	'replay.train.noQuestion':
+		'Aún no hay ejercicio – KataGo sigue buscando (progreso en «Encontrar las jugadas»). Para adivinar ya, elige «Cada jugada».',
+	'replay.train.pressNext': 'El botón en «Encontrar las jugadas» lleva a la siguiente pregunta.',
 	'replay.train.concealed': 'Mientras practicas, KataGo queda oculto para no delatar la respuesta.',
 	'replay.drill.start': 'Practicar los errores ({count})',
 	'replay.drill.startHint':

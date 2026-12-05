@@ -246,6 +246,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': '{count}개 건너뜀',
 	'replay.train.again': '다시',
 	'replay.train.stop': '훈련 종료',
+	'replay.train.eta': '· 약 {minutes}분 남음',
+	'replay.train.noQuestion':
+		'아직 문제가 없습니다 – KataGo가 찾는 중입니다(진행 상황은 「수 찾기」에 표시). 바로 맞히려면 「모든 수」를 고르세요.',
+	'replay.train.pressNext': '「수 찾기」의 버튼으로 다음 문제로 넘어갑니다.',
 	'replay.train.concealed': '연습하는 동안에는 답이 드러나지 않도록 KataGo를 숨깁니다.',
 	'replay.drill.start': '실수 연습하기({count})',
 	'replay.drill.startHint': 'GoTV가 실수 직전의 장면을 보여 주면, 더 좋은 수를 찾아보세요.',

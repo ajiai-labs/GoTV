@@ -156,6 +156,9 @@
 						total: training.searchTotal,
 						found: training.tasks.length
 					})}
+					{#if training.searchLeft !== null}
+						{t('replay.train.eta', { minutes: Math.max(1, Math.round(training.searchLeft / 60)) })}
+					{/if}
 				</p>
 			{/if}
 
@@ -278,7 +281,9 @@
 			</p>
 		{:else}
 			<p class="miss" role="status">
-				{round.target !== 'game' && rating
+				{round.target !== 'game' &&
+				rating &&
+				!(answer.gamePoint && samePoint(answer.gamePoint, rating.best))
 					? t('replay.train.missKataGo', { best: point(rating.best), game })
 					: t('replay.train.miss', { game })}
 			</p>

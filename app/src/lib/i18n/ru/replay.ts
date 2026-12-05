@@ -282,6 +282,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': 'Пропущено: {count}',
 	'replay.train.again': 'Ещё раз',
 	'replay.train.stop': 'Завершить тренировку',
+	'replay.train.eta': '· осталось около {minutes} мин',
+	'replay.train.noQuestion':
+		'Задачи пока нет – KataGo ещё ищет (ход поиска в «Найти ходы»). Чтобы угадывать сразу, выберите «Каждый ход».',
+	'replay.train.pressNext': 'К следующему вопросу ведёт кнопка в «Найти ходы».',
 	'replay.train.concealed': 'Во время упражнения KataGo скрыт, чтобы ничто не выдало ответ.',
 	'replay.drill.start': 'Отработать ошибки ({count})',
 	'replay.drill.startHint':

@@ -250,6 +250,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': '{count} 問スキップ',
 	'replay.train.again': 'もう一度',
 	'replay.train.stop': 'トレーニング終了',
+	'replay.train.eta': '· 残り約 {minutes} 分',
+	'replay.train.noQuestion':
+		'まだ問題がありません – KataGo が探しています（進み具合は「手を見つける」に表示）。すぐに当てるなら「全部の手」を選んでください。',
+	'replay.train.pressNext': '「手を見つける」のボタンで次の問題に進みます。',
 	'replay.train.concealed': '練習中は答えがわからないよう KataGo を隠しています。',
 	'replay.drill.start': 'ミスを練習（{count}）',
 	'replay.drill.startHint': 'GoTV が各ミスの前の局面を表示します - より良い手を探してください。',

@@ -342,6 +342,10 @@ export const replay: Translation<typeof de> = {
 	'replay.train.skipped': '{count} skipped',
 	'replay.train.again': 'Again',
 	'replay.train.stop': 'End training',
+	'replay.train.eta': '· about {minutes} min left',
+	'replay.train.noQuestion':
+		'No task yet – KataGo is still searching (progress in “Find the moves”). To guess right away, choose “Every move”.',
+	'replay.train.pressNext': 'The button in “Find the moves” takes you to the next question.',
 	'replay.train.concealed':
 		'While you practise, KataGo stays hidden, so nothing gives the answer away.',
 	'replay.drill.start': 'Practise the mistakes ({count})',

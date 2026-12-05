@@ -91,6 +91,8 @@ export type TrainHost = {
 	// KataGo's whole-board list of this position, when the panel has one
 	shownMoves: (nodeId: number) => Array<KataGoMove> | null;
 	size: () => number;
+	// key moves of this game found beforehand (the bundled EM final)
+	prepared: () => Array<{ move: number; gap: number }>;
 };
 
 const at = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
@@ -118,6 +120,8 @@ export class Training {
 	search = $state<'idle' | 'searching' | 'done'>('idle');
 	searchDone = $state(0);
 	searchTotal = $state(0);
+	// seconds the search still needs (from its pace so far)
+	searchLeft = $state<number | null>(null);
 	tasks = $state.raw<Array<TrainTask>>([]);
 	taskIndex = $state<number | null>(null);
 	// "Folge zeigen": a line after the answer (yours, the game's, KataGo's)
@@ -240,8 +244,10 @@ export class Training {
 	}
 
 	// Key moves: KataGo searches in the background; the first task comes as
-	// soon as it is found. Prepared tasks (move numbers) come first.
-	searchKeys(prepared: Array<{ move: number; gap: number }> = []) {
+	// soon as it is found. Prepared tasks (move numbers) come first - for
+	// every target: a game move clearly best is KataGo's best too (user's
+	// video, 06.12.2026: "Einem von beiden" searched from nothing).
+	searchKeys(prepared: Array<{ move: number; gap: number }> = this.#host.prepared()) {
 		const tree = this.#host.tree();
 		if (!tree || this.#host.blocked()) return;
 		const settings = this.#begin();
@@ -272,6 +278,8 @@ export class Training {
 		this.search = 'searching';
 		this.searchDone = 0;
 		this.searchTotal = 0;
+		this.searchLeft = null;
+		const started = Date.now();
 		void engine
 			.findStrongMoves(tree, {
 				onTask: (task) => {
@@ -284,6 +292,8 @@ export class Training {
 					if (stopped()) return;
 					this.searchDone = done;
 					this.searchTotal = total;
+					const seconds = (Date.now() - started) / 1000;
+					this.searchLeft = done >= 2 ? (seconds / done) * (total - done) : null;
 				},
 				shouldStop: stopped,
 				phase: settings.phase,
@@ -457,6 +467,7 @@ export class Training {
 		this.search = 'idle';
 		this.searchDone = 0;
 		this.searchTotal = 0;
+		this.searchLeft = null;
 		this.tasks = [];
 		this.taskIndex = null;
 		this.compare = null;

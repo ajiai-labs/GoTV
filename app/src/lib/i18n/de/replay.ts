@@ -351,6 +351,10 @@ export const replay = {
 	'replay.train.skipped': '{count} übersprungen',
 	'replay.train.again': 'Nochmal',
 	'replay.train.stop': 'Training beenden',
+	'replay.train.eta': '· noch etwa {minutes} Min.',
+	'replay.train.noQuestion':
+		'Noch keine Aufgabe – KataGo sucht noch (Fortschritt im Feld „Züge finden“). Sofort raten geht mit „Jeden Zug“.',
+	'replay.train.pressNext': 'Zur nächsten Frage geht es mit dem Knopf im Feld „Züge finden“.',
 	'replay.train.concealed': 'Beim Üben bleibt KataGo verdeckt, damit nichts die Antwort verrät.',
 	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',
 	'replay.drill.startHint':

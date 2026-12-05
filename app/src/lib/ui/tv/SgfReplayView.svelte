@@ -512,7 +512,8 @@
 		blocked: () => kataGoBlocked || ownGameRunning,
 		shownMoves: (nodeId: number) =>
 			kataGoMoves && kataGoMoves.nodeId === nodeId && !kataGoRegion ? kataGoMoves.moves : null,
-		size: () => (tree ? (tree.computedState[tree.rootNode]?.board.length ?? 19) : 19)
+		size: () => (tree ? (tree.computedState[tree.rootNode]?.board.length ?? 19) : 19),
+		prepared: () => preparedTasks(progressUrl)
 	});
 
 	// Your own game began (e.g. the automatic opponent search found one): the
@@ -530,7 +531,7 @@
 		trainStarted = true;
 		untrack(() => {
 			training.set({ source: 'key', target: 'game' });
-			training.searchKeys(preparedTasks(progressUrl));
+			training.searchKeys();
 		});
 	});
 
@@ -605,8 +606,13 @@
 
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
 		if (training.running) {
-			// A round: a click answers the open question, nothing else.
-			if (training.open && !color) training.guess(loc);
+			// A round: a click answers the open question, nothing else - and
+			// says why nothing happens otherwise (user's video, 06.12.2026).
+			if (training.open) {
+				moveNotice = null;
+				if (!color) training.guess(loc);
+			} else if (training.answer) moveNotice = 'replay.train.pressNext';
+			else if (!training.waiting && !training.finished) moveNotice = 'replay.train.noQuestion';
 			return;
 		}
 		if (!color && tapPreview(loc)) return;

@@ -282,6 +282,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': 'Pominięte: {count}',
 	'replay.train.again': 'Jeszcze raz',
 	'replay.train.stop': 'Zakończ trening',
+	'replay.train.eta': '· jeszcze ok. {minutes} min',
+	'replay.train.noQuestion':
+		'Jeszcze brak zadania – KataGo wciąż szuka (postęp w „Znajdź ruchy”). Aby zgadywać od razu, wybierz „Każdy ruch”.',
+	'replay.train.pressNext': 'Przycisk w „Znajdź ruchy” prowadzi do następnego pytania.',
 	'replay.train.concealed':
 		'Podczas ćwiczenia KataGo jest ukryte, żeby nic nie zdradziło odpowiedzi.',
 	'replay.drill.start': 'Ćwicz błędy ({count})',

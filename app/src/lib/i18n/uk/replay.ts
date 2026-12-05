@@ -282,6 +282,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': 'Пропущено: {count}',
 	'replay.train.again': 'Ще раз',
 	'replay.train.stop': 'Завершити тренування',
+	'replay.train.eta': '· лишилося близько {minutes} хв',
+	'replay.train.noQuestion':
+		'Задачі ще немає – KataGo ще шукає (поступ у «Знайти ходи»). Щоб вгадувати одразу, оберіть «Кожен хід».',
+	'replay.train.pressNext': 'До наступного питання веде кнопка у «Знайти ходи».',
 	'replay.train.concealed': 'Під час вправи KataGo приховано, щоб ніщо не видало відповідь.',
 	'replay.drill.start': 'Потренувати помилки ({count})',
 	'replay.drill.startHint': 'GoTV показує позицію перед кожною помилкою – ти шукаєш кращий хід.',

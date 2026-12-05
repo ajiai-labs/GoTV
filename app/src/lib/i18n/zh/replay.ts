@@ -233,6 +233,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.skipped': '跳过 {count} 题',
 	'replay.train.again': '再来一次',
 	'replay.train.stop': '结束训练',
+	'replay.train.eta': '· 大约还需 {minutes} 分钟',
+	'replay.train.noQuestion':
+		'还没有题目——KataGo 仍在寻找（进度见“找着法”）。想马上猜，请选“每一手”。',
+	'replay.train.pressNext': '点“找着法”中的按钮进入下一题。',
 	'replay.train.concealed': '练习时 KataGo 会隐藏，以免泄露答案。',
 	'replay.drill.start': '练习失误（{count}）',
 	'replay.drill.startHint': 'GoTV 显示每个失误之前的局面——由你来寻找更好的着手。',

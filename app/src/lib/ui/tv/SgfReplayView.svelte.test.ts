@@ -725,6 +725,18 @@ describe('SgfReplayView', () => {
 		expect(container.querySelectorAll('.label-rated')).toHaveLength(0);
 	});
 
+	it('says why a click does nothing while KataGo still searches tasks (user video, 06.12.2026)', async () => {
+		vi.spyOn(getKataGoEngine(), 'findStrongMoves').mockImplementation(() => new Promise(() => {}));
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await page.getByRole('button', { name: 'Schlüsselzüge' }).click();
+		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();
+		clickPoint(container, 4, 4);
+		await expect.element(page.getByText(/Noch keine Aufgabe – KataGo sucht noch/)).toBeVisible();
+		await page.getByRole('button', { name: 'Training beenden' }).click();
+	});
+
 	it('ends a training round when another game is loaded (Codex, 05.12.2026)', async () => {
 		const view = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
