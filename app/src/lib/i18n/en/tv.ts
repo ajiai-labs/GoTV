@@ -27,6 +27,7 @@ export const tv: Translation<typeof de> = {
 	'tv.broadcast.ogsAppears': 'The OGS board appears as soon as the game starts',
 	'tv.broadcast.noKgsStreamOnly': 'No KGS board – stream only',
 	'tv.broadcast.noKgsBoard': 'No matching KGS board online right now',
+	'tv.broadcast.analyse': 'Hide the video – analyse with KataGo',
 	'tv.broadcast.boardOnly': 'Board only',
 	'tv.broadcast.showVideo': 'Show video',
 	'tv.broadcast.close': 'Close broadcast',

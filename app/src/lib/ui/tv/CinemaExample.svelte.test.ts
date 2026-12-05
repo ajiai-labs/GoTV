@@ -1,6 +1,7 @@
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import CinemaExample from './CinemaExample.svelte';
 
 const SGF = '(;SZ[9]PB[Andrii Kravets]PW[Ali Jabarin]RE[B+R];B[aa];W[bb])';
@@ -9,7 +10,9 @@ describe('CinemaExample', () => {
 	afterEach(() => vi.restoreAllMocks());
 
 	it('loads the final only on click and keeps the board when the video is hidden', async () => {
-		const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(SGF));
+		const fetch = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(() => Promise.resolve(new Response(SGF)));
 		await render(CinemaExample, {});
 		await expect.element(page.getByText(/keine Live-Partie/)).toBeVisible();
 		await expect.element(page.getByText(/unabhängig vom Video/)).toBeVisible();
@@ -32,14 +35,29 @@ describe('CinemaExample', () => {
 		// No delay or chat for a recording.
 		expect(document.querySelector('.BroadcastCard-delay')).toBeNull();
 
+		// Hiding the video opens the whole replay with KataGo (user, 05.12.2026),
+		// at the same move; showing it again returns to the compact board.
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.5,
+			scoreLead: 0,
+			visits: 100,
+			toPlay: 'white',
+			backend: 'wasm',
+			moves: []
+		});
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
 		await page.getByRole('button', { name: 'Ein Zug vor' }).click();
-		const replay = document.querySelector('.replay');
-		await page.getByRole('button', { name: 'Nur Brett' }).click();
+		await page.getByRole('button', { name: 'Video ausblenden – mit KataGo analysieren' }).click();
 		await expect.poll(() => document.querySelector('iframe')).toBeNull();
-		expect(document.querySelector('.replay')).toBe(replay);
+		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();
+		await expect.poll(() => analyze.mock.calls.length).toBeGreaterThan(0);
+		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
+		expect(page.getByText('Andere Partie laden').query()).toBeNull();
 		await page.getByRole('button', { name: 'Video zuschalten' }).click();
 		await expect.poll(() => document.querySelector('iframe')).not.toBeNull();
-		expect(document.querySelector('.replay')).toBe(replay);
-		expect(fetch).toHaveBeenCalledTimes(1);
+		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
+		expect(page.getByRole('checkbox', { name: 'KataGo-Analyse' }).query()).toBeNull();
+		vi.restoreAllMocks();
 	});
 });

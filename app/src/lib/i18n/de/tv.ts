@@ -31,6 +31,7 @@ export const tv = {
 	'tv.broadcast.ogsAppears': 'OGS-Brett erscheint, sobald die Partie läuft',
 	'tv.broadcast.noKgsStreamOnly': 'Kein KGS-Brett – nur Stream',
 	'tv.broadcast.noKgsBoard': 'Derzeit kein passendes KGS-Brett online',
+	'tv.broadcast.analyse': 'Video ausblenden – mit KataGo analysieren',
 	'tv.broadcast.boardOnly': 'Nur Brett',
 	'tv.broadcast.showVideo': 'Video zuschalten',
 	'tv.broadcast.close': 'Übertragung schließen',

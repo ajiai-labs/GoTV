@@ -187,6 +187,9 @@
 	let kgsInline = $derived(!!app.state.currentUser && app.started);
 	let inline = $derived(streamLoaded && (!!recordingUrl || hasOgs || kgsInline));
 	let cinema = $derived(cinemaOn && streamLoaded);
+	// A recording with the video hidden: the full replay with KataGo.
+	let analysing = $derived(!!recordingUrl && streamLoaded && !showVideo && !cinema);
+	let recordingMove = $state<number | null>(null);
 	// Open broadcast outside Kinomodus: name and buttons in one bar above both
 	// columns, so the video and the board start at the same height (user,
 	// 29.11.2026). Kinomodus has its own bar.
@@ -509,7 +512,11 @@
 		class="button BroadcastCard-video-toggle"
 		onclick={() => (videoVisible = !videoVisible)}
 	>
-		{videoVisible ? t('tv.broadcast.boardOnly') : t('tv.broadcast.showVideo')}
+		{videoVisible
+			? recordingUrl && !cinema
+				? t('tv.broadcast.analyse')
+				: t('tv.broadcast.boardOnly')
+			: t('tv.broadcast.showVideo')}
 	</button>
 {/snippet}
 
@@ -689,6 +696,7 @@
 		class:BroadcastCard-topbar={topBar}
 		class:BroadcastCard-open={inline}
 		class:BroadcastCard-boardonly={streamLoaded && !showVideo}
+		class:BroadcastCard-analysing={analysing}
 		class:BroadcastCard-cinema={cinema}
 		class:BroadcastCard-cinema-boardonly={cinema && !showVideo}
 		class:BroadcastCard-cinema-single={cinema && games.length <= 1}
@@ -819,7 +827,19 @@
 				{/key}
 			{/if}
 			{#if streamLoaded && recordingUrl}
-				<SgfReplayView initialUrl={recordingUrl} compact />
+				<!-- A recording without video (the example when nothing is live,
+				     user 05.12.2026): the whole replay with KataGo's tools, at
+				     the same move. Never for a live game. -->
+				{#key analysing}
+					<SgfReplayView
+						initialUrl={recordingUrl}
+						compact={!analysing}
+						embedded
+						kataGo={analysing}
+						initialMove={recordingMove}
+						onmove={(move: number) => (recordingMove = move)}
+					/>
+				{/key}
 			{:else if recordingUrl}
 				<p class="BroadcastCard-recording-hint muted">
 					{t('tv.broadcast.recordingHint')}
@@ -1123,6 +1143,11 @@
 		width: 100%;
 		max-width: 720px;
 		justify-self: center;
+	}
+
+	/* The analysis needs the whole width: board, splitter, KataGo panel. */
+	.BroadcastCard-boardonly.BroadcastCard-analysing .BroadcastCard-boards {
+		max-width: none;
 	}
 
 	/* Kinomodus: the whole broadcast fills the window - stream left, board

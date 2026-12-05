@@ -74,7 +74,9 @@
 		initialMove = null,
 		kataGo = false,
 		kataGoBlocked = false,
-		compact = false
+		compact = false,
+		embedded = false,
+		onmove
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
@@ -90,6 +92,10 @@
 		// A local copy of a game still running on KGS: KataGo stays off.
 		kataGoBlocked?: boolean;
 		compact?: boolean;
+		// Inside a broadcast card (Live, 05.12.2026): no "Andere Partie laden".
+		embedded?: boolean;
+		// The shown move of the line, e.g. to open the same move elsewhere.
+		onmove?: (move: number) => unknown;
 	} = $props();
 
 	const MOVE_NOTICE: Record<string, MessageKey | null> = {
@@ -228,7 +234,9 @@
 
 	// The move of a shared link, once, for the game of initialUrl only.
 	function takeLinkedMove(url: string | null, moves: number): number | null {
-		if (initialMoveUsed || compact) return null;
+		// Compact views get initialMove only from a broadcast card switching
+		// between its compact board and the analysis (same game, same move).
+		if (initialMoveUsed) return null;
 		// A shared link (initialUrl) or a local copy (initialTree) only.
 		if (url ? url !== initialUrl : !initialTree) return null;
 		initialMoveUsed = true;
@@ -591,6 +599,9 @@
 
 	let line = $derived(tree ? tree.currentLine : []);
 	let moveNum = $derived(line.indexOf(currentNode));
+	$effect(() => {
+		if (moveNum >= 0) onmove?.(moveNum);
+	});
 	let computed = $derived(tree ? tree.computedState[currentNode] : null);
 	let playerNames = $derived(tree ? getSgfPlayerNames(tree) : { black: null, white: null });
 	let result = $derived(tree ? getSgfRootProp(tree, 'RE') : null);
@@ -1017,14 +1028,16 @@
 								{@render controls()}
 								{@render progress()}
 								{@render commentBox()}
-								{@render sources()}
+								{#if !embedded}
+									{@render sources()}
+								{/if}
 							</div>
 						</div>
 					{/snippet}
 				</KataGoPanel>
 			{/key}
 		{/if}
-	{:else if !compact}
+	{:else if !compact && !embedded}
 		{@render sources()}
 	{/if}
 	{#if estimateShowing && tree}
