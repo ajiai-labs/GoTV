@@ -125,5 +125,7 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.inReview': '研讨中',
 	'play.summary.playingNow': '正在对局',
 	'play.summary.won': '胜：',
-	'play.summary.lost': '负：'
+	'play.summary.lost': '负：',
+	'play.automatch.trainHint': '等待时：',
+	'play.automatch.train': '找职业着法（2026年欧洲锦标赛决赛）'
 };

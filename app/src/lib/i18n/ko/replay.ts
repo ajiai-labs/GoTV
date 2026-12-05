@@ -315,5 +315,35 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.concealed': '맞히는 동안 숨김 – KataGo는 비교를 위해 뒤에서 계속 계산합니다.',
 	'replay.tablet.tree': '기보 트리',
 	'replay.tablet.tapAgain': 'KataGo가 예상한 수순입니다. 한 번 더 탭하면 둡니다.',
-	'replay.tablet.options': '설정 (방문 수, 네트워크, 바둑판 클릭)'
+	'replay.tablet.options': '설정 (방문 수, 네트워크, 바둑판 클릭)',
+	'replay.pro.title': '프로의 수 찾기',
+	'replay.pro.intro':
+		'KataGo가 이 대국에서 실전 수가 최선이고 다른 수는 모두 분명히 나쁜 국면을 찾습니다. 그 수를 직접 찾아보세요. 자동 대국 상대를 기다리는 동안에도 좋습니다.',
+	'replay.pro.search': '문제 찾기',
+	'replay.pro.searching': 'KataGo가 문제를 찾는 중 … {total}수 중 {done}수, {found}문제 찾음',
+	'replay.pro.none': '아직 분명한 최선의 수가 있는 국면이 없습니다.',
+	'replay.pro.start': {
+		one: '연습하기 ({count}문제)',
+		other: '연습하기 ({count}문제)'
+	},
+	'replay.pro.taskTitle': '문제 {number} / {count}',
+	'replay.pro.ask':
+		'{move}수: {color}에게 다른 모든 수보다 분명히 좋은 수가 있습니다. 바둑판을 클릭하세요.',
+	'replay.pro.found': '정답 – {point}이(가) 프로의 수입니다!',
+	'replay.pro.good': '이것도 좋음: 프로의 수 {point}보다 {points}집 손해일 뿐.',
+	'replay.pro.worse': '아쉬움 – 프로의 수 {point}보다 {points}집 손해.',
+	'replay.pro.unlisted':
+		'오답 – 프로는 {point}에 두었고, KataGo에 따르면 확인한 다른 어떤 수보다 최소 {gap}집 좋습니다.',
+	'replay.pro.score': '{total}문제 중 정답 {found}, 좋은 수 {good}',
+	'replay.pro.next': '다음 문제',
+	'replay.pro.waitMore': 'KataGo가 문제를 더 찾는 중 …',
+	'replay.pro.done': '이 대국의 문제를 모두 풀었습니다.',
+	'replay.pro.stop': '연습 끝내기',
+	'replay.pro.paused': '대국이 시작되었습니다 – 연습을 마칩니다. 행운을 빌어요!',
+	'replay.pro.blocked': '진행 중인 대국에는 쓸 수 없습니다.',
+	'replay.pro.phase.label': '연습:',
+	'replay.pro.phase.all': '대국 전체',
+	'replay.pro.phase.opening': '포석',
+	'replay.pro.phase.middle': '중반',
+	'replay.pro.phase.endgame': '끝내기'
 };

@@ -140,5 +140,7 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.inReview': 'W przeglądzie',
 	'play.summary.playingNow': 'Teraz gra',
 	'play.summary.won': 'Wygrana: ',
-	'play.summary.lost': 'Przegrana: '
+	'play.summary.lost': 'Przegrana: ',
+	'play.automatch.trainHint': 'Gdy czekasz:',
+	'play.automatch.train': 'Znajdź ruchy profesjonalistów (finał EM 2026)'
 };

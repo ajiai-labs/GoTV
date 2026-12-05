@@ -371,5 +371,37 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tablet.tree': 'Дерево партии',
 	'replay.tablet.tapAgain':
 		'Это ожидаемое продолжение KataGo – коснитесь ещё раз, чтобы сделать ход.',
-	'replay.tablet.options': 'Настройки (визиты, сеть, щелчок по доске)'
+	'replay.tablet.options': 'Настройки (визиты, сеть, щелчок по доске)',
+	'replay.pro.title': 'Найди ход профи',
+	'replay.pro.intro':
+		'KataGo ищет в этой партии позиции, где сыгранный ход был лучшим, а всё остальное заметно хуже, – затем вы находите его сами. Удобно и пока автоподбор ищет соперника.',
+	'replay.pro.search': 'Искать задачи',
+	'replay.pro.searching': 'KataGo ищет задачи … ход {done} из {total}, найдено {found}',
+	'replay.pro.none': 'Пока нет позиции с явно лучшим ходом.',
+	'replay.pro.start': {
+		one: 'Тренироваться ({count} задача)',
+		few: 'Тренироваться ({count} задачи)',
+		many: 'Тренироваться ({count} задач)',
+		other: 'Тренироваться ({count} задачи)'
+	},
+	'replay.pro.taskTitle': 'Задача {number} из {count}',
+	'replay.pro.ask':
+		'Ход {move}: у {color} здесь есть ход, заметно лучше всех остальных. Щёлкните по доске.',
+	'replay.pro.found': 'Найдено – {point} это ход профи!',
+	'replay.pro.good': 'Тоже хорошо: всего на {points} очк. хуже хода профи {point}.',
+	'replay.pro.worse': 'Не совсем – на {points} очк. хуже хода профи {point}.',
+	'replay.pro.unlisted':
+		'Не найдено – профи сыграл {point}, по KataGo минимум на {gap} очк. лучше любого другого проверенного хода.',
+	'replay.pro.score': 'Найдено {found}, тоже хорошо {good}, из {total}',
+	'replay.pro.next': 'Следующая задача',
+	'replay.pro.waitMore': 'KataGo ещё ищет задачи …',
+	'replay.pro.done': 'Все задачи этой партии решены.',
+	'replay.pro.stop': 'Закончить тренировку',
+	'replay.pro.paused': 'Ваша партия началась – тренировка закончена. Удачи!',
+	'replay.pro.blocked': 'Не для партии, которая ещё идёт.',
+	'replay.pro.phase.label': 'Тренировать:',
+	'replay.pro.phase.all': 'Вся партия',
+	'replay.pro.phase.opening': 'Дебют',
+	'replay.pro.phase.middle': 'Середина игры',
+	'replay.pro.phase.endgame': 'Эндшпиль'
 };

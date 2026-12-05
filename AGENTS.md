@@ -1472,6 +1472,21 @@ Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shink
 - Offen (Befund): eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
   (`docs/agent-befunde.md`).
 
+## Finde den Profizug (05.12.2026)
+
+Codex-Idee nach Fox, vom Nutzer gewünscht (auch während die Automatik-Gegnerwahl wartet):
+`model/proMoves.ts` (`strongMoveTask`: Partiezug ≤ 0,5 hinter KataGos bestem UND jeder andere
+geprüfte Zug ≥ 3 Punkte schlechter; `judgeProGuess`: gefunden / auch gut ≤ 1 Punkt / schlechter /
+nicht gelistet), `KataGoEngine.findStrongMoves` (Hintergrundsuche ab Zug 10, 60 Visits, max. 12
+Aufgaben, Aufgaben einzeln per `onTask`, Abschnitt per `phase`: Eröffnung / Mittelspiel /
+Endspiel wie `myGames.gamePhase`), `ui/tv/ProMovesPanel.svelte` unter „Nächsten Zug raten“
+(Abschnitt gemerkt in `gotv.proPhase`). Während einer Aufgabe ist alles verdeckt wie beim Raten.
+Geht in jeder beendeten Partie, auch eigenen. Einstieg: „Spielen“ → laufende Automatik-Gegnerwahl
+→ „Profizüge finden (EM-Finale 2026)“ (`app.openReplay(url, undefined, {training: 'profizug'})`,
+`?training=profizug` startet die Suche). **Beginnt die eigene Partie, endet das Training sofort**
+(`ownGameRunning` aus `hasOwnRunningGame`, Nutzer: auf die Partie konzentrieren). Gemessen: erste
+Aufgabe im Mittelspiel des EM-Finales nach 23 s (WASM), ganzes Mittelspiel ~2,5 Min.
+
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
 - **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests

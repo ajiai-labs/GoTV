@@ -140,5 +140,7 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.inReview': 'На розборі',
 	'play.summary.playingNow': 'Грає зараз',
 	'play.summary.won': 'Виграно: ',
-	'play.summary.lost': 'Програно: '
+	'play.summary.lost': 'Програно: ',
+	'play.automatch.trainHint': 'Поки чекаєте:',
+	'play.automatch.train': 'Знайти ходи профі (фінал ЧЄ 2026)'
 };

@@ -135,5 +135,7 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.inReview': '検討中',
 	'play.summary.playingNow': '対局中',
 	'play.summary.won': '勝ち: ',
-	'play.summary.lost': '負け: '
+	'play.summary.lost': '負け: ',
+	'play.automatch.trainHint': '待っている間に：',
+	'play.automatch.train': 'プロの手を探す（2026年欧州選手権決勝）'
 };

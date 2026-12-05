@@ -319,5 +319,34 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.concealed': '当てている間は非表示 – KataGo は比較のため裏で計算を続けます。',
 	'replay.tablet.tree': '棋譜ツリー',
 	'replay.tablet.tapAgain': 'KataGo の予想手順です。もう一度タップすると着手します。',
-	'replay.tablet.options': '設定（visits、ネット、盤のクリック）'
+	'replay.tablet.options': '設定（visits、ネット、盤のクリック）',
+	'replay.pro.title': 'プロの手を探せ',
+	'replay.pro.intro':
+		'KataGo がこの対局で、打たれた手が最善で他の手が明らかに悪い局面を探します。その手を自分で見つけてください。自動対局相手の検索を待つ間にも。',
+	'replay.pro.search': '問題を探す',
+	'replay.pro.searching': 'KataGo が問題を探しています … {total} 手中 {done} 手目、{found} 問',
+	'replay.pro.none': '明らかに最善の手がある局面はまだ見つかりません。',
+	'replay.pro.start': {
+		one: '練習する（{count} 問）',
+		other: '練習する（{count} 問）'
+	},
+	'replay.pro.taskTitle': '問題 {number} / {count}',
+	'replay.pro.ask': '{move} 手目：{color}には他よりはっきり良い手があります。盤をクリック。',
+	'replay.pro.found': '正解 – {point} がプロの手です！',
+	'replay.pro.good': 'これも良い手：プロの手 {point} より {points} 目悪いだけ。',
+	'replay.pro.worse': '惜しい – プロの手 {point} より {points} 目悪い。',
+	'replay.pro.unlisted':
+		'不正解 – プロは {point}。KataGo によれば確認した他のどの手より少なくとも {gap} 目良い手です。',
+	'replay.pro.score': '{total} 問中 正解 {found}、良い手 {good}',
+	'replay.pro.next': '次の問題',
+	'replay.pro.waitMore': 'KataGo はまだ問題を探しています …',
+	'replay.pro.done': 'この対局の問題はすべて解きました。',
+	'replay.pro.stop': '練習を終える',
+	'replay.pro.paused': '対局が始まりました – 練習は終了です。頑張って！',
+	'replay.pro.blocked': '対局中のゲームには使えません。',
+	'replay.pro.phase.label': '練習:',
+	'replay.pro.phase.all': '対局全体',
+	'replay.pro.phase.opening': '序盤',
+	'replay.pro.phase.middle': '中盤',
+	'replay.pro.phase.endgame': '終盤'
 };

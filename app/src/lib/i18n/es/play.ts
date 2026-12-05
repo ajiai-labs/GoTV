@@ -135,5 +135,7 @@ export const play: PartialTranslation<typeof de> = {
 	'play.summary.inReview': 'En revisión',
 	'play.summary.playingNow': 'Jugando ahora',
 	'play.summary.won': 'Ganada: ',
-	'play.summary.lost': 'Perdida: '
+	'play.summary.lost': 'Perdida: ',
+	'play.automatch.trainHint': 'Mientras esperas:',
+	'play.automatch.train': 'Encontrar las jugadas pro (final europea 2026)'
 };

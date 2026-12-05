@@ -370,5 +370,37 @@ export const replay: PartialTranslation<typeof de> = {
 		'Ukryte podczas zgadywania – KataGo liczy dalej w tle, by porównać twoje ruchy.',
 	'replay.tablet.tree': 'Drzewo partii',
 	'replay.tablet.tapAgain': 'To oczekiwana kontynuacja KataGo – dotknij ponownie, aby zagrać ruch.',
-	'replay.tablet.options': 'Ustawienia (wizyty, sieć, kliknięcie planszy)'
+	'replay.tablet.options': 'Ustawienia (wizyty, sieć, kliknięcie planszy)',
+	'replay.pro.title': 'Znajdź ruch profesjonalisty',
+	'replay.pro.intro':
+		'KataGo szuka w tej partii pozycji, w których zagrany ruch był najlepszy, a wszystko inne wyraźnie gorsze – potem znajdujesz go sam. Dobre także, gdy automatyczny dobór szuka przeciwnika.',
+	'replay.pro.search': 'Szukaj zadań',
+	'replay.pro.searching': 'KataGo szuka zadań … ruch {done} z {total}, znaleziono {found}',
+	'replay.pro.none': 'Nie znaleziono jeszcze pozycji z wyraźnie najlepszym ruchem.',
+	'replay.pro.start': {
+		one: 'Ćwicz ({count} zadanie)',
+		few: 'Ćwicz ({count} zadań)',
+		many: 'Ćwicz ({count} zadania)',
+		other: 'Ćwicz ({count} zadania)'
+	},
+	'replay.pro.taskTitle': 'Zadanie {number} z {count}',
+	'replay.pro.ask':
+		'Ruch {move}: {color} ma tu ruch wyraźnie lepszy od wszystkich innych. Kliknij planszę.',
+	'replay.pro.found': 'Znalezione – {point} to ruch profesjonalisty!',
+	'replay.pro.good': 'Też dobrze: tylko {points} pkt za ruchem profesjonalisty {point}.',
+	'replay.pro.worse': 'Nie całkiem – {points} pkt gorzej niż ruch profesjonalisty {point}.',
+	'replay.pro.unlisted':
+		'Nie znaleziono – profesjonalista zagrał {point}, według KataGo co najmniej {gap} pkt lepiej niż każdy inny sprawdzony ruch.',
+	'replay.pro.score': 'Znalezione: {found}, też dobre: {good}, z {total}',
+	'replay.pro.next': 'Następne zadanie',
+	'replay.pro.waitMore': 'KataGo szuka jeszcze kolejnych zadań …',
+	'replay.pro.done': 'Wszystkie zadania tej partii rozwiązane.',
+	'replay.pro.stop': 'Zakończ trening',
+	'replay.pro.paused': 'Twoja partia się zaczęła – trening zakończony. Powodzenia!',
+	'replay.pro.blocked': 'Nie dla partii, która jeszcze trwa.',
+	'replay.pro.phase.label': 'Trenuj:',
+	'replay.pro.phase.all': 'Cała partia',
+	'replay.pro.phase.opening': 'Otwarcie',
+	'replay.pro.phase.middle': 'Gra środkowa',
+	'replay.pro.phase.endgame': 'Końcówka'
 };

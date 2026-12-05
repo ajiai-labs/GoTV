@@ -368,5 +368,37 @@ export const replay: PartialTranslation<typeof de> = {
 		'Приховано під час вгадування – KataGo рахує далі, щоб порівняти ваші ходи.',
 	'replay.tablet.tree': 'Дерево партії',
 	'replay.tablet.tapAgain': 'Це очікуване продовження KataGo – торкніться ще раз, щоб зробити хід.',
-	'replay.tablet.options': 'Налаштування (візити, мережа, клік по дошці)'
+	'replay.tablet.options': 'Налаштування (візити, мережа, клік по дошці)',
+	'replay.pro.title': 'Знайди хід профі',
+	'replay.pro.intro':
+		'KataGo шукає в цій партії позиції, де зіграний хід був найкращим, а все інше помітно гірше, – потім ви знаходите його самі. Зручно й поки автодобір шукає суперника.',
+	'replay.pro.search': 'Шукати задачі',
+	'replay.pro.searching': 'KataGo шукає задачі … хід {done} з {total}, знайдено {found}',
+	'replay.pro.none': 'Поки немає позиції з явно найкращим ходом.',
+	'replay.pro.start': {
+		one: 'Тренуватися ({count} задача)',
+		few: 'Тренуватися ({count} задачі)',
+		many: 'Тренуватися ({count} задач)',
+		other: 'Тренуватися ({count} задачі)'
+	},
+	'replay.pro.taskTitle': 'Задача {number} з {count}',
+	'replay.pro.ask':
+		'Хід {move}: у {color} тут є хід, помітно кращий за всі інші. Клацніть по дошці.',
+	'replay.pro.found': 'Знайдено – {point} це хід профі!',
+	'replay.pro.good': 'Теж добре: лише на {points} оч. гірше за хід профі {point}.',
+	'replay.pro.worse': 'Не зовсім – на {points} оч. гірше за хід профі {point}.',
+	'replay.pro.unlisted':
+		'Не знайдено – профі зіграв {point}, за KataGo щонайменше на {gap} оч. краще за будь-який інший перевірений хід.',
+	'replay.pro.score': 'Знайдено {found}, теж добре {good}, з {total}',
+	'replay.pro.next': 'Наступна задача',
+	'replay.pro.waitMore': 'KataGo ще шукає задачі …',
+	'replay.pro.done': 'Усі задачі цієї партії розв’язано.',
+	'replay.pro.stop': 'Завершити тренування',
+	'replay.pro.paused': 'Ваша партія почалася – тренування завершено. Успіху!',
+	'replay.pro.blocked': 'Не для партії, що ще триває.',
+	'replay.pro.phase.label': 'Тренувати:',
+	'replay.pro.phase.all': 'Уся партія',
+	'replay.pro.phase.opening': 'Дебют',
+	'replay.pro.phase.middle': 'Мітельшпіль',
+	'replay.pro.phase.endgame': 'Ендшпіль'
 };

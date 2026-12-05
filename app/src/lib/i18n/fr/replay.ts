@@ -335,5 +335,35 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tablet.tree': 'Arbre de la partie',
 	'replay.tablet.tapAgain':
 		'C’est la suite attendue par KataGo – touchez encore pour jouer le coup.',
-	'replay.tablet.options': 'Réglages (visites, réseau, clic sur le plateau)'
+	'replay.tablet.options': 'Réglages (visites, réseau, clic sur le plateau)',
+	'replay.pro.title': 'Trouver le coup pro',
+	'replay.pro.intro':
+		'KataGo cherche dans cette partie les positions où le coup joué était le meilleur et tout le reste nettement moins bon – puis vous le trouvez vous-même. Idéal aussi pendant la recherche automatique d’adversaire.',
+	'replay.pro.search': 'Chercher des exercices',
+	'replay.pro.searching': 'KataGo cherche des exercices … coup {done} sur {total}, {found} trouvés',
+	'replay.pro.none': 'Aucune position avec un coup nettement meilleur pour l’instant.',
+	'replay.pro.start': {
+		one: 'S’entraîner ({count} exercice)',
+		other: 'S’entraîner ({count} exercices)'
+	},
+	'replay.pro.taskTitle': 'Exercice {number} sur {count}',
+	'replay.pro.ask':
+		'Coup {move} : {color} a ici un coup nettement meilleur que tous les autres. Cliquez sur le plateau.',
+	'replay.pro.found': 'Trouvé – {point} est le coup pro !',
+	'replay.pro.good': 'Bien aussi : seulement {points} points derrière le coup pro {point}.',
+	'replay.pro.worse': 'Pas tout à fait – {points} points de moins que le coup pro {point}.',
+	'replay.pro.unlisted':
+		'Pas trouvé – le pro a joué {point}, selon KataGo au moins {gap} points de mieux que tout autre coup vérifié.',
+	'replay.pro.score': '{found} trouvés, {good} bien aussi, sur {total}',
+	'replay.pro.next': 'Exercice suivant',
+	'replay.pro.waitMore': 'KataGo cherche encore d’autres exercices …',
+	'replay.pro.done': 'Tous les exercices de cette partie sont faits.',
+	'replay.pro.stop': 'Arrêter l’entraînement',
+	'replay.pro.paused': 'Votre partie a commencé – l’entraînement est terminé. Bonne chance !',
+	'replay.pro.blocked': 'Pas pour une partie encore en cours.',
+	'replay.pro.phase.label': 'S’entraîner :',
+	'replay.pro.phase.all': 'Toute la partie',
+	'replay.pro.phase.opening': 'Ouverture',
+	'replay.pro.phase.middle': 'Milieu de partie',
+	'replay.pro.phase.endgame': 'Fin de partie'
 };

@@ -302,5 +302,34 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.concealed': '猜棋时隐藏 – KataGo 会在后台继续计算以比较你的着法。',
 	'replay.tablet.tree': '棋谱树',
 	'replay.tablet.tapAgain': '这是 KataGo 预想的变化 – 再点一次即可落子。',
-	'replay.tablet.options': '设置（访问数、网络、点击棋盘）'
+	'replay.tablet.options': '设置（访问数、网络、点击棋盘）',
+	'replay.pro.title': '找出职业着法',
+	'replay.pro.intro':
+		'KataGo 在这盘棋中寻找实战着法最好、其他着法都明显更差的局面——然后由你自己找出它。等待自动匹配对手时也适合练习。',
+	'replay.pro.search': '寻找题目',
+	'replay.pro.searching': 'KataGo 正在寻找题目 … 第 {done}/{total} 手，已找到 {found} 题',
+	'replay.pro.none': '还没有找到有明显最佳着法的局面。',
+	'replay.pro.start': {
+		one: '开始练习（{count} 题）',
+		other: '开始练习（{count} 题）'
+	},
+	'replay.pro.taskTitle': '第 {number} 题，共 {count} 题',
+	'replay.pro.ask': '第 {move} 手：{color}这里有一手明显好于其他所有着法。点击棋盘。',
+	'replay.pro.found': '找到了 – {point} 就是职业着法！',
+	'replay.pro.good': '也不错：只比职业着法 {point} 差 {points} 目。',
+	'replay.pro.worse': '差一点 – 比职业着法 {point} 差 {points} 目。',
+	'replay.pro.unlisted':
+		'没找到 – 职业棋手下在 {point}，据 KataGo 至少比任何其他检查过的着法好 {gap} 目。',
+	'replay.pro.score': '{total} 题中找到 {found}，也不错 {good}',
+	'replay.pro.next': '下一题',
+	'replay.pro.waitMore': 'KataGo 还在寻找更多题目 …',
+	'replay.pro.done': '这盘棋的题目全部完成。',
+	'replay.pro.stop': '结束练习',
+	'replay.pro.paused': '你的对局已开始 – 练习结束。祝好运！',
+	'replay.pro.blocked': '不适用于仍在进行的对局。',
+	'replay.pro.phase.label': '练习：',
+	'replay.pro.phase.all': '整盘棋',
+	'replay.pro.phase.opening': '布局',
+	'replay.pro.phase.middle': '中盘',
+	'replay.pro.phase.endgame': '官子'
 };

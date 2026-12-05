@@ -335,5 +335,35 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tablet.tree': 'Árbol de la partida',
 	'replay.tablet.tapAgain':
 		'Esta es la secuencia esperada de KataGo: toca otra vez para jugar la jugada.',
-	'replay.tablet.options': 'Ajustes (visitas, red, clic en el tablero)'
+	'replay.tablet.options': 'Ajustes (visitas, red, clic en el tablero)',
+	'replay.pro.title': 'Encuentra la jugada pro',
+	'replay.pro.intro':
+		'KataGo busca en esta partida las posiciones donde la jugada fue la mejor y todo lo demás claramente peor; luego la encuentras tú. Ideal también mientras busca rival la elección automática.',
+	'replay.pro.search': 'Buscar ejercicios',
+	'replay.pro.searching': 'KataGo busca ejercicios … jugada {done} de {total}, {found} encontrados',
+	'replay.pro.none': 'Aún no hay ninguna posición con una jugada claramente mejor.',
+	'replay.pro.start': {
+		one: 'Practicar ({count} ejercicio)',
+		other: 'Practicar ({count} ejercicios)'
+	},
+	'replay.pro.taskTitle': 'Ejercicio {number} de {count}',
+	'replay.pro.ask':
+		'Jugada {move}: {color} tiene aquí una jugada claramente mejor que todas las demás. Haz clic en el tablero.',
+	'replay.pro.found': '¡Encontrada – {point} es la jugada pro!',
+	'replay.pro.good': 'También buena: solo {points} puntos por detrás de la jugada pro {point}.',
+	'replay.pro.worse': 'No del todo: {points} puntos peor que la jugada pro {point}.',
+	'replay.pro.unlisted':
+		'No encontrada: el pro jugó {point}, según KataGo al menos {gap} puntos mejor que cualquier otra jugada comprobada.',
+	'replay.pro.score': '{found} encontradas, {good} también buenas, de {total}',
+	'replay.pro.next': 'Siguiente ejercicio',
+	'replay.pro.waitMore': 'KataGo sigue buscando más ejercicios …',
+	'replay.pro.done': 'Todos los ejercicios de esta partida resueltos.',
+	'replay.pro.stop': 'Terminar el entrenamiento',
+	'replay.pro.paused': 'Tu partida ha empezado: el entrenamiento ha terminado. ¡Suerte!',
+	'replay.pro.blocked': 'No para una partida que aún se juega.',
+	'replay.pro.phase.label': 'Entrenar:',
+	'replay.pro.phase.all': 'Toda la partida',
+	'replay.pro.phase.opening': 'Apertura',
+	'replay.pro.phase.middle': 'Medio juego',
+	'replay.pro.phase.endgame': 'Final'
 };
