@@ -209,6 +209,53 @@ describe('KataGoPanel', () => {
 		kataGoContinue.set(false);
 	});
 
+	it('lists a pass KataGo suggests and measures the others against it (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoBoardValues.set(true);
+		engine.analyze.mockResolvedValue({
+			...ANALYSIS,
+			toPlay: 'black',
+			moves: [
+				{
+					x: -1,
+					y: -1,
+					pass: true,
+					winRate: 0.7,
+					scoreLead: 3,
+					visits: 80,
+					pointsLost: 0,
+					order: 0,
+					pv: ['pass']
+				},
+				{
+					x: 4,
+					y: 4,
+					winRate: 0.6,
+					scoreLead: 0.5,
+					visits: 10,
+					pointsLost: 2.5,
+					order: 1,
+					pv: ['E5']
+				}
+			]
+		});
+		const tree = parseSgf('(;GM[1]SZ[9])');
+		const { container } = await render(KataGoPanel, {
+			tree,
+			nodeId: tree.rootNode,
+			onMoves: vi.fn(),
+			onLayLine: vi.fn()
+		});
+		await expect.element(page.getByText(/^Passen/).first()).toBeVisible();
+		// E5 is 2.5 points behind the pass: yellow, not blue.
+		const badges = [...container.querySelectorAll('.moves .badge')];
+		expect(badges[0].classList.contains('tone-best')).toBe(true);
+		expect(badges[1].classList.contains('tone-fair')).toBe(true);
+		// No line to lay for a pass.
+		expect(container.querySelectorAll('.moves li')[0].querySelector('.lay')).toBeNull();
+		expect(container.querySelectorAll('.moves li')[1].querySelector('.lay')).not.toBeNull();
+	});
+
 	it('asks again with the chosen visits', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');

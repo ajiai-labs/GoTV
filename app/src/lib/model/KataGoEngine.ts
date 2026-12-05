@@ -26,12 +26,17 @@ export type KataGoMove = {
 	order: number;
 	// The line KataGo expects after this move, this move first ("Q16").
 	pv: Array<string>;
+	// KataGo suggests passing (x and y are -1): kept in the list and as the
+	// reference for colours and points, never drawn on the board (05.12.2026).
+	pass?: boolean;
 };
 // Longest expected line taken over as a variation.
 export const MAX_PV_MOVES = 12;
 const COLUMNS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ';
 // Board point as on the board labels: no "I" column, row 1 at the bottom.
 export function formatPoint(x: number, y: number, size: number): string {
+	// A pass (KataGo's suggestion, 05.12.2026) has no point.
+	if (x < 0 || y < 0) return t('replay.pass');
 	return (COLUMNS[x] || '?') + String(size - y);
 }
 // "Q16" -> {x, y}; null for "pass" or anything off the board.
@@ -175,12 +180,17 @@ export function toAnalysis(
 	toPlay: PlayerColor,
 	backend: string | null | undefined
 ): KataGoAnalysis {
-	const moves = (payload.moves || [])
-		.filter((move: any) => move.x >= 0 && move.y >= 0)
+	// In KataGo's own ranking (`order`), not trusting the order of the list;
+	// a pass stays - in the endgame it can be the best move.
+	const rank = (move: any) => (typeof move.order === 'number' ? move.order : Infinity);
+	const moves = [...(payload.moves || [])]
+		.filter((move: any) => typeof move.x === 'number' && typeof move.y === 'number')
+		.sort((a: any, b: any) => rank(a) - rank(b))
 		.slice(0, TOP_MOVES)
 		.map((move: any) => ({
-			x: move.x,
-			y: move.y,
+			...(move.x < 0 || move.y < 0 ? { pass: true } : {}),
+			x: move.x < 0 || move.y < 0 ? -1 : move.x,
+			y: move.x < 0 || move.y < 0 ? -1 : move.y,
 			winRate: move.winRate,
 			scoreLead: move.scoreLead,
 			visits: move.visits,

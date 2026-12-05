@@ -493,12 +493,15 @@
 		const first = getColorToPlay(tree, currentNode);
 		const best = kataGoMoves.moves[0];
 		const size = computed.board.length;
-		return kataGoMoves.moves.map((move, index) => ({
-			move,
-			tone: moveTone(index, pointsBehind(best, move, first)),
-			points: getPvPoints(move, size),
-			first
-		}));
+		// A pass has no stones to show as a branch (it stays in the list).
+		return kataGoMoves.moves
+			.map((move, index) => ({
+				move,
+				tone: moveTone(index, pointsBehind(best, move, first)),
+				points: getPvPoints(move, size),
+				first
+			}))
+			.filter((suggestion) => !suggestion.move.pass && suggestion.points.length > 0);
 	});
 	function laySuggestion(move: KataGoMove, moves: number) {
 		if (!tree || !computed) return;

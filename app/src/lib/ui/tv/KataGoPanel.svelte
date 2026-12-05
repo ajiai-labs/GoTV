@@ -793,9 +793,15 @@
 											{/if}
 										</span>
 										{#if onLayLine}
-											<button type="button" class="small-button lay" onclick={() => layLine(move)}>
-												{t('replay.katago.layLine')}
-											</button>
+											{#if !move.pass}
+												<button
+													type="button"
+													class="small-button lay"
+													onclick={() => layLine(move)}
+												>
+													{t('replay.katago.layLine')}
+												</button>
+											{/if}
 										{/if}
 									</li>
 								{/each}

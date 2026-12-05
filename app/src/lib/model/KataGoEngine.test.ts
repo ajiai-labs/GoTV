@@ -141,13 +141,31 @@ describe('KataGo results', () => {
 		'black',
 		'wasm'
 	);
-	it("keeps the top moves on the board, black's view", () => {
+	it("keeps the top moves in KataGo's order, a pass too, black's view", () => {
 		expect(analysis.winRate).toBe(0.62);
-		expect(analysis.moves.map((move) => [move.x, move.y])).toEqual([
-			[3, 3],
-			[15, 15]
+		expect(analysis.moves.map((move) => [move.x, move.y, !!move.pass])).toEqual([
+			[3, 3, false],
+			[15, 15, false],
+			[-1, -1, true]
 		]);
 		expect(analysis.backend).toBe('wasm');
+	});
+	it('keeps a pass ranked first as the reference, and sorts by rank (05.12.2026)', () => {
+		const endgame = toAnalysis(
+			{
+				rootWinRate: 0.9,
+				rootScoreLead: 5,
+				rootVisits: 100,
+				moves: [
+					{ x: 2, y: 2, winRate: 0.88, scoreLead: 4.5, visits: 10, pointsLost: 0.5, order: 1 },
+					{ x: -1, y: -1, winRate: 0.9, scoreLead: 5, visits: 80, pointsLost: 0, order: 0 }
+				]
+			},
+			'black',
+			'wasm'
+		);
+		expect(endgame.moves[0].pass).toBe(true);
+		expect(endgame.moves[1]).toMatchObject({ x: 2, y: 2 });
 	});
 	it("compares the game's move with KataGo's best", () => {
 		expect(
