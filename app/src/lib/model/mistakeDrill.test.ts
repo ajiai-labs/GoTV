@@ -34,6 +34,22 @@ describe('mistake drill', () => {
 		expect(judgeDrillMove(MISTAKE, 3, second, BEFORE, null)?.verdict).toBe('good');
 	});
 
+	it('compares a listed move with the best move, not with the position value (05.12.2026)', () => {
+		// KataGo's pointsLost measures against the position's value: here even
+		// its best move "loses" 4. The drill must still call it the best.
+		const shifted: KataGoAnalysis = {
+			...BEFORE,
+			moves: BEFORE.moves.map((move) => ({ ...move, pointsLost: move.pointsLost + 4 }))
+		};
+		const best = { x: 4, y: 4, color: 'white' as const };
+		expect(judgeDrillMove(MISTAKE, 3, best, shifted, null)).toEqual({
+			verdict: 'best',
+			pointsLost: 0
+		});
+		const second = { x: 2, y: 6, color: 'white' as const };
+		expect(judgeDrillMove(MISTAKE, 3, second, shifted, null)?.pointsLost).toBeCloseTo(1.2);
+	});
+
 	it("rates any other move from the position after it (leads are black's)", () => {
 		const move = { x: 0, y: 0, color: 'white' as const };
 		expect(judgeDrillMove(MISTAKE, 3, move, BEFORE, null)).toBeNull(); // needs the position after

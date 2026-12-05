@@ -5,6 +5,7 @@
 // for finished games (KataGo never helps a running game).
 import type { GameMistake, KataGoAnalysis } from './KataGoEngine';
 import type { GameTree, PlayerColor } from './types';
+import { pointsBehind } from './kataGoLabels';
 
 export type DrillMove = { x: number; y: number; color: PlayerColor };
 
@@ -39,7 +40,9 @@ export function judgeDrillMove(
 	const listed = before.moves.find((item) => item.x === move.x && item.y === move.y);
 	let pointsLost: number;
 	if (listed) {
-		pointsLost = listed.pointsLost;
+		// Against KataGo's best move, as on the board and in the list - not
+		// KataGo's pointsLost, which measures against the position's value.
+		pointsLost = before.moves.length ? pointsBehind(before.moves[0], listed, move.color) : 0;
 	} else {
 		if (!after || !before.moves.length) return null;
 		// Leads are black's; a move of white gives away what black gains.
