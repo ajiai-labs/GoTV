@@ -89,7 +89,10 @@ describe('Brettübersicht', () => {
 		app.state = {
 			...app.state,
 			gamesById: { ...app.state.gamesById, 95: game(95, me, lukan) },
-			channelMembership: { ...app.state.channelMembership, 95: true }
+			channelMembership: {
+				...app.state.channelMembership,
+				95: { type: 'game', complete: true, stale: false }
+			}
 		};
 		try {
 			await render(Page);
