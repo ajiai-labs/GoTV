@@ -147,7 +147,7 @@
 	function hasComment(id: number): boolean {
 		const prop = nodes[id]?.props.find((item) => item.name === 'COMMENT') as
 			{ text?: unknown } | undefined;
-		return !!prop && String(prop.text ?? '').trim() !== '';
+		return typeof prop?.text === 'string' && prop.text.trim() !== '';
 	}
 	// Bookmarks name a move number: the game's move with that number.
 	const isBookmarked = (cell: TreeCell) => cell.row === 0 && bookmarkSet.has(cell.col);
