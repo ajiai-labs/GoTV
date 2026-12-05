@@ -7,6 +7,7 @@ import { getInitialState } from '#lib/model/index.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel, User } from '#lib/model/types.ts';
 import Page from './+page.svelte';
+import { myTeam } from '#lib/ui/user/myTeam.svelte.ts';
 
 const me: User = { name: 'gotvfan', rank: '3k', flags: { connected: true } };
 const lukan: User = { name: 'Lukan', rank: '7d', flags: { connected: true } };
@@ -66,6 +67,41 @@ describe('Brettübersicht', () => {
 		expect(close).not.toHaveBeenCalled();
 		await expect.element(page.getByRole('region', { name: 'Brett 3' })).not.toBeInTheDocument();
 		await expect.element(page.getByText('siasio', { exact: false }).first()).toBeVisible();
+	});
+
+	it('shows the team score on match day: anna won on board 3, board 1 runs', async () => {
+		myTeam.setEnabled(true);
+		myTeam.setPlayers(['gotvfan', 'anna']);
+		try {
+			await render(Page);
+			await expect.element(page.getByText(/Mannschaft 1 : 0/)).toBeVisible();
+			await expect.element(page.getByText(/1 Partie läuft/)).toBeVisible();
+		} finally {
+			myTeam.setPlayers([]);
+			myTeam.setEnabled(false);
+		}
+	});
+
+	it('shows no team score with the team function off', async () => {
+		myTeam.setEnabled(false);
+		await render(Page);
+		await expect.element(page.getByRole('heading', { name: 'Brettübersicht' })).toBeVisible();
+		await expect.element(page.getByText(/Mannschaft \d/)).not.toBeInTheDocument();
+	});
+
+	it('saves the finished games as one ZIP, never a running one', async () => {
+		const blobs: Array<Blob> = [];
+		vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
+			blobs.push(blob as Blob);
+			return 'blob:test';
+		});
+		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+		await render(Page);
+		await page.getByRole('button', { name: 'Beendete Partie speichern (ZIP)' }).click();
+		expect(blobs).toHaveLength(1);
+		const text = new TextDecoder().decode(await blobs[0].arrayBuffer());
+		expect(text).toContain('Brett 3 anna - Siasio.sgf');
+		expect(text).not.toContain('Brett 1');
 	});
 
 	it('closes itself after "Alle entfernen"', async () => {

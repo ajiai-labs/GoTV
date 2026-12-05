@@ -274,6 +274,9 @@ follow side by side - in a window of its own, so your own game stays undisturbed
 - **Remove:** × takes one board off, **"Alle entfernen"** all of them; closing the window
   ends the overview - the next game you bring in starts an empty one. Logging out of KGS
   closes it too.
+- **Match day:** with "Meine Mannschaft" on, the top of the overview shows the team score
+  ("Mannschaft 2 : 1 · 1 Partie läuft"); afterwards "beendete Partien speichern (ZIP)" saves the
+  finished games as SGF files with a list of the results - never a game that still runs.
 - Up to six boards (a team of four in the Go-Bundesliga, a tournament broadcast with
   several boards); with all six taken, a clicked game opens in its own window and
   *Beobachten* says why.

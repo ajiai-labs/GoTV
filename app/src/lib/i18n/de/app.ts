@@ -154,6 +154,15 @@ export const app = {
 		'Diese Partie ist nicht mehr da (ältere KGS-Sitzung). Nimm das Brett mit × herunter.',
 	'app.boards.all': 'Alle Bretter',
 	'app.boards.remove': 'Vom Brett nehmen',
+	'app.boards.teamScore': 'Mannschaft {wins} : {losses}',
+	'app.boards.teamRunning': { one: '1 Partie läuft', other: '{count} Partien laufen' },
+	'app.boards.saveFinished': {
+		one: 'Beendete Partie speichern (ZIP)',
+		other: '{count} beendete Partien speichern (ZIP)'
+	},
+	'app.boards.archiveFolder': 'Spieltag {date}',
+	'app.boards.archiveList': 'Ergebnisse',
+	'app.boards.ownGame': 'Eigene Partie',
 	'app.boards.clear': 'Alle entfernen',
 	'app.boards.askClose':
 		'Kein Brett mehr – nur noch deine eigene Partie. Brettübersicht schließen? Deine Partie läuft in ihrem Fenster weiter.',

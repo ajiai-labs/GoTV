@@ -149,6 +149,15 @@ export const app: Translation<typeof de> = {
 	'app.boards.gone': 'This game is gone (an earlier KGS session). Take the board off with ×.',
 	'app.boards.all': 'All boards',
 	'app.boards.remove': 'Take off the board',
+	'app.boards.teamScore': 'Team {wins} : {losses}',
+	'app.boards.teamRunning': { one: '1 game running', other: '{count} games running' },
+	'app.boards.saveFinished': {
+		one: 'Save finished game (ZIP)',
+		other: 'Save {count} finished games (ZIP)'
+	},
+	'app.boards.archiveFolder': 'Match day {date}',
+	'app.boards.archiveList': 'Results',
+	'app.boards.ownGame': 'Own game',
 	'app.boards.clear': 'Remove all',
 	'app.boards.askClose':
 		'No boards left – only your own game. Close the board overview? Your game goes on in its own window.',

@@ -21,6 +21,10 @@
 	import GameScreen from '#lib/ui/game/GameScreen.svelte';
 	import KgsGate from '#lib/ui/KgsGate.svelte';
 	import { accessNoticeDe, formatScoreDe } from '#lib/ui/game/gameText.ts';
+	import { matchDayArchive, teamScore, type MatchDayGame } from '#lib/model/matchDay.ts';
+	import { today } from '#lib/model/myTeam.ts';
+	import { safeFileName } from '#lib/model/tournamentArchive.ts';
+	import { myTeam } from '#lib/ui/user/myTeam.svelte.ts';
 
 	const VIEW_KEY = 'gotv.teamView';
 	const OWN_KEY = 'gotv.boardsOwnGame';
@@ -193,6 +197,58 @@
 		};
 	});
 
+	// Spieltag (user, 05.12.2026): the team's score over the boards and your
+	// own game - which stays counted after it ended (its preview then goes) -
+	// and the finished games as one ZIP. Results only, nothing for a running
+	// game.
+	let lastOwnId: number | null = $state(null);
+	$effect(() => {
+		if (ownGame) lastOwnId = ownGame.id;
+	});
+	let ownForScore = $derived(lastOwnId != null ? app.state.gamesById[lastOwnId] : undefined);
+	let boardGames = $derived(
+		shown.flatMap((entry) => (entry.game ? [{ board: entry.board, game: entry.game }] : []))
+	);
+	let score = $derived.by(() => {
+		if (!myTeam.enabled) return null;
+		const games = boardGames.map((entry) => entry.game);
+		const own = ownForScore;
+		const all = own && !games.some((game) => game.id === own.id) ? [...games, own] : games;
+		return teamScore(all, myTeam.players);
+	});
+	let finished: Array<MatchDayGame> = $derived.by(() => {
+		const done = boardGames
+			.filter((entry) => entry.game.over && entry.game.tree)
+			.map((entry) => ({
+				label: t('app.boards.board', { board: String(entry.board) }),
+				game: entry.game,
+				result: entry.game.score != null ? formatScoreDe(entry.game.score) : ''
+			}));
+		const own = ownForScore;
+		if (own?.over && own.tree && !done.some((item) => item.game.id === own.id)) {
+			done.push({
+				label: t('app.boards.ownGame'),
+				game: own,
+				result: own.score != null ? formatScoreDe(own.score) : ''
+			});
+		}
+		return done;
+	});
+
+	function saveFinished() {
+		const folder = t('app.boards.archiveFolder', { date: today() });
+		const data = matchDayArchive(finished, folder, t('app.boards.archiveList'));
+		if (!data) return;
+		const url = URL.createObjectURL(new Blob([data], { type: 'application/zip' }));
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = safeFileName(folder) + '.zip';
+		document.body.append(link);
+		link.click();
+		link.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+	}
+
 	function isMine(game: GameChannel): boolean {
 		const me = app.state.currentUser?.name;
 		return !!me && isGamePlayer(me, game.players);
@@ -251,6 +307,20 @@
 		<div class="boards">
 			<header class="head">
 				<h1>{t('app.boards.title')}</h1>
+				{#if score}
+					<span class="team-score" role="status">
+						{t('app.boards.teamScore', {
+							wins: score.wins,
+							losses: score.losses
+						})}{#if score.running}
+							· {t('app.boards.teamRunning', { count: score.running })}{/if}
+					</span>
+				{/if}
+				{#if finished.length}
+					<button type="button" class="button" onclick={saveFinished}>
+						{t('app.boards.saveFinished', { count: finished.length })}
+					</button>
+				{/if}
 				<label class="own-switch">
 					<input
 						type="checkbox"
@@ -399,6 +469,11 @@
 		flex: 1;
 		margin: 0;
 		font-size: 1.15rem;
+	}
+
+	.team-score {
+		font-weight: 650;
+		white-space: nowrap;
 	}
 
 	.grid {

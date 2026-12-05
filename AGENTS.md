@@ -51,8 +51,10 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
    Irreführende Protokollzeile „keine JSON-Antwort (2 Bytes)“ abstellen? Englisches Fenster
    „Watch – GoTV“ = zweite App mit demselben Konto?
 3. Automatische Neuanmeldung greift nur mit gespeichertem Passwort - der Nutzer hatte es nicht.
-4. Wackelnder Test „Frame was detached“ in ganzen Testläufen (`docs/agent-befunde.md`).
-5. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
+4. Release 0.4.4 läuft (vom Nutzer unter Windows geprüft, 05.12.2026). Reddit-Beitrag für r/baduk
+   geschrieben (Nutzer postet selbst).
+5. Wackelnder Test „Frame was detached“ in ganzen Testläufen (`docs/agent-befunde.md`).
+6. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
    (welche App, wo) offen; macOS ungeprüft; Rengo/Simul zurückgestellt.
 
 **Git:** alles auf `feature/go-tv` und `master` gepusht.
@@ -1280,6 +1282,20 @@ Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
 Tests: `model/myTeam.test.ts`, `MyTeamWatcher.svelte.test.ts`, `MyTeamSettings.svelte.test.ts`
 (Einstellungen, Spieltag, Hinweis), `UserDetailsModal.svelte.test.ts`. An echtem KGS noch nicht
 geprüft.
+
+## Spieltag in der Brettübersicht (05.12.2026)
+
+Aus der Ideenliste vom 01.12., vom Nutzer freigegeben (`model/matchDay.ts`, `routes/bretter`):
+- Mannschaftsstand oben in der Brettübersicht: „Mannschaft 2 : 1 · 1 Partie läuft“ - nur bei aktiver
+  Mannschaftsfunktion und wenn mindestens eine Partie eines Mitspielers auf den Brettern (oder die
+  eigene Partie) liegt. `teamColor` (Farbe des Mitspielers; zwei Mitspieler gegeneinander zählen
+  nicht), `teamScore` (gewonnen/verloren nach `getWinningColor`, ohne Sieger = offen, laufend). Die
+  eigene Partie zählt auch nach ihrem Ende weiter (`lastOwnId`, ihre Vorschau verschwindet dann).
+- „N beendete Partien speichern (ZIP)“: die beendeten Partien der Bretter (und die eigene) als SGF
+  (`writeSgf`, ohne Netz - die Bretter haben den ganzen Baum) in einem Ordner „Spieltag JJJJ-MM-TT“,
+  Dateien „Brett 1 Weiß - Schwarz.sgf“, dazu „Ergebnisse.txt“. Laufende Partien nie.
+- Nur Ergebnisse und beendete Partien - nichts hilft einer laufenden Partie (Bundesliga-Regel).
+Tests: `model/matchDay.test.ts`, `routes/bretter/page.svelte.test.ts`. An echtem KGS noch nicht geprüft.
 
 ## Verbindungsbericht (01.12.2026)
 
