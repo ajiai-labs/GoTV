@@ -189,7 +189,6 @@ export type Point = {
 	x: number;
 	y: number;
 };
-export type SgfEventType = string;
 export type SgfLoc = 'PASS' | Point;
 export type SgfColor = 'empty' | 'black' | 'white';
 export type SgfProp = {
@@ -527,7 +526,3 @@ export type KgsMessage =
 		channelId?: number;
 		[key: string]: any;
 	};
-export type MessageDispatcher = (
-	msgs: KgsMessage | Array<KgsMessage>,
-	callback?: (arg0: AppState) => any
-) => any;

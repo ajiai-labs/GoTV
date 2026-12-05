@@ -205,7 +205,7 @@ export const app: PartialTranslation<typeof de> = {
 	'app.underConstruction.helpBefore': '도와주시겠어요? GoTV는',
 	'app.underConstruction.helpAfter': '에서 오픈 프로젝트로 개발됩니다.',
 
-	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav, PlayerBar, WinCurve)
+	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav)
 	'app.spinner.loading': '불러오는 중 …',
 	'app.badge.unseen': '새 항목 {count}개',
 	'app.user.bot': '봇',
@@ -221,14 +221,6 @@ export const app: PartialTranslation<typeof de> = {
 	'app.boardNav.forward': '한 수 앞으로',
 	'app.boardNav.current': '현재 수로',
 	'app.boardNav.last': '마지막 수로',
-	'app.color.black': '흑',
-	'app.color.white': '백',
-	'app.playerBar.clock': '남은 시간',
-	'app.winCurve.label': '대국 전체의 흑 승률',
-	'app.winCurve.labelNow': '대국 전체의 흑 승률, 현재 {percent}퍼센트',
-	'app.winCurve.valuetext': '{move}수, 흑 {percent}퍼센트',
-	'app.winCurve.black': '흑 {percent} %',
-	'app.winCurve.white': '백 {percent} %',
 
 	// Kalender (routes/kalender, CalendarView, CalendarMonth)
 	'app.calendar.pageTitle': '일정 – GoTV',

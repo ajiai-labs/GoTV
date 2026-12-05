@@ -166,29 +166,6 @@ export function getGameTimeSpeed(rules: GameRules): GameTimeSpeed {
 
 	return 'normal';
 }
-export function formatGameTimeSystem(rules: GameRules) {
-	if (rules.timeSystem === 'none') {
-		return 'No time limit';
-	} else if (rules.timeSystem === 'absolute') {
-		return formatDuration(rules.mainTime || 0) + ' absolute';
-	} else if (rules.timeSystem === 'byo_yomi') {
-		return (
-			formatDuration(rules.mainTime || 0) +
-			' + ' +
-			(rules.byoYomiPeriods || 0) +
-			'×' +
-			formatDuration(rules.byoYomiTime || 0)
-		); // ' (byo-yomi)'
-	} else if (rules.timeSystem === 'canadian') {
-		return (
-			formatDuration(rules.mainTime || 0) +
-			' + ' +
-			formatDuration(rules.byoYomiTime || 0) +
-			'/' +
-			(rules.byoYomiStones || 0)
-		); // ' (Canadian)'
-	}
-}
 const GAME_TYPE_LABEL = {
 	challenge: 'Challenge',
 	demonstration: 'Demonstration',

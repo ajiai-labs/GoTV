@@ -219,7 +219,7 @@ export const app = {
 	'app.underConstruction.helpBefore': 'Mithelfen? GoTV wird auf',
 	'app.underConstruction.helpAfter': 'entwickelt.',
 
-	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav, PlayerBar, WinCurve)
+	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav)
 	'app.spinner.loading': 'Lädt …',
 	'app.badge.unseen': '{count} neu',
 	'app.user.bot': 'Bot',
@@ -235,14 +235,6 @@ export const app = {
 	'app.boardNav.forward': 'Ein Zug vor',
 	'app.boardNav.current': 'Zum aktuellen Zug',
 	'app.boardNav.last': 'Zum letzten Zug',
-	'app.color.black': 'Schwarz',
-	'app.color.white': 'Weiß',
-	'app.playerBar.clock': 'Bedenkzeit',
-	'app.winCurve.label': 'Gewinnchance Schwarz im Partieverlauf',
-	'app.winCurve.labelNow': 'Gewinnchance Schwarz im Partieverlauf, jetzt {percent} Prozent',
-	'app.winCurve.valuetext': 'Zug {move}, Schwarz {percent} Prozent',
-	'app.winCurve.black': 'Schwarz {percent} %',
-	'app.winCurve.white': 'Weiß {percent} %',
 
 	// Kalender (routes/kalender, CalendarView, CalendarMonth)
 	'app.calendar.pageTitle': 'Kalender – GoTV',

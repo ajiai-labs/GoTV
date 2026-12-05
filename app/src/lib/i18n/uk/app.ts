@@ -212,7 +212,7 @@ export const app: PartialTranslation<typeof de> = {
 	'app.underConstruction.helpBefore': 'Хочеш допомогти? GoTV розробляється на',
 	'app.underConstruction.helpAfter': 'як відкритий проєкт.',
 
-	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav, PlayerBar, WinCurve)
+	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav)
 	'app.spinner.loading': 'Завантаження …',
 	'app.badge.unseen': 'нових: {count}',
 	'app.user.bot': 'Бот',
@@ -228,14 +228,6 @@ export const app: PartialTranslation<typeof de> = {
 	'app.boardNav.forward': 'На хід уперед',
 	'app.boardNav.current': 'До поточного ходу',
 	'app.boardNav.last': 'До останнього ходу',
-	'app.color.black': 'Чорні',
-	'app.color.white': 'Білі',
-	'app.playerBar.clock': 'Залишок часу',
-	'app.winCurve.label': 'Шанс чорних на перемогу протягом партії',
-	'app.winCurve.labelNow': 'Шанс чорних на перемогу протягом партії, зараз {percent} відсотків',
-	'app.winCurve.valuetext': 'Хід {move}, чорні {percent} відсотків',
-	'app.winCurve.black': 'Чорні {percent} %',
-	'app.winCurve.white': 'Білі {percent} %',
 
 	// Kalender (routes/kalender, CalendarView, CalendarMonth)
 	'app.calendar.pageTitle': 'Календар – GoTV',

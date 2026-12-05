@@ -212,7 +212,7 @@ export const app: PartialTranslation<typeof de> = {
 	'app.underConstruction.helpBefore': '¿Quieres ayudar? GoTV se desarrolla en',
 	'app.underConstruction.helpAfter': 'como proyecto abierto.',
 
-	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav, PlayerBar, WinCurve)
+	// Small parts (Spinner, UnseenBadge, UserName, Board, BoardNav)
 	'app.spinner.loading': 'Cargando …',
 	'app.badge.unseen': '{count} nuevos',
 	'app.user.bot': 'Bot',
@@ -228,15 +228,6 @@ export const app: PartialTranslation<typeof de> = {
 	'app.boardNav.forward': 'Una jugada adelante',
 	'app.boardNav.current': 'A la jugada actual',
 	'app.boardNav.last': 'A la última jugada',
-	'app.color.black': 'Negro',
-	'app.color.white': 'Blanco',
-	'app.playerBar.clock': 'Tiempo restante',
-	'app.winCurve.label': 'Probabilidad de victoria de Negro a lo largo de la partida',
-	'app.winCurve.labelNow':
-		'Probabilidad de victoria de Negro a lo largo de la partida, ahora {percent} por ciento',
-	'app.winCurve.valuetext': 'Jugada {move}, Negro {percent} por ciento',
-	'app.winCurve.black': 'Negro {percent} %',
-	'app.winCurve.white': 'Blanco {percent} %',
 
 	// Kalender (routes/kalender, CalendarView, CalendarMonth)
 	'app.calendar.pageTitle': 'Calendario – GoTV',

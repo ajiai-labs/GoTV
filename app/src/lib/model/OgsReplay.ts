@@ -2,7 +2,6 @@ import { isRecord } from '../util/error';
 // Finished OGS games of a tournament, for the replay list. Results are left
 // out on purpose: the list must not spoil a game before it is replayed
 // (SgfReplayView shows the result only at the last move).
-export const OGS_GAME_URL = 'https://online-go.com/game/';
 const OGS_API_GAMES_URL = 'https://online-go.com/api/v1/games/';
 export type ReplayGame = {
 	id: number;

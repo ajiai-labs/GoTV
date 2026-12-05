@@ -41,13 +41,3 @@ export function handleMessage(prevState: AppState, msg: KgsMessage): AppState {
 
 	return nextState;
 }
-export function isValidNav(nav: string) {
-	return (
-		nav === 'watch' ||
-		nav === 'tv' ||
-		nav === 'play' ||
-		nav === 'chat' ||
-		nav === 'search' ||
-		nav === 'more'
-	);
-}

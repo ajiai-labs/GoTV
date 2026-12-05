@@ -49,24 +49,6 @@ export function getUserStatusText(user: User) {
 
 	return status;
 }
-export function getUserAuthName(user: User) {
-	switch (user.authLevel) {
-		case 'jr_admin':
-			return 'Junior Admin';
-
-		case 'sr_admin':
-			return 'Senior Admin';
-
-		case 'super_admin':
-			return 'Super Admin';
-
-		case 'teacher':
-			return 'Teacher';
-
-		default:
-			return null;
-	}
-}
 export function sortUsers(users: Array<User>) {
 	users.sort((a, b) => {
 		const cmp = (b.rankVal || 0) - (a.rankVal || 0);

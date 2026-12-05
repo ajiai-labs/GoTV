@@ -2,7 +2,7 @@
 	// The whole game at a glance: black's chance to win after every move
 	// (top = black wins), the current move marked, mistakes as red marks.
 	// A click on the curve jumps to that move; with the curve focused, the
-	// arrow keys step through the game (like WinCurve).
+	// arrow keys step through the game.
 	import { formatPoint } from '#lib/model/KataGoEngine.ts';
 	import type { GameMistake, PositionEval } from '#lib/model/KataGoEngine.ts';
 	import type { GameTree } from '#lib/model/types.ts';
