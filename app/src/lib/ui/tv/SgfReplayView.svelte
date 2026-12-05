@@ -55,7 +55,9 @@
 	import { getSgfFileName, writeSgf } from '#lib/model/SgfWriter.ts';
 	import { getReplayShareLink } from '#lib/model/ReplayLink.ts';
 	import type { GameTree, PlayerColor, Point, SgfProp } from '#lib/model/types.ts';
-	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { kataGoLabels } from '#lib/model/kataGoLabels.ts';
+	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
@@ -507,16 +509,16 @@
 	// The result only at the game's last move - replaying must not be
 	// spoiled, and an own variation's end is no game end.
 	let showResult = $derived(!!result && currentNode === mainLine[mainLine.length - 1]);
-	// KataGo's candidates as labels 1-5 on empty points (the tree itself
-	// keeps its own markup).
+	// KataGo's candidates on empty points (the tree itself keeps its own
+	// markup): win rate and lead for the player to move, or the ranks 1-5
+	// ("Werte auf dem Brett", kataGoLabels.ts).
 	let labels = $derived.by(() => {
-		if (!computed || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return [];
-		const board = computed.board;
-		return kataGoMoves.moves.flatMap((move, index) =>
-			board[move.y] && !board[move.y][move.x]
-				? [{ x: move.x, y: move.y, text: String(index + 1) }]
-				: []
-		);
+		if (!computed || !tree || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return [];
+		return kataGoLabels(kataGoMoves.moves, computed.board, {
+			values: kataGoBoardValues.on,
+			toMove: getColorToPlay(tree, currentNode),
+			locale: locale()
+		});
 	});
 	let continuations = $derived.by(() => {
 		if (!tree) return [];

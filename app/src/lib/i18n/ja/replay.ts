@@ -87,7 +87,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.failed': 'KataGo は解析できませんでした: {error}',
 	'replay.katago.unknownError': '不明なエラー',
 	'replay.katago.running': 'KataGo が考えています …（初回はネットワークを読み込みます）',
-	'replay.katago.winRate': '黒の勝率 {winRate}',
 	'replay.katago.expected': '· 予想手順 {line}',
 	'replay.katago.layLine': '変化として追加',
 	'replay.katago.startFailed': 'KataGo を起動できませんでした',

@@ -96,7 +96,8 @@ describe('KataGoPanel', () => {
 		expect(engine.analyze).not.toHaveBeenCalled();
 
 		await page.getByRole('checkbox', { name: 'KataGo-Analyse' }).click();
-		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
+		// White is to move: the values are white's (05.12.2026).
+		await expect.element(page.getByText(/Gewinnchance Weiß 30 %/)).toBeVisible();
 		expect(engine.analyze).toHaveBeenCalledWith(tree, nodeId, 100);
 		await expect.element(page.getByText(/Weiß führt mit 2,5 Punkten/)).toBeVisible();
 		// The game played G3 (6,6): KataGo's second choice, 1.2 points worse.

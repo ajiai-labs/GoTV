@@ -296,8 +296,14 @@ describe('SgfReplayView', () => {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])')
 		});
 		await next();
-		// KataGo's candidate as digit 1 on the board.
+		// KataGo's candidate on the board with its values for the player to
+		// move: white is to move, black's 60 % are white's 40 % (05.12.2026).
+		await expect.poll(() => container.querySelector('.label text')?.textContent).toBe('40');
+		expect(container.querySelector('.label text.sub')?.textContent).toBe('−1,0');
+		// Values off: the rank as before.
+		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
 		await expect.poll(() => container.querySelector('.label text')?.textContent).toBe('1');
+		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
 		await page.getByRole('button', { name: 'Variante legen' }).click();
 		await expect.element(page.getByText('Kommentar:')).toBeVisible();
 		await expect.element(page.getByText(/^KataGo-Variante: E5/)).toBeVisible();

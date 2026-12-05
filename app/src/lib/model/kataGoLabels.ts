@@ -1,0 +1,63 @@
+// KataGo's candidates on the board (user, 05.12.2026): in each circle the
+// win rate and the score lead - for the player to move, as Lizzie and
+// KaTrain show them, so the best move for "me" is the highest number - and
+// the colour from how many points the move loses against the best one.
+// Off (setting in the KataGo panel): the ranks 1-5 as before.
+import type { KataGoMove } from './KataGoEngine';
+import type { BoardState, PlayerColor } from './types';
+
+export type MoveTone = 'best' | 'good' | 'fair' | 'poor';
+
+export type MoveLabel = {
+	x: number;
+	y: number;
+	text: string;
+	sub?: string;
+	tone?: MoveTone;
+};
+
+// Points lost against KataGo's best move: up to 1 good, up to 3 fair.
+export function moveTone(index: number, pointsLost: number): MoveTone {
+	if (index === 0) return 'best';
+	if (pointsLost <= 1) return 'good';
+	if (pointsLost <= 3) return 'fair';
+	return 'poor';
+}
+
+// "+1.3" / "−0.4" in the locale's digits, from the mover's side.
+function formatLead(lead: number, locale: string): string {
+	const text = Math.abs(lead).toLocaleString(locale, {
+		minimumFractionDigits: 1,
+		maximumFractionDigits: 1
+	});
+	return (lead < 0 ? '−' : '+') + text;
+}
+
+export function kataGoLabels(
+	moves: Array<KataGoMove>,
+	board: BoardState,
+	options: { values: boolean; toMove: PlayerColor; locale: string }
+): Array<MoveLabel> {
+	const black = options.toMove === 'black';
+	const moverLead = (move: KataGoMove) => (black ? move.scoreLead : -move.scoreLead);
+	// Points lost against KataGo's first (best) move, from the mover's side
+	// (KataGo's own pointsLost did not match the side to move: colours were
+	// off with white to move, 05.12.2026).
+	const bestLead = moves.length ? moverLead(moves[0]) : 0;
+	return moves.flatMap((move, index) => {
+		// Only empty points (a candidate on a stone would hide it).
+		if (!board[move.y] || board[move.y][move.x]) return [];
+		if (!options.values) return [{ x: move.x, y: move.y, text: String(index + 1) }];
+		const winRate = black ? move.winRate : 1 - move.winRate;
+		const lead = moverLead(move);
+		return [
+			{
+				x: move.x,
+				y: move.y,
+				text: String(Math.round(winRate * 100)),
+				sub: formatLead(lead, options.locale),
+				tone: moveTone(index, Math.max(0, bestLead - lead))
+			}
+		];
+	});
+}

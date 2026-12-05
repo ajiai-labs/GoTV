@@ -19,10 +19,11 @@
 		KataGoMove,
 		PositionEval
 	} from '#lib/model/KataGoEngine.ts';
-	import { getBranchPoint, getMainLine } from '#lib/model/ReplayVariation.ts';
+	import { getBranchPoint, getColorToPlay, getMainLine } from '#lib/model/ReplayVariation.ts';
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
+	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -94,6 +95,17 @@
 			minimumFractionDigits: 1,
 			maximumFractionDigits: 1
 		});
+	}
+
+	// Win rate and lead for the player to move (user, 05.12.2026: with white
+	// to move, "Schwarz 41 %" for white's best move read like a bad move).
+	let toMove = $derived(getColorToPlay(tree, nodeId));
+	let toMoveName = $derived(t(toMove === 'black' ? 'replay.black' : 'replay.white'));
+	function moverRate(winRate: number): number {
+		return toMove === 'black' ? winRate : 1 - winRate;
+	}
+	function moverLead(lead: number): number {
+		return toMove === 'black' ? lead : -lead;
 	}
 
 	function formatLead(lead: number): string {
@@ -426,6 +438,14 @@
 								{/each}
 							</select>
 						</label>
+						<label title={t('replay.katago.boardValuesHint')}>
+							<input
+								type="checkbox"
+								checked={kataGoBoardValues.on}
+								onchange={(event) => kataGoBoardValues.set(event.currentTarget.checked)}
+							/>
+							{t('replay.katago.boardValues')}
+						</label>
 						<span class="model">
 							{t('replay.katago.network', { name: modelName || t('replay.katago.smallNetwork') })}
 							<label class="small-button file-button">
@@ -546,9 +566,10 @@
 					{:else}
 						<div class="position">
 							<p class="summary">
-								{t('replay.katago.winRate', { winRate: formatPercent(analysis.winRate) })} · {formatLead(
-									analysis.scoreLead
-								)}
+								{t('replay.katago.winRateFor', {
+									color: toMoveName,
+									winRate: formatPercent(moverRate(analysis.winRate))
+								})} · {formatLead(analysis.scoreLead)}
 								<span class="muted meta">
 									({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
 										? ', ' + analysis.backend.toUpperCase()
@@ -560,12 +581,15 @@
 									<li>
 										<span class="badge" aria-hidden="true">{index + 1}</span>
 										<span class="move-text">
-											<strong>{formatPoint(move.x, move.y, size)}</strong> · {t('replay.black')}
-											{formatPercent(move.winRate)} · {move.scoreLead >= 0
+											<strong>{formatPoint(move.x, move.y, size)}</strong> · {toMoveName}
+											{formatPercent(moverRate(move.winRate))} · {moverLead(move.scoreLead) >= 0
 												? '+'
-												: '−'}{formatPoints(move.scoreLead)} · {t('replay.katago.visitCount', {
-												visits: move.visits
-											})}
+												: '−'}{formatPoints(moverLead(move.scoreLead))} · {t(
+												'replay.katago.visitCount',
+												{
+													visits: move.visits
+												}
+											)}
 											{#if move.pv.length > 1}
 												<span class="muted pv">
 													{t('replay.katago.expected', {

@@ -80,7 +80,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.failed': 'KataGo 无法分析：{error}',
 	'replay.katago.unknownError': '未知错误',
 	'replay.katago.running': 'KataGo 思考中……（首次需加载网络）',
-	'replay.katago.winRate': '黑方胜率 {winRate}',
 	'replay.katago.expected': '· 预计 {line}',
 	'replay.katago.layLine': '添加为变化',
 	'replay.katago.startFailed': 'KataGo 无法启动',

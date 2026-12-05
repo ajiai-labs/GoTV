@@ -20,7 +20,15 @@
 		shellVariant
 	} from './board/stoneLook.ts';
 
-	type Label = { x: number; y: number; text: string };
+	// A label on an empty point: a number (KataGo's rank), or a value with a
+	// second line (win rate and score lead) coloured by how good the move is.
+	type Label = {
+		x: number;
+		y: number;
+		text: string;
+		sub?: string;
+		tone?: 'best' | 'good' | 'fair' | 'poor';
+	};
 
 	let {
 		board,
@@ -338,10 +346,18 @@
 	{/each}
 
 	{#each labels as item (item.x + '-' + item.y)}
-		<g class="label">
-			<circle cx={item.x} cy={item.y} r="0.36" />
-			<text x={item.x} y={item.y + 0.17}>{item.text}</text>
-		</g>
+		{#if item.sub !== undefined}
+			<g class="label label-value tone-{item.tone ?? 'fair'}">
+				<circle cx={item.x} cy={item.y} r="0.47" />
+				<text class="value" x={item.x} y={item.y + 0.02}>{item.text}</text>
+				<text class="sub" x={item.x} y={item.y + 0.3}>{item.sub}</text>
+			</g>
+		{:else}
+			<g class="label">
+				<circle cx={item.x} cy={item.y} r="0.36" />
+				<text x={item.x} y={item.y + 0.17}>{item.text}</text>
+			</g>
+		{/if}
 	{/each}
 
 	{#if showGhost && hover && ghost}
@@ -502,6 +518,41 @@
 
 	.oldschool .label text {
 		fill: var(--accent);
+	}
+
+	/* KataGo's values on the board (05.12.2026): win rate above, score lead
+	   below, the colour from how many points the move loses (as KaTrain). */
+	.label-value text.value {
+		font-size: 0.34px;
+	}
+
+	.label-value text.sub {
+		font-size: 0.22px;
+		font-weight: 600;
+	}
+
+	.label.label-value circle {
+		stroke: none;
+	}
+
+	.label.label-value.tone-best circle {
+		fill: #1f6fd1;
+	}
+
+	.label.label-value.tone-good circle {
+		fill: #2e8b57;
+	}
+
+	.label.label-value.tone-fair circle {
+		fill: #c99a12;
+	}
+
+	.label.label-value.tone-poor circle {
+		fill: #c0462f;
+	}
+
+	.label.label-value text {
+		fill: #ffffff;
 	}
 
 	.hit {

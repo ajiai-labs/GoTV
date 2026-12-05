@@ -72,6 +72,10 @@ export const replay = {
 	'replay.katago.title': 'KataGo-Analyse',
 	'replay.katago.blockedRunning':
 		'KataGo gibt es erst nach Partieende – diese Partie läuft auf KGS noch. Varianten und Lesezeichen gehen schon.',
+	'replay.katago.boardValues': 'Werte auf dem Brett',
+	'replay.katago.boardValuesHint':
+		'Zeigt in den Kreisen die Gewinnchance und den Vorsprung für den Spieler am Zug; aus: die Rangfolge 1–5',
+	'replay.katago.winRateFor': 'Gewinnchance {color} {winRate}',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.network': 'Netz: {name}',
@@ -87,7 +91,6 @@ export const replay = {
 	'replay.katago.failed': 'KataGo konnte nicht rechnen: {error}',
 	'replay.katago.unknownError': 'unbekannter Fehler',
 	'replay.katago.running': 'KataGo rechnet … (beim ersten Mal wird das Netz geladen)',
-	'replay.katago.winRate': 'Gewinnchance Schwarz {winRate}',
 	'replay.katago.expected': '· erwartet {line}',
 	'replay.katago.layLine': 'Variante legen',
 	// KataGoEngine (errors shown in the panel)

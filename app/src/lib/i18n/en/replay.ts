@@ -70,6 +70,10 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.title': 'KataGo analysis',
 	'replay.katago.blockedRunning':
 		'KataGo is only available after the game – this game is still running on KGS. Variations and bookmarks work already.',
+	'replay.katago.boardValues': 'Values on the board',
+	'replay.katago.boardValuesHint':
+		'Shows win rate and lead for the player to move in the circles; off: the ranks 1–5',
+	'replay.katago.winRateFor': '{color}’s win rate {winRate}',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.network': 'Network: {name}',
@@ -86,7 +90,6 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.failed': 'KataGo could not analyse: {error}',
 	'replay.katago.unknownError': 'unknown error',
 	'replay.katago.running': 'KataGo is thinking … (the network loads the first time)',
-	'replay.katago.winRate': 'Black’s win rate {winRate}',
 	'replay.katago.expected': '· expected {line}',
 	'replay.katago.layLine': 'Add as variation',
 	'replay.katago.startFailed': 'KataGo could not start',
