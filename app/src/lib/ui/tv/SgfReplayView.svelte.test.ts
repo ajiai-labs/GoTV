@@ -423,6 +423,13 @@ describe('SgfReplayView', () => {
 		await expect.poll(() => Number(grip.element().getAttribute('aria-valuenow'))).toBe(before + 26);
 		expect(window.localStorage.getItem('gotv.treeHeight')).toBe(String(before + 26));
 		window.localStorage.removeItem('gotv.treeHeight');
+		// Larger stones with + (05.12.2026), remembered.
+		const svg = () => container.querySelector('.tree svg')!;
+		const width = Number(svg().getAttribute('width'));
+		await page.getByRole('button', { name: /Spielbaum größer/ }).click();
+		await expect.poll(() => Number(svg().getAttribute('width'))).toBe((width / 1.25) * 1.5);
+		expect(window.localStorage.getItem('gotv.treeZoom')).toBe('1.5');
+		window.localStorage.removeItem('gotv.treeZoom');
 	});
 
 	it("shows KataGo's suggestions as branches of the tree and lays one on click (05.12.2026)", async () => {

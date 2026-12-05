@@ -45,7 +45,42 @@
 	const HEIGHT_KEY = 'gotv.treeHeight';
 	const HEIGHT_MIN = 60;
 	const HEIGHT_MAX = 900;
-	const HEIGHT_DEFAULT = 200;
+	const HEIGHT_DEFAULT = 180;
+
+	// Zoom of the tree's stones (user, 05.12.2026: too small on a 14-inch
+	// screen), − / + and Ctrl + mouse wheel, remembered in this browser.
+	const ZOOM_KEY = 'gotv.treeZoom';
+	const ZOOMS = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.5];
+	const ZOOM_DEFAULT = 1.25;
+
+	function loadZoom(): number {
+		try {
+			const saved = Number(localStorage.getItem(ZOOM_KEY));
+			return ZOOMS.includes(saved) ? saved : ZOOM_DEFAULT;
+		} catch {
+			return ZOOM_DEFAULT;
+		}
+	}
+
+	let zoom = $state(loadZoom());
+	let zoomIndex = $derived(ZOOMS.indexOf(zoom));
+
+	function stepZoom(step: number) {
+		const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, zoomIndex + step))];
+		if (next === zoom) return;
+		zoom = next;
+		try {
+			localStorage.setItem(ZOOM_KEY, String(next));
+		} catch {
+			// not remembered without storage
+		}
+	}
+
+	function onWheel(event: WheelEvent) {
+		if (!event.ctrlKey) return;
+		event.preventDefault();
+		stepZoom(event.deltaY < 0 ? 1 : -1);
+	}
 	const HEIGHT_KEY_STEP = 26;
 
 	function clampHeight(value: number): number {
@@ -74,7 +109,7 @@
 
 	let dragStart: { y: number; height: number } | null = null;
 	function onGripDown(event: PointerEvent) {
-		dragStart = { y: event.clientY, height: scroller?.clientHeight ?? boxHeight };
+		dragStart = { y: event.clientY, height: boxHeight };
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
 		event.preventDefault();
 	}
@@ -156,17 +191,26 @@
 	}
 
 	let scroller = $state<HTMLDivElement | null>(null);
+	// Ctrl + wheel zooms the tree, not the page: a listener that may cancel
+	// (Svelte attaches wheel handlers as passive).
+	$effect(() => {
+		const box = scroller;
+		if (!box) return;
+		box.addEventListener('wheel', onWheel, { passive: false });
+		return () => box.removeEventListener('wheel', onWheel);
+	});
 	// Keep the shown position in view (only this box scrolls, not the page).
 	$effect(() => {
 		const box = scroller;
 		const cell = current;
 		if (!box || !cell) return;
-		const x = cx(cell);
-		const y = cy(cell);
-		if (x < box.scrollLeft + CELL || x > box.scrollLeft + box.clientWidth - CELL) {
+		const x = cx(cell) * zoom;
+		const y = cy(cell) * zoom;
+		const margin = CELL * zoom;
+		if (x < box.scrollLeft + margin || x > box.scrollLeft + box.clientWidth - margin) {
 			box.scrollLeft = Math.max(0, x - box.clientWidth / 2);
 		}
-		if (y < box.scrollTop + CELL || y > box.scrollTop + box.clientHeight - CELL) {
+		if (y < box.scrollTop + margin || y > box.scrollTop + box.clientHeight - margin) {
 			box.scrollTop = Math.max(0, y - box.clientHeight / 2);
 		}
 	});
@@ -181,100 +225,136 @@
 	}
 </script>
 
-<div class="tree" bind:this={scroller} style:max-height="{boxHeight}px">
-	<svg width={width * CELL} height={height * CELL} role="group" aria-label={t('replay.tree.label')}>
-		{#each layout.cells as cell (cell.id)}
-			{@const path = linePath(cell)}
-			{#if path}
-				<path d={path} class="edge" class:faded={!onLine.has(cell.id)} />
-			{/if}
-		{/each}
-		{#each ghosts as ghost, index (index)}
-			{@const first = ghost.stones[0]}
-			{#if current && first}
-				<path
-					d={`M${cx(current)},${cy(current)}V${ghost.row * CELL - CELL / 2}L${first.col * CELL + CELL / 2},${ghost.row * CELL + CELL / 2}H${(first.col + ghost.stones.length - 1) * CELL + CELL / 2}`}
-					class="edge ghost-edge tone-{ghost.suggestion.tone}"
+<div class="tree-wrap">
+	<div class="tree" bind:this={scroller} style:height="{boxHeight}px">
+		<svg
+			width={width * CELL * zoom}
+			height={height * CELL * zoom}
+			viewBox="0 0 {width * CELL} {height * CELL}"
+			role="group"
+			aria-label={t('replay.tree.label')}
+		>
+			{#each layout.cells as cell (cell.id)}
+				{@const path = linePath(cell)}
+				{#if path}
+					<path d={path} class="edge" class:faded={!onLine.has(cell.id)} />
+				{/if}
+			{/each}
+			{#each ghosts as ghost, index (index)}
+				{@const first = ghost.stones[0]}
+				{#if current && first}
+					<path
+						d={`M${cx(current)},${cy(current)}V${ghost.row * CELL - CELL / 2}L${first.col * CELL + CELL / 2},${ghost.row * CELL + CELL / 2}H${(first.col + ghost.stones.length - 1) * CELL + CELL / 2}`}
+						class="edge ghost-edge tone-{ghost.suggestion.tone}"
+					/>
+				{/if}
+			{/each}
+			{#if current}
+				<rect
+					class="current"
+					x={cx(current) - CELL / 2}
+					y={cy(current) - CELL / 2}
+					width={CELL}
+					height={CELL}
 				/>
 			{/if}
-		{/each}
-		{#if current}
-			<rect
-				class="current"
-				x={cx(current) - CELL / 2}
-				y={cy(current) - CELL / 2}
-				width={CELL}
-				height={CELL}
-			/>
-		{/if}
-		{#each layout.cells as cell (cell.id)}
-			<g
-				class="node"
-				class:faded={!onLine.has(cell.id)}
-				role="button"
-				tabindex="-1"
-				aria-label={label(cell)}
-				aria-current={cell.id === currentNode ? 'step' : undefined}
-				onclick={() => onJump(cell.id)}
-				onkeydown={(event) => event.key === 'Enter' && onJump(cell.id)}
-			>
-				{#if cell.color}
-					<circle
-						cx={cx(cell)}
-						cy={cy(cell)}
-						r={RADIUS}
-						class={cell.color}
-						class:kataGo={!!kataGoNodes[cell.id]}
-					/>
-					<text x={cx(cell)} y={cy(cell)} class={cell.color} class:small={cell.col >= 100}>
-						{cell.col}
-					</text>
-				{:else}
-					<circle cx={cx(cell)} cy={cy(cell)} r={RADIUS / 2} class="empty" />
-				{/if}
-			</g>
-		{/each}
-		{#each ghosts as ghost, index (index)}
-			{#each ghost.stones as stone, step (step)}
-				{@const x = stone.col * CELL + CELL / 2}
-				{@const y = ghost.row * CELL + CELL / 2}
+			{#each layout.cells as cell (cell.id)}
 				<g
-					class="node ghost tone-{ghost.suggestion.tone}"
+					class="node"
+					class:faded={!onLine.has(cell.id)}
 					role="button"
 					tabindex="-1"
-					aria-label={t('replay.tree.suggestion', { rank: index + 1, move: stone.col })}
-					onclick={() => onLaySuggestion?.(ghost.suggestion.move, step + 1)}
-					onkeydown={(event) =>
-						event.key === 'Enter' && onLaySuggestion?.(ghost.suggestion.move, step + 1)}
-					onpointerenter={() => onPreview?.(ghost.suggestion.move)}
-					onpointerleave={() => onPreview?.(null)}
+					aria-label={label(cell)}
+					aria-current={cell.id === currentNode ? 'step' : undefined}
+					onclick={() => onJump(cell.id)}
+					onkeydown={(event) => event.key === 'Enter' && onJump(cell.id)}
 				>
-					<circle cx={x} cy={y} r={RADIUS} class="{stone.color} ghost-stone" />
-					<text {x} {y} class={stone.color} class:small={stone.col >= 100}>{stone.col}</text>
+					{#if cell.color}
+						<circle
+							cx={cx(cell)}
+							cy={cy(cell)}
+							r={RADIUS}
+							class={cell.color}
+							class:kataGo={!!kataGoNodes[cell.id]}
+						/>
+						<text x={cx(cell)} y={cy(cell)} class={cell.color} class:small={cell.col >= 100}>
+							{cell.col}
+						</text>
+					{:else}
+						<circle cx={cx(cell)} cy={cy(cell)} r={RADIUS / 2} class="empty" />
+					{/if}
 				</g>
 			{/each}
-		{/each}
-	</svg>
+			{#each ghosts as ghost, index (index)}
+				{#each ghost.stones as stone, step (step)}
+					{@const x = stone.col * CELL + CELL / 2}
+					{@const y = ghost.row * CELL + CELL / 2}
+					<g
+						class="node ghost tone-{ghost.suggestion.tone}"
+						role="button"
+						tabindex="-1"
+						aria-label={t('replay.tree.suggestion', { rank: index + 1, move: stone.col })}
+						onclick={() => onLaySuggestion?.(ghost.suggestion.move, step + 1)}
+						onkeydown={(event) =>
+							event.key === 'Enter' && onLaySuggestion?.(ghost.suggestion.move, step + 1)}
+						onpointerenter={() => onPreview?.(ghost.suggestion.move)}
+						onpointerleave={() => onPreview?.(null)}
+					>
+						<circle cx={x} cy={y} r={RADIUS} class="{stone.color} ghost-stone" />
+						<text {x} {y} class={stone.color} class:small={stone.col >= 100}>{stone.col}</text>
+					</g>
+				{/each}
+			{/each}
+		</svg>
+	</div>
+	<div class="tree-bar">
+		<!-- A slider for screen readers: the height of the tree box. -->
+		<div
+			class="tree-grip"
+			role="slider"
+			tabindex="0"
+			aria-label={t('replay.tree.resize')}
+			aria-orientation="vertical"
+			aria-valuemin={HEIGHT_MIN}
+			aria-valuemax={HEIGHT_MAX}
+			aria-valuenow={boxHeight}
+			title={t('replay.tree.resize')}
+			onpointerdown={onGripDown}
+			onpointermove={onGripMove}
+			onpointerup={onGripUp}
+			onpointercancel={onGripUp}
+			onkeydown={onGripKey}
+		></div>
+		<span class="tree-zoom" role="group" aria-label={t('replay.tree.zoom')}>
+			<button
+				type="button"
+				disabled={zoomIndex <= 0}
+				aria-label={t('replay.tree.zoomOut')}
+				title={t('replay.tree.zoomOut')}
+				onclick={() => stepZoom(-1)}
+			>
+				−
+			</button>
+			<button
+				type="button"
+				disabled={zoomIndex >= ZOOMS.length - 1}
+				aria-label={t('replay.tree.zoomIn')}
+				title={t('replay.tree.zoomIn')}
+				onclick={() => stepZoom(1)}
+			>
+				+
+			</button>
+		</span>
+	</div>
 </div>
-<!-- A slider for screen readers: the height of the tree box. -->
-<div
-	class="tree-grip"
-	role="slider"
-	tabindex="0"
-	aria-label={t('replay.tree.resize')}
-	aria-orientation="vertical"
-	aria-valuemin={HEIGHT_MIN}
-	aria-valuemax={HEIGHT_MAX}
-	aria-valuenow={boxHeight}
-	title={t('replay.tree.resize')}
-	onpointerdown={onGripDown}
-	onpointermove={onGripMove}
-	onpointerup={onGripUp}
-	onpointercancel={onGripUp}
-	onkeydown={onGripKey}
-></div>
 
 <style>
+	.tree-wrap {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
 	.tree {
 		overflow: auto;
 		padding: 4px;
@@ -287,23 +367,56 @@
 		display: block;
 	}
 
-	/* The grip: a darker strip of the same wood with three lines. */
-	.tree-grip {
-		height: 12px;
+	/* Under the box: the grip (a darker strip of the same wood with three
+	   lines, drag it down) and the zoom buttons. */
+	.tree-bar {
+		display: flex;
+		align-items: stretch;
 		border: var(--panel-border);
 		border-top: 0;
 		border-radius: 0 0 var(--radius) var(--radius);
+		overflow: hidden;
+		background: #c49a4c;
+	}
+
+	.tree-grip {
+		flex: 1;
+		height: 20px;
 		background:
-			linear-gradient(#5a4524, #5a4524) center 3px / 36px 1.5px no-repeat,
-			linear-gradient(#5a4524, #5a4524) center 6px / 36px 1.5px no-repeat,
-			linear-gradient(#5a4524, #5a4524) center 9px / 36px 1.5px no-repeat,
-			#c49a4c;
+			linear-gradient(#5a4524, #5a4524) center 6px / 48px 2px no-repeat,
+			linear-gradient(#5a4524, #5a4524) center 10px / 48px 2px no-repeat,
+			linear-gradient(#5a4524, #5a4524) center 14px / 48px 2px no-repeat;
 		cursor: ns-resize;
 		touch-action: none;
 	}
 
 	.tree-grip:hover {
 		background-color: #b88d3f;
+	}
+
+	.tree-zoom {
+		display: flex;
+	}
+
+	.tree-zoom button {
+		width: 30px;
+		border: 0;
+		border-left: 1px solid #a37f3a;
+		background: transparent;
+		color: #3b2d15;
+		font-size: 16px;
+		font-weight: 700;
+		line-height: 1;
+		cursor: pointer;
+	}
+
+	.tree-zoom button:hover:not(:disabled) {
+		background: #b88d3f;
+	}
+
+	.tree-zoom button:disabled {
+		opacity: 0.4;
+		cursor: default;
 	}
 
 	.tree-grip:focus-visible {
@@ -403,7 +516,8 @@
 		fill: #1d1d1d;
 	}
 
-	:global([data-design='oldschool']) .tree {
+	:global([data-design='oldschool']) .tree,
+	:global([data-design='oldschool']) .tree-bar {
 		border-radius: 0;
 	}
 </style>
