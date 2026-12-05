@@ -4,10 +4,11 @@ import { render } from 'vitest-browser-svelte';
 import { parseSgf } from '#lib/model/sgf.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
-import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
 import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import { media } from '#lib/ui/media.svelte.ts';
+import { getMainLine, getVariationEntries, playVariationLine } from '#lib/model/ReplayVariation.ts';
+import { saveReplayVariations } from '#lib/model/ReplayProgress.ts';
 import SgfReplayView from './SgfReplayView.svelte';
 import * as replayModule from './SgfReplayView.svelte';
 
@@ -671,6 +672,22 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByRole('button', { name: 'Raten beenden' })).toBeVisible();
 		await view.rerender({ initialTree: parseSgf('(;SZ[9]PB[c]PW[d];B[cc])') });
 		await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
+	});
+
+	it('takes in the variations another tab saved for the same game (Codex, 05.12.2026)', async () => {
+		const sgf = '(;SZ[9]PB[a]PW[b];B[aa];W[bb])';
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf(sgf),
+			replayKey: 'tabs-test'
+		});
+		await expect.poll(() => container.querySelectorAll('.tree .node').length).toBe(3);
+		// The other tab: a variation E5 after B aa, saved.
+		const other = parseSgf(sgf);
+		const laid = playVariationLine(other, getMainLine(other)[1], [{ x: 4, y: 4 }])!;
+		saveReplayVariations('game:tabs-test', getVariationEntries(laid.tree));
+		window.dispatchEvent(new StorageEvent('storage', { key: 'gotv.replays' }));
+		await expect.poll(() => container.querySelectorAll('.tree .node').length).toBe(4);
+		window.localStorage.removeItem('gotv.replays');
 	});
 
 	it('shows the territory map when switched on (05.12.2026)', async () => {

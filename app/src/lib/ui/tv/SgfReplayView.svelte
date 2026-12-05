@@ -366,6 +366,20 @@
 		if (progressKey) saveReplayVariations(progressKey, getVariationEntries(game));
 	}
 
+	// Another tab saved variations of the same game (the storage event comes
+	// only to other tabs): take them in, else this tab's next save would drop
+	// them (Codex, 05.12.2026). Not before an own save - a variation just
+	// deleted here would come back.
+	function onStorage(event: StorageEvent) {
+		if (event.key !== null && event.key !== 'gotv.replays') return;
+		const game = tree;
+		if (!game || !progressKey) return;
+		const stored = loadReplayProgress(progressKey)?.variations;
+		if (!stored?.length) return;
+		const merged = applyVariationEntries(game, stored);
+		if (Object.keys(merged.nodes).length !== Object.keys(game.nodes).length) tree = merged;
+	}
+
 	function changeCurrentNode(nodeId: number) {
 		if (!tree) return;
 		const next: GameTree = { ...tree };
@@ -968,7 +982,7 @@
 	);
 </script>
 
-<svelte:window bind:innerHeight={windowHeight} />
+<svelte:window bind:innerHeight={windowHeight} onstorage={onStorage} />
 
 {#snippet info()}
 	<p class="info">
