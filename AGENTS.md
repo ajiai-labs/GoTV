@@ -1467,6 +1467,28 @@ Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shink
 - Offen (Befund): eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
   (`docs/agent-befunde.md`).
 
+## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
+
+- **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests
+  setzen es selbst): Nachspielen einspaltig in der Reihenfolge Titel, Brett mit Navigation, „Weiter
+  mit“, KataGo, Spielbaum, Kurve, Raten, Rest - nur per CSS `order` mit `display: contents` auf den
+  Spalten, nichts doppelt. Brett so breit wie der Bildschirm, höchstens 75 % der Höhe. Spielbaum und
+  KataGo-Einstellungen eingeklappt (`gotv.foldTree`, `gotv.foldKataGoOptions`). Touch: erster Tipp
+  auf einen Vorschlag zeigt die Folge, zweiter setzt den Zug (Vergleich über die Koordinaten).
+  Gemessen 820 × 1180: KataGo-Feld bei y = 982 statt 1168 (vorher unter dem Baum).
+- **Fair Play / KGS-Klone:** „Lokal betrachten“ einer Besprechung oder Vorführung erlaubt KataGo nur
+  mit endgültigem Ergebnis (`model/game/fairPlay.ts`, `isRunningMatch`, `hasFinalScore`) - so ein
+  Kanal kann ein Klon („Spiel kopieren in …“) einer laufenden Partie sein, dem KGS die Züge
+  weiterreicht.
+- Weitere Korrekturen aus der Gegenprüfung: Antworten an Bereich gebunden (eine verspätete
+  Bereichsantwort überdeckt nicht „Ganzes Brett“), Schlüssel enthält das Regelwerk, Netz mit
+  `revision` (gleichnamige Dateien), Netzwahl-Wettlauf beim Speichern, Nachprüfung wiederholt
+  abgebrochene Suchen (3×) und zählt nur gerechnete, Netzwechsel beendet die Gesamtauswertung,
+  Bewertungen nach Stellung statt Knoten (`ratedMoves` mit `positionKeyOf`), neue Partie beendet
+  das Raten, `zug=0`, Bild ↑/↓ ohne Ziel scrollt, eigene Partie zählt im Mannschaftsstand auch ohne
+  Vorschau.
+- Asiatische Turniere: keine erlaubte SGF-Quelle gefunden, `docs/asien-quellen.md`.
+
 ## Nächsten Zug raten, Punktekurve (05.12.2026)
 
 - **Nächsten Zug raten** (`model/guessMoves.ts`, `ui/tv/GuessPanel.svelte`, Logik in

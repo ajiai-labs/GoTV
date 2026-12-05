@@ -53,3 +53,10 @@ Aus einem Prüfbericht: Eigene Züge beim Nachspielen (`getMoveError`, `model/Re
 lehnen Selbstschlag immer ab und kennen nur einfaches Ko. Neuseeländische Regeln erlauben den
 Selbstschlag mehrerer Steine; KataGo bekommt das Regelwerk seit `2a9933e` richtig, die
 Variantenprüfung nicht. Bei echten Partien selten. Nicht behoben.
+
+## 05.12.2026 – files.gokgs.com sperrt /games/ per robots.txt
+
+Nebenbefund der Recherche zu asiatischen SGF-Quellen: `files.gokgs.com/robots.txt` hat
+`Disallow: /games/`. „Meine letzten 10 Partien mit KataGo“ holt genau dort SGFs (über
+`/kgs-sgf/`) - einzeln, vom Nutzer angestoßen, nur seine eigenen Partien, kein Crawlen. robots.txt
+richtet sich an Crawler; trotzdem dem Nutzer nennen. Nicht geändert.
