@@ -401,6 +401,19 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
   KataGo-Feld sprechen jetzt für die Seite am Zug (Nutzer: bei Weiß am Zug las sich „Schwarz 41 %“
   für Weiß' besten Zug wie ein schlechter Zug). Schalter „Werte auf dem Brett“ (`gotv.katagoValues`,
   Vorgabe an) zurück zu den Ziffern 1-5. Der Kommentar gelegter Varianten nennt weiter „Schwarz …“.
+  Analyse-Werkzeuge (05.12.2026, im Worktree vorab angesehen, Nutzer: „übernehmen“):
+  - Gebietskarte (`model/ownership.ts`, Haken „Gebietskarte“, `gotv.katagoOwnership`, Vorgabe aus):
+    KataGos `ownership` (−1 Weiß … +1 Schwarz je Punkt, kam vom Worker schon immer mit) als Felder,
+    größer = sicherer; tote Steine bekommen das Feld des Besitzers mit rotem Rand. Nie beim
+    Fehler-Üben (`onOwnership(…, null)`), sonst verriete sie die Lösung.
+  - Erwartete Folge beim Zeigen: Maus über einem Vorschlag (Brett-Kreis oder Listenzeile) →
+    `getPvPoints` als durchscheinende, nummerierte Steine (`Board preview`), die Kreise weichen.
+  - Partiezug: violetter Ring (`Label ring`); nicht unter den 5 Vorschlägen → eigens bewertet
+    (`KataGoEngine.evaluateMove`: `allowMoves` nur dieser Zug, Gruppe „background“), gestrichelter
+    Kreis. „N Punkte schlechter als X“ rechnet jetzt `pointsBehind` (Vorsprung der Seite am Zug
+    gegen den besten Zug) - vorher KataGos `pointsLost` (misst gegen die Stellungsbewertung).
+  - „Klick aufs Brett“: Zug setzen / Zug bewerten (beliebiger freier Punkt, „Bewertet: …“ in der
+    Liste) / Bereich wählen (zwei Ecken → `regionOfInterest`, blauer Rahmen, „Ganzes Brett“).
 - Kanäle-Ausbau (23.11.2026): oben im Tab der Wochenplan (`ChannelWeek.js`, Mo-So, feste
   Sendezeiten, heute markiert, laufende rot). Jede Kanalkarte hat "Auf YouTube/Twitch
   öffnen (mit Chat)" (`getChannelLiveUrl`: YouTube `/channel/<UC>/live` führt zur laufenden
