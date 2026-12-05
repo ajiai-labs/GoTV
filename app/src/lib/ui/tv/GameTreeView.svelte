@@ -52,7 +52,7 @@
 	// Laid KataGo lines: from the move with the KataGo comment on along its
 	// first children - drawn with a dashed rim.
 	let kataGoNodes = $derived.by(() => {
-		const found = new Set<number>();
+		const found: Record<number, boolean> = {};
 		for (const cell of layout.cells) {
 			const node = nodes[cell.id];
 			const comment = node?.props.find((prop) => prop.name === 'COMMENT') as
@@ -60,9 +60,9 @@
 			const parent = cell.parent === null ? undefined : nodes[cell.parent];
 			if (
 				isKataGoLineStart(comment ? String(comment.text) : null) ||
-				(cell.parent !== null && found.has(cell.parent) && parent?.children[0] === cell.id)
+				(cell.parent !== null && found[cell.parent] && parent?.children[0] === cell.id)
 			) {
-				found.add(cell.id);
+				found[cell.id] = true;
 			}
 		}
 		return found;
@@ -172,7 +172,7 @@
 						cy={cy(cell)}
 						r={RADIUS}
 						class={cell.color}
-						class:kataGo={kataGoNodes.has(cell.id)}
+						class:kataGo={!!kataGoNodes[cell.id]}
 					/>
 					<text x={cx(cell)} y={cy(cell)} class={cell.color} class:small={cell.col >= 100}>
 						{cell.col}
