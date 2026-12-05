@@ -45,10 +45,18 @@ class SummaryTest(unittest.TestCase):
 
     def test_the_ok_of_a_request_is_no_broken_answer(self):
         # KGS answers every request (POST) with the text "OK" (05.12.2026: it
-        # showed up as "keine JSON-Antwort (2 Bytes)").
-        self.assertEqual(summarize_response(b"OK"), [])
-        self.assertEqual(summarize_response(b"OK\n"), [])
-        self.assertIn("keine JSON", summarize_response(b"<html>")[0])
+        # showed up as "keine JSON-Antwort (2 Bytes)"); a GET must bring JSON.
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "kgs.log")
+            log = ProtocolLog(path)
+            log.request("POST", b'{"type": "CHAT"}', 200, b"OK")
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            self.assertIn("-> CHAT", text)
+            self.assertNotIn("keine JSON", text)
+            log.request("GET", None, 200, b"OK")
+            with open(path, encoding="utf-8") as handle:
+                self.assertIn("keine JSON-Antwort (2 Bytes)", handle.read())
 
 
 class GameChannelNamesTest(unittest.TestCase):

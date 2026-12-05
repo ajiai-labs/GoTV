@@ -60,3 +60,9 @@ Nebenbefund der Recherche zu asiatischen SGF-Quellen: `files.gokgs.com/robots.tx
 `Disallow: /games/`. „Meine letzten 10 Partien mit KataGo“ holt genau dort SGFs (über
 `/kgs-sgf/`) - einzeln, vom Nutzer angestoßen, nur seine eigenen Partien, kein Crawlen. robots.txt
 richtet sich an Crawler; trotzdem dem Nutzer nennen. Nicht geändert.
+
+## 05.12.2026 – Tablet-Ansicht: Tab-Reihenfolge folgt nicht der sichtbaren
+
+Codex-Nachprüfung: Die einspaltige Tablet-Ansicht ordnet die Bereiche per CSS `order` um; die
+Tab-Reihenfolge bleibt die des Markups (Brettnavigation → Spielbaum → „Weiter mit“ → KataGo).
+Auf dem Tablet selten (Touch), mit Tastatur verwirrend. Nicht behoben.

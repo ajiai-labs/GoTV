@@ -20,4 +20,12 @@ describe('fair play: is the game still being played?', () => {
 		expect(hasFinalScore('UNKNOWN')).toBe(false);
 		expect(hasFinalScore(undefined)).toBe(false);
 	});
+
+	it('a loaded archive game carries its result in the game summary (Codex, 05.12.2026)', () => {
+		const summary = { timestamp: 't', type: 'ranked' as const, rules: { size: 19 }, players: {} };
+		expect(
+			isRunningMatch({ type: 'review', over: false, summary: { ...summary, score: 'B+RESIGN' } })
+		).toBe(false);
+		expect(isRunningMatch({ type: 'review', over: false, summary })).toBe(true);
+	});
 });

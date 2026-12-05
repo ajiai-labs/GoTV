@@ -341,12 +341,21 @@ export class KataGoEngine {
 	_modelUrl: string = DEFAULT_MODEL_URL;
 	backend: string | null | undefined = null;
 
+	// Counts every change of the net: small → B → small has the same address
+	// again, but answers from between belong to B (Codex follow-up, 05.12.2026).
+	_modelEpoch: number = 0;
+
 	setModelUrl(url: string) {
 		this._modelUrl = url;
+		this._modelEpoch++;
 	}
 
 	getModelUrl(): string {
 		return this._modelUrl;
+	}
+
+	getModelEpoch(): number {
+		return this._modelEpoch;
 	}
 
 	_getWorker(): Worker {

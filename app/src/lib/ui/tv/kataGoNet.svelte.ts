@@ -27,31 +27,36 @@ function use(name: string, data: Blob) {
 	kataGoNet.revision++;
 }
 
-// Once per page: the kept net, if there is one.
+// Every choice gets a number, and the browser store is written strictly
+// one job after the other: a late save, a late forget or a late read never
+// brings back a net that was changed meanwhile (Codex follow-up, 05.12.2026).
+let choice = 0;
+let store: Promise<unknown> = Promise.resolve();
+function inOrder<T>(job: () => Promise<T>): Promise<T> {
+	const next = store.then(job, job);
+	store = next.catch(() => {});
+	return next;
+}
+
+// Once per page: the kept net, if there is one - unless a net was chosen
+// (or the small one) while it was read.
 export function restoreKataGoNet(): Promise<void> {
-	restoring ??= loadSavedNet().then((net) => {
-		if (!net || kataGoNet.name) return;
+	const at = choice;
+	restoring ??= inOrder(loadSavedNet).then((net) => {
+		if (!net || kataGoNet.name || choice !== at) return;
 		use(net.name, net.data);
 		kataGoNet.saved = true;
 	});
 	return restoring;
 }
 
-// Every choice gets a number: a save that ends after another choice (or
-// "Kleines Netz verwenden") must not bring the old net back.
-let choice = 0;
-
 export async function chooseKataGoNet(file: File): Promise<void> {
 	const mine = ++choice;
 	use(file.name, file);
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
-	const saved = await saveNet(file);
-	if (mine !== choice) {
-		// overtaken: keep only what the newer choice keeps
-		if (kataGoNet.name === null) await forgetSavedNet();
-		return;
-	}
+	const saved = await inOrder(() => saveNet(file));
+	if (mine !== choice) return; // a newer choice decides what is kept
 	kataGoNet.saved = saved;
 	kataGoNet.notSaved = !saved;
 }
@@ -65,7 +70,7 @@ export async function useSmallKataGoNet(): Promise<void> {
 	kataGoNet.revision++;
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
-	await forgetSavedNet();
+	await inOrder(forgetSavedNet);
 }
 
 // Tests: start again as a fresh page.

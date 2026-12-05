@@ -410,7 +410,7 @@
 		const nodeId = currentNode;
 		const key = positionKeyOf(game, nodeId);
 		const engine = getKataGoEngine();
-		const model = engine.getModelUrl();
+		const model = engine.getModelEpoch();
 		engine
 			.evaluateMove(game, nodeId, loc)
 			.then((move) => {
@@ -565,6 +565,16 @@
 		void currentNode;
 		tappedPreview = null;
 	});
+	// KataGo switched off: its line goes from the board too.
+	$effect(() => {
+		if (kataGoMoves) return;
+		untrack(() => {
+			if (tappedPreview) {
+				tappedPreview = null;
+				listPreview = null;
+			}
+		});
+	});
 	function tapPreview(loc: Point): boolean {
 		if (
 			!media.coarse ||
@@ -704,8 +714,8 @@
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
 	// Ratings belong to the net that made them: a net change forgets them, a
 	// late answer of the old net is thrown away (05.12.2026).
-	function addRated(key: string, move: KataGoMove, model: string) {
-		if (getKataGoEngine().getModelUrl() !== model) return;
+	function addRated(key: string, move: KataGoMove, model: number) {
+		if (getKataGoEngine().getModelEpoch() !== model) return;
 		const list = (ratedMoves[key] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
 		ratedMoves = { ...ratedMoves, [key]: [...list, move] };
 	}
@@ -729,11 +739,12 @@
 		const nodeId = currentNode;
 		const ratedKey = positionKeyOf(game, nodeId);
 		if (ratedMoves[ratedKey]?.some((m) => m.x === played.x && m.y === played.y)) return;
-		const key = `${nodeId}:${played.x},${played.y}`;
+		// By position: another game at the same node id is another question.
+		const key = `${ratedKey}:${played.x},${played.y}`;
 		if (ratingGameMove === key) return;
 		ratingGameMove = key;
 		const engine = getKataGoEngine();
-		const model = engine.getModelUrl();
+		const model = engine.getModelEpoch();
 		engine
 			.evaluateMove(game, nodeId, played)
 			.then((move) => {

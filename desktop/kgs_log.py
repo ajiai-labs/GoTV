@@ -59,9 +59,6 @@ def summarize_response(body, game_channels=None):
     `game_channels` (a set, updated here): the games joined so far - their
     USER_ADDED/USER_REMOVED carry the user's name.
     """
-    # KGS answers a request (POST) with the plain text "OK": nothing to log.
-    if body is not None and body.strip() == b"OK":
-        return []
     try:
         data = json.loads(body.decode("utf-8")) if body else {}
     except (ValueError, UnicodeDecodeError):
@@ -125,6 +122,11 @@ class ProtocolLog:
         """A POST (GoTV -> KGS) or a GET (the answers KGS had waiting)."""
         if method == "POST":
             self.write("-> %s  [HTTP %s]" % (summarize_request(body), status))
+        # KGS answers a request (POST) with the plain text "OK": nothing to
+        # log. A GET (the waiting answers) must bring JSON - "OK" there is
+        # still reported (Codex follow-up, 05.12.2026).
+        if method == "POST" and (response_body or b"").strip() == b"OK":
+            return
         with self.lock:
             entries = summarize_response(response_body, self.game_channels)
         if entries:

@@ -261,6 +261,7 @@
 		// Same position, net and search as before: the kept answer, at once.
 		const position = positionKeyOf(tree, asked);
 		const model = engine.getModelUrl();
+		const epoch = engine.getModelEpoch();
 		const askedRegion = region;
 		const key = analysisKey(position, model, target, region);
 		const kept = kataGoCache.get(key);
@@ -276,7 +277,7 @@
 				if (!mounted || asked !== nodeId) return;
 				// A late answer of another net, or for a position that is no
 				// longer shown (another game at the same node): thrown away.
-				if (engine.getModelUrl() !== model || positionKeyOf(tree, asked) !== position) return;
+				if (engine.getModelEpoch() !== epoch || positionKeyOf(tree, asked) !== position) return;
 				// Only a finished search counts as the answer to this search; a step
 				// cut by the time limit is asked again (Weiterrechnen).
 				if (result.visits >= target) kataGoCache.set(key, result);
@@ -289,6 +290,9 @@
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
 				if (!mounted || message === 'canceled') return;
+				// Only for the search on screen: a replaced one's error must not
+				// cover the analysis shown (Codex follow-up, 05.12.2026).
+				if (!enabled || asked !== nodeId || !sameRegion(region, askedRegion)) return;
 				status = 'error';
 				error = message;
 			});
@@ -391,6 +395,8 @@
 		status = 'idle';
 		if (!next) {
 			if (timer) clearTimeout(timer);
+			// A whole-game evaluation stops too (Codex follow-up, 05.12.2026).
+			stopGame = true;
 			getKataGoEngine().cancel();
 			onMoves(nodeId, null);
 			onOwnership?.(nodeId, null);
@@ -423,8 +429,8 @@
 		const engine = getKataGoEngine();
 		// One net for the whole evaluation: another net loaded meanwhile ends
 		// it - a curve of two nets would look like one (Codex review, 05.12.2026).
-		const model = engine.getModelUrl();
-		const stop = () => stopGame || !mounted || engine.getModelUrl() !== model;
+		const epoch = engine.getModelEpoch();
+		const stop = () => stopGame || !mounted || engine.getModelEpoch() !== epoch;
 		const progress = (step: 'curve' | 'check') => (done: number, total: number) => {
 			if (mounted) game = { ...game, step, done, total };
 		};
@@ -439,7 +445,7 @@
 			game = { ...game, evals, step: 'check', done: 0 };
 			const candidates = findMistakes(evals, evaluated, VERIFY_CANDIDATES);
 			const verified = await engine.verifyMistakes(evaluated, candidates, progress('check'), stop);
-			if (!verified || !mounted || engine.getModelUrl() !== model) {
+			if (!verified || !mounted || engine.getModelEpoch() !== epoch) {
 				if (mounted) game = NO_GAME;
 				return;
 			}
