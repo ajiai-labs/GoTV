@@ -51,6 +51,11 @@ function toSgfProp(prop: SgfProp, fromFile: boolean): Array<[string, string]> {
 			return key ? [[key, writePoint(p.loc)]] : [];
 		}
 
+		case 'TO_PLAY': {
+			const key = colorKey(p.color, 'B', 'W');
+			return key ? [['PL', key]] : [];
+		}
+
 		case 'COMMENT':
 			return typeof p.text === 'string' ? [['C', p.text]] : [];
 

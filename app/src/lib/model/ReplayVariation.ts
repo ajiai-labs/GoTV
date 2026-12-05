@@ -37,6 +37,9 @@ export function getColorToPlay(tree: GameTree, nodeId: number): PlayerColor {
 	let cursor: number | null | undefined = nodeId;
 
 	while (typeof cursor === 'number') {
+		// PL of the SGF (a set-up position) names the side to move.
+		const toPlay = tree.nodes[cursor].props.find((prop) => prop.name === 'TO_PLAY');
+		if (toPlay?.color === 'black' || toPlay?.color === 'white') return toPlay.color;
 		const color = getMoveColor(tree, cursor);
 
 		if (color) {

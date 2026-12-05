@@ -60,4 +60,8 @@ describe('writeSgf', () => {
 		expect(getSgfFileName(tree)).toBe('Ovsiienko_V.-mateusz.surma-2026-11-22.sgf');
 		expect(getSgfFileName(parseSgf('(;SZ[9])'))).toBe('partie.sgf');
 	});
+
+	it('keeps PL, the side to move (05.12.2026)', () => {
+		expect(writeSgf(parseSgf('(;SZ[9]AB[cc]PL[W])'))).toContain('PL[W]');
+	});
 });

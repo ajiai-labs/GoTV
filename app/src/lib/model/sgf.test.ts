@@ -1,6 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { parseSgf, getSgfRootProp, getSgfPlayerNames, SgfParseError } from './sgf';
+import { getColorToPlay } from './ReplayVariation';
+import { getKataGoPosition } from './KataGoEngine';
+import { computeGameNodeStates } from './game/tree';
 const FIXTURES = path.join(__dirname, '__fixtures__');
 
 function loadFixture(name) {
@@ -216,5 +219,37 @@ describe('parseSgf - passes and errors', () => {
 		expect(() => parseSgf('')).toThrow(SgfParseError);
 		expect(() => parseSgf('(;GM[1]')).toThrow(SgfParseError);
 		expect(() => parseSgf('(;GM[1];B[zz])')).toThrow(SgfParseError);
+	});
+});
+
+describe('parseSgf - side to move and rules (05.12.2026)', () => {
+	it('reads PL as the side to move', () => {
+		// One black stone (no handicap): white to move only because of PL.
+		const white = parseSgf('(;SZ[9]AB[cc]AW[ee]PL[W])');
+		expect(getColorToPlay(white, white.rootNode)).toBe('white');
+		const position = getKataGoPosition(
+			{ ...white, computedState: computeGameNodeStates(white, white.rootNode) },
+			white.rootNode
+		);
+		expect(position.currentPlayer).toBe('white');
+		// Two black stones look like a handicap, but PL says black.
+		const black = parseSgf('(;SZ[9]AB[cc][gg]PL[B])');
+		expect(getColorToPlay(black, black.rootNode)).toBe('black');
+	});
+
+	it('reads the usual spellings of the rules', () => {
+		const rulesOf = (ru: string) =>
+			(
+				parseSgf(`(;SZ[9]RU[${ru}])`).nodes[0].props.find(
+					(prop) => prop.name === 'RULES'
+				) as unknown as { rules: string }
+			).rules;
+		expect(rulesOf('New Zealand')).toBe('new_zealand');
+		expect(rulesOf('NZ')).toBe('new_zealand');
+		expect(rulesOf('Chinese')).toBe('chinese');
+		expect(rulesOf('AGA')).toBe('aga');
+		expect(rulesOf('Japanese')).toBe('japanese');
+		expect(rulesOf('Korean')).toBe('japanese');
+		expect(rulesOf('Ing')).toBe('chinese');
 	});
 });

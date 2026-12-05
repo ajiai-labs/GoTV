@@ -45,12 +45,27 @@ const MARK_PROP_NAMES: Record<string, string> = {
 	CR: 'CIRCLE',
 	MA: 'CROSS'
 };
+// RU as SGF files write it (05.12.2026: "New Zealand" from OGS was read as
+// Japanese). Lower case, spaces and hyphens as "_". Korean counts territory
+// like Japanese, Ing counts area like Chinese.
 const VALID_RULESETS: Record<string, GameRuleSet> = {
 	japanese: 'japanese',
+	japan: 'japanese',
+	jp: 'japanese',
+	korean: 'japanese',
 	chinese: 'chinese',
+	china: 'chinese',
+	cn: 'chinese',
+	ing: 'chinese',
 	aga: 'aga',
-	new_zealand: 'new_zealand'
+	new_zealand: 'new_zealand',
+	newzealand: 'new_zealand',
+	nz: 'new_zealand'
 };
+
+export function parseRuleSet(value: string): GameRuleSet | undefined {
+	return VALID_RULESETS[value.trim().toLowerCase().replace(/[\s-]+/g, '_')];
+}
 type RawProp = {
 	name: string;
 	values: Array<string>;
@@ -300,7 +315,7 @@ class SgfParser {
 					this._handicap = handicap;
 				}
 			} else if (raw.name === 'RU' && raw.values[0]) {
-				const rules = VALID_RULESETS[raw.values[0].toLowerCase()];
+				const rules = parseRuleSet(raw.values[0]);
 
 				if (rules) {
 					this._rules = rules;
@@ -354,6 +369,15 @@ class SgfParser {
 	_convertProp(raw: RawProp): Array<SgfProp> {
 		const { name, values } = raw;
 		const size = this._size;
+
+		// PL: who plays next (a set-up position, 05.12.2026).
+		if (name === 'PL' && values[0]) {
+			const player = values[0].trim().toUpperCase();
+			if (player === 'B' || player === 'W') {
+				return [{ name: 'TO_PLAY', color: player === 'B' ? 'black' : 'white' }];
+			}
+			return [];
+		}
 
 		if (name === 'B' || name === 'W') {
 			const color: SgfColor = name === 'B' ? 'black' : 'white';
