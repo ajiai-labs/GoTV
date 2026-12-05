@@ -82,6 +82,27 @@ describe('Brettübersicht', () => {
 		}
 	});
 
+	it('counts the own running game in the score also with its preview off (Codex, 05.12.2026)', async () => {
+		myTeam.setEnabled(true);
+		myTeam.setPlayers(['gotvfan', 'anna']);
+		localStorage.setItem('gotv.boardsOwnGame', '0');
+		app.state = {
+			...app.state,
+			gamesById: { ...app.state.gamesById, 95: game(95, me, lukan) },
+			channelMembership: { ...app.state.channelMembership, 95: true }
+		};
+		try {
+			await render(Page);
+			// anna's win on board 3, the own game and anna's board 1 running.
+			await expect.element(page.getByText(/Mannschaft 1 : 0/)).toBeVisible();
+			await expect.element(page.getByText(/2 Partien laufen/)).toBeVisible();
+		} finally {
+			localStorage.removeItem('gotv.boardsOwnGame');
+			myTeam.setPlayers([]);
+			myTeam.setEnabled(false);
+		}
+	});
+
 	it('shows no team score with the team function off', async () => {
 		myTeam.setEnabled(false);
 		await render(Page);

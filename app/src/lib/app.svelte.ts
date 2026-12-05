@@ -359,7 +359,9 @@ class GoTvApp {
 		const target = new URL(resolve('/nachspielen'), window.location.href);
 		target.searchParams.set('sgf', url);
 		// At a move of the game (a position kept to repeat, 05.12.2026).
-		if (move && move > 0) target.searchParams.set('zug', String(move));
+		// Also move 0 (a moment before the first move), or the replay would
+		// open where it was left last time (Codex review, 05.12.2026).
+		if (move !== undefined && move >= 0) target.searchParams.set('zug', String(move));
 		// The path comes from resolve(); only the query is added.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(target.pathname + target.search).catch(() => {});

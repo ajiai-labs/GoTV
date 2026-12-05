@@ -128,9 +128,10 @@
 				: event.key === 'PageDown'
 					? neighbours.next
 					: undefined;
-		if (mistake === undefined) return;
+		// No mistake that way: the key scrolls the page as usual.
+		if (!mistake) return;
 		event.preventDefault();
-		if (mistake) onJump(mistake.beforeNodeId);
+		onJump(mistake.beforeNodeId);
 	}
 
 	function jumpToMove(move: number) {

@@ -70,4 +70,19 @@ describe('GameGraph', () => {
 		expect(localStorage.getItem('gotv.graphMode')).toBe('points');
 		localStorage.removeItem('gotv.graphMode');
 	});
+
+	it('leaves Page Down to the page when no mistake lies that way (Codex, 05.12.2026)', async () => {
+		await render(GameGraph, {
+			tree,
+			evals,
+			mistakes: [],
+			confirmed: [],
+			checked: 3,
+			currentMove: 0,
+			onJump: vi.fn()
+		});
+		const event = new KeyboardEvent('keydown', { key: 'PageDown', cancelable: true });
+		window.dispatchEvent(event);
+		expect(event.defaultPrevented).toBe(false);
+	});
 });

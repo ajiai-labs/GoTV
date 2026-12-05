@@ -46,10 +46,11 @@
 		}
 	}
 
-	// Your own running game (joined at KGS), shown as a framed preview.
-	let ownGame = $derived.by(() => {
+	// Your own running game (joined at KGS) - also when its preview is off:
+	// the team's score and the ZIP count it (Codex review, 05.12.2026).
+	let myRunningGame = $derived.by(() => {
 		const me = app.state.currentUser?.name;
-		if (!me || (!showOwn && !ownOnBoard)) return null;
+		if (!me) return null;
 		return (
 			Object.values(app.state.gamesById).find(
 				(game) =>
@@ -59,6 +60,8 @@
 			) ?? null
 		);
 	});
+	// ... shown as a framed preview.
+	let ownGame = $derived.by(() => (!showOwn && !ownOnBoard ? null : myRunningGame));
 
 	let boards: TeamBoards = $state(loadBoards());
 	let big: number | null = $state(loadView());
@@ -203,7 +206,7 @@
 	// game.
 	let lastOwnId: number | null = $state(null);
 	$effect(() => {
-		if (ownGame) lastOwnId = ownGame.id;
+		if (myRunningGame) lastOwnId = myRunningGame.id;
 	});
 	let ownForScore = $derived(lastOwnId != null ? app.state.gamesById[lastOwnId] : undefined);
 	let boardGames = $derived(

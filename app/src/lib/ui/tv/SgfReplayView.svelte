@@ -46,7 +46,8 @@
 		formatPoint,
 		getGameNextMove,
 		getKataGoEngine,
-		getPvPoints
+		getPvPoints,
+		positionKeyOf
 	} from '#lib/model/KataGoEngine.ts';
 	import type { KataGoMove, KataGoRegion } from '#lib/model/KataGoEngine.ts';
 	import {
@@ -298,6 +299,10 @@
 		bookmarks = progress ? progress.bookmarks : [];
 		bookmarkDraft = null;
 		kataGoMoves = null;
+		// Another game: no ratings or guessing round of the one before
+		// (Codex review, 05.12.2026).
+		ratedMoves = {};
+		stopGuessing();
 		moveNotice = null;
 		source = url ? 'url' : fromGame ? 'game' : 'text';
 		shareState = 'idle';
@@ -403,12 +408,13 @@
 		const game = tree;
 		if (!game || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
 		const nodeId = currentNode;
+		const key = positionKeyOf(game, nodeId);
 		const engine = getKataGoEngine();
 		const model = engine.getModelUrl();
 		engine
 			.evaluateMove(game, nodeId, loc)
 			.then((move) => {
-				if (move) addRated(nodeId, move, model);
+				if (move) addRated(key, move, model);
 			})
 			.catch(() => {
 				// not rated (canceled, illegal point): nothing to show
@@ -686,16 +692,22 @@
 
 	// Moves KataGo rated on request at a position: the game's move when it
 	// was no suggestion, and points the viewer asked about (Zug bewerten).
-	let ratedMoves = $state.raw<Record<number, Array<KataGoMove>>>({});
+	// Keyed by the position (stones, side to move, rules, history), not the
+	// node: a deleted variation's node id comes back for another position
+	// (Codex review, 05.12.2026).
+	let ratedMoves = $state.raw<Record<string, Array<KataGoMove>>>({});
+	let shownKey = $derived.by(() =>
+		tree && tree.computedState[currentNode] ? positionKeyOf(tree, currentNode) : ''
+	);
 	// Mistakes KataGo confirmed in the whole-game check, marked in the tree.
 	let mistakeNodes = $state.raw<Array<number>>([]);
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
 	// Ratings belong to the net that made them: a net change forgets them, a
 	// late answer of the old net is thrown away (05.12.2026).
-	function addRated(nodeId: number, move: KataGoMove, model: string) {
+	function addRated(key: string, move: KataGoMove, model: string) {
 		if (getKataGoEngine().getModelUrl() !== model) return;
-		const list = (ratedMoves[nodeId] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
-		ratedMoves = { ...ratedMoves, [nodeId]: [...list, move] };
+		const list = (ratedMoves[key] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
+		ratedMoves = { ...ratedMoves, [key]: [...list, move] };
 	}
 	// The game's move not among the suggestions: rate it, once per position.
 	let ratingGameMove: string | null = null;
@@ -715,7 +727,8 @@
 		if (!shown || !played || !game || shown.nodeId !== currentNode) return;
 		if (shown.moves.some((m) => m.x === played.x && m.y === played.y)) return;
 		const nodeId = currentNode;
-		if (ratedMoves[nodeId]?.some((m) => m.x === played.x && m.y === played.y)) return;
+		const ratedKey = positionKeyOf(game, nodeId);
+		if (ratedMoves[ratedKey]?.some((m) => m.x === played.x && m.y === played.y)) return;
 		const key = `${nodeId}:${played.x},${played.y}`;
 		if (ratingGameMove === key) return;
 		ratingGameMove = key;
@@ -724,7 +737,7 @@
 		engine
 			.evaluateMove(game, nodeId, played)
 			.then((move) => {
-				if (move) addRated(nodeId, move, model);
+				if (move) addRated(ratedKey, move, model);
 			})
 			.catch(() => {
 				// not rated (canceled, worker gone): the panel says "not listed"
@@ -814,8 +827,16 @@
 
 	let line = $derived(tree ? tree.currentLine : []);
 	let moveNum = $derived(line.indexOf(currentNode));
+	// The move of the game's line: in a variation the move where it left the
+	// game - a compact view opens it on the game's line (the broadcast card's
+	// "Video zuschalten" lost the variation's place, Codex review 05.12.2026).
 	$effect(() => {
-		if (moveNum >= 0) onmove?.(moveNum);
+		if (!tree || !onmove) return;
+		const main = getMainLine(tree);
+		let id: number | null | undefined = currentNode;
+		while (typeof id === 'number' && !main.includes(id)) id = tree.nodes[id]?.parent;
+		const index = typeof id === 'number' ? main.indexOf(id) : -1;
+		if (index >= 0) untrack(() => onmove?.(index));
 	});
 	let computed = $derived(tree ? tree.computedState[currentNode] : null);
 	let playerNames = $derived(tree ? getSgfPlayerNames(tree) : { black: null, white: null });
@@ -845,7 +866,7 @@
 			values: kataGoBoardValues.on,
 			toMove: getColorToPlay(tree, currentNode),
 			locale: locale(),
-			rated: ratedMoves[currentNode],
+			rated: ratedMoves[shownKey],
 			gameMove
 		});
 	});
@@ -859,7 +880,7 @@
 		const point = hoverPoint;
 		if (!point || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return null;
 		const at = (m: KataGoMove) => m.x === point.x && m.y === point.y;
-		return kataGoMoves.moves.find(at) ?? ratedMoves[currentNode]?.find(at) ?? null;
+		return kataGoMoves.moves.find(at) ?? ratedMoves[shownKey]?.find(at) ?? null;
 	});
 	// Lernmomente: the game's line or KataGo's line at the position before a
 	// mistake, side by side (KataGoPanel onCompare) - shown while that
@@ -1215,7 +1236,7 @@
 					blocked={kataGoBlocked}
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
-					rated={ratedMoves[currentNode] ?? []}
+					rated={ratedMoves[shownKey] ?? []}
 					onPreview={(move: KataGoMove | null) => (listPreview = move)}
 					tool={kataGoTool}
 					onTool={onKataGoTool}

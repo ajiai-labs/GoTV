@@ -619,6 +619,60 @@ describe('SgfReplayView', () => {
 		}
 	});
 
+	it('keeps a rating with its position, not with a reused node (Codex, 05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'white',
+			backend: 'wasm',
+			moves: [
+				{ x: 4, y: 4, winRate: 0.6, scoreLead: 1, visits: 80, pointsLost: 0, order: 0, pv: [] }
+			]
+		});
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_t, _n, point) =>
+			Promise.resolve({
+				...point,
+				winRate: 0.5,
+				scoreLead: 0,
+				visits: 10,
+				pointsLost: 0,
+				order: 0,
+				pv: []
+			})
+		);
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		// An own move (a variation), and a point rated there.
+		clickPoint(container, 8, 8);
+		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
+		await expect.poll(() => container.querySelectorAll('.label').length).toBeGreaterThan(0);
+		await page.getByRole('button', { name: 'Zug bewerten' }).click();
+		clickPoint(container, 6, 6);
+		await expect.poll(() => container.querySelectorAll('.label-rated').length).toBe(1);
+		// The variation goes; another one takes the same node id.
+		await page.getByRole('button', { name: 'Zug setzen' }).click();
+		await page.getByText('Variante löschen').click();
+		clickPoint(container, 7, 7);
+		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
+		await expect.poll(() => container.querySelectorAll('.label').length).toBeGreaterThan(0);
+		expect(container.querySelectorAll('.label-rated')).toHaveLength(0);
+	});
+
+	it('ends a guessing round when another game is loaded (Codex, 05.12.2026)', async () => {
+		const view = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await page.getByRole('button', { name: 'Von vorn raten' }).click();
+		await expect.element(page.getByRole('button', { name: 'Raten beenden' })).toBeVisible();
+		await view.rerender({ initialTree: parseSgf('(;SZ[9]PB[c]PW[d];B[cc])') });
+		await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
