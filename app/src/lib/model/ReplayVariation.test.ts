@@ -328,4 +328,21 @@ describe('stored variations', () => {
 		};
 		expect(move.loc).toEqual({ x: 3, y: 3 });
 	});
+
+	it('keeps a line laid at the end of the game a variation, also when saved (Codex, 05.12.2026)', () => {
+		const tree = parseSgf('(;SZ[9];B[aa];W[bb])');
+		const end = getMainLine(tree)[2];
+		const laid = playVariationLine(tree, end, [
+			{ x: 4, y: 4 },
+			{ x: 5, y: 5 }
+		])!;
+		// The game still ends at W bb ...
+		expect(getMainLine(laid.tree)).toEqual(getMainLine(tree));
+		// ... and the line is kept as a variation, and comes back.
+		const entries = getVariationEntries(laid.tree);
+		expect(entries).toHaveLength(2);
+		const reopened = applyVariationEntries(tree, entries);
+		expect(getMainLine(reopened)).toEqual(getMainLine(tree));
+		expect(Object.keys(reopened.nodes)).toHaveLength(5);
+	});
 });

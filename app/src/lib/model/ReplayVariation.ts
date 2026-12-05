@@ -6,9 +6,24 @@
 import { GameNode } from './types';
 import { computeGameNodeStates, getGameLine } from './game/tree';
 import type { BoardState, GameTree, Point, PlayerColor } from './types';
-// The game as played: root, then always the first child.
+// Own moves and KataGo's lines carry this mark (never written to SGF): a
+// line laid after the game's last move is the first child there, but it is
+// no part of the game (Codex, 05.12.2026).
+export const VARIATION_MARK = 'GOTV_VARIATION';
+export function isVariationNode(tree: Pick<GameTree, 'nodes'>, nodeId: number): boolean {
+	return !!tree.nodes[nodeId]?.props.some((prop) => prop.name === VARIATION_MARK);
+}
+
+// The game as played: root, then always the first child - up to a move
+// that is an own variation.
 export function getMainLine(tree: GameTree): Array<number> {
-	return getGameLine(tree, tree.rootNode);
+	const line = [tree.rootNode];
+	let next = tree.nodes[tree.rootNode]?.children[0];
+	while (typeof next === 'number' && tree.nodes[next] && !isVariationNode(tree, next)) {
+		line.push(next);
+		next = tree.nodes[next].children[0];
+	}
+	return line;
 }
 export function isOnMainLine(tree: GameTree, nodeId: number): boolean {
 	return getMainLine(tree).includes(nodeId);
@@ -212,7 +227,8 @@ function tryMove(tree: GameTree, nodeId: number, loc: Point): MoveAttempt {
 							x: loc.x,
 							y: loc.y
 						}
-					}
+					},
+					{ name: VARIATION_MARK }
 				],
 				[],
 				nodeId

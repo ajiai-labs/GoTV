@@ -394,6 +394,22 @@ describe('rating one move and searching one region (05.12.2026)', () => {
 		});
 	});
 
+	it('sends the two boards before, so the worker knows a ko (Codex, 05.12.2026)', async () => {
+		const { engine, sent } = fakeEngine({ x: 1, y: 1 });
+		// A ko on 9x9: white takes at b2 (bb) ... the boards before tell the
+		// worker that black may not take back at once.
+		const tree = parseSgf('(;SZ[9]AB[ba][ab][cb]AW[ca][bc][db];W[bb])');
+		const line = getMainLine(tree);
+		const node = line[line.length - 1];
+		const states = computeGameNodeStates(tree, node);
+		const shown = { ...tree, computedState: states };
+		await engine.analyze(shown, node, 10);
+		expect(sent[0].previousBoard).toEqual(states[line[line.length - 2]].board);
+		expect(sent[0].board).toEqual(states[node].board);
+		const position = getKataGoPosition(shown, node);
+		expect(position.previousBoard).toEqual(states[line[line.length - 2]].board);
+	});
+
 	it('sends the region to search in', async () => {
 		const { engine, sent } = fakeEngine({ x: 1, y: 1 });
 		const tree = parseSgf('(;SZ[9];B[cc])');

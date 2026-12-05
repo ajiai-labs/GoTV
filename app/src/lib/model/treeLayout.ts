@@ -20,11 +20,21 @@ function moveColor(tree: Pick<GameTree, 'nodes'>, id: number): PlayerColor | nul
 	return move?.color === 'black' || move?.color === 'white' ? move.color : null;
 }
 
+// Own moves and KataGo's lines (ReplayVariation's mark): never the
+// continuation of another line, always a row of their own.
+function isVariation(tree: Pick<GameTree, 'nodes'>, id: number): boolean {
+	return !!tree.nodes[id]?.props.some((prop) => prop.name === 'GOTV_VARIATION');
+}
+
 // The node and its first children, down to the end of that line.
 function chainOf(tree: Pick<GameTree, 'nodes'>, start: number): Array<number> {
 	const chain = [start];
 	let next = tree.nodes[start]?.children[0];
-	while (typeof next === 'number' && tree.nodes[next]) {
+	while (
+		typeof next === 'number' &&
+		tree.nodes[next] &&
+		(isVariation(tree, next) === isVariation(tree, start) || isVariation(tree, start))
+	) {
 		chain.push(next);
 		next = tree.nodes[next].children[0];
 	}
@@ -64,7 +74,12 @@ export function layoutTree(tree: Pick<GameTree, 'nodes' | 'rootNode'>): TreeLayo
 		cols = Math.max(cols, last + 1);
 		// The variations along this line, in order, after the line itself.
 		chain.forEach((id, index) => {
-			for (const child of tree.nodes[id].children.slice(1)) {
+			const children = tree.nodes[id].children;
+			const first = children[0];
+			// A marked first child after a game move starts a branch.
+			const branches =
+				typeof first === 'number' && first !== chain[index + 1] ? children : children.slice(1);
+			for (const child of branches) {
 				if (tree.nodes[child]) pending.push([child, col + index + 1, row]);
 			}
 		});

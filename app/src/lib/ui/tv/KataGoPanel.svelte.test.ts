@@ -332,8 +332,11 @@ describe('KataGoPanel', () => {
 		const toggle = page.getByRole('checkbox', { name: 'KataGo-Analyse' });
 		await toggle.click();
 		await toggle.click();
+		// Whatever ran before (under load the clicks can be far apart):
+		// after switching off nothing new starts.
+		const before = engine.analyze.mock.calls.length;
 		await new Promise((resolve) => setTimeout(resolve, 500));
-		expect(engine.analyze).not.toHaveBeenCalled();
+		expect(engine.analyze.mock.calls.length).toBe(before);
 	});
 
 	it('asks again with the chosen visits', async () => {

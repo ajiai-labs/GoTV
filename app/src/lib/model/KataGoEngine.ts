@@ -120,8 +120,14 @@ export type KataGoAnalysis = {
 	// (Gebietskarte, 05.12.2026); missing when the worker sent none.
 	ownership?: Array<number> | null;
 };
+type Board = Array<Array<PlayerColor | null | undefined>>;
 type Position = {
-	board: Array<Array<PlayerColor | null | undefined>>;
+	board: Board;
+	// The two boards before: the worker needs them to know the ko point -
+	// without them it took an immediate ko recapture for legal (Codex,
+	// 05.12.2026).
+	previousBoard?: Board;
+	previousPreviousBoard?: Board;
 	currentPlayer: PlayerColor;
 	moveHistory: Array<{
 		x: number;
@@ -169,10 +175,26 @@ export function getKataGoPosition(tree: GameTree, nodeId: number): Position {
 
 	return {
 		board: tree.computedState[nodeId].board,
+		...boardsBefore(tree, nodeId),
 		currentPlayer: getColorToPlay(tree, nodeId),
 		moveHistory,
 		komi,
 		rules
+	};
+}
+
+function boardsBefore(
+	tree: GameTree,
+	nodeId: number
+): { previousBoard?: Board; previousPreviousBoard?: Board } {
+	const parent = tree.nodes[nodeId]?.parent;
+	const grandparent = typeof parent === 'number' ? tree.nodes[parent]?.parent : null;
+	const previousBoard = typeof parent === 'number' ? tree.computedState[parent]?.board : undefined;
+	const previousPreviousBoard =
+		typeof grandparent === 'number' ? tree.computedState[grandparent]?.board : undefined;
+	return {
+		...(previousBoard ? { previousBoard } : {}),
+		...(previousPreviousBoard ? { previousPreviousBoard } : {})
 	};
 }
 export function toAnalysis(
@@ -442,6 +464,8 @@ export class KataGoEngine {
 				modelUrl: new URL(this._modelUrl, window.location.href).href,
 				backend: 'webgpu',
 				board: position.board,
+				previousBoard: position.previousBoard,
+				previousPreviousBoard: position.previousPreviousBoard,
 				currentPlayer: position.currentPlayer,
 				moveHistory: position.moveHistory,
 				komi: position.komi,
@@ -527,6 +551,8 @@ export class KataGoEngine {
 				const position = getKataGoPosition(tree, nodeId);
 				return {
 					board: position.board,
+					previousBoard: position.previousBoard,
+					previousPreviousBoard: position.previousPreviousBoard,
 					currentPlayer: position.currentPlayer,
 					moveHistory: position.moveHistory,
 					komi: position.komi

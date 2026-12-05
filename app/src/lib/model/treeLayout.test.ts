@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseSgf } from './sgf.ts';
 import { layoutTree } from './treeLayout.ts';
+import { getMainLine, playVariationLine } from './ReplayVariation.ts';
 
 describe('layoutTree', () => {
 	it('puts the main line in the top row and each variation below its move', () => {
@@ -36,5 +37,18 @@ describe('layoutTree', () => {
 		const layout = layoutTree(parseSgf('(;SZ[9]' + moves + ')'));
 		expect(layout.rows).toBe(1);
 		expect(layout.cols).toBe(301);
+	});
+
+	it('shows a line laid after the last game move in its own row (Codex, 05.12.2026)', () => {
+		const tree = parseSgf('(;SZ[9];B[aa];W[bb])');
+		const end = getMainLine(tree)[2];
+		const laid = playVariationLine(tree, end, [
+			{ x: 4, y: 4 },
+			{ x: 5, y: 5 }
+		])!;
+		const layout = layoutTree(laid.tree);
+		expect(layout.rows).toBe(2);
+		expect(layout.cells.filter((cell) => cell.row === 0)).toHaveLength(3);
+		expect(layout.cells.filter((cell) => cell.row === 1).map((cell) => cell.col)).toEqual([3, 4]);
 	});
 });
