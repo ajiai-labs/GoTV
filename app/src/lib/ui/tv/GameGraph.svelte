@@ -14,6 +14,7 @@
 		evals,
 		mistakes,
 		confirmed = mistakes,
+		checked = confirmed.length,
 		currentMove,
 		onJump
 	}: {
@@ -22,6 +23,8 @@
 		mistakes: Array<GameMistake>;
 		// all mistakes the search confirmed (the list shows the first few)
 		confirmed?: Array<GameMistake>;
+		// how many moves the search checked - the texts say exactly that
+		checked?: number;
 		currentMove: number;
 		onJump: (nodeId: number) => unknown;
 	} = $props();
@@ -155,6 +158,11 @@
 	<p class="legend muted">
 		{t('replay.graph.legend')}
 	</p>
+	<p class="summary-title">
+		{checked
+			? t('replay.graph.confirmedTitle', { count: checked })
+			: t('replay.graph.nothingChecked')}
+	</p>
 	<p class="summary">
 		{#each [summaries.black, summaries.white] as summary (summary.color)}
 			<span>
@@ -208,7 +216,11 @@
 				</button>
 			{/each}
 		{:else}
-			<span>{t('replay.graph.noMistakes')}</span>
+			<span>
+				{checked
+					? t('replay.graph.checkedNone', { count: checked })
+					: t('replay.graph.nothingChecked')}
+			</span>
 		{/if}
 	</div>
 </div>
@@ -216,6 +228,11 @@
 <svelte:window onkeydown={onWindowKey} />
 
 <style>
+	.summary-title {
+		margin: 6px 0 0;
+		font-weight: 600;
+	}
+
 	.summary {
 		display: flex;
 		flex-wrap: wrap;

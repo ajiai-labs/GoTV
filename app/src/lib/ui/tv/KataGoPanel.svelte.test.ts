@@ -285,6 +285,14 @@ describe('KataGoPanel', () => {
 		await expect.element(mistake).toBeVisible();
 		await mistake.click();
 		expect(onJump).toHaveBeenCalledWith(1);
+		// The texts name how many moves were really checked (05.12.2026).
+		await expect
+			.element(
+				page.getByText(
+					'Bestätigte Fehler (KataGo hat den auffälligsten Zug mit Suche nachgerechnet):'
+				)
+			)
+			.toBeVisible();
 		// Who played better (05.12.2026): the mistakes the search confirmed.
 		await expect.element(page.getByText('Weiß: 1 Fehler, zusammen 4,2 Punkte')).toBeVisible();
 		await expect.element(page.getByText('Schwarz: 0 Fehler, zusammen 0,0 Punkte')).toBeVisible();

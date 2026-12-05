@@ -134,14 +134,22 @@ export const replay = {
 	'replay.tree.zoomOut': 'Spielbaum kleiner (auch Strg + Mausrad)',
 	'replay.tree.start': 'Anfang',
 	'replay.tree.move': 'Zug {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Bestätigte Fehler (KataGo hat den auffälligsten Zug mit Suche nachgerechnet):',
+		other: 'Bestätigte Fehler (KataGo hat die {count} auffälligsten Züge mit Suche nachgerechnet):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'Der geprüfte Zug hat keine 2 Punkte oder mehr verloren.',
+		other: 'Unter den {count} geprüften Zügen kein Verlust ab 2 Punkten bestätigt.'
+	},
+	'replay.graph.nothingChecked': 'Kein Zug fiel auf – KataGo musste nichts nachrechnen.',
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',
 	'replay.graph.valueText': 'Zug {move}, Schwarz {percent} Prozent',
 	'replay.graph.legend':
-		'oben Schwarz vorn, unten Weiß · Klick auf die Kurve springt zum Zug · Fehler nach verlorener Gewinnchance, Punkte mit KataGo-Suche geprüft (die 10 auffälligsten Züge); das mitgelieferte kleine Netz ist in Ko-Kämpfen ungenau',
+		'oben Schwarz vorn, unten Weiß · Klick auf die Kurve springt zum Zug · Fehler nach verlorener Gewinnchance, Punkte mit KataGo-Suche geprüft; das mitgelieferte kleine Netz ist in Ko-Kämpfen ungenau',
 	'replay.graph.mistakesTitle': 'Partieentscheidende Fehler:',
 	'replay.graph.mistakeTitle': 'Stellung vor dem Zug zeigen – KataGo zeigt dort den besseren Zug',
 	'replay.graph.mistake': 'Zug {move} · {color} {point}: −{winRate} % · −{points} Punkte',
-	'replay.graph.noMistakes': 'Keine Züge, die 2 Punkte oder mehr verloren haben.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Gerade zu Ende – Partien nachspielen',

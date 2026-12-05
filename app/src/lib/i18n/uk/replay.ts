@@ -102,7 +102,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakesTitle': 'Вирішальні помилки:',
 	'replay.graph.mistakeTitle': 'Показати позицію перед ходом – KataGo покаже там кращий хід',
 	'replay.graph.mistake': 'Хід {move} · {color} {point}: −{winRate}% · −{points} очок',
-	'replay.graph.noMistakes': 'Немає ходів, що втратили 2 очки або більше.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Щойно завершилося – відтвори партії',

@@ -92,7 +92,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakesTitle': '决定性失误：',
 	'replay.graph.mistakeTitle': '显示该手之前的局面——KataGo 会在那里显示更好的着手',
 	'replay.graph.mistake': '第 {move} 手 · {color} {point}：−{winRate}% · −{points} 目',
-	'replay.graph.noMistakes': '没有损失 2 目或以上的着手。',
 
 	'replay.recent.justEnded': '刚刚结束——复盘这些对局',
 	'replay.recent.title': '最近 {months} 个月的比赛对局',

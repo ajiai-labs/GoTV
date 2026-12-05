@@ -106,7 +106,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakeTitle':
 		'Mostrar la posición antes de la jugada: allí KataGo muestra la mejor jugada',
 	'replay.graph.mistake': 'Jugada {move} · {color} {point}: −{winRate}% · −{points} puntos',
-	'replay.graph.noMistakes': 'Ninguna jugada perdió 2 puntos o más.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Recién terminado: repasa las partidas',

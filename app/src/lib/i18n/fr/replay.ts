@@ -106,7 +106,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakeTitle':
 		'Afficher la position avant le coup – KataGo y montre le meilleur coup',
 	'replay.graph.mistake': 'Coup {move} · {color} {point} : −{winRate} % · −{points} points',
-	'replay.graph.noMistakes': 'Aucun coup n’a perdu 2 points ou plus.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Tout juste terminé – rejouer les parties',

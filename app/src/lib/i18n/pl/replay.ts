@@ -102,7 +102,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakesTitle': 'Decydujące błędy:',
 	'replay.graph.mistakeTitle': 'Pokaż pozycję przed ruchem – KataGo pokazuje tam lepszy ruch',
 	'replay.graph.mistake': 'Ruch {move} · {color} {point}: −{winRate}% · −{points} pkt',
-	'replay.graph.noMistakes': 'Brak ruchów, które straciły 2 punkty lub więcej.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Właśnie zakończone – odtwórz partie',

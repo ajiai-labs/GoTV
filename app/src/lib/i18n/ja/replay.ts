@@ -100,7 +100,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakesTitle': '勝敗を分けたミス:',
 	'replay.graph.mistakeTitle': 'その手の前の局面を表示 – そこで KataGo がより良い手を示します',
 	'replay.graph.mistake': '{move}手目 · {color} {point}: −{winRate}% · −{points} 目',
-	'replay.graph.noMistakes': '2目以上損をした手はありません。',
 
 	// RecentReplays
 	'replay.recent.justEnded': '終わったばかり – 対局を再生',

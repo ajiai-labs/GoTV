@@ -131,15 +131,23 @@ export const replay: Translation<typeof de> = {
 	'replay.tree.zoomOut': 'Smaller game tree (also Ctrl + mouse wheel)',
 	'replay.tree.start': 'Start',
 	'replay.tree.move': 'Move {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Confirmed mistakes (KataGo checked the most suspicious move with a search):',
+		other: 'Confirmed mistakes (KataGo checked the {count} most suspicious moves with a search):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'The checked move did not lose 2 points or more.',
+		other: 'No loss of 2 points or more confirmed among the {count} checked moves.'
+	},
+	'replay.graph.nothingChecked': 'No move stood out – KataGo had nothing to check.',
 	'replay.graph.label': 'Black’s win rate over the whole game',
 	'replay.graph.valueText': 'Move {move}, Black {percent} percent',
 	'replay.graph.legend':
-		'Black ahead at the top, White at the bottom · click the graph to jump to a move · mistakes by lost win rate, points checked with a KataGo search (the 10 most suspicious moves); the small included network is inaccurate in ko fights',
+		'Black ahead at the top, White at the bottom · click the graph to jump to a move · mistakes by lost win rate, points checked with a KataGo search; the small included network is inaccurate in ko fights',
 	'replay.graph.mistakesTitle': 'Decisive mistakes:',
 	'replay.graph.mistakeTitle':
 		'Show the position before the move – KataGo shows the better move there',
 	'replay.graph.mistake': 'Move {move} · {color} {point}: −{winRate}% · −{points} points',
-	'replay.graph.noMistakes': 'No moves that lost 2 points or more.',
 
 	// RecentReplays
 	'replay.recent.justEnded': 'Just ended – replay the games',

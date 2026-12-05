@@ -100,7 +100,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.mistakeTitle':
 		'그 수 직전의 장면 보기 – KataGo가 그곳에서 더 좋은 수를 보여 줍니다',
 	'replay.graph.mistake': '{move}수 · {color} {point}: −{winRate}% · −{points}집',
-	'replay.graph.noMistakes': '2집 이상 손해 본 수가 없습니다.',
 
 	// RecentReplays
 	'replay.recent.justEnded': '방금 끝남 – 대국 복기',

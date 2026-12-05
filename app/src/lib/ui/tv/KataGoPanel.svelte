@@ -101,6 +101,8 @@
 		mistakes: Array<GameMistake>;
 		// every mistake the search confirmed (the list shows the first few)
 		confirmed: Array<GameMistake>;
+		// how many suspicious moves the search checked (up to VERIFY_CANDIDATES)
+		checked: number;
 		error: string | null;
 	};
 
@@ -112,6 +114,7 @@
 		evals: [],
 		mistakes: [],
 		confirmed: [],
+		checked: 0,
 		error: null
 	};
 
@@ -351,7 +354,14 @@
 			}
 			const confirmed = verified.filter((mistake) => mistake.pointsLost >= MIN_MISTAKE_POINTS);
 			const mistakes = confirmed.slice(0, SHOWN_MISTAKES); // keeps the win-chance order
-			game = { ...NO_GAME, status: 'ready', evals, mistakes, confirmed };
+			game = {
+				...NO_GAME,
+				status: 'ready',
+				evals,
+				mistakes,
+				confirmed,
+				checked: candidates.length
+			};
 		} catch (err) {
 			if (mounted) game = { ...NO_GAME, status: 'error', error: errorMessage(err) };
 		}
@@ -528,6 +538,7 @@
 				evals={game.evals}
 				mistakes={game.mistakes}
 				confirmed={game.confirmed}
+				checked={game.checked}
 				{currentMove}
 				{onJump}
 			/>
