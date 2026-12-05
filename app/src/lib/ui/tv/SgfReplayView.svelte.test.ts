@@ -357,15 +357,17 @@ describe('SgfReplayView', () => {
 				{ x: 4, y: 4, winRate: 0.6, scoreLead: 1, visits: 80, pointsLost: 0, order: 0, pv: [] }
 			]
 		});
-		const rate = vi.spyOn(engine, 'evaluateMove').mockImplementation(async (_t, _n, point) => ({
-			...point,
-			winRate: 0.45,
-			scoreLead: -1.5,
-			visits: 20,
-			pointsLost: 0,
-			order: 0,
-			pv: []
-		}));
+		const rate = vi.spyOn(engine, 'evaluateMove').mockImplementation((_t, _n, point) =>
+			Promise.resolve({
+				...point,
+				winRate: 0.45,
+				scoreLead: -1.5,
+				visits: 20,
+				pointsLost: 0,
+				order: 0,
+				pv: []
+			})
+		);
 		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
 		const { container } = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
