@@ -308,6 +308,36 @@ export const replay = {
 	'replay.guess.stop': 'Raten beenden',
 	'replay.guess.concealed':
 		'Beim Raten verdeckt – KataGo rechnet im Hintergrund weiter, um deine Züge zu vergleichen.',
+	'replay.pro.title': 'Finde den Profizug',
+	'replay.pro.intro':
+		'KataGo sucht in dieser Partie die Stellungen, in denen der gespielte Zug der beste war und alles andere deutlich schlechter – dann findest du ihn selbst. Gut auch, während die Automatik-Gegnerwahl sucht.',
+	'replay.pro.search': 'Aufgaben suchen',
+	'replay.pro.searching': 'KataGo sucht Aufgaben … Zug {done} von {total}, {found} gefunden',
+	'replay.pro.none': 'Noch keine Stellung mit einem klar besten Zug gefunden.',
+	'replay.pro.start': {
+		one: 'Üben ({count} Aufgabe)',
+		other: 'Üben ({count} Aufgaben)'
+	},
+	'replay.pro.taskTitle': 'Aufgabe {number} von {count}',
+	'replay.pro.ask':
+		'Zug {move}: {color} hat hier einen Zug, der deutlich besser ist als alle anderen. Klick aufs Brett.',
+	'replay.pro.found': 'Gefunden – {point} ist der Profizug!',
+	'replay.pro.good': 'Auch gut: nur {points} Punkte hinter dem Profizug {point}.',
+	'replay.pro.worse': 'Nicht ganz – {points} Punkte schlechter als der Profizug {point}.',
+	'replay.pro.unlisted':
+		'Nicht gefunden – der Profi spielte {point}, laut KataGo mindestens {gap} Punkte besser als jede andere geprüfte Möglichkeit.',
+	'replay.pro.score': '{found} gefunden, {good} auch gut, von {total}',
+	'replay.pro.next': 'Nächste Aufgabe',
+	'replay.pro.waitMore': 'KataGo sucht noch weitere Aufgaben …',
+	'replay.pro.done': 'Alle Aufgaben dieser Partie gelöst.',
+	'replay.pro.stop': 'Training beenden',
+	'replay.pro.paused': 'Deine Partie hat begonnen – das Training ist beendet. Viel Erfolg!',
+	'replay.pro.blocked': 'Nicht für eine Partie, die noch läuft.',
+	'replay.pro.phase.label': 'Trainieren:',
+	'replay.pro.phase.all': 'Ganze Partie',
+	'replay.pro.phase.opening': 'Eröffnung',
+	'replay.pro.phase.middle': 'Mittelspiel',
+	'replay.pro.phase.endgame': 'Endspiel',
 	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',
 	'replay.drill.startHint':
 		'GoTV zeigt die Stellung vor jedem Fehler - du suchst den besseren Zug.',

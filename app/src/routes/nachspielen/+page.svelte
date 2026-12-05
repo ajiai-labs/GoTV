@@ -16,6 +16,7 @@
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import { applyOgsLinks, loadOgsLinks } from '#lib/model/OgsLinks.ts';
 	import { parseMoveParam } from '#lib/model/ReplayLink.ts';
+	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import RecentlyReplayed from '#lib/ui/tv/RecentlyReplayed.svelte';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
@@ -145,6 +146,7 @@
 					replayKey={'kgs-' + String(localCopy.gameId)}
 					initialMove={localCopy.move}
 					kataGoBlocked={localCopy.running}
+					ownGameRunning={hasOwnRunningGame(app.state)}
 				/>
 			{:else}
 				<SgfReplayView
@@ -153,6 +155,8 @@
 					replayKey={replayTree ? 'kgs-' + String(replayGameId) : null}
 					initialMove={linkedMove}
 					kataGo={replayKataGo}
+					ownGameRunning={hasOwnRunningGame(app.state)}
+					proTraining={page.url.searchParams.get('training') === 'profizug'}
 				/>
 			{/if}
 		{/key}

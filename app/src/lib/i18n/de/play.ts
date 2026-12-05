@@ -86,6 +86,8 @@ export const play = {
 	'play.automatch.medium': 'Mittel',
 	'play.automatch.fast': 'Schnell',
 	'play.automatch.blitz': 'Blitz',
+	'play.automatch.trainHint': 'Während du wartest:',
+	'play.automatch.train': 'Profizüge finden (EM-Finale 2026)',
 	'play.automatch.searching': 'Suche läuft – KGS sucht einen Gegner …',
 	'play.automatch.start': 'Gegner automatisch suchen',
 	'play.automatch.summaryMax': 'max. Rangunterschied {max}',

@@ -5,7 +5,9 @@
 // from black's point of view.
 import { errorMessage } from '../util/error';
 import { getMainLine, getColorToPlay } from './ReplayVariation';
-import { getGameLine } from './game/tree';
+import { computeGameNodeStates, getGameLine } from './game/tree';
+import { strongMoveTask, type ProTask } from './proMoves';
+import { gamePhase, type GamePhase } from './myGames';
 import type { GameTree, PlayerColor } from './types';
 import { config } from '../config';
 import { t } from '#lib/i18n/index.svelte.ts';
@@ -333,6 +335,10 @@ export const GAME_BATCH_SIZE = 24;
 // Candidates re-checked with a search, and its size.
 export const VERIFY_CANDIDATES = 10;
 export const VERIFY_VISITS = 60;
+// Finde den Profizug: from this move on (the opening has many equal moves),
+// at most this many tasks per game.
+const PRO_TASK_START = 10;
+const PRO_TASK_LIMIT = 12;
 const VERIFY_ATTEMPTS = 3;
 // The same position, the same key: board, side to move, komi and the moves
 // that led there (ko). The worker reuses its search tree only for it.
@@ -578,6 +584,68 @@ export class KataGoEngine {
 	// Re-checks the candidates of findMistakes with a real search: the
 	// network alone swings in ko fights. The loss is what the played move
 	// gives up against KataGo's best move in the position before it.
+	// "Finde den Profizug": goes through the game's line with a search in the
+	// background and reports every position where the game move was KataGo's
+	// best and the rest clearly worse (model/proMoves.ts). Tasks come one by
+	// one (onTask), so practice can start while it still searches.
+	async findStrongMoves(
+		tree: GameTree,
+		options: {
+			onTask: (task: ProTask) => unknown;
+			onProgress: (done: number, total: number) => unknown;
+			shouldStop: () => boolean;
+			visits?: number;
+			startMove?: number;
+			limit?: number;
+			// only this part of the game (Eröffnung / Mittelspiel / Endspiel)
+			phase?: GamePhase | null;
+		}
+	): Promise<number | null> {
+		const { onTask, onProgress, shouldStop } = options;
+		const visits = options.visits ?? VERIFY_VISITS;
+		const limit = options.limit ?? PRO_TASK_LIMIT;
+		const mainLine = getMainLine(tree);
+		const shown = {
+			...tree,
+			computedState: computeGameNodeStates(tree, tree.rootNode)
+		};
+		const first = Math.min(options.startMove ?? PRO_TASK_START, Math.max(0, mainLine.length - 2));
+		const size = shown.computedState[tree.rootNode]?.board.length ?? 19;
+		// The positions to look at: before move index + 1, in the chosen phase.
+		const indexes: Array<number> = [];
+		for (let index = first; index + 1 < mainLine.length; index++) {
+			if (!options.phase || gamePhase(index + 1, size) === options.phase) indexes.push(index);
+		}
+		const total = indexes.length;
+		let found = 0;
+		for (const [step, index] of indexes.entries()) {
+			if (shouldStop()) return null;
+			onProgress(step, total);
+			const nodeId = mainLine[index];
+			const move = getGameNextMove(shown, nodeId);
+			if (!move) continue;
+			let analysis: KataGoAnalysis | null = null;
+			for (let attempt = 0; attempt < VERIFY_ATTEMPTS && !analysis; attempt++) {
+				try {
+					analysis = await this.analyze(shown, nodeId, visits, true);
+				} catch (err) {
+					if (shouldStop()) return null;
+					if (errorMessage(err) !== 'canceled') throw err;
+				}
+			}
+			if (shouldStop()) return null;
+			if (!analysis) continue;
+			const task = strongMoveTask(analysis, nodeId, index + 1, move.color, move);
+			if (task) {
+				onTask(task);
+				found++;
+				if (found >= limit) break;
+			}
+		}
+		onProgress(total, total);
+		return found;
+	}
+
 	async verifyMistakes(
 		tree: GameTree,
 		candidates: Array<GameMistake>,

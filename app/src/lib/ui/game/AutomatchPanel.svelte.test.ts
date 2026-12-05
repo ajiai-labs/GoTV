@@ -39,6 +39,19 @@ describe('AutomatchPanel', () => {
 		expect(actions.onCancelAutomatch).toHaveBeenCalled();
 	});
 
+	it('offers pro-move training while searching (05.12.2026)', async () => {
+		const open = vi.spyOn(app, 'openReplay').mockImplementation(() => {});
+		const screen = await render(AutomatchPanel);
+		expect(page.getByRole('button', { name: /Profizüge finden/ }).query()).toBeNull();
+		setState({ automatchEnabled: true });
+		await screen.rerender({});
+		await page.getByRole('button', { name: /Profizüge finden/ }).click();
+		expect(open).toHaveBeenCalledWith(expect.stringMatching(/em-finale-2026\.sgf$/), undefined, {
+			training: 'profizug'
+		});
+		open.mockRestore();
+	});
+
 	it('saves the settings like CGoban, with at least one choice per group', async () => {
 		await render(AutomatchPanel);
 		await page.getByRole('button', { name: 'Autowahleinstellungen' }).click();

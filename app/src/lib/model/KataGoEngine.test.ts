@@ -480,3 +480,68 @@ describe('the position key (05.12.2026)', () => {
 		expect(at(japanese)).not.toBe(at(chinese));
 	});
 });
+
+describe('finding strong game moves (05.12.2026)', () => {
+	it('reports the positions where the game move was best by far', async () => {
+		// The game: B aa, W bb, B cc, W dd. KataGo agrees strongly only with B cc.
+		const tree = parseSgf('(;SZ[9];B[aa];W[bb];B[cc];W[dd])');
+		const engine = new KataGoEngine();
+		const lead = (x: number, y: number, scoreLead: number) => ({
+			x,
+			y,
+			winRate: 0.5,
+			scoreLead,
+			visits: 20,
+			pointsLost: 0,
+			order: 0,
+			pv: []
+		});
+		vi.spyOn(engine, 'analyze').mockImplementation((_t, nodeId) => {
+			const moves =
+				nodeId === getMainLine(tree)[2]
+					? [lead(2, 2, 6), lead(8, 8, 1)] // before B cc: cc 5 points better
+					: [lead(4, 4, 0), lead(5, 5, -0.2)];
+			return Promise.resolve({
+				winRate: 0.5,
+				scoreLead: 0,
+				visits: 60,
+				toPlay: 'black',
+				backend: 'wasm',
+				moves
+			});
+		});
+		const tasks: Array<{ move: number; gap: number }> = [];
+		const found = await engine.findStrongMoves(tree, {
+			onTask: (task) => tasks.push({ move: task.move, gap: task.gap }),
+			onProgress: () => {},
+			shouldStop: () => false,
+			startMove: 0
+		});
+		expect(found).toBe(1);
+		expect(tasks).toEqual([{ move: 3, gap: 5 }]);
+	});
+
+	it('looks only at the chosen part of the game', async () => {
+		const tree = parseSgf('(;SZ[9];B[aa];W[bb];B[cc];W[dd])');
+		const engine = new KataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.5,
+			scoreLead: 0,
+			visits: 60,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: []
+		});
+		const options = {
+			onTask: () => {},
+			onProgress: () => {},
+			shouldStop: () => false,
+			startMove: 0
+		};
+		// A short 9x9 game is all opening: no endgame positions to look at.
+		await engine.findStrongMoves(tree, { ...options, phase: 'endgame' });
+		expect(analyze).not.toHaveBeenCalled();
+		await engine.findStrongMoves(tree, { ...options, phase: 'opening' });
+		expect(analyze).toHaveBeenCalledTimes(4);
+	});
+});

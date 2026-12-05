@@ -300,6 +300,36 @@ export const replay: Translation<typeof de> = {
 	'replay.guess.stop': 'Stop guessing',
 	'replay.guess.concealed':
 		'Hidden while guessing – KataGo keeps analysing in the background to compare your moves.',
+	'replay.pro.title': 'Find the pro move',
+	'replay.pro.intro':
+		'KataGo looks for the positions in this game where the move played was the best and everything else clearly worse – then you find it yourself. Good also while the automatic opponent search waits.',
+	'replay.pro.search': 'Find tasks',
+	'replay.pro.searching': 'KataGo is looking for tasks … move {done} of {total}, {found} found',
+	'replay.pro.none': 'No position with one clearly best move found yet.',
+	'replay.pro.start': {
+		one: 'Practise ({count} task)',
+		other: 'Practise ({count} tasks)'
+	},
+	'replay.pro.taskTitle': 'Task {number} of {count}',
+	'replay.pro.ask':
+		'Move {move}: {color} has a move here that is clearly better than all others. Click the board.',
+	'replay.pro.found': 'Found – {point} is the pro move!',
+	'replay.pro.good': 'Also good: only {points} points behind the pro move {point}.',
+	'replay.pro.worse': 'Not quite – {points} points worse than the pro move {point}.',
+	'replay.pro.unlisted':
+		'Not found – the pro played {point}, according to KataGo at least {gap} points better than any other move it checked.',
+	'replay.pro.score': '{found} found, {good} also good, of {total}',
+	'replay.pro.next': 'Next task',
+	'replay.pro.waitMore': 'KataGo is still looking for more tasks …',
+	'replay.pro.done': 'All tasks of this game solved.',
+	'replay.pro.stop': 'Stop training',
+	'replay.pro.paused': 'Your game has begun – the training has ended. Good luck!',
+	'replay.pro.blocked': 'Not for a game still being played.',
+	'replay.pro.phase.label': 'Train:',
+	'replay.pro.phase.all': 'Whole game',
+	'replay.pro.phase.opening': 'Opening',
+	'replay.pro.phase.middle': 'Middle game',
+	'replay.pro.phase.endgame': 'Endgame',
 	'replay.drill.start': 'Practise the mistakes ({count})',
 	'replay.drill.startHint':
 		'GoTV shows the position before each mistake - you look for the better move.',

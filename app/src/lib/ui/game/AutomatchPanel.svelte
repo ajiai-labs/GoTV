@@ -3,6 +3,7 @@
 	// that starts or stops the search, and the "Autowahleinstellungen" dialog
 	// with the groups of CGoban (Gegnerwahl, Spielart, Spielgeschwindigkeit).
 	// When KGS finds an opponent, the game opens on its own (AppActions).
+	import { config } from '#lib/config.ts';
 	import { app } from '#lib/app.svelte.ts';
 	import {
 		DEFAULT_AUTOMATCH_PREFS,
@@ -43,6 +44,8 @@
 	];
 
 	let searching = $derived(app.state.automatchEnabled);
+	// The bundled final of the European Championship 2026 (works offline).
+	const TRAINING_SGF = config.basePath + '/tv/em-finale-2026.sgf';
 	let prefs = $derived(app.state.automatchPrefs ?? DEFAULT_AUTOMATCH_PREFS);
 	let editing = $state(false);
 	let draft = $state<AutomatchPrefs>({ ...DEFAULT_AUTOMATCH_PREFS });
@@ -96,6 +99,20 @@
 				.filter(Boolean)
 				.join(' · ')} · {t('play.automatch.summaryMax', { max: prefs.maxHandicap })}
 		</p>
+		{#if searching}
+			<!-- While waiting for an opponent (user, 05.12.2026): train with a pro
+			     game. It ends by itself when the game begins. -->
+			<p class="wait-training">
+				<span class="muted">{t('play.automatch.trainHint')}</span>
+				<button
+					type="button"
+					class="button"
+					onclick={() => app.openReplay(TRAINING_SGF, undefined, { training: 'profizug' })}
+				>
+					{t('play.automatch.train')}
+				</button>
+			</p>
+		{/if}
 		<button type="button" class="button" onclick={openSettings}>
 			{t('play.automatch.settings')}
 		</button>
@@ -160,6 +177,14 @@
 {/if}
 
 <style>
+	.wait-training {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin: 0;
+	}
+
 	.automatch.searching {
 		border-color: var(--accent);
 	}

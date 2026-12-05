@@ -355,9 +355,11 @@ class GoTvApp {
 
 	// Opens an SGF (tournament game, calendar entry, recent replay) on the
 	// Nachspielen page - in the old app this switched the TV tab.
-	openReplay(url: string, move?: number) {
+	openReplay(url: string, move?: number, options: { training?: 'profizug' } = {}) {
 		const target = new URL(resolve('/nachspielen'), window.location.href);
 		target.searchParams.set('sgf', url);
+		// "Finde den Profizug" starts searching right away (05.12.2026).
+		if (options.training) target.searchParams.set('training', options.training);
 		// At a move of the game (a position kept to repeat, 05.12.2026).
 		// Also move 0 (a moment before the first move), or the replay would
 		// open where it was left last time (Codex review, 05.12.2026).

@@ -690,6 +690,41 @@ describe('SgfReplayView', () => {
 		window.localStorage.removeItem('gotv.replays');
 	});
 
+	it('trains "Finde den Profizug" and stops when the own game begins (05.12.2026)', async () => {
+		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])');
+		const engine = getKataGoEngine();
+		const task = {
+			nodeId: getMainLine(tree)[2],
+			move: 3,
+			color: 'black' as const,
+			point: { x: 2, y: 2 },
+			gap: 4,
+			moves: [
+				{ x: 2, y: 2, winRate: 0.6, scoreLead: 5, visits: 40, pointsLost: 0, order: 0, pv: [] },
+				{ x: 6, y: 6, winRate: 0.4, scoreLead: 1, visits: 10, pointsLost: 4, order: 1, pv: [] }
+			]
+		};
+		const search = vi.spyOn(engine, 'findStrongMoves').mockImplementation((_tree, options) => {
+			options.onTask(task);
+			return Promise.resolve(1);
+		});
+		const view = await render(SgfReplayView, { initialTree: tree, replayKey: 'pro-test' });
+		await page.getByRole('button', { name: 'Mittelspiel' }).click();
+		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();
+		expect(search.mock.calls[0][1].phase).toBe('middle');
+		await page.getByRole('button', { name: 'Üben (1 Aufgabe)' }).click();
+		await expect.element(page.getByText(/^Zug 3: Schwarz hat hier einen Zug/)).toBeVisible();
+		await expect.element(page.getByText(/^Zug 2 ·/).first()).toBeVisible();
+		const { container } = view;
+		clickPoint(container, 2, 2);
+		await expect.element(page.getByText('Gefunden – C7 ist der Profizug!')).toBeVisible();
+		await expect.element(page.getByText(/^Zug 3 ·/).first()).toBeVisible();
+		// The own game begins: the training ends at once.
+		await view.rerender({ initialTree: tree, replayKey: 'pro-test', ownGameRunning: true });
+		await expect.element(page.getByText(/Deine Partie hat begonnen/)).toBeVisible();
+		window.localStorage.removeItem('gotv.proPhase');
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
