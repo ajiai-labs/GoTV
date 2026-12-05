@@ -765,7 +765,9 @@
 			</div>
 		{/if}
 
-		<div class="BroadcastCard-event">
+		<!-- In the analysis the event's date and notes only take room (user,
+		     05.12.2026); hidden, not removed - the card keeps its state. -->
+		<div class="BroadcastCard-event" class:BroadcastCard-event-hidden={analysing}>
 			{#key streamKey}
 				<CalendarEventCard
 					{event}
@@ -1143,6 +1145,10 @@
 		width: 100%;
 		max-width: 720px;
 		justify-self: center;
+	}
+
+	.BroadcastCard-event-hidden {
+		display: none;
 	}
 
 	/* The analysis needs the whole width: board, splitter, KataGo panel. */

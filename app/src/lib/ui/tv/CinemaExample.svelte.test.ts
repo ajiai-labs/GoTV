@@ -54,6 +54,8 @@ describe('CinemaExample', () => {
 		await expect.poll(() => analyze.mock.calls.length).toBeGreaterThan(0);
 		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
 		expect(page.getByText('Andere Partie laden').query()).toBeNull();
+		// The event's notes give way to the analysis.
+		await expect.element(page.getByText(/unabhängig vom Video/)).not.toBeVisible();
 		await page.getByRole('button', { name: 'Video zuschalten' }).click();
 		await expect.poll(() => document.querySelector('iframe')).not.toBeNull();
 		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
