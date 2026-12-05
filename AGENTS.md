@@ -393,6 +393,14 @@ Die Fehlermeldung in `main()` bei fehlendem Build nennt `/json/access` (korrigie
   schreibt Partie, Varianten und Kommentare als SGF-Datei (Download, UTF-8); bei Dateien
   bleiben deren Wurzelangaben, KGS-Partien bekommen SZ/KM/HA/RU aus RULES.
   Kompakte Bretter (Kinobeispiel, Aufzeichnung) merken nichts.
+  KataGo-Werte auf dem Brett (05.12.2026, Wunsch des Nutzers, vorher im Worktree angesehen): in jedem
+  Vorschlagskreis Gewinnchance (oben) und Vorsprung (unten) FÜR DEN SPIELER AM ZUG wie Lizzie/KaTrain
+  (`model/kataGoLabels.ts`, `Board` Label mit `sub`/`tone`); Farbe nach Abstand zum besten Zug aus den
+  Vorsprüngen der Seite am Zug (blau bester, grün ≤ 1, gelb ≤ 3, rot mehr) - KataGos `pointsLost`
+  misst gegen die Stellungsbewertung, nicht gegen den besten Zug. Auch Kopfzeile und Liste im
+  KataGo-Feld sprechen jetzt für die Seite am Zug (Nutzer: bei Weiß am Zug las sich „Schwarz 41 %“
+  für Weiß' besten Zug wie ein schlechter Zug). Schalter „Werte auf dem Brett“ (`gotv.katagoValues`,
+  Vorgabe an) zurück zu den Ziffern 1-5. Der Kommentar gelegter Varianten nennt weiter „Schwarz …“.
 - Kanäle-Ausbau (23.11.2026): oben im Tab der Wochenplan (`ChannelWeek.js`, Mo-So, feste
   Sendezeiten, heute markiert, laufende rot). Jede Kanalkarte hat "Auf YouTube/Twitch
   öffnen (mit Chat)" (`getChannelLiveUrl`: YouTube `/channel/<UC>/live` führt zur laufenden
