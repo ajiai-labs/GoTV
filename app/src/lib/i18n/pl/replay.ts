@@ -296,5 +296,49 @@ export const replay: PartialTranslation<typeof de> = {
 		many: 'Wśród {count} sprawdzonych ruchów nie potwierdzono straty 2 punktów lub więcej.',
 		other: 'Wśród {count} sprawdzonych ruchów nie potwierdzono straty 2 punktów lub więcej.'
 	},
-	'replay.graph.nothingChecked': 'Żaden ruch się nie wyróżnił – KataGo nie miał nic do sprawdzenia.'
+	'replay.graph.nothingChecked':
+		'Żaden ruch się nie wyróżnił – KataGo nie miał nic do sprawdzenia.',
+	'replay.moments.title': 'Moment nauki {number} z {count}',
+	'replay.moments.start': 'Omówienie – 3 momenty nauki:',
+	'replay.moments.side.black': {
+		one: 'Czarne ({count})',
+		few: 'Czarne ({count})',
+		many: 'Czarne ({count})',
+		other: 'Czarne ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Białe ({count})',
+		few: 'Białe ({count})',
+		many: 'Białe ({count})',
+		other: 'Białe ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Obie strony ({count})',
+		few: 'Obie strony ({count})',
+		many: 'Obie strony ({count})',
+		other: 'Obie strony ({count})'
+	},
+	'replay.moments.startHint':
+		'najkosztowniejsze potwierdzone błędy: najpierw zagraj sam, potem porównaj partię i KataGo, potem zapisz do powtórki',
+	'replay.moments.compare': 'Porównaj:',
+	'replay.moments.showGame': 'Pokaż partię',
+	'replay.moments.showKataGo': 'Pokaż KataGo',
+	'replay.moments.gameLine': 'Partia: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Zapisz do powtórki',
+	'replay.moments.kept': 'Zapisano ✓ – usuń z powtórek',
+	'replay.moments.done': {
+		one: 'Omówienie gotowe: {count} moment nauki, zapisano: {kept}.',
+		few: 'Omówienie gotowe: {count} momenty nauki, zapisano: {kept}.',
+		many: 'Omówienie gotowe: {count} momentów nauki, zapisano: {kept}.',
+		other: 'Omówienie gotowe: {count} momentu nauki, zapisano: {kept}.'
+	},
+	'replay.moments.keptTitle': 'Do powtórki:',
+	'replay.moments.keptEntry': 'Ruch {move} · {color} · −{points}',
+	'replay.moments.forget': 'Usuń ruch {move} z powtórek',
+	'replay.moments.listTitle': 'Do powtórki',
+	'replay.moments.noAddress':
+		'Ta partia nie ma adresu – otworzy się tylko, gdy wczytasz ją ponownie; pozycja będzie wtedy w jej panelu KataGo.',
+	'replay.moments.next': 'Następny moment',
+	'replay.moments.end': 'Zakończ omówienie'
 };

@@ -268,6 +268,8 @@ export const replay: Translation<typeof de> = {
 	'replay.moments.listTitle': 'Kept to repeat',
 	'replay.moments.noAddress':
 		'This game has no address – it opens only when you load it yourself again; the position is then listed in its KataGo panel.',
+	'replay.moments.next': 'Next learning moment',
+	'replay.moments.end': 'End the review',
 	'replay.drill.start': 'Practise the mistakes ({count})',
 	'replay.drill.startHint':
 		'GoTV shows the position before each mistake - you look for the better move.',

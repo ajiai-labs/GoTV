@@ -269,5 +269,40 @@ export const replay: PartialTranslation<typeof de> = {
 		one: 'La jugada revisada no perdió 2 puntos o más.',
 		other: 'Ninguna pérdida de 2 puntos o más confirmada entre las {count} jugadas revisadas.'
 	},
-	'replay.graph.nothingChecked': 'Ninguna jugada destacó: KataGo no tuvo nada que revisar.'
+	'replay.graph.nothingChecked': 'Ninguna jugada destacó: KataGo no tuvo nada que revisar.',
+	'replay.moments.title': 'Momento de aprendizaje {number} de {count}',
+	'replay.moments.start': 'Repaso – 3 momentos de aprendizaje:',
+	'replay.moments.side.black': {
+		one: 'Negras ({count})',
+		other: 'Negras ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Blancas ({count})',
+		other: 'Blancas ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Ambos ({count})',
+		other: 'Ambos ({count})'
+	},
+	'replay.moments.startHint':
+		'los errores confirmados más costosos: primero juega tu jugada, luego compara la partida y KataGo, luego guárdala para repetirla',
+	'replay.moments.compare': 'Comparar:',
+	'replay.moments.showGame': 'Mostrar la partida',
+	'replay.moments.showKataGo': 'Mostrar KataGo',
+	'replay.moments.gameLine': 'Partida: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Guardar para repetir',
+	'replay.moments.kept': 'Guardado ✓ – dejar de guardar',
+	'replay.moments.done': {
+		one: 'Repaso terminado: {count} momento de aprendizaje, {kept} guardado(s).',
+		other: 'Repaso terminado: {count} momentos de aprendizaje, {kept} guardado(s).'
+	},
+	'replay.moments.keptTitle': 'Guardado para repetir:',
+	'replay.moments.keptEntry': 'Jugada {move} · {color} · −{points}',
+	'replay.moments.forget': 'Dejar de guardar la jugada {move}',
+	'replay.moments.listTitle': 'Guardado para repetir',
+	'replay.moments.noAddress':
+		'Esta partida no tiene dirección: solo se abre si la vuelves a cargar; la posición aparece entonces en su panel de KataGo.',
+	'replay.moments.next': 'Siguiente momento',
+	'replay.moments.end': 'Terminar el repaso'
 };

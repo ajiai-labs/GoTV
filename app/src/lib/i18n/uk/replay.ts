@@ -295,5 +295,48 @@ export const replay: PartialTranslation<typeof de> = {
 		many: 'Серед {count} перевірених ходів втрати від 2 очок не підтверджено.',
 		other: 'Серед {count} перевірених ходів втрати від 2 очок не підтверджено.'
 	},
-	'replay.graph.nothingChecked': 'Жоден хід не виділився – KataGo не мав чого перевіряти.'
+	'replay.graph.nothingChecked': 'Жоден хід не виділився – KataGo не мав чого перевіряти.',
+	'replay.moments.title': 'Момент для розбору {number} з {count}',
+	'replay.moments.start': 'Розбір – 3 моменти:',
+	'replay.moments.side.black': {
+		one: 'Чорні ({count})',
+		few: 'Чорні ({count})',
+		many: 'Чорні ({count})',
+		other: 'Чорні ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Білі ({count})',
+		few: 'Білі ({count})',
+		many: 'Білі ({count})',
+		other: 'Білі ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Обидві сторони ({count})',
+		few: 'Обидві сторони ({count})',
+		many: 'Обидві сторони ({count})',
+		other: 'Обидві сторони ({count})'
+	},
+	'replay.moments.startHint':
+		'найдорожчі підтверджені помилки: спершу зіграйте самі, потім порівняйте партію та KataGo, потім збережіть для повторення',
+	'replay.moments.compare': 'Порівняти:',
+	'replay.moments.showGame': 'Показати партію',
+	'replay.moments.showKataGo': 'Показати KataGo',
+	'replay.moments.gameLine': 'Партія: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Зберегти для повторення',
+	'replay.moments.kept': 'Збережено ✓ – прибрати',
+	'replay.moments.done': {
+		one: 'Розбір завершено: {count} момент, збережено: {kept}.',
+		few: 'Розбір завершено: {count} моменти, збережено: {kept}.',
+		many: 'Розбір завершено: {count} моментів, збережено: {kept}.',
+		other: 'Розбір завершено: {count} моменту, збережено: {kept}.'
+	},
+	'replay.moments.keptTitle': 'Збережено для повторення:',
+	'replay.moments.keptEntry': 'Хід {move} · {color} · −{points}',
+	'replay.moments.forget': 'Прибрати хід {move} з повторення',
+	'replay.moments.listTitle': 'Збережено для повторення',
+	'replay.moments.noAddress':
+		'Ця партія не має адреси – вона відкриється, лише якщо завантажити її знову; позиція буде в її панелі KataGo.',
+	'replay.moments.next': 'Наступний момент',
+	'replay.moments.end': 'Завершити розбір'
 };

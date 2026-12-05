@@ -269,5 +269,40 @@ export const replay: PartialTranslation<typeof de> = {
 		one: 'Le coup vérifié n’a pas perdu 2 points ou plus.',
 		other: 'Aucune perte de 2 points ou plus confirmée parmi les {count} coups vérifiés.'
 	},
-	'replay.graph.nothingChecked': 'Aucun coup ne se distingue – KataGo n’avait rien à vérifier.'
+	'replay.graph.nothingChecked': 'Aucun coup ne se distingue – KataGo n’avait rien à vérifier.',
+	'replay.moments.title': 'Moment d’apprentissage {number} sur {count}',
+	'replay.moments.start': 'Revue – 3 moments d’apprentissage :',
+	'replay.moments.side.black': {
+		one: 'Noir ({count})',
+		other: 'Noir ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Blanc ({count})',
+		other: 'Blanc ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Les deux ({count})',
+		other: 'Les deux ({count})'
+	},
+	'replay.moments.startHint':
+		'les erreurs confirmées les plus coûteuses : jouez d’abord votre coup, puis comparez la partie et KataGo, puis gardez-la pour la revoir',
+	'replay.moments.compare': 'Comparer :',
+	'replay.moments.showGame': 'Montrer la partie',
+	'replay.moments.showKataGo': 'Montrer KataGo',
+	'replay.moments.gameLine': 'Partie : {moves}',
+	'replay.moments.kataGoLine': 'KataGo : {moves}',
+	'replay.moments.keep': 'Garder pour revoir',
+	'replay.moments.kept': 'Gardé ✓ – ne plus garder',
+	'replay.moments.done': {
+		one: 'Revue terminée : {count} moment d’apprentissage, {kept} gardé(s).',
+		other: 'Revue terminée : {count} moments d’apprentissage, {kept} gardé(s).'
+	},
+	'replay.moments.keptTitle': 'Gardé pour revoir :',
+	'replay.moments.keptEntry': 'Coup {move} · {color} · −{points}',
+	'replay.moments.forget': 'Ne plus garder le coup {move}',
+	'replay.moments.listTitle': 'Gardé pour revoir',
+	'replay.moments.noAddress':
+		'Cette partie n’a pas d’adresse – elle ne s’ouvre que si vous la rechargez ; la position figure alors dans son panneau KataGo.',
+	'replay.moments.next': 'Moment suivant',
+	'replay.moments.end': 'Terminer la revue'
 };

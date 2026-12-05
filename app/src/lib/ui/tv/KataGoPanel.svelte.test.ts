@@ -394,7 +394,7 @@ describe('KataGoPanel', () => {
 			}
 		]);
 		// After the review: the kept position stays listed for this game.
-		await page.getByRole('button', { name: 'Üben beenden' }).click();
+		await page.getByRole('button', { name: 'Nachbesprechung beenden' }).click();
 		expect(onCompare).toHaveBeenLastCalledWith(null);
 		await page.getByRole('button', { name: 'Zug 2 · Weiß · −4,2' }).click();
 		expect(onJump).toHaveBeenLastCalledWith(1);

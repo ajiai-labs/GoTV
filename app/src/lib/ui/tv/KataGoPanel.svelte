@@ -988,12 +988,12 @@
 											class="small-button"
 											onclick={() => startDrill(drill!.index + 1)}
 										>
-											{t('replay.drill.next')}
+											{t(drill.moments ? 'replay.moments.next' : 'replay.drill.next')}
 										</button>
 									{/if}
 								{/if}
 								<button type="button" class="link" onclick={endDrill}>
-									{t('replay.drill.end')}
+									{t(drill.moments ? 'replay.moments.end' : 'replay.drill.end')}
 								</button>
 							</p>
 						</div>

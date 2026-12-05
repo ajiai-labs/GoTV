@@ -1436,6 +1436,43 @@ Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als d
 nur eine Zahl wie Python. (6) „Auf Stream abstimmen“ bei Videoverzögerung größer als der
 Zugabstand: „Anderer Zug …“ mit den letzten 5 Zügen.
 
+## Spielbaum, Prüfbericht-Korrekturen, Lernmomente (05.12.2026)
+
+Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shinkgs-lernen`
+(`feature/lernmomente`); Anlass: Bilder des Nutzers von CGoban und Fox, zwei Prüfberichte
+(`docs/analyse-prompt-katago.md`, Bericht `docs/analyse-katago-2026-12-05-deepseek.md`).
+- **Spielbaum** unter dem Brett beim Nachspielen (`ui/tv/GameTreeView.svelte`,
+  `model/treeLayout.ts`): Partie oben, jede Variante eine Reihe darunter ab ihrem Zug, Zugnummern
+  in den Steinen, gezeigter Zug rot umrandet und im Blick, Klick springt. KataGos Vorschläge als
+  farbige Äste an der gezeigten Stellung (Farben wie auf dem Brett; Zeigen = Vorschau, Klick legt
+  die Folge bis dahin, `followLine` folgt den Punkten, nicht dem ersten Kind). Gelegte
+  KataGo-Varianten gestrichelt blau. Markierungen: bestätigte Fehler roter Ring, Kommentar blauer
+  Punkt, Lesezeichen gelbes Fähnchen (an der Partie-Zugnummer). Tab hinein, ↑/↓ Nachbar-Variante
+  an derselben Zugnummer. Höhe ziehbar (`gotv.treeHeight`, feste Höhe, auch ohne KataGo), Steine
+  zoombar (− / +, Strg+Mausrad, `gotv.treeZoom`, Vorgabe 1,25 - Nutzer: zu klein auf 14 Zoll).
+- **Korrekturen aus den Prüfberichten:** Drill vergleicht Listenzüge mit KataGos bestem Zug
+  (`pointsBehind`, nicht `pointsLost`); Pass bleibt in der Liste und als Bezug (`KataGoMove.pass`,
+  `formatPoint` → „Passen“, nie aufs Brett, kein Ast); Vorschläge nach KataGos `order`
+  sortiert; SGF `PL` (Prop `TO_PLAY`, auch beim Export) und RU-Schreibweisen (NZ, Korean →
+  Japanisch, Ing → Chinesisch, `parseRuleSet`); Texte nennen die echte Zahl geprüfter Züge
+  („Bestätigte Fehler (KataGo hat die N auffälligsten Züge …)“, „Unter den N geprüften Zügen …“);
+  Bild ↑/↓ auf der Gewinnkurve nur ±10 Züge.
+- **Ergebnisse merken, an das Netz gebunden** (`model/kataGoCache.ts`, max. 300): Zurückblättern
+  zeigt eine gerechnete Stellung sofort (gemessen 20 ms). Schlüssel: Netz, Visits, Bereich,
+  Stellung (`positionKeyOf`); unfertige (Zeitlimit) Suchen nicht. Späte Antworten eines anderen
+  Netzes / einer anderen Stellung werden verworfen, Bewertungen beim Netzwechsel vergessen. Tests
+  leeren den Speicher (`model/kataGoCacheTestSetup.ts` in `setupFiles`).
+- **Drei Lernmomente** (`model/learningMoments.ts`, `ui/tv/keptMoments.svelte.ts`,
+  `ui/tv/KeptMomentsList.svelte`): nach „Ganze Partie auswerten“ Knöpfe Schwarz/Weiß/Beide → die 3
+  teuersten bestätigten Fehler in Partiereihenfolge als Drill (`drill.list`, `drill.moments`),
+  nach der Antwort „Partie zeigen“ / „KataGo zeigen“ (Folgen als nummerierte Steine an der
+  Stellung vor dem Fehler, `onCompare` → `comparison` in `SgfReplayView`), „Zum Wiederholen
+  merken“ (`gotv.reviewMoments`, max. 100, nur dieser Browser). Gemerkte Stellungen im KataGo-Feld
+  der Partie und unter Nachspielen („Zum Wiederholen gemerkt“, öffnet Partien mit Adresse am Zug,
+  `app.openReplay(url, move)`).
+- Offen (Befund): eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
+  (`docs/agent-befunde.md`).
+
 ## DeepSeek-Analyse 05.12.2026, umgesetzt
 
 Analyse: `docs/analyse-features-2026-12-05-deepseek.md` (15 Vorschläge), gegen den Code geprüft.

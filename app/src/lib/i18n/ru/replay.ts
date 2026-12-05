@@ -297,5 +297,48 @@ export const replay: PartialTranslation<typeof de> = {
 		many: 'Среди {count} проверенных ходов потери от 2 очков не подтверждено.',
 		other: 'Среди {count} проверенных ходов потери от 2 очков не подтверждено.'
 	},
-	'replay.graph.nothingChecked': 'Ни один ход не выделился – KataGo нечего было проверять.'
+	'replay.graph.nothingChecked': 'Ни один ход не выделился – KataGo нечего было проверять.',
+	'replay.moments.title': 'Момент для разбора {number} из {count}',
+	'replay.moments.start': 'Разбор – 3 момента:',
+	'replay.moments.side.black': {
+		one: 'Чёрные ({count})',
+		few: 'Чёрные ({count})',
+		many: 'Чёрные ({count})',
+		other: 'Чёрные ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Белые ({count})',
+		few: 'Белые ({count})',
+		many: 'Белые ({count})',
+		other: 'Белые ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Обе стороны ({count})',
+		few: 'Обе стороны ({count})',
+		many: 'Обе стороны ({count})',
+		other: 'Обе стороны ({count})'
+	},
+	'replay.moments.startHint':
+		'самые дорогие подтверждённые ошибки: сначала сыграйте сами, затем сравните партию и KataGo, затем сохраните для повторения',
+	'replay.moments.compare': 'Сравнить:',
+	'replay.moments.showGame': 'Показать партию',
+	'replay.moments.showKataGo': 'Показать KataGo',
+	'replay.moments.gameLine': 'Партия: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Сохранить для повторения',
+	'replay.moments.kept': 'Сохранено ✓ – убрать',
+	'replay.moments.done': {
+		one: 'Разбор окончен: {count} момент, сохранено: {kept}.',
+		few: 'Разбор окончен: {count} момента, сохранено: {kept}.',
+		many: 'Разбор окончен: {count} моментов, сохранено: {kept}.',
+		other: 'Разбор окончен: {count} момента, сохранено: {kept}.'
+	},
+	'replay.moments.keptTitle': 'Сохранено для повторения:',
+	'replay.moments.keptEntry': 'Ход {move} · {color} · −{points}',
+	'replay.moments.forget': 'Убрать ход {move} из повторения',
+	'replay.moments.listTitle': 'Сохранено для повторения',
+	'replay.moments.noAddress':
+		'У этой партии нет адреса – она откроется, только если загрузить её снова; позиция будет в её панели KataGo.',
+	'replay.moments.next': 'Следующий момент',
+	'replay.moments.end': 'Закончить разбор'
 };

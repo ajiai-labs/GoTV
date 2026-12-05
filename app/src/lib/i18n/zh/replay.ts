@@ -239,5 +239,39 @@ export const replay: PartialTranslation<typeof de> = {
 		one: '在复查的 {count} 手中未确认 2 目以上的损失。',
 		other: '在复查的 {count} 手中未确认 2 目以上的损失。'
 	},
-	'replay.graph.nothingChecked': '没有突出的棋 – KataGo 无需复查。'
+	'replay.graph.nothingChecked': '没有突出的棋 – KataGo 无需复查。',
+	'replay.moments.title': '学习要点 {number} / {count}',
+	'replay.moments.start': '复盘 – 3 个学习要点：',
+	'replay.moments.side.black': {
+		one: '黑 ({count})',
+		other: '黑 ({count})'
+	},
+	'replay.moments.side.white': {
+		one: '白 ({count})',
+		other: '白 ({count})'
+	},
+	'replay.moments.side.both': {
+		one: '双方 ({count})',
+		other: '双方 ({count})'
+	},
+	'replay.moments.startHint': '已确认的最大失误：先自己落子，再对比实战与 KataGo，最后保存以便复习',
+	'replay.moments.compare': '对比：',
+	'replay.moments.showGame': '显示实战',
+	'replay.moments.showKataGo': '显示 KataGo',
+	'replay.moments.gameLine': '实战：{moves}',
+	'replay.moments.kataGoLine': 'KataGo：{moves}',
+	'replay.moments.keep': '保存以便复习',
+	'replay.moments.kept': '已保存 ✓ – 取消保存',
+	'replay.moments.done': {
+		one: '复盘完成：{count} 个学习要点，已保存 {kept} 个。',
+		other: '复盘完成：{count} 个学习要点，已保存 {kept} 个。'
+	},
+	'replay.moments.keptTitle': '保存以便复习：',
+	'replay.moments.keptEntry': '第 {move} 手 · {color} · −{points}',
+	'replay.moments.forget': '取消保存第 {move} 手',
+	'replay.moments.listTitle': '保存以便复习',
+	'replay.moments.noAddress':
+		'此对局没有地址 – 只有你重新载入时才会打开；该局面会出现在它的 KataGo 面板中。',
+	'replay.moments.next': '下一个要点',
+	'replay.moments.end': '结束复盘'
 };

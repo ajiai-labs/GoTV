@@ -264,5 +264,40 @@ export const replay: PartialTranslation<typeof de> = {
 		one: 'La mossa verificata non ha perso 2 punti o più.',
 		other: 'Nessuna perdita di 2 punti o più confermata tra le {count} mosse verificate.'
 	},
-	'replay.graph.nothingChecked': 'Nessuna mossa spicca – KataGo non aveva nulla da verificare.'
+	'replay.graph.nothingChecked': 'Nessuna mossa spicca – KataGo non aveva nulla da verificare.',
+	'replay.moments.title': 'Momento di apprendimento {number} di {count}',
+	'replay.moments.start': 'Revisione – 3 momenti di apprendimento:',
+	'replay.moments.side.black': {
+		one: 'Nero ({count})',
+		other: 'Nero ({count})'
+	},
+	'replay.moments.side.white': {
+		one: 'Bianco ({count})',
+		other: 'Bianco ({count})'
+	},
+	'replay.moments.side.both': {
+		one: 'Entrambi ({count})',
+		other: 'Entrambi ({count})'
+	},
+	'replay.moments.startHint':
+		'gli errori confermati più costosi: prima gioca la tua mossa, poi confronta partita e KataGo, poi conservala da ripetere',
+	'replay.moments.compare': 'Confronta:',
+	'replay.moments.showGame': 'Mostra la partita',
+	'replay.moments.showKataGo': 'Mostra KataGo',
+	'replay.moments.gameLine': 'Partita: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': 'Conserva da ripetere',
+	'replay.moments.kept': 'Conservata ✓ – non conservare più',
+	'replay.moments.done': {
+		one: 'Revisione finita: {count} momento di apprendimento, {kept} conservato/i.',
+		other: 'Revisione finita: {count} momenti di apprendimento, {kept} conservato/i.'
+	},
+	'replay.moments.keptTitle': 'Conservate da ripetere:',
+	'replay.moments.keptEntry': 'Mossa {move} · {color} · −{points}',
+	'replay.moments.forget': 'Non conservare più la mossa {move}',
+	'replay.moments.listTitle': 'Conservate da ripetere',
+	'replay.moments.noAddress':
+		'Questa partita non ha un indirizzo: si apre solo se la ricarichi tu; la posizione compare poi nel suo pannello KataGo.',
+	'replay.moments.next': 'Momento successivo',
+	'replay.moments.end': 'Termina la revisione'
 };

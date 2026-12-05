@@ -276,6 +276,8 @@ export const replay = {
 	'replay.moments.listTitle': 'Zum Wiederholen gemerkt',
 	'replay.moments.noAddress':
 		'Diese Partie hat keine Adresse – sie öffnet sich nur, wenn du sie selbst wieder lädst; dort steht die Stellung im KataGo-Feld.',
+	'replay.moments.next': 'Nächster Lernmoment',
+	'replay.moments.end': 'Nachbesprechung beenden',
 	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',
 	'replay.drill.startHint':
 		'GoTV zeigt die Stellung vor jedem Fehler - du suchst den besseren Zug.',

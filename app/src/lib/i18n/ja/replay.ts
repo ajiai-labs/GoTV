@@ -255,5 +255,40 @@ export const replay: PartialTranslation<typeof de> = {
 		one: '確認した {count} 手に 2 目以上の損は確認されませんでした。',
 		other: '確認した {count} 手に 2 目以上の損は確認されませんでした。'
 	},
-	'replay.graph.nothingChecked': '目立つ手はなく、KataGo が確認するものはありませんでした。'
+	'replay.graph.nothingChecked': '目立つ手はなく、KataGo が確認するものはありませんでした。',
+	'replay.moments.title': '学習ポイント {number} / {count}',
+	'replay.moments.start': '振り返り – 3 つの学習ポイント:',
+	'replay.moments.side.black': {
+		one: '黒 ({count})',
+		other: '黒 ({count})'
+	},
+	'replay.moments.side.white': {
+		one: '白 ({count})',
+		other: '白 ({count})'
+	},
+	'replay.moments.side.both': {
+		one: '両方 ({count})',
+		other: '両方 ({count})'
+	},
+	'replay.moments.startHint':
+		'確認済みの大きなミス：まず自分で打ち、次に本譜と KataGo を比べ、最後に復習用に保存',
+	'replay.moments.compare': '比べる:',
+	'replay.moments.showGame': '本譜を表示',
+	'replay.moments.showKataGo': 'KataGo を表示',
+	'replay.moments.gameLine': '本譜: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': '復習用に保存',
+	'replay.moments.kept': '保存済み ✓ – 保存をやめる',
+	'replay.moments.done': {
+		one: '振り返り完了：学習ポイント {count} 個、保存 {kept} 個。',
+		other: '振り返り完了：学習ポイント {count} 個、保存 {kept} 個。'
+	},
+	'replay.moments.keptTitle': '復習用に保存:',
+	'replay.moments.keptEntry': '{move} 手目 · {color} · −{points}',
+	'replay.moments.forget': '{move} 手目の保存をやめる',
+	'replay.moments.listTitle': '復習用に保存',
+	'replay.moments.noAddress':
+		'この対局にはアドレスがありません。自分で読み込み直したときだけ開き、その局面は KataGo 欄に表示されます。',
+	'replay.moments.next': '次の学習ポイント',
+	'replay.moments.end': '振り返りを終える'
 };

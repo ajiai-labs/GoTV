@@ -251,5 +251,40 @@ export const replay: PartialTranslation<typeof de> = {
 		one: '확인한 {count}수 중 2집 이상 손해는 확인되지 않았습니다.',
 		other: '확인한 {count}수 중 2집 이상 손해는 확인되지 않았습니다.'
 	},
-	'replay.graph.nothingChecked': '눈에 띄는 수가 없어 KataGo가 확인할 것이 없었습니다.'
+	'replay.graph.nothingChecked': '눈에 띄는 수가 없어 KataGo가 확인할 것이 없었습니다.',
+	'replay.moments.title': '학습 포인트 {number} / {count}',
+	'replay.moments.start': '복기 – 학습 포인트 3개:',
+	'replay.moments.side.black': {
+		one: '흑 ({count})',
+		other: '흑 ({count})'
+	},
+	'replay.moments.side.white': {
+		one: '백 ({count})',
+		other: '백 ({count})'
+	},
+	'replay.moments.side.both': {
+		one: '양쪽 ({count})',
+		other: '양쪽 ({count})'
+	},
+	'replay.moments.startHint':
+		'확인된 가장 큰 실수: 먼저 직접 두고, 실전과 KataGo를 비교한 뒤 복습용으로 저장',
+	'replay.moments.compare': '비교:',
+	'replay.moments.showGame': '실전 보기',
+	'replay.moments.showKataGo': 'KataGo 보기',
+	'replay.moments.gameLine': '실전: {moves}',
+	'replay.moments.kataGoLine': 'KataGo: {moves}',
+	'replay.moments.keep': '복습용으로 저장',
+	'replay.moments.kept': '저장됨 ✓ – 저장 해제',
+	'replay.moments.done': {
+		one: '복기 완료: 학습 포인트 {count}개, 저장 {kept}개.',
+		other: '복기 완료: 학습 포인트 {count}개, 저장 {kept}개.'
+	},
+	'replay.moments.keptTitle': '복습용으로 저장:',
+	'replay.moments.keptEntry': '{move}수 · {color} · −{points}',
+	'replay.moments.forget': '{move}수 저장 해제',
+	'replay.moments.listTitle': '복습용으로 저장',
+	'replay.moments.noAddress':
+		'이 대국에는 주소가 없어 직접 다시 불러올 때만 열리며, 그 국면은 KataGo 창에 표시됩니다.',
+	'replay.moments.next': '다음 학습 포인트',
+	'replay.moments.end': '복기 끝내기'
 };
