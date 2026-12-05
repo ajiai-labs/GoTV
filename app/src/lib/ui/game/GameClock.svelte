@@ -36,7 +36,8 @@
 		clock,
 		timeLeft,
 		gameRules = null,
-		announce = false
+		announce = false,
+		small = false
 	}: {
 		nodeId: number | null | undefined;
 		active: boolean;
@@ -45,6 +46,8 @@
 		gameRules?: GameRules | null;
 		// Our own clock: a beep for each of the last seconds (gameSounds).
 		announce?: boolean;
+		// A small clock, e.g. on the boards of a broadcast (05.12.2026).
+		small?: boolean;
 	} = $props();
 
 	let startTime = $state(Date.now() - TIME_SKEW);
@@ -149,6 +152,7 @@
 	class:GameClock-paused={clock.paused}
 	class:GameClock-overtime={overtime}
 	class:GameClock-urgent={active && urgent}
+	class:GameClock-small={small}
 	role="timer"
 >
 	{#if active}
@@ -176,6 +180,11 @@
 		line-height: 1.2;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+	}
+
+	.GameClock-small {
+		padding: 0 6px;
+		font-size: 0.82rem;
 	}
 
 	.GameClock-qualifier {

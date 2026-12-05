@@ -1374,6 +1374,25 @@ Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als d
 nur eine Zahl wie Python. (6) „Auf Stream abstimmen“ bei Videoverzögerung größer als der
 Zugabstand: „Anderer Zug …“ mit den letzten 5 Zügen.
 
+## DeepSeek-Analyse 05.12.2026, umgesetzt
+
+Analyse: `docs/analyse-features-2026-12-05-deepseek.md` (15 Vorschläge), gegen den Code geprüft.
+Gebaut (Nutzer: Reihenfolge 4, 3, 2):
+- Vorschaukarte für geteilte Links: OpenGraph-/Twitter-Angaben in `app/src/app.html` (absolute
+  Adressen der Web-Version) und `app/static/og-image.png` (1200 × 630, Nachspielen mit KataGo auf
+  Englisch, aus der Web-Version aufgenommen). Test `lib/ogCard.test.ts`.
+- `CONVO_NO_SUCH_USER` (Privatchat mit unbekanntem Namen): Unterhaltung bekommt `status:
+  'userNotFound'` (über den `callbackKey`), `UserChat` zeigt „KGS kennt keinen Spieler …“ ÜBER den
+  Nachrichten - die Kopfzeile ist unter 736 px ausgeblendet. Tests `conversationNoSuchUser.test.ts`,
+  `UserChat.svelte.test.ts`.
+- Uhren auf den Turnierbrettern unter Live (`BoardPreviewGrid`): `GameClock small`, zählt wie am
+  großen Brett herunter, Spieler am Zug fett; nicht bei beendeten Partien. Nur Zeit, keine
+  Bewertung. Test `BoardPreviewGrid.svelte.test.ts` (Uhren per DOM geprüft - im Kachel-Knopf sind
+  Rollen für Bildschirmleser nicht sichtbar).
+Nicht gebaut: Nr. 1 (altes TODO beim Wiederherstellen - eine tote Sitzung erkennt GoTV schon, KGS
+antwortet mit Fehler → abgemeldet; die Begründung „Anmeldung hing am Formular“ war falsch).
+Festgestellt: `TOURN_NOTIFY` steht nicht in der KGS-Doku (alte unbelegte Angabe).
+
 ## Sprachen (01.12.2026)
 
 Wunsch des Nutzers (CGoban hat rund 30 Sprachen + „Systemstandard“), gewählt: wichtige Go-Sprachen.

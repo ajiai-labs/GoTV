@@ -18,6 +18,7 @@
 	// game up next to the stream. Finished games say "beendet", never the
 	// result (no spoiler).
 	import TvSourceBadge from './TvSourceBadge.svelte';
+	import GameClock from '#lib/ui/game/GameClock.svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 
 	let {
@@ -37,6 +38,17 @@
 		'13': [3, 6, 9],
 		'9': [2, 4, 6]
 	};
+
+	// The clocks of a running game, counting down like the big board's
+	// (DeepSeek review, 05.12.2026) - only time, never an evaluation.
+	function clockOf(game: GameChannel, role: 'black' | 'white') {
+		const clock = game.clocks?.[role];
+		const tree = game.tree;
+		if (game.over || !clock || !tree || typeof tree.activeNode !== 'number') return null;
+		const state = tree.computedState?.[tree.activeNode];
+		const timeLeft = state ? (role === 'black' ? state.blackTimeLeft : state.whiteTimeLeft) : -1;
+		return { clock, timeLeft, nodeId: tree.activeNode };
+	}
 
 	function formatPlayer(game: GameChannel, role: 'black' | 'white'): string {
 		const player = game.players && game.players[role];
@@ -103,8 +115,25 @@
 				</span>
 			{/if}
 			<span class="BoardPreview-players">
-				<span class="BoardPreview-player">● {formatPlayer(game, 'black')}</span>
-				<span class="BoardPreview-player">○ {formatPlayer(game, 'white')}</span>
+				{#each ['black', 'white'] as const as role (role)}
+					{@const clock = clockOf(game, role)}
+					<span class="BoardPreview-player" class:BoardPreview-toMove={!!clock?.clock.running}>
+						<span class="BoardPreview-name">
+							{role === 'black' ? '●' : '○'}
+							{formatPlayer(game, role)}
+						</span>
+						{#if clock}
+							<GameClock
+								small
+								active
+								nodeId={clock.nodeId}
+								clock={clock.clock}
+								timeLeft={clock.timeLeft}
+								gameRules={game.rules}
+							/>
+						{/if}
+					</span>
+				{/each}
 			</span>
 			<span class="BoardPreview-meta">
 				<TvSourceBadge {game} />
@@ -191,9 +220,23 @@
 	}
 
 	.BoardPreview-player {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.BoardPreview-name {
+		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	/* The player to move (their clock runs). */
+	.BoardPreview-toMove .BoardPreview-name {
+		font-weight: 650;
 	}
 
 	.BoardPreview-meta {
