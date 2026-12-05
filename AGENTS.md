@@ -45,13 +45,13 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
    installiert das `.deb` auf dem Notebook (0.4.3 dort hatte noch die Beobachten-Kacheln mit
    automatischem Beitritt).
 2. Fragen an den Nutzer: 0.4.3-Installationsdateien auf GitHub entfernen/als veraltet markieren
-   (enthielten die Kacheln)? Toten Code löschen (`PlayerBar.svelte`, `WinCurve.svelte`,
-   `MyTeamPanel.svelte`, `escapeHtml`/`nl2br`/`isAncestor`, `formatGameTimeSystem`,
-   `getUserAuthName`, `isValidNav`, `OGS_GAME_URL`, Typen `MessageDispatcher`/`SgfEventType`)?
-   Irreführende Protokollzeile „keine JSON-Antwort (2 Bytes)“ abstellen? Englisches Fenster
-   „Watch – GoTV“ = zweite App mit demselben Konto?
+   (enthielten die Kacheln)? Irreführende Protokollzeile „keine JSON-Antwort (2 Bytes)“ abstellen?
+   Englisches Fenster „Watch – GoTV“ = zweite App mit demselben Konto?
+   Erledigt 05.12.2026: toter Code gelöscht (Commit 93c03fb); Repo-Beschreibung und Themen hat der
+   Nutzer selbst gesetzt (geprüft); Prüfauftrag für DeepSeek `docs/analyse-prompt-features.md`.
 3. Automatische Neuanmeldung greift nur mit gespeichertem Passwort - der Nutzer hatte es nicht.
-4. Release 0.4.4 läuft (vom Nutzer unter Windows geprüft, 05.12.2026). Reddit-Beitrag für r/baduk
+4. Release 0.4.4 läuft (vom Nutzer in der Windows-11-VM installiert, 05.12.2026 - Windows verlangte
+   „Trotzdem ausführen“, weil unsigniert; Anleitung jetzt auch oben in der README). Reddit-Beitrag für r/baduk
    geschrieben (Nutzer postet selbst).
 5. Wackelnder Test „Frame was detached“ in ganzen Testläufen (`docs/agent-befunde.md`).
 6. SignPath-Antwort abwarten, sonst um den 13.12.2026 nachfragen; Google-Anmeldung in der App
@@ -1271,7 +1271,7 @@ Abends umgebaut (Nutzer: der Kasten unter Beobachten störte):
 - Schalter „Spieltag“ ebenfalls in den Einstellungen unter den Namen (zuerst eine Zeile unter
   Beobachten; Nutzer: gehört zum Mannschaftskampf, also dorthin). Gilt nur für den Tag des
   Einschaltens (`matchDay: 'YYYY-MM-DD'`); Hinweis, wenn das angemeldete Konto nicht zur Mannschaft
-  gehört. Unter Beobachten steht nichts mehr zur Mannschaft (`MyTeamPanel.svelte` ist unbenutzt).
+  gehört. Unter Beobachten steht nichts mehr zur Mannschaft (`MyTeamPanel.svelte` entfernt 05.12.).
 - `MyTeamWatcher` (Hauptfenster, Layout) holt nur, wenn Funktion an UND Spieltag UND das angemeldete
   Konto einer der vier Namen ist (`bringsGamesFor`) - unter einem anderen Konto passiert nichts. Jede
   laufende, nicht private, nicht beendete Partie eines Mitspielers (`findTeamGames(…, me)`: die eigene

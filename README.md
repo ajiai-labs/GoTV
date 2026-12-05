@@ -27,8 +27,16 @@ and it is also a full client for the [KGS Go Server](http://www.gokgs.com/).
 | macOS (Apple Silicon and Intel) | [.dmg](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-macos-universal.dmg) |
 | Linux | [AppImage](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-x86_64.AppImage) · [.deb](https://github.com/ajiai-labs/GoTV/releases/latest/download/GoTV-linux-amd64.deb) |
 
-The apps are free and not signed, so Windows and macOS warn on the first start - how
-to open them: [`desktop/tauri/README.md`](desktop/tauri/README.md). Code signing of the
+GoTV is still **experimental**: the worst bugs are fixed and it runs fairly stable, but
+expect rough edges - please report them as an issue.
+
+The apps are free and not signed yet, so Windows and macOS warn on the first start:
+
+- **Windows:** "Windows protected your PC" → **More info → Run anyway**.
+- **macOS:** in the Finder **right-click GoTV → Open → Open** (or *System Settings → Privacy &
+  Security → Open Anyway*). The macOS app is untested - there is no Mac here; reports welcome.
+
+Details for every system: [`desktop/tauri/README.md`](desktop/tauri/README.md). Code signing of the
 Windows apps (applied for): free code signing provided by [SignPath.io](https://about.signpath.io),
 certificate by [SignPath Foundation](https://signpath.org) -
 [Code signing policy](CODE_SIGNING_POLICY.md) · [Privacy policy](PRIVACY.md). All versions:
@@ -36,7 +44,8 @@ certificate by [SignPath Foundation](https://signpath.org) -
 browser version and "Add to Home Screen" (Apple allows no apps outside the App
 Store). On Linux the script install below works as well.
 
-**Three designs:** "Modern", "Modern dunkel" (dark) and "Classic", switchable in the
+**Look and language:** the designs Modern and Classic, each light and dark, five background
+tones and three fonts; German and English plus nine machine-translated languages - all in the
 settings. GoTV is built with Svelte 5 + TypeScript (`app/`).
 
 **Desktop downloads and updates:** the files above always point to the latest
