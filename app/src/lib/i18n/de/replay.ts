@@ -79,6 +79,16 @@ export const replay = {
 	'replay.katago.ownership': 'Gebietskarte',
 	'replay.katago.ownershipHint':
 		'Färbt jeden Punkt nach dem, dem er laut KataGo am Ende gehört – je größer das Feld, desto sicherer; tote Steine bekommen ein Feld mit rotem Rand',
+	'replay.katago.tool': 'Klick aufs Brett:',
+	'replay.katago.toolPlay': 'Zug setzen',
+	'replay.katago.toolRate': 'Zug bewerten',
+	'replay.katago.toolRegion': 'Bereich wählen',
+	'replay.katago.toolRateHint': 'Klicke auf einen freien Punkt: KataGo bewertet genau diesen Zug.',
+	'replay.katago.toolRegionHint':
+		'Klicke zwei gegenüberliegende Ecken an: KataGo sucht dann nur in diesem Bereich.',
+	'replay.katago.region': 'Nur Bereich {from}–{to}',
+	'replay.katago.regionClear': 'Ganzes Brett',
+	'replay.katago.rated': 'Bewertet: {point} · {color} {winRate} · {points} Punkte hinter {best}',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.network': 'Netz: {name}',

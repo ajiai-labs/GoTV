@@ -25,6 +25,9 @@
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { pointsBehind } from '#lib/model/kataGoLabels.ts';
+	import type { KataGoRegion } from '#lib/model/KataGoEngine.ts';
+
+	type KataGoTool = 'play' | 'rate' | 'region';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -35,6 +38,10 @@
 		onOwnership,
 		rated = [],
 		onPreview,
+		tool = 'play',
+		onTool,
+		region = null,
+		onClearRegion,
 		onJump,
 		onLayLine,
 		startEnabled = false,
@@ -57,6 +64,12 @@
 		rated?: Array<KataGoMove>;
 		// Pointing at a suggestion in the list: its expected line on the board.
 		onPreview?: (move: KataGoMove | null) => unknown;
+		// What a click on the board does (05.12.2026): play a move (variation),
+		// rate that move, or pick a region to search in.
+		tool?: KataGoTool;
+		onTool?: (tool: KataGoTool) => unknown;
+		region?: KataGoRegion | null;
+		onClearRegion?: () => unknown;
 		// KataGo's ownership of the shown position (Gebietskarte), or null.
 		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
@@ -185,7 +198,7 @@
 		status = 'running';
 		error = null;
 		getKataGoEngine()
-			.analyze(tree, asked, visits)
+			.analyze(tree, asked, visits, false, { region })
 			.then((result) => {
 				if (!mounted || asked !== nodeId) return;
 				status = 'ready';
@@ -214,6 +227,7 @@
 		void rootNode;
 		void visits;
 		void modelName;
+		void region;
 		untrack(schedule);
 	});
 
@@ -408,6 +422,33 @@
 		analysis && analysedNode === nodeId ? getGameNextMove(tree, nodeId) : null
 	);
 	let comparison = $derived(analysis && gameMove ? compareGameMove(analysis, gameMove) : null);
+	// Moves the viewer rated by clicking (not the game's move, which the
+	// comparison above names), with how far they are behind the best one.
+	let ratedByViewer = $derived.by(() => {
+		if (!analysis || analysedNode !== nodeId || !analysis.moves.length) return [];
+		const best = analysis.moves[0];
+		return rated
+			.filter((move) => !gameMove || move.x !== gameMove.x || move.y !== gameMove.y)
+			.map((move) => ({
+				move,
+				text: t('replay.katago.rated', {
+					point: formatPoint(move.x, move.y, size),
+					color: toMoveName,
+					winRate: formatPercent(moverRate(move.winRate)),
+					points: formatPoints(pointsBehind(best, move, toMove)),
+					best: formatPoint(best.x, best.y, size)
+				})
+			}));
+	});
+	let regionText = $derived(
+		region
+			? t('replay.katago.region', {
+					from: formatPoint(region.xMin, region.yMax, size),
+					to: formatPoint(region.xMax, region.yMin, size)
+				})
+			: null
+	);
+
 	let compareText = $derived.by(() => {
 		if (!analysis || !gameMove) return null;
 		const played = formatPoint(gameMove.x, gameMove.y, size);
@@ -489,6 +530,35 @@
 							</label>
 						</span>
 					</span>
+					{#if onTool}
+						<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
+							<span class="muted">{t('replay.katago.tool')}</span>
+							{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
+								<button
+									type="button"
+									class="small-button"
+									class:active={tool === id}
+									aria-pressed={tool === id}
+									onclick={() => onTool?.(id)}
+								>
+									{t(label)}
+								</button>
+							{/each}
+							{#if regionText}
+								<span class="region">{regionText}</span>
+								<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
+									{t('replay.katago.regionClear')}
+								</button>
+							{/if}
+						</span>
+						{#if tool !== 'play'}
+							<span class="muted hint tool-hint">
+								{tool === 'rate'
+									? t('replay.katago.toolRateHint')
+									: t('replay.katago.toolRegionHint')}
+							</span>
+						{/if}
+					{/if}
 				{:else}
 					<span class="muted hint">
 						{t('replay.katago.offHint')}
@@ -649,6 +719,9 @@
 							{#if compareText}
 								<p class="compare">{compareText}</p>
 							{/if}
+							{#each ratedByViewer as item (item.move.x + '-' + item.move.y)}
+								<p class="rated">{item.text}</p>
+							{/each}
 						</div>
 					{/if}
 				</div>
@@ -664,6 +737,32 @@
 {/if}
 
 <style>
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		flex-basis: 100%;
+	}
+
+	.tools .active {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
+	}
+
+	.tools .region {
+		font-weight: 600;
+	}
+
+	.tool-hint {
+		flex-basis: 100%;
+	}
+
+	.rated {
+		margin: 4px 0 0;
+	}
+
 	.drill {
 		display: flex;
 		flex-direction: column;

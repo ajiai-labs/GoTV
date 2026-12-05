@@ -47,7 +47,7 @@
 		getKataGoEngine,
 		getPvPoints
 	} from '#lib/model/KataGoEngine.ts';
-	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
+	import type { KataGoMove, KataGoRegion } from '#lib/model/KataGoEngine.ts';
 	import {
 		addReplayBookmark,
 		getSgfTextKey,
@@ -357,7 +357,65 @@
 	}
 
 	// A click on an empty point plays an own move (a side branch).
+	// What a click on the board does (KataGo panel, 05.12.2026): play a move
+	// (a variation), rate exactly that move, or pick a region to search in.
+	let kataGoTool = $state<'play' | 'rate' | 'region'>('play');
+	let regionCorner = $state<Point | null>(null);
+	let kataGoRegion = $state<KataGoRegion | null>(null);
+	let regionShown = $derived(
+		kataGoRegion ??
+			(regionCorner
+				? {
+						xMin: regionCorner.x,
+						xMax: regionCorner.x,
+						yMin: regionCorner.y,
+						yMax: regionCorner.y
+					}
+				: null)
+	);
+	function onKataGoTool(tool: 'play' | 'rate' | 'region') {
+		kataGoTool = tool;
+		regionCorner = null;
+	}
+
+	function rateMove(loc: Point) {
+		const game = tree;
+		if (!game || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
+		const nodeId = currentNode;
+		getKataGoEngine()
+			.evaluateMove(game, nodeId, loc)
+			.then((move) => {
+				if (move) addRated(nodeId, move);
+			})
+			.catch(() => {
+				// not rated (canceled, illegal point): nothing to show
+			});
+	}
+
+	function pickRegion(loc: Point) {
+		if (!regionCorner) {
+			regionCorner = loc;
+			return;
+		}
+		kataGoRegion = {
+			xMin: Math.min(regionCorner.x, loc.x),
+			xMax: Math.max(regionCorner.x, loc.x),
+			yMin: Math.min(regionCorner.y, loc.y),
+			yMax: Math.max(regionCorner.y, loc.y)
+		};
+		regionCorner = null;
+		kataGoTool = 'play';
+	}
+
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
+		if (kataGoTool === 'region') {
+			pickRegion(loc);
+			return;
+		}
+		if (kataGoTool === 'rate') {
+			if (!color) rateMove(loc);
+			return;
+		}
 		if (!tree || color) return;
 		const played = playVariationMove(tree, currentNode, loc);
 		if (played) {
@@ -878,6 +936,7 @@
 			labels={preview.length ? [] : labels}
 			{ownership}
 			{preview}
+			region={regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
 			onpoint={onClickPoint}
@@ -919,6 +978,10 @@
 					onOwnership={onKataGoOwnership}
 					rated={ratedMoves[currentNode] ?? []}
 					onPreview={(move: KataGoMove | null) => (listPreview = move)}
+					tool={kataGoTool}
+					onTool={onKataGoTool}
+					region={kataGoRegion}
+					onClearRegion={() => (kataGoRegion = null)}
 					{onLayLine}
 					onJump={changeCurrentNode}
 				>

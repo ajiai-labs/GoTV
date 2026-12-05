@@ -40,6 +40,7 @@
 		labels = [],
 		ownership = [],
 		preview = [],
+		region = null,
 		onhover,
 		coordinates = true,
 		label,
@@ -63,6 +64,8 @@
 		// KataGo's expected line, shown while pointing at a suggestion:
 		// see-through stones numbered in order (05.12.2026).
 		preview?: Array<{ x: number; y: number; color: 'black' | 'white'; n: number }>;
+		// KataGo searches only here (a dashed frame, 05.12.2026).
+		region?: { xMin: number; xMax: number; yMin: number; yMax: number } | null;
 		// The point under the pointer (or null when it leaves the board).
 		onhover?: (point: Point | null) => unknown;
 		coordinates?: boolean;
@@ -405,6 +408,16 @@
 		{/if}
 	{/each}
 
+	{#if region}
+		<rect
+			class="region"
+			x={region.xMin - 0.5}
+			y={region.yMin - 0.5}
+			width={region.xMax - region.xMin + 1}
+			height={region.yMax - region.yMin + 1}
+		/>
+	{/if}
+
 	{#each preview as stone (stone.x + '-' + stone.y + '-' + stone.n)}
 		<g class="preview">
 			<circle cx={stone.x} cy={stone.y} r={radius(stone.color)} fill="url(#{uid}-{stone.color})" />
@@ -641,6 +654,15 @@
 		opacity: 0.85;
 		stroke: #c0462f;
 		stroke-width: 0.05;
+	}
+
+	/* The region KataGo searches in. */
+	.region {
+		fill: rgba(31, 111, 209, 0.08);
+		stroke: #1f6fd1;
+		stroke-width: 0.08;
+		stroke-dasharray: 0.3 0.15;
+		pointer-events: none;
 	}
 
 	/* KataGo's expected line (05.12.2026). */

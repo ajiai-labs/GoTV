@@ -344,6 +344,57 @@ describe('SgfReplayView', () => {
 		expect(container.querySelectorAll('.label')).toHaveLength(0);
 	});
 
+	it('rates a clicked point and searches only inside a picked region (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: [
+				{ x: 4, y: 4, winRate: 0.6, scoreLead: 1, visits: 80, pointsLost: 0, order: 0, pv: [] }
+			]
+		});
+		const rate = vi.spyOn(engine, 'evaluateMove').mockImplementation(async (_t, _n, point) => ({
+			...point,
+			winRate: 0.45,
+			scoreLead: -1.5,
+			visits: 20,
+			pointsLost: 0,
+			order: 0,
+			pv: []
+		}));
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await expect.element(page.getByText(/^E5/).first()).toBeVisible();
+
+		// Rate a move: no stone is played, the point gets its values.
+		const stones = container.querySelectorAll('.stone').length;
+		await page.getByRole('button', { name: 'Zug bewerten' }).click();
+		clickPoint(container, 6, 6);
+		await expect.poll(() => rate.mock.calls.some(([, , p]) => p.x === 6 && p.y === 6)).toBe(true);
+		await expect
+			.element(page.getByText('Bewertet: G3 · Schwarz 45 % · 2,5 Punkte hinter E5'))
+			.toBeVisible();
+		expect(container.querySelectorAll('.stone')).toHaveLength(stones);
+
+		// Pick a region: two corners, then KataGo searches only inside.
+		await page.getByRole('button', { name: 'Bereich wählen' }).click();
+		clickPoint(container, 0, 0);
+		clickPoint(container, 3, 2);
+		await expect.element(page.getByText('Nur Bereich A7–D9')).toBeVisible();
+		expect(container.querySelectorAll('rect.region')).toHaveLength(1);
+		await expect
+			.poll(() => analyze.mock.calls.at(-1)?.[4])
+			.toEqual({ region: { xMin: 0, xMax: 3, yMin: 0, yMax: 2 } });
+		await page.getByRole('button', { name: 'Ganzes Brett' }).click();
+		await expect.poll(() => container.querySelectorAll('rect.region').length).toBe(0);
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');
