@@ -36,11 +36,12 @@ Folge, Partiezug, Zug bewerten, Bereich, Netz merken, Weiterrechnen, Bilanz, Feh
 Punktekurve), Spielbaum mit KataGo-Ästen und Markierungen, Drei Lernmomente, Nächsten Zug raten,
 KataGo im Beispiel unter Live, Korrekturen aus zwei Prüfberichten, Fair-Play-Regel (Abschnitt
 „Regeln“), `npm run test:webkit` (WebKit lokal im Container), 9 Sprachen nachgetragen.
-Desktop-Release 0.4.4 läuft (Windows-11-VM geprüft); alles danach ist nur in der Web-Version und
-der Linux-Skriptinstallation, nicht in den Tauri-Apps.
+Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 
 **Offen / nächste Session:**
-1. Neues Desktop-Release (0.4.5) mit dem Stand vom 05.12.? Nutzer fragen (öffentlich).
+1. Desktop 0.4.5 veröffentlicht (05.12.2026 abends, Tag auf `c6ea84b`, vom Nutzer vorher getestet,
+   zwei Codex-Gegenprüfungen). Offen: in der Windows-VM an echtem KGS anmelden (Regel: erst dann
+   geprüft); macOS ungeprüft. 0.4.3-Downloads entfernt (Release als veraltet markiert).
 2. Tablet-Leiste unter dem Brett (schmale Fenster); `SgfReplayView.svelte` (~1.700 Zeilen) und
    `KataGoPanel.svelte` (~1.300) aufteilen - in einer ruhigen Phase.
 3. Befunde in `docs/agent-befunde.md`: Selbstschlag nach Regelwerk, wackelnder Test „Frame was
