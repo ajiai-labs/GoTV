@@ -603,19 +603,19 @@
 	}
 
 	.label.label-value.tone-best circle {
-		fill: #1f6fd1;
+		fill: var(--tone-best, #1f6fd1);
 	}
 
 	.label.label-value.tone-good circle {
-		fill: #2e8b57;
+		fill: var(--tone-good, #2e8b57);
 	}
 
 	.label.label-value.tone-fair circle {
-		fill: #c99a12;
+		fill: var(--tone-fair, #c99a12);
 	}
 
 	.label.label-value.tone-poor circle {
-		fill: #c0462f;
+		fill: var(--tone-poor, #c0462f);
 	}
 
 	.label.label-value text {

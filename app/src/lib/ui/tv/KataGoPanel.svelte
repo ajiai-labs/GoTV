@@ -24,7 +24,7 @@
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
-	import { pointsBehind } from '#lib/model/kataGoLabels.ts';
+	import { moveTone, pointsBehind, type MoveTone } from '#lib/model/kataGoLabels.ts';
 	import type { KataGoRegion } from '#lib/model/KataGoEngine.ts';
 
 	type KataGoTool = 'play' | 'rate' | 'region';
@@ -422,6 +422,12 @@
 		analysis && analysedNode === nodeId ? getGameNextMove(tree, nodeId) : null
 	);
 	let comparison = $derived(analysis && gameMove ? compareGameMove(analysis, gameMove) : null);
+	// The quality colour of a suggestion, as on the board (kataGoLabels.ts).
+	function toneOf(move: KataGoMove, index: number): MoveTone {
+		const best = analysis?.moves[0];
+		return moveTone(index, best ? pointsBehind(best, move, toMove) : 0);
+	}
+
 	// Moves the viewer rated by clicking (not the game's move, which the
 	// comparison above names), with how far they are behind the best one.
 	let ratedByViewer = $derived.by(() => {
@@ -687,7 +693,18 @@
 										onpointerenter={() => onPreview?.(move)}
 										onpointerleave={() => onPreview?.(null)}
 									>
-										<span class="badge" aria-hidden="true">{index + 1}</span>
+										<!-- Coloured like its circle on the board (user, 05.12.2026). -->
+										<span
+											class="badge"
+											class:tone={kataGoBoardValues.on}
+											class:tone-best={kataGoBoardValues.on && toneOf(move, index) === 'best'}
+											class:tone-good={kataGoBoardValues.on && toneOf(move, index) === 'good'}
+											class:tone-fair={kataGoBoardValues.on && toneOf(move, index) === 'fair'}
+											class:tone-poor={kataGoBoardValues.on && toneOf(move, index) === 'poor'}
+											aria-hidden="true"
+										>
+											{index + 1}
+										</span>
 										<span class="move-text">
 											<strong>{formatPoint(move.x, move.y, size)}</strong> · {toMoveName}
 											{formatPercent(moverRate(move.winRate))} · {moverLead(move.scoreLead) >= 0
@@ -941,6 +958,26 @@
 
 	:global([data-design='oldschool']) .katago {
 		padding: 6px;
+	}
+
+	.badge.tone {
+		color: #ffffff;
+	}
+
+	.badge.tone-best {
+		background: var(--tone-best);
+	}
+
+	.badge.tone-good {
+		background: var(--tone-good);
+	}
+
+	.badge.tone-fair {
+		background: var(--tone-fair);
+	}
+
+	.badge.tone-poor {
+		background: var(--tone-poor);
 	}
 
 	:global([data-design='oldschool']) .badge {

@@ -6,6 +6,7 @@ import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameMistake, KataGoAnalysis, PositionEval } from '#lib/model/KataGoEngine.ts';
 import KataGoPanel from './KataGoPanel.svelte';
+import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
 
 const ANALYSIS: KataGoAnalysis = {
 	winRate: 0.7,
@@ -122,6 +123,27 @@ describe('KataGoPanel', () => {
 		await page.getByRole('checkbox', { name: 'KataGo-Analyse' }).click();
 		expect(onMoves).toHaveBeenLastCalledWith(nodeId, null);
 		expect(window.localStorage.getItem('gotv.katago')).toBe('0');
+	});
+
+	it('colours the numbers like the circles on the board (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoBoardValues.set(true);
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const { container } = await render(KataGoPanel, {
+			tree,
+			nodeId: tree.rootNode,
+			onMoves: vi.fn()
+		});
+		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
+		const badges = () => [...container.querySelectorAll('.moves .badge')];
+		expect(badges()[0].classList.contains('tone-best')).toBe(true);
+		expect(badges().every((badge) => /tone-(best|good|fair|poor)/.test(badge.className))).toBe(
+			true
+		);
+		// Values off: one colour, as the numbers on the board.
+		kataGoBoardValues.set(false);
+		await expect.poll(() => badges().some((badge) => badge.classList.contains('tone'))).toBe(false);
+		kataGoBoardValues.set(true);
 	});
 
 	it('asks again with the chosen visits', async () => {

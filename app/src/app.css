@@ -5,6 +5,15 @@
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/noto-sans';
 
+:root {
+	/* KataGo's move quality - the same on the board and in the list
+	   (05.12.2026): best, up to 1 point behind, up to 3, more. */
+	--tone-best: #1f6fd1;
+	--tone-good: #2e8b57;
+	--tone-fair: #c99a12;
+	--tone-poor: #c0462f;
+}
+
 :root,
 :root[data-design='modern'] {
 	/* Modern: a broadcast studio for Go - shell white, slate, light kaya, jade. */
