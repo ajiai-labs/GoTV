@@ -229,6 +229,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.networkNotKept': '(保存できませんでした – ページを閉じるまで有効)',
 	'replay.katago.useSmallNetwork': '小さいネットを使う',
 	'replay.graph.summary': {
+		one: 'ミス {count} 回、合計 {points} 目',
 		other: 'ミス {count} 回、合計 {points} 目'
 	},
 	'replay.graph.previousMistake': '‹ 前のミス',

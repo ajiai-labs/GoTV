@@ -213,6 +213,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.networkNotKept': '（无法保存 – 关闭页面前有效）',
 	'replay.katago.useSmallNetwork': '使用小网络',
 	'replay.graph.summary': {
+		one: '{count} 个错误，共 {points} 目',
 		other: '{count} 个错误，共 {points} 目'
 	},
 	'replay.graph.previousMistake': '‹ 上一个错误',

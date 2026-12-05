@@ -344,9 +344,11 @@ export const app: PartialTranslation<typeof de> = {
 	'app.update.web': 'ウェブ版 – 常に最新です。',
 	'app.boards.teamScore': 'チーム {wins} : {losses}',
 	'app.boards.teamRunning': {
+		one: '{count} 局対局中',
 		other: '{count} 局対局中'
 	},
 	'app.boards.saveFinished': {
+		one: '終局した {count} 局を保存 (ZIP)',
 		other: '終局した {count} 局を保存 (ZIP)'
 	},
 	'app.boards.archiveFolder': '対局日 {date}',

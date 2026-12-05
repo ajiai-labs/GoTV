@@ -339,9 +339,11 @@ export const app: PartialTranslation<typeof de> = {
 	'app.update.web': '웹 버전 – 항상 최신입니다.',
 	'app.boards.teamScore': '팀 {wins} : {losses}',
 	'app.boards.teamRunning': {
+		one: '{count}판 진행 중',
 		other: '{count}판 진행 중'
 	},
 	'app.boards.saveFinished': {
+		one: '끝난 대국 {count}판 저장 (ZIP)',
 		other: '끝난 대국 {count}판 저장 (ZIP)'
 	},
 	'app.boards.archiveFolder': '경기일 {date}',

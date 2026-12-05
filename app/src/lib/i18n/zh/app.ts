@@ -317,9 +317,11 @@ export const app: PartialTranslation<typeof de> = {
 	'app.update.web': '网页版——始终是最新的。',
 	'app.boards.teamScore': '队伍 {wins} : {losses}',
 	'app.boards.teamRunning': {
+		one: '{count} 盘进行中',
 		other: '{count} 盘进行中'
 	},
 	'app.boards.saveFinished': {
+		one: '保存 {count} 盘已结束的对局 (ZIP)',
 		other: '保存 {count} 盘已结束的对局 (ZIP)'
 	},
 	'app.boards.archiveFolder': '比赛日 {date}',

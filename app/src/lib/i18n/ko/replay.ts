@@ -225,6 +225,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.networkNotKept': '(저장할 수 없음 – 페이지를 닫을 때까지 유효)',
 	'replay.katago.useSmallNetwork': '작은 네트워크 사용',
 	'replay.graph.summary': {
+		one: '실수 {count}개, 합계 {points}집',
 		other: '실수 {count}개, 합계 {points}집'
 	},
 	'replay.graph.previousMistake': '‹ 이전 실수',
