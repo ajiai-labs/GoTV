@@ -133,6 +133,9 @@ export const replay: Translation<typeof de> = {
 	'replay.tree.markMistake': 'confirmed mistake',
 	'replay.tree.markComment': 'comment',
 	'replay.tree.markBookmark': 'bookmark',
+	'replay.tablet.tree': 'Game tree',
+	'replay.tablet.tapAgain': 'This is KataGo’s expected line – tap again to play the move.',
+	'replay.tablet.options': 'Settings (visits, net, click on the board)',
 	'replay.tree.start': 'Start',
 	'replay.tree.move': 'Move {move}, {color}',
 	'replay.graph.confirmedTitle': {

@@ -316,5 +316,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.done': '終局です。',
 	'replay.guess.again': '最初からもう一度',
 	'replay.guess.stop': '当てるのをやめる',
-	'replay.guess.concealed': '当てている間は非表示 – KataGo は比較のため裏で計算を続けます。'
+	'replay.guess.concealed': '当てている間は非表示 – KataGo は比較のため裏で計算を続けます。',
+	'replay.tablet.tree': '棋譜ツリー',
+	'replay.tablet.tapAgain': 'KataGo の予想手順です。もう一度タップすると着手します。',
+	'replay.tablet.options': '設定（visits、ネット、盤のクリック）'
 };

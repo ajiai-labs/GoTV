@@ -299,5 +299,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.done': '对局结束。',
 	'replay.guess.again': '从头再来',
 	'replay.guess.stop': '停止猜棋',
-	'replay.guess.concealed': '猜棋时隐藏 – KataGo 会在后台继续计算以比较你的着法。'
+	'replay.guess.concealed': '猜棋时隐藏 – KataGo 会在后台继续计算以比较你的着法。',
+	'replay.tablet.tree': '棋谱树',
+	'replay.tablet.tapAgain': '这是 KataGo 预想的变化 – 再点一次即可落子。',
+	'replay.tablet.options': '设置（访问数、网络、点击棋盘）'
 };

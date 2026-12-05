@@ -331,5 +331,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.again': 'Otra vez desde el principio',
 	'replay.guess.stop': 'Dejar de adivinar',
 	'replay.guess.concealed':
-		'Oculto mientras adivinas: KataGo sigue calculando para comparar tus jugadas.'
+		'Oculto mientras adivinas: KataGo sigue calculando para comparar tus jugadas.',
+	'replay.tablet.tree': 'Árbol de la partida',
+	'replay.tablet.tapAgain':
+		'Esta es la secuencia esperada de KataGo: toca otra vez para jugar la jugada.',
+	'replay.tablet.options': 'Ajustes (visitas, red, clic en el tablero)'
 };

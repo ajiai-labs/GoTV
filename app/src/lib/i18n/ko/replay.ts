@@ -312,5 +312,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.done': '대국 끝.',
 	'replay.guess.again': '처음부터 다시',
 	'replay.guess.stop': '맞히기 끝내기',
-	'replay.guess.concealed': '맞히는 동안 숨김 – KataGo는 비교를 위해 뒤에서 계속 계산합니다.'
+	'replay.guess.concealed': '맞히는 동안 숨김 – KataGo는 비교를 위해 뒤에서 계속 계산합니다.',
+	'replay.tablet.tree': '기보 트리',
+	'replay.tablet.tapAgain': 'KataGo가 예상한 수순입니다. 한 번 더 탭하면 둡니다.',
+	'replay.tablet.options': '설정 (방문 수, 네트워크, 바둑판 클릭)'
 };

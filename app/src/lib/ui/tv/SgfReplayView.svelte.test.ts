@@ -7,6 +7,7 @@ import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
 import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
 import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+import { media } from '#lib/ui/media.svelte.ts';
 import SgfReplayView from './SgfReplayView.svelte';
 import * as replayModule from './SgfReplayView.svelte';
 
@@ -561,6 +562,60 @@ describe('SgfReplayView', () => {
 			await expect.element(page.getByRole('button', { name: 'Ab hier raten' })).toBeVisible();
 		} finally {
 			vi.useRealTimers();
+		}
+	});
+
+	it('on a tablet: tree and KataGo settings fold, a tap shows the line first (05.12.2026)', async () => {
+		media.narrow = true;
+		media.coarse = true;
+		try {
+			window.localStorage.setItem('gotv.katago', '1');
+			const engine = getKataGoEngine();
+			vi.spyOn(engine, 'analyze').mockResolvedValue({
+				winRate: 0.6,
+				scoreLead: 1,
+				visits: 100,
+				toPlay: 'black',
+				backend: 'wasm',
+				moves: [
+					{
+						x: 4,
+						y: 4,
+						winRate: 0.6,
+						scoreLead: 1,
+						visits: 80,
+						pointsLost: 0,
+						order: 0,
+						pv: ['E5', 'F4']
+					}
+				]
+			});
+			vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
+			vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+			const { container } = await render(SgfReplayView, {
+				initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+			});
+			// Folded: the tree and the settings, KataGo's answer is visible.
+			expect(container.querySelector<HTMLDetailsElement>('details.fold-tree')?.open).toBe(false);
+			expect(container.querySelector<HTMLDetailsElement>('details.options-fold')?.open).toBe(false);
+			await expect.element(page.getByText(/^E5/).first()).toBeVisible();
+			// A first tap on the suggestion shows its line ...
+			const stones = container.querySelectorAll('.stone').length;
+			clickPoint(container, 4, 4);
+			await expect.poll(() => container.querySelectorAll('.preview').length).toBe(2);
+			await expect.element(page.getByText(/nochmal tippen setzt den Zug/)).toBeVisible();
+			expect(container.querySelectorAll('.stone')).toHaveLength(stones);
+			// ... the second tap plays it.
+			clickPoint(container, 4, 4);
+			await expect.poll(() => container.querySelectorAll('.stone').length).toBe(stones + 1);
+			// Opened once, the tree stays open (remembered).
+			container
+				.querySelector('details.fold-tree > summary')!
+				.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await expect.poll(() => window.localStorage.getItem('gotv.foldTree')).toBe('1');
+		} finally {
+			media.narrow = false;
+			media.coarse = false;
 		}
 	});
 

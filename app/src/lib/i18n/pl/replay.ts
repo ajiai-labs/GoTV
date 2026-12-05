@@ -367,5 +367,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.again': 'Jeszcze raz od początku',
 	'replay.guess.stop': 'Zakończ zgadywanie',
 	'replay.guess.concealed':
-		'Ukryte podczas zgadywania – KataGo liczy dalej w tle, by porównać twoje ruchy.'
+		'Ukryte podczas zgadywania – KataGo liczy dalej w tle, by porównać twoje ruchy.',
+	'replay.tablet.tree': 'Drzewo partii',
+	'replay.tablet.tapAgain': 'To oczekiwana kontynuacja KataGo – dotknij ponownie, aby zagrać ruch.',
+	'replay.tablet.options': 'Ustawienia (wizyty, sieć, kliknięcie planszy)'
 };

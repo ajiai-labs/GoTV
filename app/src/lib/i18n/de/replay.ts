@@ -136,6 +136,9 @@ export const replay = {
 	'replay.tree.markMistake': 'bestätigter Fehler',
 	'replay.tree.markComment': 'Kommentar',
 	'replay.tree.markBookmark': 'Lesezeichen',
+	'replay.tablet.tree': 'Spielbaum',
+	'replay.tablet.tapAgain': 'Das ist KataGos erwartete Folge – nochmal tippen setzt den Zug.',
+	'replay.tablet.options': 'Einstellungen (Visits, Netz, Klick aufs Brett)',
 	'replay.tree.start': 'Anfang',
 	'replay.tree.move': 'Zug {move}, {color}',
 	'replay.graph.confirmedTitle': {

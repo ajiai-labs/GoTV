@@ -326,5 +326,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.again': 'Di nuovo dall’inizio',
 	'replay.guess.stop': 'Smetti di indovinare',
 	'replay.guess.concealed':
-		'Nascosto mentre indovini – KataGo continua a calcolare per confrontare le tue mosse.'
+		'Nascosto mentre indovini – KataGo continua a calcolare per confrontare le tue mosse.',
+	'replay.tablet.tree': 'Albero della partita',
+	'replay.tablet.tapAgain':
+		'Questa è la sequenza attesa da KataGo – tocca di nuovo per giocare la mossa.',
+	'replay.tablet.options': 'Impostazioni (visite, rete, clic sul goban)'
 };

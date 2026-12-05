@@ -69,6 +69,7 @@
 	import KataGoPanel from './KataGoPanel.svelte';
 	import GameTreeView from './GameTreeView.svelte';
 	import GuessPanel from './GuessPanel.svelte';
+	import { loadFold, media, saveFold } from '#lib/ui/media.svelte.ts';
 	import {
 		guessesTurn,
 		judgeGuess,
@@ -544,7 +545,41 @@
 		guessStep();
 	}
 
+	// Tablet: the tree folded on narrow screens; on a touch screen a first
+	// tap on a KataGo suggestion shows its line, a second tap plays it
+	// (there is no pointing without a click).
+	const TREE_FOLD_KEY = 'gotv.foldTree';
+	let treeOpen = $state(loadFold(TREE_FOLD_KEY));
+	function setTreeOpen(open: boolean) {
+		treeOpen = open;
+		saveFold(TREE_FOLD_KEY, open);
+	}
+	let tappedPreview = $state.raw<KataGoMove | null>(null);
+	$effect(() => {
+		void currentNode;
+		tappedPreview = null;
+	});
+	function tapPreview(loc: Point): boolean {
+		if (
+			!media.coarse ||
+			kataGoTool !== 'play' ||
+			!kataGoMoves ||
+			kataGoMoves.nodeId !== currentNode
+		)
+			return false;
+		const move = kataGoMoves.moves.find((m) => m.x === loc.x && m.y === loc.y);
+		// The same point again (compared by place: a new analysis may have
+		// replaced the move object meanwhile) plays the move.
+		if (!move || (tappedPreview && tappedPreview.x === loc.x && tappedPreview.y === loc.y)) {
+			return false;
+		}
+		tappedPreview = move;
+		listPreview = move;
+		return true;
+	}
+
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
+		if (!guess && !color && tapPreview(loc)) return;
 		if (guess) {
 			if (!color) guessAt(loc);
 			return;
@@ -1146,6 +1181,9 @@
 			bind:move={() => moveNum, (move: number) => changeCurrentNode(line[move])}
 			total={Math.max(0, line.length - 1)}
 		/>
+		{#if tappedPreview && !compact}
+			<p class="tap-hint muted" role="status">{t('replay.tablet.tapAgain')}</p>
+		{/if}
 		{#if compact}
 			{@render captures()}
 		{/if}
@@ -1202,18 +1240,28 @@
 						>
 							<div class="board-column">
 								{@render board(position)}
-								<!-- The tree with every variation, always shown (user, 05.12.2026). -->
+								<!-- The tree with every variation, always shown (user, 05.12.2026);
+								     on a narrow screen folded below KataGo (tablet). -->
 								{#if tree}
-									<GameTreeView
-										{tree}
-										{currentNode}
-										onJump={changeCurrentNode}
-										suggestions={guess ? [] : treeSuggestions}
-										onLaySuggestion={laySuggestion}
-										onPreview={(move: KataGoMove | null) => (listPreview = move)}
-										mistakes={mistakeNodes}
-										bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
-									/>
+									<details
+										class="fold fold-tree"
+										open={!media.narrow || treeOpen}
+										ontoggle={(event) => {
+											if (media.narrow) setTreeOpen(event.currentTarget.open);
+										}}
+									>
+										<summary>{t('replay.tablet.tree')}</summary>
+										<GameTreeView
+											{tree}
+											{currentNode}
+											onJump={changeCurrentNode}
+											suggestions={guess ? [] : treeSuggestions}
+											onLaySuggestion={laySuggestion}
+											onPreview={(move: KataGoMove | null) => (listPreview = move)}
+											mistakes={mistakeNodes}
+											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+										/>
+									</details>
 								{/if}
 								{@render graph()}
 							</div>
@@ -1655,14 +1703,83 @@
 		background: var(--paper, #ffffff);
 	}
 
+	/* The tree's fold header shows only on narrow screens. */
+	.fold > summary {
+		display: none;
+	}
+
+	.tap-hint {
+		margin: 4px 0 0;
+		font-size: 0.9em;
+	}
+
+	/* Tablet (05.12.2026): one column - title, board with its navigation,
+	   "Weiter mit", then KataGo right away; the tree (folded), the curve,
+	   guessing and the rest below. The columns dissolve (display: contents),
+	   only the order changes - nothing is rendered twice. */
 	@media (max-width: 900px) {
 		.game {
-			grid-template-columns: minmax(0, 1fr);
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
 			gap: var(--gap);
+		}
+
+		/* The board as wide as the screen, but never taller than 3/4 of it. */
+		.board-column > :global(.board-side) {
+			box-sizing: border-box;
+			width: min(100%, 75dvh);
+			align-self: center;
 		}
 
 		.board-splitter {
 			display: none;
+		}
+
+		.board-column,
+		.side {
+			display: contents;
+		}
+
+		.side > .head {
+			order: 1;
+		}
+
+		.board-column > :global(.board-side) {
+			order: 2;
+		}
+
+		.side > * {
+			order: 3;
+		}
+
+		.side > :global(.katago) {
+			order: 4;
+		}
+
+		.board-column > .fold-tree {
+			order: 5;
+		}
+
+		.board-column > :global(.graph-panel) {
+			order: 6;
+		}
+
+		.side > :global(.guess) {
+			order: 7;
+		}
+
+		.side > .progress,
+		.side > :global(.comment),
+		.side > :global(.sources) {
+			order: 8;
+		}
+
+		.fold > summary {
+			display: list-item;
+			padding: 8px 4px;
+			font-weight: 650;
+			cursor: pointer;
 		}
 	}
 </style>

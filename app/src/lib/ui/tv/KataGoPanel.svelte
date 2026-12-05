@@ -41,6 +41,7 @@
 
 	type KataGoTool = 'play' | 'rate' | 'region';
 	import { kataGoLineComment } from './kataGoLine.ts';
+	import { loadFold, media, saveFold } from '#lib/ui/media.svelte.ts';
 	import { isMomentKept, pickMoments, type MomentSide } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
@@ -338,6 +339,14 @@
 		const ids = enabled ? game.confirmed.map((mistake) => mistake.nodeId) : [];
 		untrack(() => onMistakes?.(ids));
 	});
+
+	// Tablet: the settings folded on a narrow screen, remembered.
+	const OPTIONS_FOLD_KEY = 'gotv.foldKataGoOptions';
+	let optionsOpen = $state(loadFold(OPTIONS_FOLD_KEY));
+	function setOptionsOpen(open: boolean) {
+		optionsOpen = open;
+		saveFold(OPTIONS_FOLD_KEY, open);
+	}
 
 	// Analyse whenever the shown position (or the settings) change while on.
 	let rootNode = $derived(tree.rootNode);
@@ -704,6 +713,89 @@
 	{/if}
 {/snippet}
 
+{#snippet optionRows()}
+	<span class="options">
+		<label>
+			{t('replay.katago.visits')}
+			<select value={visits} onchange={onChangeVisits} disabled={kataGoContinue.on}>
+				{#each VISIT_OPTIONS as option (option)}
+					<option value={option}>{option}</option>
+				{/each}
+			</select>
+		</label>
+		<label title={t('replay.katago.continueHint')}>
+			<input
+				type="checkbox"
+				checked={kataGoContinue.on}
+				onchange={(event) => kataGoContinue.set(event.currentTarget.checked)}
+			/>
+			{t('replay.katago.continue')}
+		</label>
+		<label title={t('replay.katago.boardValuesHint')}>
+			<input
+				type="checkbox"
+				checked={kataGoBoardValues.on}
+				onchange={(event) => kataGoBoardValues.set(event.currentTarget.checked)}
+			/>
+			{t('replay.katago.boardValues')}
+		</label>
+		<label title={t('replay.katago.ownershipHint')}>
+			<input
+				type="checkbox"
+				checked={kataGoOwnershipMap.on}
+				onchange={(event) => kataGoOwnershipMap.set(event.currentTarget.checked)}
+			/>
+			{t('replay.katago.ownership')}
+		</label>
+		<span class="model">
+			{t('replay.katago.network', {
+				name: kataGoNet.name || t('replay.katago.smallNetwork')
+			})}
+			{#if kataGoNet.saved}
+				<span class="muted">{t('replay.katago.networkKept')}</span>
+			{:else if kataGoNet.notSaved}
+				<span class="muted">{t('replay.katago.networkNotKept')}</span>
+			{/if}
+			<label class="small-button file-button">
+				{t('replay.katago.loadNetwork')}
+				<input type="file" accept=".gz,.bin" class="file-input" onchange={onChooseModel} />
+			</label>
+			{#if kataGoNet.name}
+				<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
+					{t('replay.katago.useSmallNetwork')}
+				</button>
+			{/if}
+		</span>
+	</span>
+	{#if onTool}
+		<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
+			<span class="muted">{t('replay.katago.tool')}</span>
+			{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
+				<button
+					type="button"
+					class="small-button"
+					class:active={tool === id}
+					aria-pressed={tool === id}
+					onclick={() => onTool?.(id)}
+				>
+					{t(label)}
+				</button>
+			{/each}
+			{#if regionText}
+				<span class="region">{regionText}</span>
+				<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
+					{t('replay.katago.regionClear')}
+				</button>
+			{/if}
+		</span>
+		{#if tool !== 'play'}
+			<span class="muted hint tool-hint">
+				{tool === 'rate' ? t('replay.katago.toolRateHint') : t('replay.katago.toolRegionHint')}
+			</span>
+		{/if}
+	{/if}
+{/snippet}
+
 {#snippet controls()}
 	{#if blocked}
 		<section class="katago panel" aria-label={t('replay.katago.title')}>
@@ -717,87 +809,18 @@
 					<strong>{t('replay.katago.title')}</strong>
 				</label>
 				{#if enabled}
-					<span class="options">
-						<label>
-							{t('replay.katago.visits')}
-							<select value={visits} onchange={onChangeVisits} disabled={kataGoContinue.on}>
-								{#each VISIT_OPTIONS as option (option)}
-									<option value={option}>{option}</option>
-								{/each}
-							</select>
-						</label>
-						<label title={t('replay.katago.continueHint')}>
-							<input
-								type="checkbox"
-								checked={kataGoContinue.on}
-								onchange={(event) => kataGoContinue.set(event.currentTarget.checked)}
-							/>
-							{t('replay.katago.continue')}
-						</label>
-						<label title={t('replay.katago.boardValuesHint')}>
-							<input
-								type="checkbox"
-								checked={kataGoBoardValues.on}
-								onchange={(event) => kataGoBoardValues.set(event.currentTarget.checked)}
-							/>
-							{t('replay.katago.boardValues')}
-						</label>
-						<label title={t('replay.katago.ownershipHint')}>
-							<input
-								type="checkbox"
-								checked={kataGoOwnershipMap.on}
-								onchange={(event) => kataGoOwnershipMap.set(event.currentTarget.checked)}
-							/>
-							{t('replay.katago.ownership')}
-						</label>
-						<span class="model">
-							{t('replay.katago.network', {
-								name: kataGoNet.name || t('replay.katago.smallNetwork')
-							})}
-							{#if kataGoNet.saved}
-								<span class="muted">{t('replay.katago.networkKept')}</span>
-							{:else if kataGoNet.notSaved}
-								<span class="muted">{t('replay.katago.networkNotKept')}</span>
-							{/if}
-							<label class="small-button file-button">
-								{t('replay.katago.loadNetwork')}
-								<input type="file" accept=".gz,.bin" class="file-input" onchange={onChooseModel} />
-							</label>
-							{#if kataGoNet.name}
-								<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
-									{t('replay.katago.useSmallNetwork')}
-								</button>
-							{/if}
-						</span>
-					</span>
-					{#if onTool}
-						<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
-							<span class="muted">{t('replay.katago.tool')}</span>
-							{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
-								<button
-									type="button"
-									class="small-button"
-									class:active={tool === id}
-									aria-pressed={tool === id}
-									onclick={() => onTool?.(id)}
-								>
-									{t(label)}
-								</button>
-							{/each}
-							{#if regionText}
-								<span class="region">{regionText}</span>
-								<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
-									{t('replay.katago.regionClear')}
-								</button>
-							{/if}
-						</span>
-						{#if tool !== 'play'}
-							<span class="muted hint tool-hint">
-								{tool === 'rate'
-									? t('replay.katago.toolRateHint')
-									: t('replay.katago.toolRegionHint')}
-							</span>
-						{/if}
+					{#if media.narrow}
+						<!-- Tablet: the settings fold, KataGo's answer comes first. -->
+						<details
+							class="options-fold"
+							open={optionsOpen}
+							ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
+						>
+							<summary>{t('replay.tablet.options')}</summary>
+							{@render optionRows()}
+						</details>
+					{:else}
+						{@render optionRows()}
 					{/if}
 				{:else}
 					<span class="muted hint">
@@ -1103,6 +1126,25 @@
 {/if}
 
 <style>
+	.options-fold {
+		flex-basis: 100%;
+	}
+
+	.options-fold > summary {
+		padding: 4px 0;
+		cursor: pointer;
+	}
+
+	.options-fold[open] {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 12px;
+	}
+
+	.options-fold[open] > summary {
+		flex-basis: 100%;
+	}
+
 	.tools {
 		display: flex;
 		flex-wrap: wrap;

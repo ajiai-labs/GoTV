@@ -331,5 +331,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.guess.again': 'Recommencer depuis le début',
 	'replay.guess.stop': 'Arrêter de deviner',
 	'replay.guess.concealed':
-		'Masqué pendant la devinette – KataGo continue de calculer pour comparer vos coups.'
+		'Masqué pendant la devinette – KataGo continue de calculer pour comparer vos coups.',
+	'replay.tablet.tree': 'Arbre de la partie',
+	'replay.tablet.tapAgain':
+		'C’est la suite attendue par KataGo – touchez encore pour jouer le coup.',
+	'replay.tablet.options': 'Réglages (visites, réseau, clic sur le plateau)'
 };
