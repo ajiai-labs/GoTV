@@ -63,7 +63,11 @@
 	function onWindowKey(event: KeyboardEvent) {
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
 		const target = event.target instanceof Element ? event.target : null;
-		if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		// Fields, and sliders with their own keys - the curve itself moves ten
+		// moves with Page Up/Down (found in a review, 05.12.2026).
+		if (target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"]')) {
+			return;
+		}
 		const mistake =
 			event.key === 'PageUp'
 				? neighbours.previous

@@ -249,6 +249,11 @@ describe('KataGoPanel', () => {
 		onJump.mockClear();
 		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' }));
 		expect(onJump).toHaveBeenCalledWith(1);
+		// On the focused curve Page Up/Down keep moving ten moves, no mistake jump.
+		onJump.mockClear();
+		const curve = page.getByRole('slider', { name: 'Gewinnchance Schwarz über die ganze Partie' });
+		curve.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }));
+		expect(onJump.mock.calls).toEqual([[line[2]]]);
 	});
 
 	it('turns the mistakes into exercises: guess without help, then the verdict', async () => {
