@@ -416,6 +416,13 @@ describe('SgfReplayView', () => {
 			.toBe('Zug 3, Schwarz');
 		// The main line's W bb is not on the shown line any more.
 		expect(container.querySelectorAll('.tree .node.faded')).toHaveLength(1);
+		// The box grows downwards with its grip, remembered (05.12.2026).
+		const grip = page.getByRole('slider', { name: /Höhe des Spielbaums/ });
+		const before = Number(grip.element().getAttribute('aria-valuenow'));
+		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		await expect.poll(() => Number(grip.element().getAttribute('aria-valuenow'))).toBe(before + 26);
+		expect(window.localStorage.getItem('gotv.treeHeight')).toBe(String(before + 26));
+		window.localStorage.removeItem('gotv.treeHeight');
 	});
 
 	it("shows KataGo's suggestions as branches of the tree and lays one on click (05.12.2026)", async () => {

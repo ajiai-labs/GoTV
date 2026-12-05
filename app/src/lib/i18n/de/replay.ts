@@ -128,6 +128,7 @@ export const replay = {
 	'replay.graph.nextMistakeKey': 'Taste Bild ↓',
 	'replay.tree.label': 'Spielbaum: Partie und Varianten',
 	'replay.tree.suggestion': 'KataGo-Vorschlag {rank}, Zug {move} – Klick legt die Variante',
+	'replay.tree.resize': 'Höhe des Spielbaums – ziehen oder Pfeiltasten',
 	'replay.tree.start': 'Anfang',
 	'replay.tree.move': 'Zug {move}, {color}',
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',

@@ -40,6 +40,58 @@
 	const CELL = 26;
 	const RADIUS = 10;
 
+	// The box grows with a grip below it (user, 05.12.2026), remembered in
+	// this browser; it never shows more than the tree needs.
+	const HEIGHT_KEY = 'gotv.treeHeight';
+	const HEIGHT_MIN = 60;
+	const HEIGHT_MAX = 900;
+	const HEIGHT_DEFAULT = 200;
+	const HEIGHT_KEY_STEP = 26;
+
+	function clampHeight(value: number): number {
+		return Math.round(Math.max(HEIGHT_MIN, Math.min(HEIGHT_MAX, value)));
+	}
+
+	function loadHeight(): number {
+		try {
+			const saved = Number(localStorage.getItem(HEIGHT_KEY));
+			return saved ? clampHeight(saved) : HEIGHT_DEFAULT;
+		} catch {
+			return HEIGHT_DEFAULT;
+		}
+	}
+
+	let boxHeight = $state(loadHeight());
+
+	function setHeight(value: number) {
+		boxHeight = clampHeight(value);
+		try {
+			localStorage.setItem(HEIGHT_KEY, String(boxHeight));
+		} catch {
+			// not remembered without storage
+		}
+	}
+
+	let dragStart: { y: number; height: number } | null = null;
+	function onGripDown(event: PointerEvent) {
+		dragStart = { y: event.clientY, height: scroller?.clientHeight ?? boxHeight };
+		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+		event.preventDefault();
+	}
+	function onGripMove(event: PointerEvent) {
+		if (dragStart) setHeight(dragStart.height + event.clientY - dragStart.y);
+	}
+	function onGripUp() {
+		dragStart = null;
+	}
+	function onGripKey(event: KeyboardEvent) {
+		const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
+		if (!step) return;
+		event.preventDefault();
+		event.stopPropagation();
+		setHeight(boxHeight + step * HEIGHT_KEY_STEP);
+	}
+
 	// Only a new tree (a variation, another game) lays it out again - moving
 	// through the game keeps the same nodes.
 	let nodes = $derived(tree.nodes);
@@ -129,7 +181,7 @@
 	}
 </script>
 
-<div class="tree" bind:this={scroller}>
+<div class="tree" bind:this={scroller} style:max-height="{boxHeight}px">
 	<svg width={width * CELL} height={height * CELL} role="group" aria-label={t('replay.tree.label')}>
 		{#each layout.cells as cell (cell.id)}
 			{@const path = linePath(cell)}
@@ -204,19 +256,58 @@
 		{/each}
 	</svg>
 </div>
+<!-- A slider for screen readers: the height of the tree box. -->
+<div
+	class="tree-grip"
+	role="slider"
+	tabindex="0"
+	aria-label={t('replay.tree.resize')}
+	aria-orientation="vertical"
+	aria-valuemin={HEIGHT_MIN}
+	aria-valuemax={HEIGHT_MAX}
+	aria-valuenow={boxHeight}
+	title={t('replay.tree.resize')}
+	onpointerdown={onGripDown}
+	onpointermove={onGripMove}
+	onpointerup={onGripUp}
+	onpointercancel={onGripUp}
+	onkeydown={onGripKey}
+></div>
 
 <style>
 	.tree {
-		max-height: 200px;
 		overflow: auto;
 		padding: 4px;
 		border: var(--panel-border);
-		border-radius: var(--radius);
+		border-radius: var(--radius) var(--radius) 0 0;
 		background: var(--board-wood, #dcb35c);
 	}
 
 	svg {
 		display: block;
+	}
+
+	/* The grip: a darker strip of the same wood with three lines. */
+	.tree-grip {
+		height: 12px;
+		border: var(--panel-border);
+		border-top: 0;
+		border-radius: 0 0 var(--radius) var(--radius);
+		background:
+			linear-gradient(#5a4524, #5a4524) center 3px / 36px 1.5px no-repeat,
+			linear-gradient(#5a4524, #5a4524) center 6px / 36px 1.5px no-repeat,
+			linear-gradient(#5a4524, #5a4524) center 9px / 36px 1.5px no-repeat,
+			#c49a4c;
+		cursor: ns-resize;
+		touch-action: none;
+	}
+
+	.tree-grip:hover {
+		background-color: #b88d3f;
+	}
+
+	.tree-grip:focus-visible {
+		outline: 2px solid var(--accent);
 	}
 
 	.edge {
