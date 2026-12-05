@@ -110,6 +110,18 @@ Node kommt aus dem Nix-Store; npm ist dabei. Kein yarn mehr (die alte App ist en
 | `VITE_GUEST_ONLY=true BASE_PATH=/GoTV npm run build` | Web-Version wie auf GitHub Pages |
 | `sh desktop/install.sh` (im Hauptordner) | Linux-Desktop-App bauen + installieren |
 
+- **WebKit lokal testen** (`npm run test:webkit` in `app/`, Filter dahinter:
+  `npm run test:webkit -- src/lib/ui/tv/KataGoPanel.svelte.test.ts`): die Komponententests nur in
+  WebKit (Safari, iPad) im offiziellen Playwright-Container per rootless podman
+  (`tools/test-webkit-container`) - auf dem Rechner fehlen WebKits Systembibliotheken, die werden
+  nicht installiert. Image-Tag = installierte Playwright-Version, Ubuntu wie die CI (`resolute` =
+  26.04: `ubuntu-latest` ist dort 26.04 mit ICU 78; mit 24.04/ICU 74 scheitert ein Datumstest).
+  Eigenes node_modules im Volume `gotv-webkit-node-modules-<Version>-<Ubuntu>`, das des Rechners
+  bleibt unberührt; eingehängt werden `app/` und nur lesend `public/` (`static/katago`, `static/tv`
+  sind Verknüpfungen dorthin). Exit-Code = Exit-Code der Tests. **Agenten lassen das VOR dem Push
+  laufen**, wenn sie Oberfläche, Service Worker, Cookies, IndexedDB/Speicher oder Long-Polling
+  ändern - statt auf die CI zu warten (Anlass 05.12.2026: IndexedDB speicherte in WebKit keine
+  Datei, erst die CI fand es).
 - Port 3000 ist auf diesem Rechner dauerhaft fremdbelegt (firecrawl-mcp, 13.11.2026) → für
   Dev-/Vorschau-Server einen anderen Port nehmen (z. B. `npx vite dev --port 5199`).
 - Ein Production-Build mit `VITE_GUEST_ONLY=true` überschreibt `app/build/`; `install.sh`
