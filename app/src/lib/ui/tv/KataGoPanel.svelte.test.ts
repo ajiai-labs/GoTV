@@ -6,7 +6,9 @@ import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameMistake, KataGoAnalysis, PositionEval } from '#lib/model/KataGoEngine.ts';
 import KataGoPanel from './KataGoPanel.svelte';
-import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
+import { kataGoBoardValues, kataGoContinue } from './kataGoBoardValues.svelte.ts';
+import { resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+import { loadSavedNet } from '#lib/model/kataGoNet.ts';
 
 const ANALYSIS: KataGoAnalysis = {
 	winRate: 0.7,
@@ -99,7 +101,10 @@ describe('KataGoPanel', () => {
 		await page.getByRole('checkbox', { name: 'KataGo-Analyse' }).click();
 		// White is to move: the values are white's (05.12.2026).
 		await expect.element(page.getByText(/Gewinnchance Weiß 30 %/)).toBeVisible();
-		expect(engine.analyze).toHaveBeenCalledWith(tree, nodeId, 100, false, { region: null });
+		expect(engine.analyze).toHaveBeenCalledWith(tree, nodeId, 100, false, {
+			region: null,
+			reuse: false
+		});
 		await expect.element(page.getByText(/Weiß führt mit 2,5 Punkten/)).toBeVisible();
 		// The game played G3 (6,6): KataGo's second choice, 1.2 points worse.
 		await expect
@@ -144,6 +149,52 @@ describe('KataGoPanel', () => {
 		kataGoBoardValues.set(false);
 		await expect.poll(() => badges().some((badge) => badge.classList.contains('tone'))).toBe(false);
 		kataGoBoardValues.set(true);
+	});
+
+	it('keeps a chosen net for the next start, until the small one is chosen (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		resetKataGoNetForTests();
+		await useSmallKataGoNet();
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const first = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		const file = new File([new Uint8Array([1, 2, 3])], 'b18.bin.gz');
+		const input = first.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+		const files = new DataTransfer();
+		files.items.add(file);
+		input.files = files.files;
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		await expect.element(page.getByText(/Netz: b18\.bin\.gz/)).toBeVisible();
+		await expect.element(page.getByText('(bleibt in diesem Browser gespeichert)')).toBeVisible();
+		await first.unmount();
+
+		// A new page: the net is there again, and the analysis uses it.
+		resetKataGoNetForTests();
+		engine.setModelUrl.mockClear();
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/Netz: b18\.bin\.gz/)).toBeVisible();
+		expect(engine.setModelUrl.mock.calls[0]?.[0]).toMatch(/^blob:/);
+
+		await page.getByRole('button', { name: 'Kleines Netz verwenden' }).click();
+		await expect.element(page.getByText(/Netz: klein \(b6/)).toBeVisible();
+		expect(await loadSavedNet()).toBeNull();
+	});
+
+	it('keeps searching the same position with more and more visits (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		window.localStorage.setItem('gotv.katagoContinue', '1');
+		kataGoContinue.set(true);
+		engine.analyze.mockImplementation((_tree, _node, visits) =>
+			Promise.resolve({ ...ANALYSIS, visits })
+		);
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+		const steps = engine.analyze.mock.calls.map((call) => call[2]);
+		expect(steps).toEqual([100, 200, 400, 800, 1600, 3200, 6400, 12800]);
+		// The worker keeps its tree between the steps.
+		expect(engine.analyze.mock.calls.every((call) => call[4]?.reuse === true)).toBe(true);
+		await expect.element(page.getByRole('combobox', { name: 'Visits' })).toBeDisabled();
+		kataGoContinue.set(false);
 	});
 
 	it('asks again with the chosen visits', async () => {

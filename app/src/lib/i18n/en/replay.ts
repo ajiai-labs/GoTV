@@ -86,6 +86,13 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.region': 'Region {from}–{to} only',
 	'replay.katago.regionClear': 'Whole board',
 	'replay.katago.rated': 'Rated: {point} · {color} {winRate} · {points} points behind {best}',
+	'replay.katago.continue': 'Keep searching',
+	'replay.katago.continueHint':
+		'KataGo keeps searching the shown position (up to 12,800 visits); the values get more exact. Keeps the computer busy.',
+	'replay.katago.continuing': 'searching on …',
+	'replay.katago.networkKept': '(kept in this browser)',
+	'replay.katago.networkNotKept': '(could not be kept - until you close the page)',
+	'replay.katago.useSmallNetwork': 'Use the small net',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.network': 'Network: {name}',

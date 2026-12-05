@@ -89,6 +89,13 @@ export const replay = {
 	'replay.katago.region': 'Nur Bereich {from}–{to}',
 	'replay.katago.regionClear': 'Ganzes Brett',
 	'replay.katago.rated': 'Bewertet: {point} · {color} {winRate} · {points} Punkte hinter {best}',
+	'replay.katago.continue': 'Weiterrechnen',
+	'replay.katago.continueHint':
+		'KataGo rechnet an der gezeigten Stellung immer weiter (bis 12.800 Visits), die Werte werden genauer. Hält den Rechner beschäftigt.',
+	'replay.katago.continuing': 'rechnet weiter …',
+	'replay.katago.networkKept': '(bleibt in diesem Browser gespeichert)',
+	'replay.katago.networkNotKept': '(konnte nicht gespeichert werden – gilt bis zum Schließen)',
+	'replay.katago.useSmallNetwork': 'Kleines Netz verwenden',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.network': 'Netz: {name}',

@@ -55,3 +55,23 @@ function readFlag(key: string, fallback: boolean): boolean {
 }
 
 export const kataGoOwnershipMap = new KataGoOwnershipMap();
+
+// "Weiterrechnen" (KataGo panel, user 05.12.2026): KataGo keeps searching
+// the shown position in growing steps, the values get more exact. Off by
+// default (it keeps the computer busy), remembered in this browser.
+const CONTINUE_KEY = 'gotv.katagoContinue';
+
+class KataGoContinue {
+	on: boolean = $state(typeof localStorage === 'undefined' ? false : readFlag(CONTINUE_KEY, false));
+
+	set(on: boolean) {
+		this.on = on;
+		try {
+			localStorage.setItem(CONTINUE_KEY, on ? '1' : '0');
+		} catch {
+			// not remembered without storage
+		}
+	}
+}
+
+export const kataGoContinue = new KataGoContinue();

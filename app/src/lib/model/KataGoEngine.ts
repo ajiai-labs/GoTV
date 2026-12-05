@@ -97,6 +97,9 @@ export type AnalyzeOptions = {
 	onlyMoves?: Array<{ x: number; y: number }>;
 	// Search only inside this region (05.12.2026).
 	region?: KataGoRegion | null;
+	// Keep the search tree of this position, so a next request with more
+	// visits goes on from here ("Weiterrechnen", 05.12.2026).
+	reuse?: boolean;
 };
 
 export type KataGoAnalysis = {
@@ -298,6 +301,17 @@ export const GAME_BATCH_SIZE = 24;
 // Candidates re-checked with a search, and its size.
 export const VERIFY_CANDIDATES = 10;
 export const VERIFY_VISITS = 60;
+// The same position, the same key: board, side to move, komi and the moves
+// that led there (ko). The worker reuses its search tree only for it.
+function positionKey(position: Position): string {
+	return JSON.stringify([
+		position.board,
+		position.currentPlayer,
+		position.komi,
+		position.moveHistory
+	]);
+}
+
 // One worker per page, created on first use (nothing loads before the
 // viewer switches the analysis on).
 export class KataGoEngine {
@@ -419,7 +433,9 @@ export class KataGoEngine {
 						}
 					: {}),
 				// … or only inside this part of the board (a local fight).
-				...(options.region ? { regionOfInterest: options.region } : {})
+				...(options.region ? { regionOfInterest: options.region } : {}),
+				// The worker goes on with its tree when the same position comes again.
+				...(options.reuse ? { reuseTree: true, positionId: positionKey(position) } : {})
 			});
 		});
 	}

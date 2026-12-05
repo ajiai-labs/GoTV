@@ -392,7 +392,7 @@ describe('SgfReplayView', () => {
 		expect(container.querySelectorAll('rect.region')).toHaveLength(1);
 		await expect
 			.poll(() => analyze.mock.calls.at(-1)?.[4])
-			.toEqual({ region: { xMin: 0, xMax: 3, yMin: 0, yMax: 2 } });
+			.toEqual({ region: { xMin: 0, xMax: 3, yMin: 0, yMax: 2 }, reuse: false });
 		await page.getByRole('button', { name: 'Ganzes Brett' }).click();
 		await expect.poll(() => container.querySelectorAll('rect.region').length).toBe(0);
 	});

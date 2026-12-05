@@ -23,7 +23,17 @@
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
-	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
+	import {
+		kataGoBoardValues,
+		kataGoContinue,
+		kataGoOwnershipMap
+	} from './kataGoBoardValues.svelte.ts';
+	import {
+		chooseKataGoNet,
+		kataGoNet,
+		restoreKataGoNet,
+		useSmallKataGoNet
+	} from './kataGoNet.svelte.ts';
 	import { moveTone, pointsBehind, type MoveTone } from '#lib/model/kataGoLabels.ts';
 	import type { KataGoRegion } from '#lib/model/KataGoEngine.ts';
 
@@ -108,6 +118,9 @@
 	const MIN_MISTAKE_POINTS = 2;
 	const SHOWN_MISTAKES = 5;
 	const VISIT_OPTIONS = [50, 100, 400, 1000];
+	// "Weiterrechnen": the visits double step by step up to this many (on the
+	// small net in WASM a few minutes); the worker keeps its search tree.
+	const CONTINUE_MAX_VISITS = 12800;
 	// Wait for the viewer to stop clicking through moves before analysing.
 	const DEBOUNCE_MS = 250;
 
@@ -159,7 +172,6 @@
 	let analysedNode = $state<number | null>(null);
 	let error = $state<string | null>(null);
 	let visits = $state(DEFAULT_VISITS);
-	let modelName = $state<string | null>(null);
 	let game = $state.raw<GameState>(NO_GAME);
 
 	// Fehler-Drill (model/mistakeDrill.ts): the decisive mistakes as
@@ -180,17 +192,22 @@
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let mounted = true;
 	let stopGame = false;
-	let fileUrl: string | null = null;
 
 	function schedule() {
 		if (timer) clearTimeout(timer);
+		continuing = null;
 		onMoves(nodeId, null);
 		onOwnership?.(nodeId, null);
-		timer = setTimeout(analyze, DEBOUNCE_MS);
+		// A net kept from an earlier visit is loaded first (once per page).
+		timer = setTimeout(() => void restoreKataGoNet().then(() => analyze()), DEBOUNCE_MS);
 	}
 
-	function analyze() {
+	// Searching on (Weiterrechnen), at `target` visits so far.
+	let continuing = $state<number | null>(null);
+
+	function analyze(target: number = visits) {
 		const asked = nodeId;
+		const goOn = kataGoContinue.on;
 		// Closed, or a position without a computed board yet (the tree changed
 		// since the timer started): nothing to ask - analyze() would throw
 		// before its promise could catch it.
@@ -198,7 +215,7 @@
 		status = 'running';
 		error = null;
 		getKataGoEngine()
-			.analyze(tree, asked, visits, false, { region })
+			.analyze(tree, asked, target, false, { region, reuse: goOn })
 			.then((result) => {
 				if (!mounted || asked !== nodeId) return;
 				status = 'ready';
@@ -210,6 +227,7 @@
 				onMoves(asked, hide ? null : result.moves);
 				// The exercise shows no ownership either (it would give the answer away).
 				onOwnership?.(asked, hide ? null : (result.ownership ?? null));
+				continueSearch(asked, target, goOn);
 			})
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
@@ -219,6 +237,19 @@
 			});
 	}
 
+	// Weiterrechnen: the same position again with twice the visits - the
+	// worker goes on with its tree. Between two steps other requests (rate a
+	// move, the whole game) get their turn in the worker.
+	function continueSearch(asked: number, target: number, goOn: boolean) {
+		const next = Math.min(CONTINUE_MAX_VISITS, target * 2);
+		if (!goOn || !kataGoContinue.on || !enabled || !mounted || asked !== nodeId || target >= next) {
+			continuing = null;
+			return;
+		}
+		continuing = next;
+		analyze(next);
+	}
+
 	// Analyse whenever the shown position (or the settings) change while on.
 	let rootNode = $derived(tree.rootNode);
 	$effect(() => {
@@ -226,7 +257,8 @@
 		void nodeId;
 		void rootNode;
 		void visits;
-		void modelName;
+		void kataGoNet.name;
+		void kataGoContinue.on;
 		void region;
 		untrack(schedule);
 	});
@@ -262,13 +294,10 @@
 
 	// A stronger KataGo net from disk (e.g. the b18 net of KaTrain). It stays
 	// in this browser tab; nothing is uploaded anywhere.
+	// Kept in this browser for the next start (kataGoNet.svelte.ts).
 	function onChooseModel(event: Event) {
 		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		if (!file) return;
-		if (fileUrl) URL.revokeObjectURL(fileUrl);
-		fileUrl = URL.createObjectURL(file);
-		getKataGoEngine().setModelUrl(fileUrl);
-		modelName = file.name;
+		if (file) void chooseKataGoNet(file);
 	}
 
 	function layLine(move: KataGoMove) {
@@ -506,11 +535,19 @@
 					<span class="options">
 						<label>
 							{t('replay.katago.visits')}
-							<select value={visits} onchange={onChangeVisits}>
+							<select value={visits} onchange={onChangeVisits} disabled={kataGoContinue.on}>
 								{#each VISIT_OPTIONS as option (option)}
 									<option value={option}>{option}</option>
 								{/each}
 							</select>
+						</label>
+						<label title={t('replay.katago.continueHint')}>
+							<input
+								type="checkbox"
+								checked={kataGoContinue.on}
+								onchange={(event) => kataGoContinue.set(event.currentTarget.checked)}
+							/>
+							{t('replay.katago.continue')}
 						</label>
 						<label title={t('replay.katago.boardValuesHint')}>
 							<input
@@ -529,11 +566,23 @@
 							{t('replay.katago.ownership')}
 						</label>
 						<span class="model">
-							{t('replay.katago.network', { name: modelName || t('replay.katago.smallNetwork') })}
+							{t('replay.katago.network', {
+								name: kataGoNet.name || t('replay.katago.smallNetwork')
+							})}
+							{#if kataGoNet.saved}
+								<span class="muted">{t('replay.katago.networkKept')}</span>
+							{:else if kataGoNet.notSaved}
+								<span class="muted">{t('replay.katago.networkNotKept')}</span>
+							{/if}
 							<label class="small-button file-button">
 								{t('replay.katago.loadNetwork')}
 								<input type="file" accept=".gz,.bin" class="file-input" onchange={onChooseModel} />
 							</label>
+							{#if kataGoNet.name}
+								<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
+									{t('replay.katago.useSmallNetwork')}
+								</button>
+							{/if}
 						</span>
 					</span>
 					{#if onTool}
@@ -684,6 +733,8 @@
 								<span class="muted meta">
 									({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
 										? ', ' + analysis.backend.toUpperCase()
+										: ''}{continuing && status === 'running'
+										? ' · ' + t('replay.katago.continuing')
 										: ''})
 								</span>
 							</p>
