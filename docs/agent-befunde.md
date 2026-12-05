@@ -46,3 +46,10 @@ Nachtrag 01.12.2026 abends: dasselbe „Frame was detached“ auch in
 während eines Klicks, nur in ganzen Läufen mit mehreren Workern (`--maxWorkers=3`), nie einzeln
 (Beobachten 6×, BroadcastCard 3× grün), mit `--maxWorkers=2` grün. Ursache weiter offen.
 
+
+## 05.12.2026 – Eigene Varianten prüfen Selbstschlag nicht nach Regelwerk
+
+Aus einem Prüfbericht: Eigene Züge beim Nachspielen (`getMoveError`, `model/ReplayVariation.ts`)
+lehnen Selbstschlag immer ab und kennen nur einfaches Ko. Neuseeländische Regeln erlauben den
+Selbstschlag mehrerer Steine; KataGo bekommt das Regelwerk seit `2a9933e` richtig, die
+Variantenprüfung nicht. Bei echten Partien selten. Nicht behoben.
