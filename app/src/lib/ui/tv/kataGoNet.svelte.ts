@@ -7,6 +7,8 @@ import { forgetSavedNet, loadSavedNet, saveNet } from '#lib/model/kataGoNet.ts';
 class KataGoNetState {
 	// null: the small net that comes with GoTV
 	name: string | null = $state(null);
+	// counts every change of the net - two files can have the same name
+	revision: number = $state(0);
 	// kept for the next start / the browser refused to keep it
 	saved: boolean = $state(false);
 	notSaved: boolean = $state(false);
@@ -22,6 +24,7 @@ function use(name: string, data: Blob) {
 	objectUrl = URL.createObjectURL(data);
 	getKataGoEngine().setModelUrl(objectUrl);
 	kataGoNet.name = name;
+	kataGoNet.revision++;
 }
 
 // Once per page: the kept net, if there is one.
@@ -34,20 +37,32 @@ export function restoreKataGoNet(): Promise<void> {
 	return restoring;
 }
 
+// Every choice gets a number: a save that ends after another choice (or
+// "Kleines Netz verwenden") must not bring the old net back.
+let choice = 0;
+
 export async function chooseKataGoNet(file: File): Promise<void> {
+	const mine = ++choice;
 	use(file.name, file);
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
 	const saved = await saveNet(file);
+	if (mine !== choice) {
+		// overtaken: keep only what the newer choice keeps
+		if (kataGoNet.name === null) await forgetSavedNet();
+		return;
+	}
 	kataGoNet.saved = saved;
 	kataGoNet.notSaved = !saved;
 }
 
 export async function useSmallKataGoNet(): Promise<void> {
+	choice++;
 	if (objectUrl) URL.revokeObjectURL(objectUrl);
 	objectUrl = null;
 	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);
 	kataGoNet.name = null;
+	kataGoNet.revision++;
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
 	await forgetSavedNet();

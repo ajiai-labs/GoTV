@@ -255,11 +255,13 @@
 		// Closed, or a position without a computed board yet (the tree changed
 		// since the timer started): nothing to ask - analyze() would throw
 		// before its promise could catch it.
-		if (!mounted || !tree.computedState?.[asked]) return;
+		// Switched off meanwhile (e.g. while a kept net was read): nothing.
+		if (!mounted || !enabled || !tree.computedState?.[asked]) return;
 		const engine = getKataGoEngine();
 		// Same position, net and search as before: the kept answer, at once.
 		const position = positionKeyOf(tree, asked);
 		const model = engine.getModelUrl();
+		const askedRegion = region;
 		const key = analysisKey(position, model, target, region);
 		const kept = kataGoCache.get(key);
 		if (kept) {
@@ -278,6 +280,10 @@
 				// Only a finished search counts as the answer to this search; a step
 				// cut by the time limit is asked again (Weiterrechnen).
 				if (result.visits >= target) kataGoCache.set(key, result);
+				// Kept, but shown only if it still answers the search on screen: a
+				// region lifted meanwhile must not cover the whole-board answer
+				// (Codex review, 05.12.2026).
+				if (!enabled || !sameRegion(region, askedRegion)) return;
 				showAnalysis(asked, target, goOn, result);
 			})
 			.catch((err: unknown) => {
@@ -286,6 +292,11 @@
 				status = 'error';
 				error = message;
 			});
+	}
+
+	function sameRegion(a: KataGoRegion | null, b: KataGoRegion | null): boolean {
+		if (!a || !b) return a === b;
+		return a.xMin === b.xMin && a.xMax === b.xMax && a.yMin === b.yMin && a.yMax === b.yMax;
 	}
 
 	function keptAnalysis(): KataGoAnalysis | undefined {
@@ -355,7 +366,7 @@
 		void nodeId;
 		void rootNode;
 		void visits;
-		void kataGoNet.name;
+		void kataGoNet.revision;
 		void kataGoContinue.on;
 		void region;
 		untrack(schedule);
@@ -410,7 +421,10 @@
 	async function evaluateGame() {
 		const evaluated = tree;
 		const engine = getKataGoEngine();
-		const stop = () => stopGame || !mounted;
+		// One net for the whole evaluation: another net loaded meanwhile ends
+		// it - a curve of two nets would look like one (Codex review, 05.12.2026).
+		const model = engine.getModelUrl();
+		const stop = () => stopGame || !mounted || engine.getModelUrl() !== model;
 		const progress = (step: 'curve' | 'check') => (done: number, total: number) => {
 			if (mounted) game = { ...game, step, done, total };
 		};
@@ -425,7 +439,7 @@
 			game = { ...game, evals, step: 'check', done: 0 };
 			const candidates = findMistakes(evals, evaluated, VERIFY_CANDIDATES);
 			const verified = await engine.verifyMistakes(evaluated, candidates, progress('check'), stop);
-			if (!verified || !mounted) {
+			if (!verified || !mounted || engine.getModelUrl() !== model) {
 				if (mounted) game = NO_GAME;
 				return;
 			}
@@ -437,7 +451,8 @@
 				evals,
 				mistakes,
 				confirmed,
-				checked: candidates.length
+				// only what really got its search
+				checked: verified.length
 			};
 		} catch (err) {
 			if (mounted) game = { ...NO_GAME, status: 'error', error: errorMessage(err) };
@@ -452,13 +467,16 @@
 		const mistake = list[index];
 		if (!mistake || !onJump) return;
 		onCompare?.(null);
+		// Already at the position before the mistake, analysed: no new analysis
+		// comes, so the exercise takes this one (Codex review, 05.12.2026).
+		const known = analysis && analysedNode === mistake.beforeNodeId ? analysis : null;
 		drill = {
 			list,
 			moments,
 			view: null,
 			index,
 			phase: 'guess',
-			before: null,
+			before: known,
 			after: null,
 			moveNode: null,
 			result: null

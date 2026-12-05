@@ -699,9 +699,9 @@
 	}
 	// The game's move not among the suggestions: rate it, once per position.
 	let ratingGameMove: string | null = null;
-	let ratedNet: string | null | undefined;
+	let ratedNet: number | undefined;
 	$effect(() => {
-		const net = kataGoNet.name;
+		const net = kataGoNet.revision;
 		if (ratedNet !== undefined && net !== ratedNet) {
 			ratedMoves = {};
 			ratingGameMove = null;

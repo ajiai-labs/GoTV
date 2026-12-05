@@ -311,13 +311,17 @@ export const GAME_BATCH_SIZE = 24;
 // Candidates re-checked with a search, and its size.
 export const VERIFY_CANDIDATES = 10;
 export const VERIFY_VISITS = 60;
+const VERIFY_ATTEMPTS = 3;
 // The same position, the same key: board, side to move, komi and the moves
 // that led there (ko). The worker reuses its search tree only for it.
 function positionKey(position: Position): string {
+	// The rules too: the same stones under other rules are another question
+	// (Codex review, 05.12.2026).
 	return JSON.stringify([
 		position.board,
 		position.currentPlayer,
 		position.komi,
+		position.rules,
 		position.moveHistory
 	]);
 }
@@ -555,29 +559,39 @@ export class KataGoEngine {
 
 			const candidate = candidates[i];
 
-			try {
-				const before = await this.analyze(tree, candidate.beforeNodeId, visits, true);
-				const played = getGameNextMove(tree, candidate.beforeNodeId);
-				const best = before.moves[0];
-				const listed =
-					played && before.moves.find((move) => move.x === played.x && move.y === played.y);
-				let pointsLost;
-
-				if (!best || (played && best.x === played.x && best.y === played.y)) {
-					pointsLost = 0;
-				} else if (listed) {
-					pointsLost = Math.max(0, listed.pointsLost - best.pointsLost);
-				} else {
-					const after = await this.analyze(tree, candidate.nodeId, visits, true);
-					const change = after.scoreLead - best.scoreLead; // black's view
-
-					pointsLost = Math.max(0, candidate.color === 'black' ? -change : change);
+			// A search for the shown position (moving through the game) can
+			// cancel this background search: try again, up to three times. A
+			// candidate that never got its search is left out - and not counted
+			// as checked (Codex review, 05.12.2026).
+			for (let attempt = 0; attempt < VERIFY_ATTEMPTS; attempt++) {
+				if (shouldStop()) {
+					return null;
 				}
+				try {
+					const before = await this.analyze(tree, candidate.beforeNodeId, visits, true);
+					const played = getGameNextMove(tree, candidate.beforeNodeId);
+					const best = before.moves[0];
+					const listed =
+						played && before.moves.find((move) => move.x === played.x && move.y === played.y);
+					let pointsLost;
 
-				verified.push({ ...candidate, pointsLost });
-			} catch (err) {
-				if (errorMessage(err) !== 'canceled') {
-					throw err;
+					if (!best || (played && best.x === played.x && best.y === played.y)) {
+						pointsLost = 0;
+					} else if (listed) {
+						pointsLost = Math.max(0, listed.pointsLost - best.pointsLost);
+					} else {
+						const after = await this.analyze(tree, candidate.nodeId, visits, true);
+						const change = after.scoreLead - best.scoreLead; // black's view
+
+						pointsLost = Math.max(0, candidate.color === 'black' ? -change : change);
+					}
+
+					verified.push({ ...candidate, pointsLost });
+					break;
+				} catch (err) {
+					if (errorMessage(err) !== 'canceled') {
+						throw err;
+					}
 				}
 			}
 

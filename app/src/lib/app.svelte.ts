@@ -7,6 +7,7 @@
 // in its state and pushed "/<nav>" to a history object. Here every nav has its
 // own page; `history` below translates between the two, so AppActions stays
 // as it was.
+import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { page } from '$app/state';
@@ -427,13 +428,6 @@ class GoTvApp {
 			this._actions.onChangeNav(nav, { push: false });
 		}
 	}
-}
-
-// A game still being played (not over, not a review or demonstration):
-// its local copy gets no KataGo.
-function isRunningMatch(game: GameChannel): boolean {
-	if (game.over) return false;
-	return !['review', 'rengo_review', 'demonstration'].includes(game.type);
 }
 
 export const app = new GoTvApp();

@@ -6,8 +6,10 @@ import {
 	compareGameMove,
 	getGameNextMove,
 	getKataGoPosition,
+	positionKeyOf,
 	toAnalysis
 } from './KataGoEngine';
+import { computeGameNodeStates } from './game/tree';
 import { parseSgf } from './sgf';
 import { getMainLine, playVariationMove } from './ReplayVariation';
 describe('KataGo position', () => {
@@ -399,5 +401,66 @@ describe('rating one move and searching one region (05.12.2026)', () => {
 		await engine.analyze(tree, getMainLine(tree)[1], 50, false, { region });
 		expect(sent[0].regionOfInterest).toEqual(region);
 		expect(sent[0].allowMoves).toBeUndefined();
+	});
+});
+
+describe('verifyMistakes when a search is cancelled (05.12.2026)', () => {
+	const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+	const line = getMainLine(tree);
+	const candidate = {
+		move: 2,
+		nodeId: line[2],
+		beforeNodeId: line[1],
+		color: 'white' as const,
+		pointsLost: 5,
+		winRateLost: 0.3
+	};
+	const analysis = {
+		winRate: 0.5,
+		scoreLead: 0,
+		visits: 60,
+		toPlay: 'white' as const,
+		backend: 'wasm',
+		moves: [{ x: 6, y: 6, winRate: 0.5, scoreLead: 0, visits: 50, pointsLost: 0, order: 0, pv: [] }]
+	};
+
+	it('tries a cancelled search again', async () => {
+		const engine = new KataGoEngine();
+		const analyze = vi
+			.spyOn(engine, 'analyze')
+			.mockRejectedValueOnce(new Error('canceled'))
+			.mockResolvedValue(analysis);
+		const verified = await engine.verifyMistakes(
+			tree,
+			[candidate],
+			() => {},
+			() => false
+		);
+		expect(verified).toHaveLength(1);
+		expect(analyze).toHaveBeenCalledTimes(2);
+	});
+
+	it('leaves out a candidate that never got its search', async () => {
+		const engine = new KataGoEngine();
+		vi.spyOn(engine, 'analyze').mockRejectedValue(new Error('canceled'));
+		const verified = await engine.verifyMistakes(
+			tree,
+			[candidate],
+			() => {},
+			() => false
+		);
+		expect(verified).toEqual([]);
+	});
+});
+
+describe('the position key (05.12.2026)', () => {
+	it('differs for the same stones under other rules', () => {
+		const japanese = parseSgf('(;GM[1]SZ[9]RU[Japanese];B[cc])');
+		const chinese = parseSgf('(;GM[1]SZ[9]RU[Chinese];B[cc])');
+		const at = (tree: ReturnType<typeof parseSgf>) => {
+			const node = getMainLine(tree)[1];
+			return positionKeyOf({ ...tree, computedState: computeGameNodeStates(tree, node) }, node);
+		};
+		expect(at(japanese)).not.toBe(at(chinese));
 	});
 });

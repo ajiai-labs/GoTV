@@ -301,6 +301,41 @@ describe('KataGoPanel', () => {
 		expect(page.getByText(/Gewinnchance/).query()).toBeNull();
 	});
 
+	it('keeps a late region answer off the whole-board analysis (Codex, 05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const onMoves = vi.fn();
+		const props = { tree, nodeId: tree.rootNode, onMoves };
+		const screen = await render(KataGoPanel, props);
+		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
+		// A region is picked; its answer comes late.
+		let answerRegion: (value: KataGoAnalysis) => void = () => {};
+		engine.analyze.mockImplementationOnce(
+			() => new Promise<KataGoAnalysis>((resolve) => (answerRegion = resolve))
+		);
+		const region = { xMin: 0, xMax: 3, yMin: 0, yMax: 3 };
+		await screen.rerender({ ...props, region });
+		await expect.poll(() => engine.analyze.mock.calls.length).toBe(2);
+		// Lifted again: the whole-board answer comes back at once ...
+		await screen.rerender({ ...props, region: null });
+		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
+		// ... and the late region answer does not cover it.
+		answerRegion({ ...ANALYSIS, winRate: 0.2 });
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
+		expect(page.getByText(/Gewinnchance Schwarz 20 %/).query()).toBeNull();
+	});
+
+	it('does not start after being switched off again (Codex, 05.12.2026)', async () => {
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		const toggle = page.getByRole('checkbox', { name: 'KataGo-Analyse' });
+		await toggle.click();
+		await toggle.click();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(engine.analyze).not.toHaveBeenCalled();
+	});
+
 	it('asks again with the chosen visits', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
