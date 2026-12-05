@@ -7,7 +7,7 @@ import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameMistake, KataGoAnalysis, PositionEval } from '#lib/model/KataGoEngine.ts';
 import KataGoPanel from './KataGoPanel.svelte';
 import { kataGoBoardValues, kataGoContinue } from './kataGoBoardValues.svelte.ts';
-import { resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import { loadSavedNet } from '#lib/model/kataGoNet.ts';
 import { kataGoCache } from '#lib/model/kataGoCache.ts';
 
@@ -337,6 +337,37 @@ describe('KataGoPanel', () => {
 		const before = engine.analyze.mock.calls.length;
 		await new Promise((resolve) => setTimeout(resolve, 500));
 		expect(engine.analyze.mock.calls.length).toBe(before);
+	});
+
+	it('drops the whole-game report of the old net after a net change (Codex, 05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		resetKataGoNetForTests();
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn(), onJump: vi.fn() });
+		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
+		await expect.element(page.getByText(/^Bestätigte Fehler/)).toBeVisible();
+		await chooseKataGoNet(new File([new Uint8Array([1])], 'b18.bin.gz'));
+		await expect
+			.element(page.getByRole('button', { name: 'Ganze Partie auswerten' }))
+			.toBeVisible();
+		expect(page.getByText(/^Bestätigte Fehler/).query()).toBeNull();
+		await useSmallKataGoNet();
+		resetKataGoNetForTests();
+	});
+
+	it('sets clicks back to playing moves when switched off (Codex, 05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const onTool = vi.fn();
+		await render(KataGoPanel, {
+			tree,
+			nodeId: tree.rootNode,
+			onMoves: vi.fn(),
+			onTool,
+			tool: 'rate'
+		});
+		await page.getByRole('checkbox', { name: 'KataGo-Analyse' }).click();
+		expect(onTool).toHaveBeenLastCalledWith('play');
 	});
 
 	it('asks again with the chosen visits', async () => {

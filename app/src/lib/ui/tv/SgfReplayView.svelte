@@ -537,12 +537,17 @@
 
 	function startGuessing() {
 		if (!onGameLine) return;
+		// Guessing is ranked against the whole board, and clicks are guesses.
+		kataGoRegion = null;
+		kataGoTool = 'play';
 		guess = { side: guessSide, results: [], last: null, finished: false };
 		guessStep();
 	}
 
 	function restartGuessing() {
 		if (!tree) return;
+		kataGoRegion = null;
+		kataGoTool = 'play';
 		changeCurrentNode(tree.rootNode);
 		guess = { side: guessSide, results: [], last: null, finished: false };
 		guessStep();
@@ -558,7 +563,8 @@
 		if (!current || current.finished || guessTimer) return;
 		const next = gameNext();
 		if (!next || !next.point || !next.color || !guessesTurn(current.side, next.color)) return;
-		const shown = kataGoMoves?.nodeId === currentNode ? kataGoMoves.moves : null;
+		// Only a whole-board search ranks a guess (a region's best is no rank).
+		const shown = kataGoMoves?.nodeId === currentNode && !kataGoRegion ? kataGoMoves.moves : null;
 		const result = judgeGuess(next.move, next.color, next.point, loc, shown);
 		guess = { ...current, results: [...current.results, result], last: result };
 		changeCurrentNode(next.nodeId);

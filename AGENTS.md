@@ -64,6 +64,10 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
   keine KI, sondern dieselbe einfache Zählhilfe wie bei KGS/CGoban; sie fehlt nur in der EIGENEN
   laufenden Partie. Prüfer und Agenten: „Ergebnis schätzen“ an fremden laufenden Partien ist
   **kein Befund** (ein Prüfbericht vom 05.12.2026 meldete es fälschlich als „kritisch“).
+  Grenze (Codex, 05.12.2026): Eine SGF-Datei, die jemand selbst von einer laufenden Partie besorgt
+  und lädt, kann GoTV nicht als „läuft noch“ erkennen (`RE[?]` heißt nur „unbekannt“). GoTV selbst
+  exportiert, verlinkt und kopiert laufende Partien nie mit KataGo; mehr lässt sich ohne Server
+  nicht prüfen - kein Befund.
 - Branch `feature/go-tv`, ein Commit pro abgeschlossenem Schritt, Conventional Commits.
   Pushen: jeden abgeschlossenen Schritt auf `feature/go-tv` UND `master` (Fast-Forward,
   `git push origin feature/go-tv:master`) - Wunsch des Nutzers seit 23.11.2026 (vorher galt

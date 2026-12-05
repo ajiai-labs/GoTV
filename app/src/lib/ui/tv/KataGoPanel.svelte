@@ -356,6 +356,20 @@
 		analyze(next);
 	}
 
+	// Another net: the whole-game report (curve, mistakes, moments) was made
+	// with the old one - it goes, an exercise ends (Codex, 05.12.2026).
+	let reportNet = untrack(() => kataGoNet.revision);
+	$effect(() => {
+		const net = kataGoNet.revision;
+		if (net === reportNet) return;
+		reportNet = net;
+		untrack(() => {
+			stopGame = true;
+			if (drill) endDrill();
+			game = NO_GAME;
+		});
+	});
+
 	// The confirmed mistakes to the game tree (red rings), none while off.
 	$effect(() => {
 		const ids = enabled ? game.confirmed.map((mistake) => mistake.nodeId) : [];
@@ -404,6 +418,8 @@
 			if (timer) clearTimeout(timer);
 			// A whole-game evaluation stops too (Codex follow-up, 05.12.2026).
 			stopGame = true;
+			// Rating and regions need KataGo: clicks place moves again.
+			onTool?.('play');
 			getKataGoEngine().cancel();
 			onMoves(nodeId, null);
 			onOwnership?.(nodeId, null);
@@ -482,6 +498,8 @@
 		const mistake = list[index];
 		if (!mistake || !onJump) return;
 		onCompare?.(null);
+		// The answer is a move on the board (not a rating or a region).
+		onTool?.('play');
 		// Already at the position before the mistake, analysed: no new analysis
 		// comes, so the exercise takes this one (Codex review, 05.12.2026).
 		const known = analysis && analysedNode === mistake.beforeNodeId ? analysis : null;
@@ -978,6 +996,20 @@
 								</button>
 							{:else if drill.phase === 'checking'}
 								<p class="muted">{t('replay.drill.checking')}</p>
+								<!-- A search cancelled by moving on would leave the check hanging:
+								     try again or show the answer (Codex, 05.12.2026). -->
+								<p class="drill-actions">
+									<button
+										type="button"
+										class="small-button"
+										onclick={() => startDrill(drill!.index)}
+									>
+										{t('replay.drill.again')}
+									</button>
+									<button type="button" class="link" onclick={revealDrill}>
+										{t('replay.drill.revealButton')}
+									</button>
+								</p>
 							{:else}
 								{#if drillText}<p><strong>{drillText}</strong></p>{/if}
 								<p>{drillReveal}</p>
