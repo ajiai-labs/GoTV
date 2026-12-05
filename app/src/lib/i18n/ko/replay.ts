@@ -230,5 +230,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ 이전 실수',
 	'replay.graph.nextMistake': '다음 실수 ›',
 	'replay.graph.previousMistakeKey': 'Page Up 키',
-	'replay.graph.nextMistakeKey': 'Page Down 키'
+	'replay.graph.nextMistakeKey': 'Page Down 키',
+	'replay.tree.label': '기보 트리: 실전과 변화',
+	'replay.tree.suggestion': 'KataGo 추천 {rank}, {move}수 – 클릭하면 변화를 추가',
+	'replay.tree.resize': '트리 높이 – 끌거나 화살표 키 사용',
+	'replay.tree.zoom': '트리의 돌 크기',
+	'replay.tree.zoomIn': '트리 크게 (Ctrl + 휠로도)',
+	'replay.tree.zoomOut': '트리 작게 (Ctrl + 휠로도)',
+	'replay.tree.keys': '기보 트리 – Tab으로 들어가고 ↑/↓ 변화 전환, ←/→ 한 수 뒤로/앞으로',
+	'replay.tree.markMistake': '확인된 실수',
+	'replay.tree.markComment': '코멘트',
+	'replay.tree.markBookmark': '책갈피',
+	'replay.tree.start': '시작',
+	'replay.tree.move': '{move}수, {color}',
+	'replay.graph.confirmedTitle': {
+		one: '확인된 실수 (KataGo가 가장 의심스러운 {count}수를 탐색으로 확인):',
+		other: '확인된 실수 (KataGo가 가장 의심스러운 {count}수를 탐색으로 확인):'
+	},
+	'replay.graph.checkedNone': {
+		one: '확인한 {count}수 중 2집 이상 손해는 확인되지 않았습니다.',
+		other: '확인한 {count}수 중 2집 이상 손해는 확인되지 않았습니다.'
+	},
+	'replay.graph.nothingChecked': '눈에 띄는 수가 없어 KataGo가 확인할 것이 없었습니다.'
 };

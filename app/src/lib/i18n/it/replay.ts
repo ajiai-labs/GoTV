@@ -241,5 +241,28 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Errore precedente',
 	'replay.graph.nextMistake': 'Errore successivo ›',
 	'replay.graph.previousMistakeKey': 'Tasto Pag su',
-	'replay.graph.nextMistakeKey': 'Tasto Pag giù'
+	'replay.graph.nextMistakeKey': 'Tasto Pag giù',
+	'replay.tree.label': 'Albero della partita: partita e varianti',
+	'replay.tree.suggestion':
+		'Suggerimento di KataGo {rank}, mossa {move} – un clic inserisce la variante',
+	'replay.tree.resize': 'Altezza dell’albero – trascina o usa le frecce',
+	'replay.tree.zoom': 'Dimensione delle pietre nell’albero',
+	'replay.tree.zoomIn': 'Albero più grande (anche Ctrl + rotellina)',
+	'replay.tree.zoomOut': 'Albero più piccolo (anche Ctrl + rotellina)',
+	'replay.tree.keys':
+		'Albero della partita – Tab per entrare, ↑/↓ cambia variante, ←/→ mossa indietro/avanti',
+	'replay.tree.markMistake': 'errore confermato',
+	'replay.tree.markComment': 'commento',
+	'replay.tree.markBookmark': 'segnalibro',
+	'replay.tree.start': 'Inizio',
+	'replay.tree.move': 'Mossa {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Errori confermati (KataGo ha verificato con una ricerca la mossa più sospetta):',
+		other: 'Errori confermati (KataGo ha verificato con una ricerca le {count} mosse più sospette):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'La mossa verificata non ha perso 2 punti o più.',
+		other: 'Nessuna perdita di 2 punti o più confermata tra le {count} mosse verificate.'
+	},
+	'replay.graph.nothingChecked': 'Nessuna mossa spicca – KataGo non aveva nulla da verificare.'
 };

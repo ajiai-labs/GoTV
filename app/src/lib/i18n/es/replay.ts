@@ -246,5 +246,28 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Error anterior',
 	'replay.graph.nextMistake': 'Error siguiente ›',
 	'replay.graph.previousMistakeKey': 'Tecla Re Pág',
-	'replay.graph.nextMistakeKey': 'Tecla Av Pág'
+	'replay.graph.nextMistakeKey': 'Tecla Av Pág',
+	'replay.tree.label': 'Árbol de la partida: partida y variantes',
+	'replay.tree.suggestion':
+		'Sugerencia de KataGo {rank}, jugada {move} – un clic coloca la variante',
+	'replay.tree.resize': 'Altura del árbol – arrastra o usa las flechas',
+	'replay.tree.zoom': 'Tamaño de las piedras en el árbol',
+	'replay.tree.zoomIn': 'Árbol más grande (también Ctrl + rueda)',
+	'replay.tree.zoomOut': 'Árbol más pequeño (también Ctrl + rueda)',
+	'replay.tree.keys':
+		'Árbol de la partida – Tab para entrar, ↑/↓ cambia de variante, ←/→ jugada anterior/siguiente',
+	'replay.tree.markMistake': 'error confirmado',
+	'replay.tree.markComment': 'comentario',
+	'replay.tree.markBookmark': 'marcador',
+	'replay.tree.start': 'Inicio',
+	'replay.tree.move': 'Jugada {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Errores confirmados (KataGo revisó con búsqueda la jugada más sospechosa):',
+		other: 'Errores confirmados (KataGo revisó con búsqueda las {count} jugadas más sospechosas):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'La jugada revisada no perdió 2 puntos o más.',
+		other: 'Ninguna pérdida de 2 puntos o más confirmada entre las {count} jugadas revisadas.'
+	},
+	'replay.graph.nothingChecked': 'Ninguna jugada destacó: KataGo no tuvo nada que revisar.'
 };

@@ -270,5 +270,31 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Poprzedni błąd',
 	'replay.graph.nextMistake': 'Następny błąd ›',
 	'replay.graph.previousMistakeKey': 'Klawisz Page Up',
-	'replay.graph.nextMistakeKey': 'Klawisz Page Down'
+	'replay.graph.nextMistakeKey': 'Klawisz Page Down',
+	'replay.tree.label': 'Drzewo partii: partia i warianty',
+	'replay.tree.suggestion': 'Propozycja KataGo {rank}, ruch {move} – kliknięcie dodaje wariant',
+	'replay.tree.resize': 'Wysokość drzewa – przeciągnij lub użyj strzałek',
+	'replay.tree.zoom': 'Rozmiar kamieni w drzewie',
+	'replay.tree.zoomIn': 'Większe drzewo (także Ctrl + kółko)',
+	'replay.tree.zoomOut': 'Mniejsze drzewo (także Ctrl + kółko)',
+	'replay.tree.keys': 'Drzewo partii – Tab, aby wejść, ↑/↓ zmienia wariant, ←/→ ruch wstecz/dalej',
+	'replay.tree.markMistake': 'potwierdzony błąd',
+	'replay.tree.markComment': 'komentarz',
+	'replay.tree.markBookmark': 'zakładka',
+	'replay.tree.start': 'Początek',
+	'replay.tree.move': 'Ruch {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Potwierdzone błędy (KataGo sprawdził wyszukiwaniem najbardziej podejrzany ruch):',
+		few: 'Potwierdzone błędy (KataGo sprawdził wyszukiwaniem {count} najbardziej podejrzane ruchy):',
+		many: 'Potwierdzone błędy (KataGo sprawdził wyszukiwaniem {count} najbardziej podejrzanych ruchów):',
+		other:
+			'Potwierdzone błędy (KataGo sprawdził wyszukiwaniem {count} najbardziej podejrzanego ruchu):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'Sprawdzony ruch nie stracił 2 punktów ani więcej.',
+		few: 'Wśród {count} sprawdzonych ruchów nie potwierdzono straty 2 punktów lub więcej.',
+		many: 'Wśród {count} sprawdzonych ruchów nie potwierdzono straty 2 punktów lub więcej.',
+		other: 'Wśród {count} sprawdzonych ruchów nie potwierdzono straty 2 punktów lub więcej.'
+	},
+	'replay.graph.nothingChecked': 'Żaden ruch się nie wyróżnił – KataGo nie miał nic do sprawdzenia.'
 };

@@ -272,5 +272,30 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Предыдущая ошибка',
 	'replay.graph.nextMistake': 'Следующая ошибка ›',
 	'replay.graph.previousMistakeKey': 'Клавиша Page Up',
-	'replay.graph.nextMistakeKey': 'Клавиша Page Down'
+	'replay.graph.nextMistakeKey': 'Клавиша Page Down',
+	'replay.tree.label': 'Дерево партии: партия и варианты',
+	'replay.tree.suggestion': 'Предложение KataGo {rank}, ход {move} – щелчок добавляет вариант',
+	'replay.tree.resize': 'Высота дерева – потяните или используйте стрелки',
+	'replay.tree.zoom': 'Размер камней в дереве',
+	'replay.tree.zoomIn': 'Крупнее (также Ctrl + колесо)',
+	'replay.tree.zoomOut': 'Мельче (также Ctrl + колесо)',
+	'replay.tree.keys': 'Дерево партии – Tab для входа, ↑/↓ меняет вариант, ←/→ ход назад/вперёд',
+	'replay.tree.markMistake': 'подтверждённая ошибка',
+	'replay.tree.markComment': 'комментарий',
+	'replay.tree.markBookmark': 'закладка',
+	'replay.tree.start': 'Начало',
+	'replay.tree.move': 'Ход {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Подтверждённые ошибки (KataGo проверил поиском {count} самый подозрительный ход):',
+		few: 'Подтверждённые ошибки (KataGo проверил поиском {count} самых подозрительных хода):',
+		many: 'Подтверждённые ошибки (KataGo проверил поиском {count} самых подозрительных ходов):',
+		other: 'Подтверждённые ошибки (KataGo проверил поиском {count} самого подозрительного хода):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'Среди {count} проверенного хода потери от 2 очков не подтверждено.',
+		few: 'Среди {count} проверенных ходов потери от 2 очков не подтверждено.',
+		many: 'Среди {count} проверенных ходов потери от 2 очков не подтверждено.',
+		other: 'Среди {count} проверенных ходов потери от 2 очков не подтверждено.'
+	},
+	'replay.graph.nothingChecked': 'Ни один ход не выделился – KataGo нечего было проверять.'
 };

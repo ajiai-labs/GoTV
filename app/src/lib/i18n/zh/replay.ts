@@ -218,5 +218,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ 上一个错误',
 	'replay.graph.nextMistake': '下一个错误 ›',
 	'replay.graph.previousMistakeKey': 'Page Up 键',
-	'replay.graph.nextMistakeKey': 'Page Down 键'
+	'replay.graph.nextMistakeKey': 'Page Down 键',
+	'replay.tree.label': '棋谱树：实战与变化',
+	'replay.tree.suggestion': 'KataGo 推荐 {rank}，第 {move} 手 – 点击加入变化',
+	'replay.tree.resize': '树的高度 – 拖动或使用方向键',
+	'replay.tree.zoom': '树中棋子的大小',
+	'replay.tree.zoomIn': '放大棋谱树（也可 Ctrl + 滚轮）',
+	'replay.tree.zoomOut': '缩小棋谱树（也可 Ctrl + 滚轮）',
+	'replay.tree.keys': '棋谱树 – 按 Tab 进入，↑/↓ 切换变化，←/→ 后退/前进一手',
+	'replay.tree.markMistake': '已确认的失误',
+	'replay.tree.markComment': '评论',
+	'replay.tree.markBookmark': '书签',
+	'replay.tree.start': '开始',
+	'replay.tree.move': '第 {move} 手，{color}',
+	'replay.graph.confirmedTitle': {
+		one: '已确认的失误（KataGo 用搜索复查了 {count} 手最可疑的棋）：',
+		other: '已确认的失误（KataGo 用搜索复查了 {count} 手最可疑的棋）：'
+	},
+	'replay.graph.checkedNone': {
+		one: '在复查的 {count} 手中未确认 2 目以上的损失。',
+		other: '在复查的 {count} 手中未确认 2 目以上的损失。'
+	},
+	'replay.graph.nothingChecked': '没有突出的棋 – KataGo 无需复查。'
 };

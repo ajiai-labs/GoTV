@@ -246,5 +246,28 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Erreur précédente',
 	'replay.graph.nextMistake': 'Erreur suivante ›',
 	'replay.graph.previousMistakeKey': 'Touche Page préc.',
-	'replay.graph.nextMistakeKey': 'Touche Page suiv.'
+	'replay.graph.nextMistakeKey': 'Touche Page suiv.',
+	'replay.tree.label': 'Arbre de la partie : partie et variantes',
+	'replay.tree.suggestion': 'Suggestion KataGo {rank}, coup {move} – un clic pose la variante',
+	'replay.tree.resize': 'Hauteur de l’arbre – tirer ou touches fléchées',
+	'replay.tree.zoom': 'Taille des pierres dans l’arbre',
+	'replay.tree.zoomIn': 'Agrandir l’arbre (aussi Ctrl + molette)',
+	'replay.tree.zoomOut': 'Réduire l’arbre (aussi Ctrl + molette)',
+	'replay.tree.keys':
+		'Arbre de la partie – Tab pour entrer, ↑/↓ change de variante, ←/→ coup précédent/suivant',
+	'replay.tree.markMistake': 'erreur confirmée',
+	'replay.tree.markComment': 'commentaire',
+	'replay.tree.markBookmark': 'marque-page',
+	'replay.tree.start': 'Début',
+	'replay.tree.move': 'Coup {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Erreurs confirmées (KataGo a vérifié le coup le plus suspect par une recherche) :',
+		other:
+			'Erreurs confirmées (KataGo a vérifié les {count} coups les plus suspects par une recherche) :'
+	},
+	'replay.graph.checkedNone': {
+		one: 'Le coup vérifié n’a pas perdu 2 points ou plus.',
+		other: 'Aucune perte de 2 points ou plus confirmée parmi les {count} coups vérifiés.'
+	},
+	'replay.graph.nothingChecked': 'Aucun coup ne se distingue – KataGo n’avait rien à vérifier.'
 };

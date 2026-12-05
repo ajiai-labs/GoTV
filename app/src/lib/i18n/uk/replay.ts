@@ -270,5 +270,30 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ Попередня помилка',
 	'replay.graph.nextMistake': 'Наступна помилка ›',
 	'replay.graph.previousMistakeKey': 'Клавіша Page Up',
-	'replay.graph.nextMistakeKey': 'Клавіша Page Down'
+	'replay.graph.nextMistakeKey': 'Клавіша Page Down',
+	'replay.tree.label': 'Дерево партії: партія та варіанти',
+	'replay.tree.suggestion': 'Пропозиція KataGo {rank}, хід {move} – клік додає варіант',
+	'replay.tree.resize': 'Висота дерева – потягніть або скористайтеся стрілками',
+	'replay.tree.zoom': 'Розмір каменів у дереві',
+	'replay.tree.zoomIn': 'Більше (також Ctrl + коліщатко)',
+	'replay.tree.zoomOut': 'Менше (також Ctrl + коліщатко)',
+	'replay.tree.keys': 'Дерево партії – Tab, щоб увійти, ↑/↓ змінює варіант, ←/→ хід назад/вперед',
+	'replay.tree.markMistake': 'підтверджена помилка',
+	'replay.tree.markComment': 'коментар',
+	'replay.tree.markBookmark': 'закладка',
+	'replay.tree.start': 'Початок',
+	'replay.tree.move': 'Хід {move}, {color}',
+	'replay.graph.confirmedTitle': {
+		one: 'Підтверджені помилки (KataGo перевірив пошуком {count} найпідозріліший хід):',
+		few: 'Підтверджені помилки (KataGo перевірив пошуком {count} найпідозріліші ходи):',
+		many: 'Підтверджені помилки (KataGo перевірив пошуком {count} найпідозріліших ходів):',
+		other: 'Підтверджені помилки (KataGo перевірив пошуком {count} найпідозрілішого ходу):'
+	},
+	'replay.graph.checkedNone': {
+		one: 'Серед {count} перевіреного ходу втрати від 2 очок не підтверджено.',
+		few: 'Серед {count} перевірених ходів втрати від 2 очок не підтверджено.',
+		many: 'Серед {count} перевірених ходів втрати від 2 очок не підтверджено.',
+		other: 'Серед {count} перевірених ходів втрати від 2 очок не підтверджено.'
+	},
+	'replay.graph.nothingChecked': 'Жоден хід не виділився – KataGo не мав чого перевіряти.'
 };

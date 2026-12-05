@@ -234,5 +234,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.previousMistake': '‹ 前のミス',
 	'replay.graph.nextMistake': '次のミス ›',
 	'replay.graph.previousMistakeKey': 'Page Up キー',
-	'replay.graph.nextMistakeKey': 'Page Down キー'
+	'replay.graph.nextMistakeKey': 'Page Down キー',
+	'replay.tree.label': '棋譜ツリー：本譜と変化',
+	'replay.tree.suggestion': 'KataGo の候補 {rank}、{move} 手目 – クリックで変化を追加',
+	'replay.tree.resize': 'ツリーの高さ – ドラッグまたは矢印キー',
+	'replay.tree.zoom': 'ツリーの石の大きさ',
+	'replay.tree.zoomIn': 'ツリーを大きく (Ctrl + ホイールでも)',
+	'replay.tree.zoomOut': 'ツリーを小さく (Ctrl + ホイールでも)',
+	'replay.tree.keys': '棋譜ツリー – Tab で入り、↑/↓ で変化を切り替え、←/→ で一手戻る/進む',
+	'replay.tree.markMistake': '確認済みのミス',
+	'replay.tree.markComment': 'コメント',
+	'replay.tree.markBookmark': 'しおり',
+	'replay.tree.start': '開始',
+	'replay.tree.move': '{move} 手目、{color}',
+	'replay.graph.confirmedTitle': {
+		one: '確認済みのミス (KataGo が疑わしい {count} 手を探索で確認):',
+		other: '確認済みのミス (KataGo が疑わしい {count} 手を探索で確認):'
+	},
+	'replay.graph.checkedNone': {
+		one: '確認した {count} 手に 2 目以上の損は確認されませんでした。',
+		other: '確認した {count} 手に 2 目以上の損は確認されませんでした。'
+	},
+	'replay.graph.nothingChecked': '目立つ手はなく、KataGo が確認するものはありませんでした。'
 };
