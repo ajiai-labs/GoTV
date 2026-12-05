@@ -35,6 +35,11 @@ ROOTLESS=$(podman info --format '{{.Host.Security.Rootless}}' 2>/dev/null)
 [ "$ROOTLESS" = "true" ] || fail "podman laeuft nicht rootless (Ergebnis: '${ROOTLESS}')."
 
 [ -f "$PW_PACKAGE" ] || fail "Playwright nicht installiert - zuerst in app/: npm ci"
+# In einem git-Worktree ist app/node_modules oft eine Verknuepfung zum
+# Hauptordner - darueber laesst sich kein Volume haengen.
+if [ -L "$APP_DIR/node_modules" ]; then
+	fail "app/node_modules ist eine Verknuepfung (Worktree?) - im Hauptordner ausfuehren."
+fi
 VERSION=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$PW_PACKAGE" | head -n 1)
 [ -n "$VERSION" ] || fail "Playwright-Version in $PW_PACKAGE nicht gefunden."
 

@@ -126,7 +126,8 @@ Node kommt aus dem Nix-Store; npm ist dabei. Kein yarn mehr (die alte App ist en
   26.04: `ubuntu-latest` ist dort 26.04 mit ICU 78; mit 24.04/ICU 74 scheitert ein Datumstest).
   Eigenes node_modules im Volume `gotv-webkit-node-modules-<Version>-<Ubuntu>`, das des Rechners
   bleibt unberührt; eingehängt werden `app/` und nur lesend `public/` (`static/katago`, `static/tv`
-  sind Verknüpfungen dorthin). Exit-Code = Exit-Code der Tests. **Agenten lassen das VOR dem Push
+  sind Verknüpfungen dorthin). In einem git-Worktree mit verknüpftem `app/node_modules` bricht das Skript
+  mit Hinweis ab - dort im Hauptordner nach dem Zusammenführen laufen lassen. Exit-Code = Exit-Code der Tests. **Agenten lassen das VOR dem Push
   laufen**, wenn sie Oberfläche, Service Worker, Cookies, IndexedDB/Speicher oder Long-Polling
   ändern - statt auf die CI zu warten (Anlass 05.12.2026: IndexedDB speicherte in WebKit keine
   Datei, erst die CI fand es).
