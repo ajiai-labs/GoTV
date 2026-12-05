@@ -132,6 +132,10 @@ export const replay = {
 	'replay.tree.zoom': 'Größe der Steine im Spielbaum',
 	'replay.tree.zoomIn': 'Spielbaum größer (auch Strg + Mausrad)',
 	'replay.tree.zoomOut': 'Spielbaum kleiner (auch Strg + Mausrad)',
+	'replay.tree.keys': 'Spielbaum – Tab hinein, ↑/↓ wechselt die Variante, ←/→ Zug zurück/vor',
+	'replay.tree.markMistake': 'bestätigter Fehler',
+	'replay.tree.markComment': 'Kommentar',
+	'replay.tree.markBookmark': 'Lesezeichen',
 	'replay.tree.start': 'Anfang',
 	'replay.tree.move': 'Zug {move}, {color}',
 	'replay.graph.confirmedTitle': {

@@ -56,6 +56,7 @@
 		region = null,
 		onClearRegion,
 		onJump,
+		onMistakes,
 		onLayLine,
 		startEnabled = false,
 		blocked = false,
@@ -87,6 +88,8 @@
 		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
 		onJump?: (nodeId: number) => unknown;
+		// The moves KataGo confirmed as mistakes (node ids), for the game tree.
+		onMistakes?: (nodeIds: Array<number>) => unknown;
 		// "Variante legen": KataGo's expected line into the game tree.
 		onLayLine?: (points: Array<{ x: number; y: number }>, comment: string) => unknown;
 		layout?: Snippet<[controls: Snippet, graph: Snippet]>;
@@ -304,6 +307,12 @@
 		continuing = next;
 		analyze(next);
 	}
+
+	// The confirmed mistakes to the game tree (red rings), none while off.
+	$effect(() => {
+		const ids = enabled ? game.confirmed.map((mistake) => mistake.nodeId) : [];
+		untrack(() => onMistakes?.(ids));
+	});
 
 	// Analyse whenever the shown position (or the settings) change while on.
 	let rootNode = $derived(tree.rootNode);

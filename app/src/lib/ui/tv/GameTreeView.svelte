@@ -25,7 +25,9 @@
 		onJump,
 		suggestions = [],
 		onLaySuggestion,
-		onPreview
+		onPreview,
+		mistakes = [],
+		bookmarkMoves = []
 	}: {
 		tree: GameTree;
 		currentNode: number;
@@ -35,6 +37,10 @@
 		suggestions?: Array<TreeSuggestion>;
 		onLaySuggestion?: (move: KataGoMove, moves: number) => unknown;
 		onPreview?: (move: KataGoMove | null) => unknown;
+		// Marks (05.12.2026): moves KataGo confirmed as mistakes (node ids),
+		// bookmarked move numbers of the game; comments come from the nodes.
+		mistakes?: Array<number>;
+		bookmarkMoves?: Array<number>;
 	} = $props();
 
 	const CELL = 26;
@@ -136,6 +142,29 @@
 	let onLine = $derived(new Set(tree.currentLine));
 	let current = $derived(byId.get(currentNode));
 
+	let mistakeSet = $derived(new Set(mistakes));
+	let bookmarkSet = $derived(new Set(bookmarkMoves));
+	function hasComment(id: number): boolean {
+		const prop = nodes[id]?.props.find((item) => item.name === 'COMMENT') as
+			{ text?: unknown } | undefined;
+		return !!prop && String(prop.text ?? '').trim() !== '';
+	}
+	// Bookmarks name a move number: the game's move with that number.
+	const isBookmarked = (cell: TreeCell) => cell.row === 0 && bookmarkSet.has(cell.col);
+
+	// ↑/↓ with the tree focused: the variation above / below at the same move
+	// (← → and Home/End move along the line, as everywhere).
+	function onTreeKey(event: KeyboardEvent) {
+		const step = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
+		if (!step || !current) return;
+		event.preventDefault();
+		const from = current;
+		const target = layout.cells
+			.filter((cell) => cell.col === from.col && Math.sign(cell.row - from.row) === step)
+			.sort((a, b) => Math.abs(a.row - from.row) - Math.abs(b.row - from.row))[0];
+		if (target) onJump(target.id);
+	}
+
 	// Laid KataGo lines: from the move with the KataGo comment on along its
 	// first children - drawn with a dashed rim.
 	let kataGoNodes = $derived.by(() => {
@@ -216,17 +245,33 @@
 	});
 
 	function label(cell: TreeCell): string {
-		return cell.col === 0
-			? t('replay.tree.start')
-			: t('replay.tree.move', {
-					move: cell.col,
-					color: t(cell.color === 'white' ? 'replay.white' : 'replay.black')
-				});
+		const base =
+			cell.col === 0
+				? t('replay.tree.start')
+				: t('replay.tree.move', {
+						move: cell.col,
+						color: t(cell.color === 'white' ? 'replay.white' : 'replay.black')
+					});
+		const marks = [
+			mistakeSet.has(cell.id) ? t('replay.tree.markMistake') : null,
+			hasComment(cell.id) ? t('replay.tree.markComment') : null,
+			isBookmarked(cell) ? t('replay.tree.markBookmark') : null
+		].filter(Boolean);
+		return [base, ...marks].join(' · ');
 	}
 </script>
 
 <div class="tree-wrap">
-	<div class="tree" bind:this={scroller} style:height="{boxHeight}px">
+	<!-- One stop for Tab; ↑/↓ switch variations, ← → move as on the board. -->
+	<div
+		class="tree"
+		bind:this={scroller}
+		style:height="{boxHeight}px"
+		tabindex="0"
+		role="toolbar"
+		aria-label={t('replay.tree.keys')}
+		onkeydown={onTreeKey}
+	>
 		<svg
 			width={width * CELL * zoom}
 			height={height * CELL * zoom}
@@ -276,10 +321,17 @@
 							r={RADIUS}
 							class={cell.color}
 							class:kataGo={!!kataGoNodes[cell.id]}
+							class:mistake={mistakeSet.has(cell.id)}
 						/>
 						<text x={cx(cell)} y={cy(cell)} class={cell.color} class:small={cell.col >= 100}>
 							{cell.col}
 						</text>
+						{#if hasComment(cell.id)}
+							<circle class="mark-comment" cx={cx(cell) + 8} cy={cy(cell) - 8} r="3" />
+						{/if}
+						{#if isBookmarked(cell)}
+							<path class="mark-bookmark" d="M{cx(cell) - 11},{cy(cell) - 12}h6l-3,5z" />
+						{/if}
 					{:else}
 						<circle cx={cx(cell)} cy={cy(cell)} r={RADIUS / 2} class="empty" />
 					{/if}
@@ -453,6 +505,30 @@
 
 	circle.empty {
 		fill: #4a3b22;
+	}
+
+	.tree:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+
+	/* A mistake KataGo confirmed: red ring (05.12.2026). */
+	circle.mistake {
+		stroke: #d3261d;
+		stroke-width: 2.6;
+		stroke-dasharray: none;
+	}
+
+	.mark-comment {
+		fill: #1f6fd1;
+		stroke: #ffffff;
+		stroke-width: 1;
+	}
+
+	.mark-bookmark {
+		fill: #f0b400;
+		stroke: #5a4524;
+		stroke-width: 0.8;
 	}
 
 	/* A laid KataGo line: dashed rim. */

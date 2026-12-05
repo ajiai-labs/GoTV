@@ -297,7 +297,8 @@ describe('KataGoPanel', () => {
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		const line = getMainLine(tree);
 		const onJump = vi.fn();
-		await render(KataGoPanel, { tree, nodeId: line[0], onMoves: vi.fn(), onJump });
+		const onMistakes = vi.fn();
+		await render(KataGoPanel, { tree, nodeId: line[0], onMoves: vi.fn(), onJump, onMistakes });
 		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
 		await expect
 			.element(page.getByRole('slider', { name: 'Gewinnchance Schwarz über die ganze Partie' }))
@@ -312,6 +313,8 @@ describe('KataGoPanel', () => {
 		await expect.element(mistake).toBeVisible();
 		await mistake.click();
 		expect(onJump).toHaveBeenCalledWith(1);
+		// The confirmed mistake goes to the game tree (red ring, 05.12.2026).
+		expect(onMistakes).toHaveBeenLastCalledWith([2]);
 		// The texts name how many moves were really checked (05.12.2026).
 		await expect
 			.element(

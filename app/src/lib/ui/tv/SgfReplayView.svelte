@@ -525,6 +525,8 @@
 	// Moves KataGo rated on request at a position: the game's move when it
 	// was no suggestion, and points the viewer asked about (Zug bewerten).
 	let ratedMoves = $state.raw<Record<number, Array<KataGoMove>>>({});
+	// Mistakes KataGo confirmed in the whole-game check, marked in the tree.
+	let mistakeNodes = $state.raw<Array<number>>([]);
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
 	// Ratings belong to the net that made them: a net change forgets them, a
 	// late answer of the old net is thrown away (05.12.2026).
@@ -1046,6 +1048,7 @@
 					onClearRegion={() => (kataGoRegion = null)}
 					{onLayLine}
 					onJump={changeCurrentNode}
+					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
 				>
 					{#snippet layout(controls: Snippet, graph: Snippet)}
 						<div
@@ -1066,6 +1069,8 @@
 										suggestions={treeSuggestions}
 										onLaySuggestion={laySuggestion}
 										onPreview={(move: KataGoMove | null) => (listPreview = move)}
+										mistakes={mistakeNodes}
+										bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
 									/>
 								{/if}
 								{@render graph()}

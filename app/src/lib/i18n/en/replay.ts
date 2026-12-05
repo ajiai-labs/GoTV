@@ -129,6 +129,10 @@ export const replay: Translation<typeof de> = {
 	'replay.tree.zoom': 'Size of the stones in the game tree',
 	'replay.tree.zoomIn': 'Larger game tree (also Ctrl + mouse wheel)',
 	'replay.tree.zoomOut': 'Smaller game tree (also Ctrl + mouse wheel)',
+	'replay.tree.keys': 'Game tree – Tab in, ↑/↓ switch the variation, ←/→ move back/forward',
+	'replay.tree.markMistake': 'confirmed mistake',
+	'replay.tree.markComment': 'comment',
+	'replay.tree.markBookmark': 'bookmark',
 	'replay.tree.start': 'Start',
 	'replay.tree.move': 'Move {move}, {color}',
 	'replay.graph.confirmedTitle': {
