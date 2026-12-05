@@ -10,6 +10,7 @@
 		findMistakes,
 		getGameNextMove,
 		getKataGoEngine,
+		positionKeyOf,
 		getPvPoints,
 		VERIFY_CANDIDATES
 	} from '#lib/model/KataGoEngine.ts';
@@ -39,6 +40,7 @@
 
 	type KataGoTool = 'play' | 'rate' | 'region';
 	import { kataGoLineComment } from './kataGoLine.ts';
+	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
 	import GameGraph from './GameGraph.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
@@ -206,6 +208,11 @@
 		lastReached = 0;
 		onMoves(nodeId, null);
 		onOwnership?.(nodeId, null);
+		// Kept from before (same position, net, search): shown at once, no wait.
+		if (tree.computedState?.[nodeId] && keptAnalysis()) {
+			analyze();
+			return;
+		}
 		// A net kept from an earlier visit is loaded first (once per page).
 		timer = setTimeout(() => void restoreKataGoNet().then(() => analyze()), DEBOUNCE_MS);
 	}
@@ -220,22 +227,29 @@
 		// since the timer started): nothing to ask - analyze() would throw
 		// before its promise could catch it.
 		if (!mounted || !tree.computedState?.[asked]) return;
+		const engine = getKataGoEngine();
+		// Same position, net and search as before: the kept answer, at once.
+		const position = positionKeyOf(tree, asked);
+		const model = engine.getModelUrl();
+		const key = analysisKey(position, model, target, region);
+		const kept = kataGoCache.get(key);
+		if (kept) {
+			showAnalysis(asked, target, goOn, kept);
+			return;
+		}
 		status = 'running';
 		error = null;
-		getKataGoEngine()
+		engine
 			.analyze(tree, asked, target, false, { region, reuse: goOn })
 			.then((result) => {
 				if (!mounted || asked !== nodeId) return;
-				status = 'ready';
-				analysis = result;
-				analysedNode = asked;
-				noteDrillAnalysis(asked, result);
-				// The exercise: no suggestions on the board before the answer.
-				const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
-				onMoves(asked, hide ? null : result.moves);
-				// The exercise shows no ownership either (it would give the answer away).
-				onOwnership?.(asked, hide ? null : (result.ownership ?? null));
-				continueSearch(asked, target, goOn, result.visits);
+				// A late answer of another net, or for a position that is no
+				// longer shown (another game at the same node): thrown away.
+				if (engine.getModelUrl() !== model || positionKeyOf(tree, asked) !== position) return;
+				// Only a finished search counts as the answer to this search; a step
+				// cut by the time limit is asked again (Weiterrechnen).
+				if (result.visits >= target) kataGoCache.set(key, result);
+				showAnalysis(asked, target, goOn, result);
 			})
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
@@ -243,6 +257,26 @@
 				status = 'error';
 				error = message;
 			});
+	}
+
+	function keptAnalysis(): KataGoAnalysis | undefined {
+		const engine = getKataGoEngine();
+		return kataGoCache.peek(
+			analysisKey(positionKeyOf(tree, nodeId), engine.getModelUrl(), visits, region)
+		);
+	}
+
+	function showAnalysis(asked: number, target: number, goOn: boolean, result: KataGoAnalysis) {
+		status = 'ready';
+		analysis = result;
+		analysedNode = asked;
+		noteDrillAnalysis(asked, result);
+		// The exercise: no suggestions on the board before the answer.
+		const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
+		onMoves(asked, hide ? null : result.moves);
+		// The exercise shows no ownership either (it would give the answer away).
+		onOwnership?.(asked, hide ? null : (result.ownership ?? null));
+		continueSearch(asked, target, goOn, result.visits);
 	}
 
 	// Weiterrechnen: the same position again with twice the visits - the

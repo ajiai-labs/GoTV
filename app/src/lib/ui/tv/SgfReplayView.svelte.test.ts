@@ -6,6 +6,7 @@ import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
 import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
+import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import SgfReplayView from './SgfReplayView.svelte';
 import * as replayModule from './SgfReplayView.svelte';
 
@@ -481,6 +482,51 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByText(/^Zug 2 ·/).first()).toBeVisible();
 		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
 		expect(container.querySelectorAll('.tree circle.kataGo')).toHaveLength(3);
+	});
+
+	it('throws away a rating of the old net after a net change (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		resetKataGoNetForTests();
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.6,
+			scoreLead: 1,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			moves: [
+				{ x: 4, y: 4, winRate: 0.6, scoreLead: 1, visits: 80, pointsLost: 0, order: 0, pv: [] }
+			]
+		});
+		let answerOld: (move: Awaited<ReturnType<typeof engine.evaluateMove>>) => void = () => {};
+		const rate = vi
+			.spyOn(engine, 'evaluateMove')
+			.mockImplementationOnce(() => new Promise((resolve) => (answerOld = resolve)))
+			.mockImplementation(() => new Promise(() => {}));
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa])')
+		});
+		// The game's move A9 is no suggestion: GoTV asks the (old) net to rate it.
+		await expect.poll(() => rate.mock.calls.length).toBe(1);
+		await chooseKataGoNet(new File([new Uint8Array([1])], 'b18.bin.gz'));
+		answerOld({
+			x: 0,
+			y: 0,
+			winRate: 0.2,
+			scoreLead: -9,
+			visits: 20,
+			pointsLost: 0,
+			order: 0,
+			pv: []
+		});
+		// The new net's analysis is on the board - without the old rating.
+		await expect.poll(() => analyze.mock.calls.length).toBeGreaterThan(1);
+		await expect.poll(() => container.querySelectorAll('.label').length).toBeGreaterThan(0);
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		expect(container.querySelectorAll('.label-rated')).toHaveLength(0);
+		await useSmallKataGoNet();
+		resetKataGoNetForTests();
 	});
 
 	it('shows the territory map when switched on (05.12.2026)', async () => {

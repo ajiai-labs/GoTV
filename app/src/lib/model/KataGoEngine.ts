@@ -322,6 +322,12 @@ function positionKey(position: Position): string {
 	]);
 }
 
+// The key of the position at nodeId - equal for the same stones, side to
+// move, komi and history, whatever tree or node id it comes from.
+export function positionKeyOf(tree: GameTree, nodeId: number): string {
+	return positionKey(getKataGoPosition(tree, nodeId));
+}
+
 // One worker per page, created on first use (nothing loads before the
 // viewer switches the analysis on).
 export class KataGoEngine {

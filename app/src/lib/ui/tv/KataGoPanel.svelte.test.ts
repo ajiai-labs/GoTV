@@ -9,6 +9,7 @@ import KataGoPanel from './KataGoPanel.svelte';
 import { kataGoBoardValues, kataGoContinue } from './kataGoBoardValues.svelte.ts';
 import { resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import { loadSavedNet } from '#lib/model/kataGoNet.ts';
+import { kataGoCache } from '#lib/model/kataGoCache.ts';
 
 const ANALYSIS: KataGoAnalysis = {
 	winRate: 0.7,
@@ -81,6 +82,7 @@ describe('KataGoPanel', () => {
 
 	beforeEach(() => {
 		window.localStorage.clear();
+		kataGoContinue.set(false);
 		engine = stubEngine();
 	});
 
@@ -193,7 +195,16 @@ describe('KataGoPanel', () => {
 		expect(steps).toEqual([100, 200, 400, 800, 1600, 3200, 6400, 12800]);
 		// The worker keeps its tree between the steps.
 		expect(engine.analyze.mock.calls.every((call) => call[4]?.reuse === true)).toBe(true);
+		// Back at the same position: every step comes from the kept answers,
+		// the worker is not asked again (05.12.2026).
+		engine.analyze.mockClear();
+		await page.getByRole('checkbox', { name: 'Weiterrechnen' }).click();
+		await page.getByRole('checkbox', { name: 'Weiterrechnen' }).click();
+		await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+		expect(engine.analyze).not.toHaveBeenCalled();
+
 		// A step that ran out of time asks for the same visits again.
+		kataGoCache.clear();
 		engine.analyze.mockClear();
 		let reached = 0;
 		engine.analyze.mockImplementation((_tree, _node, visits) => {
@@ -254,6 +265,22 @@ describe('KataGoPanel', () => {
 		// No line to lay for a pass.
 		expect(container.querySelectorAll('.moves li')[0].querySelector('.lay')).toBeNull();
 		expect(container.querySelectorAll('.moves li')[1].querySelector('.lay')).not.toBeNull();
+	});
+
+	it('shows a position it already analysed at once, without asking again (05.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const line = getMainLine(tree);
+		const screen = await render(KataGoPanel, { tree, nodeId: line[0], onMoves: vi.fn() });
+		await expect.poll(() => engine.analyze.mock.calls.length).toBe(1);
+		await screen.rerender({ tree, nodeId: line[1], onMoves: vi.fn() });
+		await expect.poll(() => engine.analyze.mock.calls.length).toBe(2);
+		const onMoves = vi.fn();
+		await screen.rerender({ tree, nodeId: line[0], onMoves });
+		// Back at the first position: its moves at once, the worker not asked.
+		expect(onMoves).toHaveBeenLastCalledWith(line[0], ANALYSIS.moves);
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(engine.analyze).toHaveBeenCalledTimes(2);
 	});
 
 	it('asks again with the chosen visits', async () => {

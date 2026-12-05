@@ -68,6 +68,7 @@
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import GameTreeView from './GameTreeView.svelte';
+	import { kataGoNet } from './kataGoNet.svelte.ts';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
 	let {
@@ -393,10 +394,12 @@
 		const game = tree;
 		if (!game || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
 		const nodeId = currentNode;
-		getKataGoEngine()
+		const engine = getKataGoEngine();
+		const model = engine.getModelUrl();
+		engine
 			.evaluateMove(game, nodeId, loc)
 			.then((move) => {
-				if (move) addRated(nodeId, move);
+				if (move) addRated(nodeId, move, model);
 			})
 			.catch(() => {
 				// not rated (canceled, illegal point): nothing to show
@@ -523,12 +526,24 @@
 	// was no suggestion, and points the viewer asked about (Zug bewerten).
 	let ratedMoves = $state.raw<Record<number, Array<KataGoMove>>>({});
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
-	function addRated(nodeId: number, move: KataGoMove) {
+	// Ratings belong to the net that made them: a net change forgets them, a
+	// late answer of the old net is thrown away (05.12.2026).
+	function addRated(nodeId: number, move: KataGoMove, model: string) {
+		if (getKataGoEngine().getModelUrl() !== model) return;
 		const list = (ratedMoves[nodeId] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
 		ratedMoves = { ...ratedMoves, [nodeId]: [...list, move] };
 	}
 	// The game's move not among the suggestions: rate it, once per position.
 	let ratingGameMove: string | null = null;
+	let ratedNet: string | null | undefined;
+	$effect(() => {
+		const net = kataGoNet.name;
+		if (ratedNet !== undefined && net !== ratedNet) {
+			ratedMoves = {};
+			ratingGameMove = null;
+		}
+		ratedNet = net;
+	});
 	$effect(() => {
 		const shown = kataGoMoves;
 		const played = gameMove;
@@ -540,10 +555,12 @@
 		const key = `${nodeId}:${played.x},${played.y}`;
 		if (ratingGameMove === key) return;
 		ratingGameMove = key;
-		getKataGoEngine()
+		const engine = getKataGoEngine();
+		const model = engine.getModelUrl();
+		engine
 			.evaluateMove(game, nodeId, played)
 			.then((move) => {
-				if (move) addRated(nodeId, move);
+				if (move) addRated(nodeId, move, model);
 			})
 			.catch(() => {
 				// not rated (canceled, worker gone): the panel says "not listed"

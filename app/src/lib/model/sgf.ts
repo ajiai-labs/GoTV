@@ -64,7 +64,12 @@ const VALID_RULESETS: Record<string, GameRuleSet> = {
 };
 
 export function parseRuleSet(value: string): GameRuleSet | undefined {
-	return VALID_RULESETS[value.trim().toLowerCase().replace(/[\s-]+/g, '_')];
+	return VALID_RULESETS[
+		value
+			.trim()
+			.toLowerCase()
+			.replace(/[\s-]+/g, '_')
+	];
 }
 type RawProp = {
 	name: string;

@@ -88,7 +88,7 @@ export default defineConfig({
 					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
 					exclude: ['src/lib/server/**'],
 					// Tests look for the German texts (src/lib/i18n/testSetup.ts).
-					setupFiles: ['src/lib/i18n/testSetup.ts']
+					setupFiles: ['src/lib/i18n/testSetup.ts', 'src/lib/model/kataGoCacheTestSetup.ts']
 				}
 			},
 
@@ -102,7 +102,7 @@ export default defineConfig({
 					globals: true,
 					include: ['src/**/*.{test,spec}.{js,ts}'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
-					setupFiles: ['src/lib/i18n/testSetup.ts']
+					setupFiles: ['src/lib/i18n/testSetup.ts', 'src/lib/model/kataGoCacheTestSetup.ts']
 				}
 			}
 		]
