@@ -1314,6 +1314,9 @@
 									{@render captures()}
 								</header>
 								{@render navigation()}
+								{@render controls()}
+								{@render progress()}
+								<!-- Below KataGo, the real analysis tool (user, 05.12.2026). -->
 								<GuessPanel
 									active={!!guess}
 									side={guessSide}
@@ -1329,8 +1332,6 @@
 									canStart={onGameLine}
 									size={position.board.length}
 								/>
-								{@render controls()}
-								{@render progress()}
 								{@render commentBox()}
 								{#if !embedded}
 									{@render sources()}
@@ -1797,14 +1798,17 @@
 			order: 6;
 		}
 
-		.side > :global(.guess) {
+		.side > .progress {
 			order: 7;
 		}
 
-		.side > .progress,
+		.side > :global(.guess) {
+			order: 8;
+		}
+
 		.side > :global(.comment),
 		.side > :global(.sources) {
-			order: 8;
+			order: 9;
 		}
 
 		.fold > summary {
