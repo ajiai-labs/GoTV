@@ -57,7 +57,8 @@
 	// Who played better: the confirmed mistakes per colour and their points.
 	let summaries = $derived(mistakeSummaries(confirmed));
 	// "Voriger / Nächster Fehler" (buttons, PageUp/PageDown).
-	let neighbours = $derived(neighbourMistakes(mistakes, currentMove));
+	// through every confirmed mistake, also those the short list leaves out
+	let neighbours = $derived(neighbourMistakes(confirmed, currentMove));
 
 	function onWindowKey(event: KeyboardEvent) {
 		if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -161,11 +162,11 @@
 			</span>
 		{/each}
 	</p>
-	{#if mistakes.length}
+	{#if confirmed.length}
 		<p class="jump">
 			<button
 				type="button"
-				class="small-button"
+				class="jump-button"
 				disabled={!neighbours.previous}
 				title={t('replay.graph.previousMistakeKey')}
 				onclick={() => neighbours.previous && onJump(neighbours.previous.beforeNodeId)}
@@ -174,7 +175,7 @@
 			</button>
 			<button
 				type="button"
-				class="small-button"
+				class="jump-button"
 				disabled={!neighbours.next}
 				title={t('replay.graph.nextMistakeKey')}
 				onclick={() => neighbours.next && onJump(neighbours.next.beforeNodeId)}
@@ -222,6 +223,26 @@
 		display: flex;
 		gap: 6px;
 		margin: 6px 0;
+	}
+
+	.jump-button {
+		padding: 4px 12px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+
+	.jump-button:disabled {
+		opacity: 0.45;
+		cursor: default;
+	}
+
+	:global([data-design='oldschool']) .jump-button {
+		padding: 2px 8px;
+		border-radius: 0;
 	}
 
 	.graph {
