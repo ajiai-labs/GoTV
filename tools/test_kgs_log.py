@@ -43,6 +43,13 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(summarize_response(b""), [])
         self.assertIn("keine JSON", summarize_response(b"<html>")[0])
 
+    def test_the_ok_of_a_request_is_no_broken_answer(self):
+        # KGS answers every request (POST) with the text "OK" (05.12.2026: it
+        # showed up as "keine JSON-Antwort (2 Bytes)").
+        self.assertEqual(summarize_response(b"OK"), [])
+        self.assertEqual(summarize_response(b"OK\n"), [])
+        self.assertIn("keine JSON", summarize_response(b"<html>")[0])
+
 
 class GameChannelNamesTest(unittest.TestCase):
     """Who entered or left a game: the name, only for game channels (not rooms)."""

@@ -59,6 +59,9 @@ def summarize_response(body, game_channels=None):
     `game_channels` (a set, updated here): the games joined so far - their
     USER_ADDED/USER_REMOVED carry the user's name.
     """
+    # KGS answers a request (POST) with the plain text "OK": nothing to log.
+    if body is not None and body.strip() == b"OK":
+        return []
     try:
         data = json.loads(body.decode("utf-8")) if body else {}
     except (ValueError, UnicodeDecodeError):
