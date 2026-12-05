@@ -98,6 +98,8 @@
 		total: number;
 		evals: Array<PositionEval>;
 		mistakes: Array<GameMistake>;
+		// every mistake the search confirmed (the list shows the first few)
+		confirmed: Array<GameMistake>;
 		error: string | null;
 	};
 
@@ -108,6 +110,7 @@
 		total: 0,
 		evals: [],
 		mistakes: [],
+		confirmed: [],
 		error: null
 	};
 
@@ -196,6 +199,7 @@
 	function schedule() {
 		if (timer) clearTimeout(timer);
 		continuing = null;
+		lastReached = 0;
 		onMoves(nodeId, null);
 		onOwnership?.(nodeId, null);
 		// A net kept from an earlier visit is loaded first (once per page).
@@ -227,7 +231,7 @@
 				onMoves(asked, hide ? null : result.moves);
 				// The exercise shows no ownership either (it would give the answer away).
 				onOwnership?.(asked, hide ? null : (result.ownership ?? null));
-				continueSearch(asked, target, goOn);
+				continueSearch(asked, target, goOn, result.visits);
 			})
 			.catch((err: unknown) => {
 				const message = errorMessage(err);
@@ -240,9 +244,22 @@
 	// Weiterrechnen: the same position again with twice the visits - the
 	// worker goes on with its tree. Between two steps other requests (rate a
 	// move, the whole game) get their turn in the worker.
-	function continueSearch(asked: number, target: number, goOn: boolean) {
-		const next = Math.min(CONTINUE_MAX_VISITS, target * 2);
-		if (!goOn || !kataGoContinue.on || !enabled || !mounted || asked !== nodeId || target >= next) {
+	// A step that ran out of time (MAX_ANALYSIS_MS) asks for the same target
+	// again; it stops when the visits no longer grow.
+	let lastReached = 0;
+	function continueSearch(asked: number, target: number, goOn: boolean, reached: number) {
+		const next = reached < target ? target : Math.min(CONTINUE_MAX_VISITS, target * 2);
+		const growing = reached > lastReached;
+		lastReached = reached;
+		if (
+			!goOn ||
+			!kataGoContinue.on ||
+			!enabled ||
+			!mounted ||
+			asked !== nodeId ||
+			reached >= CONTINUE_MAX_VISITS ||
+			!growing
+		) {
 			continuing = null;
 			return;
 		}
@@ -339,10 +356,9 @@
 				if (mounted) game = NO_GAME;
 				return;
 			}
-			const mistakes = verified
-				.filter((mistake) => mistake.pointsLost >= MIN_MISTAKE_POINTS)
-				.slice(0, SHOWN_MISTAKES); // keeps the win-chance order
-			game = { ...NO_GAME, status: 'ready', evals, mistakes };
+			const confirmed = verified.filter((mistake) => mistake.pointsLost >= MIN_MISTAKE_POINTS);
+			const mistakes = confirmed.slice(0, SHOWN_MISTAKES); // keeps the win-chance order
+			game = { ...NO_GAME, status: 'ready', evals, mistakes, confirmed };
 		} catch (err) {
 			if (mounted) game = { ...NO_GAME, status: 'error', error: errorMessage(err) };
 		}
@@ -514,7 +530,14 @@
 {#snippet graph()}
 	{#if enabled && game.status === 'ready' && onJump}
 		<div class:panel={!!layout} class:graph-panel={!!layout}>
-			<GameGraph {tree} evals={game.evals} mistakes={game.mistakes} {currentMove} {onJump} />
+			<GameGraph
+				{tree}
+				evals={game.evals}
+				mistakes={game.mistakes}
+				confirmed={game.confirmed}
+				{currentMove}
+				{onJump}
+			/>
 		</div>
 	{/if}
 {/snippet}

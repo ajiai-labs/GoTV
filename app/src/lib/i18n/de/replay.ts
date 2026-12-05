@@ -119,8 +119,8 @@ export const replay = {
 
 	// GameGraph
 	'replay.graph.summary': {
-		one: 'im Schnitt {points} Punkte je Zug verloren · {count} Zug mit {big} Punkten oder mehr',
-		other: 'im Schnitt {points} Punkte je Zug verloren · {count} Züge mit {big} Punkten oder mehr'
+		one: '{count} Fehler, zusammen {points} Punkte',
+		other: '{count} Fehler, zusammen {points} Punkte'
 	},
 	'replay.graph.previousMistake': '‹ Voriger Fehler',
 	'replay.graph.nextMistake': 'Nächster Fehler ›',
@@ -129,7 +129,7 @@ export const replay = {
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',
 	'replay.graph.valueText': 'Zug {move}, Schwarz {percent} Prozent',
 	'replay.graph.legend':
-		'oben Schwarz vorn, unten Weiß · Klick auf die Kurve springt zum Zug · Fehler nach verlorener Gewinnchance, Punkte mit KataGo-Suche geprüft; das mitgelieferte kleine Netz ist in Ko-Kämpfen ungenau',
+		'oben Schwarz vorn, unten Weiß · Klick auf die Kurve springt zum Zug · Fehler nach verlorener Gewinnchance, Punkte mit KataGo-Suche geprüft (die 10 auffälligsten Züge); das mitgelieferte kleine Netz ist in Ko-Kämpfen ungenau',
 	'replay.graph.mistakesTitle': 'Partieentscheidende Fehler:',
 	'replay.graph.mistakeTitle': 'Stellung vor dem Zug zeigen – KataGo zeigt dort den besseren Zug',
 	'replay.graph.mistake': 'Zug {move} · {color} {point}: −{winRate} % · −{points} Punkte',

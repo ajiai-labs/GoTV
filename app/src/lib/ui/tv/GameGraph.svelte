@@ -7,18 +7,21 @@
 	import type { GameMistake, PositionEval } from '#lib/model/KataGoEngine.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
-	import { BIG_LOSS_POINTS, neighbourMistakes, playerSummaries } from '#lib/model/gameSummary.ts';
+	import { mistakeSummaries, neighbourMistakes } from '#lib/model/gameSummary.ts';
 
 	let {
 		tree,
 		evals,
 		mistakes,
+		confirmed = mistakes,
 		currentMove,
 		onJump
 	}: {
 		tree: GameTree;
 		evals: Array<PositionEval>;
 		mistakes: Array<GameMistake>;
+		// all mistakes the search confirmed (the list shows the first few)
+		confirmed?: Array<GameMistake>;
 		currentMove: number;
 		onJump: (nodeId: number) => unknown;
 	} = $props();
@@ -51,8 +54,8 @@
 	);
 	let size = $derived(tree.computedState[tree.rootNode]?.board.length ?? 19);
 	let currentValue = $derived(evals[currentMove]?.winRate);
-	// Who played better: average loss per move and big losses per colour.
-	let summaries = $derived(playerSummaries(evals, tree));
+	// Who played better: the confirmed mistakes per colour and their points.
+	let summaries = $derived(mistakeSummaries(confirmed));
 	// "Voriger / Nächster Fehler" (buttons, PageUp/PageDown).
 	let neighbours = $derived(neighbourMistakes(mistakes, currentMove));
 
@@ -152,9 +155,8 @@
 			<span>
 				<strong>{t(COLOR_LABEL[summary.color])}:</strong>
 				{t('replay.graph.summary', {
-					points: formatPoints(summary.averageLoss),
-					count: summary.bigLosses,
-					big: BIG_LOSS_POINTS
+					count: summary.count,
+					points: formatPoints(summary.points)
 				})}
 			</span>
 		{/each}

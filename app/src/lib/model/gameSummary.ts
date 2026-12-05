@@ -1,53 +1,26 @@
 // Who played better (user, 05.12.2026): after "Ganze Partie auswerten", per
-// colour the average points a move lost and how many moves lost a lot. From
-// the network's view of every position (no search) - the small net swings
-// in ko fights, so this is an estimate, as the curve itself.
-import type { PositionEval } from './KataGoEngine.ts';
-import type { GameTree, PlayerColor } from './types.ts';
+// colour the mistakes KataGo confirmed with a search and the points they
+// cost. Not an average over all moves: the network alone (the curve)
+// overrates the side to move in fights - its values jump from move to move
+// (EM final 2026, moves 150-155: 38, 13, 43, 15 points), an average of
+// that says nothing.
+import type { GameMistake } from './KataGoEngine.ts';
+import type { PlayerColor } from './types.ts';
 
-// A move that loses this many points or more counts as a big mistake.
-export const BIG_LOSS_POINTS = 3;
+export type PlayerSummary = { color: PlayerColor; count: number; points: number };
 
-export type PlayerSummary = {
-	color: PlayerColor;
-	moves: number;
-	averageLoss: number;
-	bigLosses: number;
-};
-
-function moveColor(tree: GameTree, nodeId: number): PlayerColor | null {
-	const move = tree.nodes[nodeId]?.props.find((prop) => prop.name === 'MOVE') as
-		{ color?: string } | undefined;
-	return move?.color === 'black' || move?.color === 'white' ? move.color : null;
-}
-
-export function playerSummaries(
-	evals: Array<PositionEval>,
-	tree: GameTree
+export function mistakeSummaries(
+	mistakes: Array<Pick<GameMistake, 'color' | 'pointsLost'>>
 ): Record<PlayerColor, PlayerSummary> {
-	const sums = {
-		black: { color: 'black' as const, moves: 0, loss: 0, bigLosses: 0 },
-		white: { color: 'white' as const, moves: 0, loss: 0, bigLosses: 0 }
+	const summary = (color: PlayerColor): PlayerSummary => {
+		const own = mistakes.filter((mistake) => mistake.color === color);
+		return {
+			color,
+			count: own.length,
+			points: own.reduce((sum, mistake) => sum + mistake.pointsLost, 0)
+		};
 	};
-	for (let i = 1; i < evals.length; i++) {
-		const before = evals[i - 1].scoreLead;
-		const after = evals[i].scoreLead;
-		const color = moveColor(tree, evals[i].nodeId);
-		if (!color || !isFinite(before) || !isFinite(after)) continue;
-		// The lead is black's: black loses when it falls, white when it rises.
-		const lost = Math.max(0, color === 'black' ? before - after : after - before);
-		const sum = sums[color];
-		sum.moves++;
-		sum.loss += lost;
-		if (lost >= BIG_LOSS_POINTS) sum.bigLosses++;
-	}
-	const summary = (sum: (typeof sums)['black'] | (typeof sums)['white']): PlayerSummary => ({
-		color: sum.color,
-		moves: sum.moves,
-		averageLoss: sum.moves ? sum.loss / sum.moves : 0,
-		bigLosses: sum.bigLosses
-	});
-	return { black: summary(sums.black), white: summary(sums.white) };
+	return { black: summary('black'), white: summary('white') };
 }
 
 // The mistake shown before / after the current move, for "voriger/nächster

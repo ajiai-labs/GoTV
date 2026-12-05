@@ -193,6 +193,18 @@ describe('KataGoPanel', () => {
 		expect(steps).toEqual([100, 200, 400, 800, 1600, 3200, 6400, 12800]);
 		// The worker keeps its tree between the steps.
 		expect(engine.analyze.mock.calls.every((call) => call[4]?.reuse === true)).toBe(true);
+		// A step that ran out of time asks for the same visits again.
+		engine.analyze.mockClear();
+		let reached = 0;
+		engine.analyze.mockImplementation((_tree, _node, visits) => {
+			reached = Math.min(visits ?? 100, reached + 3000);
+			return Promise.resolve({ ...ANALYSIS, visits: reached });
+		});
+		await page.getByRole('checkbox', { name: 'Weiterrechnen' }).click();
+		await page.getByRole('checkbox', { name: 'Weiterrechnen' }).click();
+		await expect
+			.poll(() => engine.analyze.mock.calls.map((call) => call[2]))
+			.toEqual([100, 200, 400, 800, 1600, 3200, 6400, 6400, 12800, 12800, 12800]);
 		await expect.element(page.getByRole('combobox', { name: 'Visits' })).toBeDisabled();
 		kataGoContinue.set(false);
 	});
@@ -226,14 +238,9 @@ describe('KataGoPanel', () => {
 		await expect.element(mistake).toBeVisible();
 		await mistake.click();
 		expect(onJump).toHaveBeenCalledWith(1);
-		// Who played better (05.12.2026): white lost 5 points with one move.
-		await expect
-			.element(
-				page.getByText(
-					'Weiß: im Schnitt 5,0 Punkte je Zug verloren · 1 Zug mit 3 Punkten oder mehr'
-				)
-			)
-			.toBeVisible();
+		// Who played better (05.12.2026): the mistakes the search confirmed.
+		await expect.element(page.getByText('Weiß: 1 Fehler, zusammen 4,2 Punkte')).toBeVisible();
+		await expect.element(page.getByText('Schwarz: 0 Fehler, zusammen 0,0 Punkte')).toBeVisible();
 		// From mistake to mistake: at move 0 the next one is shown before move 2.
 		onJump.mockClear();
 		await page.getByRole('button', { name: 'Nächster Fehler ›' }).click();
