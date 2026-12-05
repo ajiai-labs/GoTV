@@ -7,6 +7,7 @@
 	import type { GameMistake, PositionEval } from '#lib/model/KataGoEngine.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
+	import { BIG_LOSS_POINTS, neighbourMistakes, playerSummaries } from '#lib/model/gameSummary.ts';
 
 	let {
 		tree,
@@ -50,6 +51,25 @@
 	);
 	let size = $derived(tree.computedState[tree.rootNode]?.board.length ?? 19);
 	let currentValue = $derived(evals[currentMove]?.winRate);
+	// Who played better: average loss per move and big losses per colour.
+	let summaries = $derived(playerSummaries(evals, tree));
+	// "Voriger / Nächster Fehler" (buttons, PageUp/PageDown).
+	let neighbours = $derived(neighbourMistakes(mistakes, currentMove));
+
+	function onWindowKey(event: KeyboardEvent) {
+		if (event.altKey || event.ctrlKey || event.metaKey) return;
+		const target = event.target instanceof Element ? event.target : null;
+		if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		const mistake =
+			event.key === 'PageUp'
+				? neighbours.previous
+				: event.key === 'PageDown'
+					? neighbours.next
+					: undefined;
+		if (mistake === undefined) return;
+		event.preventDefault();
+		if (mistake) onJump(mistake.beforeNodeId);
+	}
 
 	function jumpToMove(move: number) {
 		if (!evals.length) return;
@@ -127,6 +147,40 @@
 	<p class="legend muted">
 		{t('replay.graph.legend')}
 	</p>
+	<p class="summary">
+		{#each [summaries.black, summaries.white] as summary (summary.color)}
+			<span>
+				<strong>{t(COLOR_LABEL[summary.color])}:</strong>
+				{t('replay.graph.summary', {
+					points: formatPoints(summary.averageLoss),
+					count: summary.bigLosses,
+					big: BIG_LOSS_POINTS
+				})}
+			</span>
+		{/each}
+	</p>
+	{#if mistakes.length}
+		<p class="jump">
+			<button
+				type="button"
+				class="small-button"
+				disabled={!neighbours.previous}
+				title={t('replay.graph.previousMistakeKey')}
+				onclick={() => neighbours.previous && onJump(neighbours.previous.beforeNodeId)}
+			>
+				{t('replay.graph.previousMistake')}
+			</button>
+			<button
+				type="button"
+				class="small-button"
+				disabled={!neighbours.next}
+				title={t('replay.graph.nextMistakeKey')}
+				onclick={() => neighbours.next && onJump(neighbours.next.beforeNodeId)}
+			>
+				{t('replay.graph.nextMistake')}
+			</button>
+		</p>
+	{/if}
 	<div class="mistakes">
 		{#if mistakes.length}
 			<span class="mistakes-title">{t('replay.graph.mistakesTitle')}</span>
@@ -152,7 +206,22 @@
 	</div>
 </div>
 
+<svelte:window onkeydown={onWindowKey} />
+
 <style>
+	.summary {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		margin: 6px 0;
+	}
+
+	.jump {
+		display: flex;
+		gap: 6px;
+		margin: 6px 0;
+	}
+
 	.graph {
 		margin: 8px 0;
 	}

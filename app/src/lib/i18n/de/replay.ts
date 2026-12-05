@@ -118,6 +118,14 @@ export const replay = {
 	'replay.katago.analysisFailed': 'Analyse fehlgeschlagen',
 
 	// GameGraph
+	'replay.graph.summary': {
+		one: 'im Schnitt {points} Punkte je Zug verloren · {count} Zug mit {big} Punkten oder mehr',
+		other: 'im Schnitt {points} Punkte je Zug verloren · {count} Züge mit {big} Punkten oder mehr'
+	},
+	'replay.graph.previousMistake': '‹ Voriger Fehler',
+	'replay.graph.nextMistake': 'Nächster Fehler ›',
+	'replay.graph.previousMistakeKey': 'Taste Bild ↑',
+	'replay.graph.nextMistakeKey': 'Taste Bild ↓',
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',
 	'replay.graph.valueText': 'Zug {move}, Schwarz {percent} Prozent',
 	'replay.graph.legend':

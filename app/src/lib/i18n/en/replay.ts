@@ -115,6 +115,14 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.analysisFailed': 'Analysis failed',
 
 	// GameGraph
+	'replay.graph.summary': {
+		one: 'lost {points} points per move on average · {count} move of {big} points or more',
+		other: 'lost {points} points per move on average · {count} moves of {big} points or more'
+	},
+	'replay.graph.previousMistake': '‹ Previous mistake',
+	'replay.graph.nextMistake': 'Next mistake ›',
+	'replay.graph.previousMistakeKey': 'Page Up key',
+	'replay.graph.nextMistakeKey': 'Page Down key',
 	'replay.graph.label': 'Black’s win rate over the whole game',
 	'replay.graph.valueText': 'Move {move}, Black {percent} percent',
 	'replay.graph.legend':

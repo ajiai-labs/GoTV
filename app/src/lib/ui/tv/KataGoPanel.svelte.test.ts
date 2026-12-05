@@ -184,7 +184,7 @@ describe('KataGoPanel', () => {
 		window.localStorage.setItem('gotv.katagoContinue', '1');
 		kataGoContinue.set(true);
 		engine.analyze.mockImplementation((_tree, _node, visits) =>
-			Promise.resolve({ ...ANALYSIS, visits })
+			Promise.resolve({ ...ANALYSIS, visits: visits ?? 100 })
 		);
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
@@ -225,6 +225,22 @@ describe('KataGoPanel', () => {
 		});
 		await expect.element(mistake).toBeVisible();
 		await mistake.click();
+		expect(onJump).toHaveBeenCalledWith(1);
+		// Who played better (05.12.2026): white lost 5 points with one move.
+		await expect
+			.element(
+				page.getByText(
+					'Weiß: im Schnitt 5,0 Punkte je Zug verloren · 1 Zug mit 3 Punkten oder mehr'
+				)
+			)
+			.toBeVisible();
+		// From mistake to mistake: at move 0 the next one is shown before move 2.
+		onJump.mockClear();
+		await page.getByRole('button', { name: 'Nächster Fehler ›' }).click();
+		expect(onJump).toHaveBeenCalledWith(1);
+		await expect.element(page.getByRole('button', { name: '‹ Voriger Fehler' })).toBeDisabled();
+		onJump.mockClear();
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown' }));
 		expect(onJump).toHaveBeenCalledWith(1);
 	});
 
