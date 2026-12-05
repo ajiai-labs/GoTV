@@ -334,3 +334,52 @@ describe('verifyMistakes', () => {
 		).toBe(null);
 	});
 });
+
+describe('rating one move and searching one region (05.12.2026)', () => {
+	// A worker that keeps what it was sent and answers with one move.
+	function fakeEngine(answerMove: { x: number; y: number }) {
+		const engine = new KataGoEngine();
+		const sent: Array<Record<string, any>> = [];
+		engine._worker = {
+			postMessage: (msg: Record<string, any>) => {
+				sent.push(msg);
+				queueMicrotask(() =>
+					engine._onMessage({
+						data: {
+							type: 'katago:analyze_result',
+							id: msg.id,
+							ok: true,
+							analysis: {
+								rootWinRate: 0.5,
+								rootScoreLead: 0,
+								rootVisits: 10,
+								moves: [{ ...answerMove, winRate: 0.4, scoreLead: -2, visits: 10, pv: [] }]
+							}
+						}
+					} as MessageEvent)
+				);
+			}
+		} as unknown as Worker;
+		return { engine, sent };
+	}
+
+	it('rates a move KataGo did not suggest: the search may only start with it', async () => {
+		const { engine, sent } = fakeEngine({ x: 3, y: 4 });
+		const tree = parseSgf('(;SZ[9];B[cc])');
+		const rated = await engine.evaluateMove(tree, getMainLine(tree)[1], { x: 3, y: 4 }, 50);
+		expect(rated).toMatchObject({ x: 3, y: 4, winRate: 0.4, scoreLead: -2 });
+		expect(sent[0]).toMatchObject({
+			analysisGroup: 'background',
+			allowMoves: [{ player: 'white', moves: [{ x: 3, y: 4 }], untilDepth: 1 }]
+		});
+	});
+
+	it('sends the region to search in', async () => {
+		const { engine, sent } = fakeEngine({ x: 1, y: 1 });
+		const tree = parseSgf('(;SZ[9];B[cc])');
+		const region = { xMin: 0, xMax: 3, yMin: 0, yMax: 3 };
+		await engine.analyze(tree, getMainLine(tree)[1], 50, false, { region });
+		expect(sent[0].regionOfInterest).toEqual(region);
+		expect(sent[0].allowMoves).toBeUndefined();
+	});
+});

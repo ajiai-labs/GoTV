@@ -89,6 +89,16 @@ export function getPvPoints(
 				}
 			];
 }
+// A part of the board KataGo's search keeps to (inclusive, board points).
+export type KataGoRegion = { xMin: number; xMax: number; yMin: number; yMax: number };
+
+export type AnalyzeOptions = {
+	// Search only these moves first (rate a move KataGo did not suggest).
+	onlyMoves?: Array<{ x: number; y: number }>;
+	// Search only inside this region (05.12.2026).
+	region?: KataGoRegion | null;
+};
+
 export type KataGoAnalysis = {
 	winRate: number;
 	// black's chance to win, 0..1
@@ -363,7 +373,8 @@ export class KataGoEngine {
 		tree: GameTree,
 		nodeId: number,
 		visits: number = DEFAULT_VISITS,
-		background: boolean = false
+		background: boolean = false,
+		options: AnalyzeOptions = {}
 	): Promise<KataGoAnalysis> {
 		const worker = this._getWorker();
 
@@ -394,9 +405,36 @@ export class KataGoEngine {
 				rules: position.rules,
 				topK: TOP_MOVES,
 				visits,
-				maxTimeMs: MAX_ANALYSIS_MS
+				maxTimeMs: MAX_ANALYSIS_MS,
+				// Only these first moves (a move the user wants rated) …
+				...(options.onlyMoves?.length
+					? {
+							allowMoves: [
+								{
+									player: position.currentPlayer,
+									moves: options.onlyMoves.map(({ x, y }) => ({ x, y })),
+									untilDepth: 1
+								}
+							]
+						}
+					: {}),
+				// … or only inside this part of the board (a local fight).
+				...(options.region ? { regionOfInterest: options.region } : {})
 			});
 		});
+	}
+
+	// One move rated by KataGo, also one it did not suggest ("Zug bewerten",
+	// the game's move): the search may only start with it. In the background
+	// group, so the analysis shown keeps running.
+	async evaluateMove(
+		tree: GameTree,
+		nodeId: number,
+		point: { x: number; y: number },
+		visits: number = DEFAULT_VISITS
+	): Promise<KataGoMove | null> {
+		const analysis = await this.analyze(tree, nodeId, visits, true, { onlyMoves: [point] });
+		return analysis.moves.find((move) => move.x === point.x && move.y === point.y) ?? null;
 	}
 
 	_evalBatch(
