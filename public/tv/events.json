@@ -322,19 +322,6 @@
       "source": "speedgo"
     },
     {
-      "id": "twitch-egf-2f0efc25-3046-43f4-aef9-132cdbf68011",
-      "name": "European Women's Go Championship R5 | Live with Andrii Kravets 4p",
-      "date_start": "2026-10-04",
-      "start": "2026-10-04T15:10:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
       "id": "twitch-egf-2f93eadc-9d9b-485b-9019-39af40543f2f",
       "name": "Review party with Ali Jabarin 3p | Pandanet Go European Team Championship",
       "date_start": "2026-10-13",
@@ -644,6 +631,48 @@
   ],
   "videos": [
     {
+      "channel": "nihonkiin-youtube",
+      "video_id": "gfhO9fojyNw",
+      "title": "Liリーグは1/29開幕式！ 鈴木ver（チーム囲碁・将棋チャンネル）",
+      "published": "2026-12-05T09:00:30Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "wlDlWJ1PGS0",
+      "title": "【有志棋士応援】呉清源杯世界女子囲碁オープン戦【2026/12/5】",
+      "published": "2026-12-05T08:39:30Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "pUNW-ow5Qqo",
+      "title": "Liリーグは1/29開幕式！下島ver（チーム名古屋）",
+      "published": "2026-12-05T03:00:36Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "tfAlPk9cxPU",
+      "title": "Liリーグは1/29開幕式！ 吉原ver（チームセンコーグループ）",
+      "published": "2026-12-04T22:00:32Z"
+    },
+    {
+      "channel": "jupptube-youtube",
+      "video_id": "7TnEIaHz100",
+      "title": "Trivial?!",
+      "published": "2026-12-04T15:30:39Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "wo4KG7CBbDg",
+      "title": "【有志棋士応援】呉清源杯世界女子囲碁オープン戦【2026/12/4】",
+      "published": "2026-12-04T09:44:50Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "Bx3Kvi-BqS8",
+      "title": "【第4局】第74期王座戦挑戦手合五番勝負【一力遼王座(1勝)－福岡航太朗本因坊(2勝)】",
+      "published": "2026-12-04T09:32:51Z"
+    },
+    {
       "channel": "baduk-tv",
       "video_id": "JAEmHWBXnKw",
       "title": "Nashville Hot Wings",
@@ -656,52 +685,16 @@
       "published": "2026-12-03T21:12:16Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "wo4KG7CBbDg",
-      "title": "【有志棋士応援】呉清源杯世界女子囲碁オープン戦【2026/12/4】",
-      "published": "2026-12-03T08:57:32Z"
-    },
-    {
       "channel": "baduk-tv",
       "video_id": "4JAWsiA7gOM",
       "title": "Mango Jelly Bar",
       "published": "2026-12-02T17:45:59Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "ODjZMLih1gg",
-      "title": "【12/2ドラフト会議生中継】第3回日本女子囲碁リーグ（愛称：Liリーグ）",
-      "published": "2026-12-02T07:21:55Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "48-4wLUVgZU",
-      "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/12/1】",
-      "published": "2026-12-01T08:00:34Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "wd52LVSSFY8",
-      "title": "【有志棋士応援】農心辛ラーメン杯　世界囲碁最強戦【2026/11/29】",
-      "published": "2026-11-29T19:29:05Z"
-    },
-    {
       "channel": "jupptube-youtube",
       "video_id": "piP3BY_0MZw",
       "title": "Viel gelernt?",
       "published": "2026-11-29T09:30:38Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "OEW5HuKL1JU",
-      "title": "【準決勝・決勝】第21回広島アルミ杯・若鯉戦",
-      "published": "2026-11-29T07:34:41Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "oNRz0jfeE2Y",
-      "title": "【1・2回戦】第21回広島アルミ杯・若鯉戦",
-      "published": "2026-11-28T08:23:32Z"
     },
     {
       "channel": "jupptube-youtube",
@@ -726,12 +719,6 @@
       "video_id": "PnIS2mUOlTg",
       "title": "Joseki vermeiden... und Fehler um Millisekunden zu spät erkennen",
       "published": "2026-11-18T16:00:26Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "w8_6L43-jqw",
-      "title": "In der Vorweihnachtszeit beginnt das dicke Backen!",
-      "published": "2026-11-16T10:59:46Z"
     },
     {
       "channel": "egf-youtube",
