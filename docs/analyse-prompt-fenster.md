@@ -60,7 +60,8 @@ auf Deutsch.
 
 **Regeln, die nicht verletzt werden dürfen:** keine KataGo-Analyse laufender Partien (auch
 nicht in Brettübersicht oder Partiefenster), keine Hilfe von außen in Mannschaftskämpfen
-(keine Analysewerkzeuge in der Brettübersicht), Streams nur über offizielle Embed-Player, keine
+(keine KI-Analyse in der Brettübersicht; „Ergebnis schätzen“ ist dort erlaubt - keine KI, dieselbe
+Zählhilfe wie bei KGS/CGoban, siehe „Fair Play“ in AGENTS.md), Streams nur über offizielle Embed-Player, keine
 Co-Authored-By-Zeilen.
 
 **Prüfen darfst du:** Code lesen, `cd app && npm run check && npm run lint && npm test && npm run

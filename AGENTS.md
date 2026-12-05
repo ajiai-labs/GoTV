@@ -61,6 +61,14 @@ Behoben: Web-Version 500 beim Stream (alter gespeicherter Zustand), KGS-Anmeldun
 
 ## Regeln
 
+- **Fair Play** (Nutzer 24.11. und 05.12.2026, gilt für jede Änderung und jede Prüfung):
+  Bei **laufenden** Partien gibt es **keine KI-Hilfe** - kein KataGo, nirgends (Live, Beobachten,
+  Partiefenster, Brettübersicht, Übertragungen, „Lokal betrachten“ einer laufenden Partie), auch
+  nicht verzögert und nicht als Option. **Erlaubt und gewollt:** „Ergebnis schätzen“ beim
+  Beobachten (Partiefenster, Brettübersicht inkl. Mannschaftskampf, Bretter unter Live) - das ist
+  keine KI, sondern dieselbe einfache Zählhilfe wie bei KGS/CGoban; sie fehlt nur in der EIGENEN
+  laufenden Partie. Prüfer und Agenten: „Ergebnis schätzen“ an fremden laufenden Partien ist
+  **kein Befund** (ein Prüfbericht vom 05.12.2026 meldete es fälschlich als „kritisch“).
 - Branch `feature/go-tv`, ein Commit pro abgeschlossenem Schritt, Conventional Commits.
   Pushen: jeden abgeschlossenen Schritt auf `feature/go-tv` UND `master` (Fast-Forward,
   `git push origin feature/go-tv:master`) - Wunsch des Nutzers seit 23.11.2026 (vorher galt
@@ -845,7 +853,8 @@ Offen bleibt außerdem:
 - **Keine KataGo-Analyse laufender Partien** (Live, Beobachten, Übertragungen) - Nutzer,
   24.11.2026: damit könnte man betrügen (Beispiel Bundesliga: Partie läuft auf KGS, ein zweites
   Fenster mit GoTV zeigt den besseren Zug). KataGo gibt es nur beim Nachspielen beendeter Partien.
-  Auch nicht "verzögert" oder als Option.
+  Auch nicht "verzögert" oder als Option. „Ergebnis schätzen“ (keine KI) bleibt beim Beobachten - siehe
+  „Fair Play“ unter Regeln.
 - **Spielern folgen nur auf KGS** (24.11.2026): der Nutzer spielt nicht auf OGS, OGS ist nur
   Quelle für Übertragungen.
 - **Keine KGS-Aufzeichnungen/Vorlesungen** (25.11.2026): über die JSON-Schnittstelle kommen nur

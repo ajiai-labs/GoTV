@@ -66,8 +66,10 @@ Vorhanden (Details in `AGENTS.md`, Abschnitt „KataGo im Browser“ und folgend
 
 ## Feste Grenzen - schlage nichts davon vor
 
-- **Keine Analyse laufender Partien**, auch nicht verzögert oder als Option (Betrugsgefahr,
-  Mannschaftskämpfe der Go-Bundesliga). KataGo nur bei beendeten Partien und beim Nachspielen.
+- **Fair Play:** keine KI-Hilfe (KataGo) bei laufenden Partien, auch nicht verzögert oder als
+  Option. „Ergebnis schätzen“ beim Beobachten (auch in der Brettübersicht/im Mannschaftskampf)
+  ist dagegen **erlaubt und gewollt** - keine KI, dieselbe Zählhilfe wie bei KGS/CGoban; sie
+  fehlt nur in der eigenen laufenden Partie. Das ist kein Befund.
 - Kein eigener Server, keine Konten, kein Tracking; alles im Browser oder in den lokalen
   Desktop-Servern.
 - Keine Abhängigkeit, die zur Laufzeit Dateien von fremden Servern lädt (das Netz kommt aus der

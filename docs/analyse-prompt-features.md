@@ -28,8 +28,10 @@ Alles Wichtige steht in `AGENTS.md` (Deutsch) und `README.md`.
 
 ## Feste Grenzen - schlage nichts davon vor
 
-- Keine KataGo-Analyse laufender Partien (Betrugsgefahr), auch nicht verzögert. KataGo nur
-  bei beendeten Partien.
+- **Fair Play:** keine KI-Hilfe (KataGo) bei laufenden Partien, auch nicht verzögert oder als
+  Option. „Ergebnis schätzen“ beim Beobachten (auch in der Brettübersicht/im Mannschaftskampf)
+  ist dagegen **erlaubt und gewollt** - keine KI, dieselbe Zählhilfe wie bei KGS/CGoban; sie
+  fehlt nur in der eigenen laufenden Partie. Das ist kein Befund.
 - Kein eigener Server: alles läuft im Browser, in den lokalen Desktop-Servern oder in
   GitHub Actions. Keine Konten, kein Tracking, keine Werbung.
 - KGS liefert ein Brett nur an Zuschauer, und jeder Zuschauer steht namentlich in der
