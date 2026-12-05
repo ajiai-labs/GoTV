@@ -126,6 +126,9 @@ export const replay = {
 	'replay.graph.nextMistake': 'Nächster Fehler ›',
 	'replay.graph.previousMistakeKey': 'Taste Bild ↑',
 	'replay.graph.nextMistakeKey': 'Taste Bild ↓',
+	'replay.tree.label': 'Spielbaum: Partie und Varianten',
+	'replay.tree.start': 'Anfang',
+	'replay.tree.move': 'Zug {move}, {color}',
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',
 	'replay.graph.valueText': 'Zug {move}, Schwarz {percent} Prozent',
 	'replay.graph.legend':

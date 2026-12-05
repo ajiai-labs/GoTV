@@ -397,6 +397,27 @@ describe('SgfReplayView', () => {
 		await expect.poll(() => container.querySelectorAll('rect.region').length).toBe(0);
 	});
 
+	it('shows the game tree and jumps into a variation from it (05.12.2026)', async () => {
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa](;W[bb])(;W[cc];B[dd]))')
+		});
+		const tree = page.getByRole('group', { name: 'Spielbaum: Partie und Varianten' });
+		await expect.element(tree).toBeVisible();
+		// Root, B aa, W bb in the main row; W cc, B dd in the variation row.
+		expect(container.querySelectorAll('.tree .node')).toHaveLength(5);
+		container
+			.querySelector('.tree .node[aria-label="Zug 3, Schwarz"]')!
+			.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		await expect.element(page.getByText(/^Zug 3 ·/).first()).toBeVisible();
+		await expect
+			.poll(() =>
+				container.querySelector('.tree [aria-current="step"]')?.getAttribute('aria-label')
+			)
+			.toBe('Zug 3, Schwarz');
+		// The main line's W bb is not on the shown line any more.
+		expect(container.querySelectorAll('.tree .node.faded')).toHaveLength(1);
+	});
+
 	it('shows the territory map when switched on (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.katagoOwnership');

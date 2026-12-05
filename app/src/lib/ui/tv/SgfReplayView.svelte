@@ -65,6 +65,7 @@
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
+	import GameTreeView from './GameTreeView.svelte';
 	import ScoreEstimateDialog from '#lib/ui/game/ScoreEstimateDialog.svelte';
 
 	let {
@@ -1006,6 +1007,10 @@
 						>
 							<div class="board-column">
 								{@render board(position)}
+								<!-- The tree with every variation, always shown (user, 05.12.2026). -->
+								{#if tree}
+									<GameTreeView {tree} {currentNode} onJump={changeCurrentNode} />
+								{/if}
 								{@render graph()}
 							</div>
 							<div class="board-splitter">

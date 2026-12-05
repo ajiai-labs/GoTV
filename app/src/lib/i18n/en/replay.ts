@@ -123,6 +123,9 @@ export const replay: Translation<typeof de> = {
 	'replay.graph.nextMistake': 'Next mistake ›',
 	'replay.graph.previousMistakeKey': 'Page Up key',
 	'replay.graph.nextMistakeKey': 'Page Down key',
+	'replay.tree.label': 'Game tree: game and variations',
+	'replay.tree.start': 'Start',
+	'replay.tree.move': 'Move {move}, {color}',
 	'replay.graph.label': 'Black’s win rate over the whole game',
 	'replay.graph.valueText': 'Move {move}, Black {percent} percent',
 	'replay.graph.legend':
