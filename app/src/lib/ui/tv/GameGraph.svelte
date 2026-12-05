@@ -49,10 +49,61 @@
 		return (1 - Math.max(0, Math.min(1, winRate))) * HEIGHT;
 	}
 
+	// "Gewinnchance | Punkte" (05.12.2026, as Fox): the curve of the win rate
+	// or of black's lead in points, remembered in this browser.
+	const MODE_KEY = 'gotv.graphMode';
+	function loadMode(): 'winRate' | 'points' {
+		try {
+			return localStorage.getItem(MODE_KEY) === 'points' ? 'points' : 'winRate';
+		} catch {
+			return 'winRate';
+		}
+	}
+	let mode = $state<'winRate' | 'points'>(loadMode());
+	function setMode(next: 'winRate' | 'points') {
+		mode = next;
+		try {
+			localStorage.setItem(MODE_KEY, next);
+		} catch {
+			// not remembered without storage
+		}
+	}
+
+	// The lead, smoothed over two moves: the network alone (no search)
+	// overrates the side to move in fights, its leads jump from move to move;
+	// the mean of two neighbouring positions cancels that.
+	let leads = $derived(
+		evals.map((value, index) => {
+			const before = evals[index - 1]?.scoreLead;
+			const lead = value.scoreLead;
+			if (!isFinite(lead)) return NaN;
+			return typeof before === 'number' && isFinite(before) ? (before + lead) / 2 : lead;
+		})
+	);
+	// ±10 … ±60 points, in steps of 10, as far as the game went.
+	let scale = $derived(
+		Math.min(
+			60,
+			Math.max(10, Math.ceil(Math.max(0, ...leads.filter(isFinite).map(Math.abs)) / 10) * 10)
+		)
+	);
+	function yLead(lead: number): number {
+		return Math.max(0, Math.min(HEIGHT, (0.5 - lead / (2 * scale)) * HEIGHT));
+	}
+	function yAt(move: number): number | null {
+		if (mode === 'points') {
+			const lead = leads[move];
+			return typeof lead === 'number' && isFinite(lead) ? yLead(lead) : null;
+		}
+		const value = evals[move]?.winRate;
+		return typeof value === 'number' && isFinite(value) ? y(value) : null;
+	}
+
 	let points = $derived(
 		evals
-			.filter((value) => isFinite(value.winRate))
-			.map((value) => x(value.move) + ',' + y(value.winRate))
+			.map((value) => [value.move, yAt(value.move)] as const)
+			.filter(([, at]) => at !== null)
+			.map(([move, at]) => x(move) + ',' + at)
 			.join(' ')
 	);
 	let size = $derived(tree.computedState[tree.rootNode]?.board.length ?? 19);
@@ -118,6 +169,24 @@
 </script>
 
 <div class="graph">
+	<p class="modes" role="group" aria-label={t('replay.graph.mode')}>
+		<button
+			type="button"
+			class="mode-button"
+			aria-pressed={mode === 'winRate'}
+			onclick={() => setMode('winRate')}
+		>
+			{t('replay.graph.modeWinRate')}
+		</button>
+		<button
+			type="button"
+			class="mode-button"
+			aria-pressed={mode === 'points'}
+			onclick={() => setMode('points')}
+		>
+			{t('replay.graph.modePoints')}
+		</button>
+	</p>
 	<svg
 		class="curve"
 		viewBox="0 0 {WIDTH} {HEIGHT}"
@@ -142,13 +211,13 @@
 		<line x1="0" x2={WIDTH} y1={HEIGHT / 2} y2={HEIGHT / 2} class="middle" />
 		<polyline {points} class="line" />
 		{#each mistakes as mistake (mistake.move)}
-			{@const value = evals[mistake.move]}
-			{#if value}
+			{@const at = yAt(mistake.move)}
+			{#if at !== null}
 				<line
 					x1={x(mistake.move)}
 					x2={x(mistake.move)}
-					y1={Math.max(0, y(value.winRate) - 10)}
-					y2={Math.min(HEIGHT, y(value.winRate) + 10)}
+					y1={Math.max(0, at - 10)}
+					y2={Math.min(HEIGHT, at + 10)}
 					class="mistake"
 				/>
 			{/if}
@@ -156,7 +225,7 @@
 		<line x1={x(currentMove)} x2={x(currentMove)} y1="0" y2={HEIGHT} class="current" />
 	</svg>
 	<p class="legend muted">
-		{t('replay.graph.legend')}
+		{mode === 'points' ? t('replay.graph.legendPoints', { scale }) : t('replay.graph.legend')}
 	</p>
 	<p class="summary-title">
 		{checked
@@ -228,6 +297,33 @@
 <svelte:window onkeydown={onWindowKey} />
 
 <style>
+	.modes {
+		display: flex;
+		gap: 6px;
+		margin: 0 0 6px;
+	}
+
+	.mode-button {
+		padding: 3px 12px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+
+	.mode-button[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
+	}
+
+	:global([data-design='oldschool']) .mode-button {
+		padding: 2px 8px;
+		border-radius: 0;
+	}
+
 	.summary-title {
 		margin: 6px 0 0;
 		font-weight: 600;

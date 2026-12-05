@@ -43,4 +43,31 @@ describe('GameGraph', () => {
 			.element(page.getByText('Kein Zug fiel auf – KataGo musste nichts nachrechnen.').first())
 			.toBeVisible();
 	});
+
+	it('switches to the points curve, averaged over two moves, remembered (05.12.2026)', async () => {
+		// The network's leads jump with the side to move: 10, -10, 10 ...
+		const jumpy = getMainLine(tree).map((nodeId, move) => ({
+			nodeId,
+			move,
+			winRate: 0.5,
+			scoreLead: move % 2 ? -10 : 10
+		}));
+		const { container } = await render(GameGraph, {
+			tree,
+			evals: jumpy,
+			mistakes: [],
+			confirmed: [],
+			checked: 0,
+			currentMove: 0,
+			onJump: vi.fn()
+		});
+		await page.getByRole('button', { name: 'Punkte' }).click();
+		await expect.element(page.getByText(/Skala ±10/)).toBeVisible();
+		// Averaged: after the first move the curve sits on the middle line.
+		const line = container.querySelector('polyline.line')!.getAttribute('points')!;
+		const ys = line.split(' ').map((point) => Number(point.split(',')[1]));
+		expect(ys.slice(1)).toEqual([45, 45]);
+		expect(localStorage.getItem('gotv.graphMode')).toBe('points');
+		localStorage.removeItem('gotv.graphMode');
+	});
 });

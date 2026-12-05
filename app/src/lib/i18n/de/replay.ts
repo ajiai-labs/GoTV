@@ -147,6 +147,11 @@ export const replay = {
 		other: 'Unter den {count} geprüften Zügen kein Verlust ab 2 Punkten bestätigt.'
 	},
 	'replay.graph.nothingChecked': 'Kein Zug fiel auf – KataGo musste nichts nachrechnen.',
+	'replay.graph.mode': 'Kurve zeigt',
+	'replay.graph.modeWinRate': 'Gewinnchance',
+	'replay.graph.modePoints': 'Punkte',
+	'replay.graph.legendPoints':
+		'Vorsprung in Punkten: oben Schwarz vorn, unten Weiß, Skala ±{scale} · Klick springt zum Zug · gemittelt über je zwei Züge, weil das Netz allein in Kämpfen die Seite am Zug überschätzt',
 	'replay.graph.label': 'Gewinnchance Schwarz über die ganze Partie',
 	'replay.graph.valueText': 'Zug {move}, Schwarz {percent} Prozent',
 	'replay.graph.legend':

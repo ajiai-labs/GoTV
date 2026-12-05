@@ -144,6 +144,11 @@ export const replay: Translation<typeof de> = {
 		other: 'No loss of 2 points or more confirmed among the {count} checked moves.'
 	},
 	'replay.graph.nothingChecked': 'No move stood out – KataGo had nothing to check.',
+	'replay.graph.mode': 'The curve shows',
+	'replay.graph.modeWinRate': 'Win rate',
+	'replay.graph.modePoints': 'Points',
+	'replay.graph.legendPoints':
+		'Lead in points: Black ahead at the top, White at the bottom, scale ±{scale} · click to jump to a move · averaged over two moves, as the network alone overrates the side to move in fights',
 	'replay.graph.label': 'Black’s win rate over the whole game',
 	'replay.graph.valueText': 'Move {move}, Black {percent} percent',
 	'replay.graph.legend':
