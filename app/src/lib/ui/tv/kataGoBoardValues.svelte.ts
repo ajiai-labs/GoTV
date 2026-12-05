@@ -1,7 +1,9 @@
 // "Werte auf dem Brett" (KataGo panel, user 05.12.2026): KataGo's win rate
 // and score lead in the candidate circles, or the ranks 1-5 as before.
-// On by default, remembered in this browser (gotv.katagoValues).
-const KEY = 'gotv.katagoValues';
+// On by default, remembered in this browser. New key on 05.12.2026 (user:
+// on by default): a "0" saved under the old key gotv.katagoValues while
+// trying the switch out is not taken over.
+const KEY = 'gotv.katagoBoardValues';
 
 function load(): boolean {
 	try {
