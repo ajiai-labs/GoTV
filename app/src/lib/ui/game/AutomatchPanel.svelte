@@ -99,20 +99,21 @@
 				.filter(Boolean)
 				.join(' · ')} · {t('play.automatch.summaryMax', { max: prefs.maxHandicap })}
 		</p>
-		{#if searching}
-			<!-- While waiting for an opponent (user, 05.12.2026): train with a pro
-			     game. It ends by itself when the game begins. -->
-			<p class="wait-training">
+		<!-- Move training with a bundled game (user 05.12.2026: while waiting for
+		     an opponent; 06.12.2026: always there, the search settings stay as
+		     they are). It ends by itself when your game begins. -->
+		<p class="wait-training">
+			{#if searching}
 				<span class="muted">{t('play.automatch.trainHint')}</span>
-				<button
-					type="button"
-					class="button"
-					onclick={() => app.openReplay(TRAINING_SGF, undefined, { training: 'zuege' })}
-				>
-					{t('play.automatch.train')}
-				</button>
-			</p>
-		{/if}
+			{/if}
+			<button
+				type="button"
+				class="button"
+				onclick={() => app.openReplay(TRAINING_SGF, undefined, { training: 'zuege' })}
+			>
+				{t('play.automatch.train')}
+			</button>
+		</p>
 		<button type="button" class="button" onclick={openSettings}>
 			{t('play.automatch.settings')}
 		</button>

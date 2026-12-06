@@ -29,7 +29,7 @@
 	import { fetchTvEvents, hasLiveBroadcast } from '#lib/model/tv.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import type { LayoutProps } from './$types';
-	import { asksBeforeUnload, joinWindowFamily } from '#lib/windowFamily.ts';
+	import { asksBeforeClose, joinWindowFamily } from '#lib/windowFamily.ts';
 	import { isOwnRunningGame } from '#lib/model/game/ownGame.ts';
 
 	let { children }: LayoutProps = $props();
@@ -84,7 +84,8 @@
 	});
 
 	// The main window and its game windows / board overview (windowFamily.ts,
-	// user 28.11.2026): closing the main window with others open asks first;
+	// user 28.11.2026): closing the main window with others open asks first,
+	// so does closing the last GoTV window while logged in (06.12.2026);
 	// once it is gone they close too - except the window of your own running
 	// game, which offers to open the main window again.
 	let mainGone = $state(false);
@@ -101,7 +102,13 @@
 			() => (mainGone = false)
 		);
 		const beforeUnload = (event: BeforeUnloadEvent) => {
-			if (child || !asksBeforeUnload() || family.count('child') === 0) return;
+			const ask = asksBeforeClose({
+				kind: child ? 'child' : 'main',
+				mainWindows: family.count('main'),
+				childWindows: family.count('child'),
+				loggedIn: app.state.clientState.status === 'loggedIn'
+			});
+			if (!ask) return;
 			event.preventDefault();
 			event.returnValue = ''; // older Chromium needs it for the question
 		};

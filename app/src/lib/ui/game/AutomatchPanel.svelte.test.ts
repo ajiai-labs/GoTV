@@ -39,12 +39,16 @@ describe('AutomatchPanel', () => {
 		expect(actions.onCancelAutomatch).toHaveBeenCalled();
 	});
 
-	it('offers the move training while searching (05.12.2026)', async () => {
+	it('always offers the move training, with a hint while searching (06.12.2026)', async () => {
 		const open = vi.spyOn(app, 'openReplay').mockImplementation(() => {});
 		const screen = await render(AutomatchPanel);
-		expect(page.getByRole('button', { name: /Züge finden · EM-Finale 2026/ }).query()).toBeNull();
+		await expect
+			.element(page.getByRole('button', { name: /Züge finden · EM-Finale 2026/ }))
+			.toBeVisible();
+		expect(page.getByText('Während du wartest:').query()).toBeNull();
 		setState({ automatchEnabled: true });
 		await screen.rerender({});
+		await expect.element(page.getByText('Während du wartest:')).toBeVisible();
 		await page.getByRole('button', { name: /Züge finden · EM-Finale 2026/ }).click();
 		expect(open).toHaveBeenCalledWith(expect.stringMatching(/em-finale-2026\.sgf$/), undefined, {
 			training: 'zuege'

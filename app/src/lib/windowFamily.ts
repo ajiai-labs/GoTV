@@ -24,6 +24,23 @@ export function asksBeforeUnload(): boolean {
 	return !quiet;
 }
 
+// Whether closing this window asks first (the browser's own question):
+// - the main window while game windows / the board overview are open (they
+//   close with it, 28.11.2026);
+// - the LAST GoTV window while logged in to KGS (user 06.12.2026: closed by
+//   accident, you have to log in again - and in the window of your own game
+//   the game runs on at KGS without you).
+export function asksBeforeClose(options: {
+	kind: WindowKind;
+	mainWindows: number; // other open GoTV main windows
+	childWindows: number; // other open game windows / board overviews
+	loggedIn: boolean;
+}): boolean {
+	if (quiet) return false;
+	if (options.kind === 'main' && options.childWindows > 0) return true;
+	return options.loggedIn && options.mainWindows + options.childWindows === 0;
+}
+
 export type WindowKind = 'main' | 'child';
 
 type FamilyMessage =
@@ -96,6 +113,9 @@ export function joinWindowFamily(
 	};
 
 	post({ t: 'here', id, kind });
+	// The open windows answer at once: a new window knows at once whether it
+	// is the last one (asksBeforeClose).
+	post({ t: 'ping' });
 	const heartbeat = setInterval(() => post({ t: 'here', id, kind }), timing.heartbeatMs);
 
 	return {
