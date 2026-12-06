@@ -631,6 +631,12 @@
   ],
   "videos": [
     {
+      "channel": "jupptube-youtube",
+      "video_id": "4tZ_tulpJZQ",
+      "title": "Jupp ist wieder da?!",
+      "published": "2026-12-05T16:05:02Z"
+    },
+    {
       "channel": "nihonkiin-youtube",
       "video_id": "gfhO9fojyNw",
       "title": "Liリーグは1/29開幕式！ 鈴木ver（チーム囲碁・将棋チャンネル）",
@@ -713,12 +719,6 @@
       "video_id": "_rJP43ufQEQ",
       "title": "Luschenzüge und Wendetreppen",
       "published": "2026-11-20T15:55:08Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "PnIS2mUOlTg",
-      "title": "Joseki vermeiden... und Fehler um Millisekunden zu spät erkennen",
-      "published": "2026-11-18T16:00:26Z"
     },
     {
       "channel": "egf-youtube",
