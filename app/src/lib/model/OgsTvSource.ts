@@ -26,6 +26,10 @@ import type {
 	Room,
 	User
 } from './types';
+// A game of the listed players may begin before the broadcast window (which
+// opens 15 min before the calendar's start): 06.12.2026 the Speed Go game
+// began 16 min early, 15 s before the window - no board beside the stream.
+const OGS_EARLY_START_MS = 45 * 60 * 1000;
 const OGS_API_URL = 'https://online-go.com/api/v1/games/';
 const OGS_PLAYERS_URL = 'https://online-go.com/api/v1/players/';
 // How often a broadcast that names its players looks for their (next) game.
@@ -456,7 +460,9 @@ export class OgsTvSource implements TvSource {
 							'/games/?ordering=-id&page_size=' +
 							REPLAY_PAGE_SIZE +
 							'&started__gte=' +
-							encodeURIComponent(window.start.toISOString()) +
+							encodeURIComponent(
+								new Date(window.start.getTime() - OGS_EARLY_START_MS).toISOString()
+							) +
 							'&started__lte=' +
 							encodeURIComponent(window.end.toISOString())
 					)
@@ -494,7 +500,7 @@ export class OgsTvSource implements TvSource {
 			return () => {};
 		}
 
-		const windowStartMs = getLiveWindow(event).start.getTime();
+		const windowStartMs = getLiveWindow(event).start.getTime() - OGS_EARLY_START_MS;
 		let released = false;
 		let searching = false;
 		let currentId: number | null | undefined = null;

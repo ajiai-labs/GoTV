@@ -413,6 +413,20 @@ describe('OgsTvSource anonymous polling', () => {
 			await flushPromises();
 			expect(fetchMock).toHaveBeenCalledTimes(total);
 		});
+		it('finds a game that began before the broadcast window (06.12.2026)', async () => {
+			// Calendar start 18:00, window from 17:45 - the game began at 17:44.
+			const fetchMock = vi.fn(seriesFetch);
+			const source = new OgsTvSource(fetchMock, 1000, 3000);
+			const listener = vi.fn();
+			listed = [{ ...listEntry(601), started: '2026-11-22T17:44:00Z' }];
+			const release = source.observeEvent(event, listener);
+			await flushPromises();
+			expect(listener).toHaveBeenLastCalledWith(
+				expect.objectContaining({ id: 601, over: false }),
+				null
+			);
+			release();
+		});
 		it('reports an unknown OGS player instead of showing another game', async () => {
 			const fetchMock = vi.fn(() =>
 				Promise.resolve({
@@ -751,7 +765,7 @@ describe('OgsTvSource anonymous polling', () => {
 			expect(games.map((game) => game.id)).toEqual([11, 12]);
 			expect(fetchMock.mock.calls[1][0]).toBe(
 				'https://online-go.com/api/v1/players/7/games/?ordering=-id&page_size=50' +
-					'&started__gte=2026-11-22T16%3A45%3A00.000Z' +
+					'&started__gte=2026-11-22T16%3A00%3A00.000Z' +
 					'&started__lte=2026-11-22T21%3A00%3A00.000Z'
 			);
 			await source.fetchEventGames({ ...event, ogs_players: ['Surma', 'Ovsi'] });
