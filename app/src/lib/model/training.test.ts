@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	answerHit,
 	keyMoveTask,
+	loadDoneMoves,
+	markMoveDone,
+	orderPrepared,
 	phaseMoves,
 	rateMove,
 	trainSummary,
@@ -102,5 +105,39 @@ describe('Züge finden', () => {
 		expect(keyMoveTask(analysis(moves), 4, 5, 'black', { x: 2, y: 2 }, 'game')?.gap).toBe(5);
 		const pass = [move(-1, -1, 7, 0.5, true), ...moves];
 		expect(keyMoveTask(analysis(pass), 4, 5, 'black', game, 'either')).toBeNull();
+	});
+});
+
+describe('prepared key moves in a new order (06.12.2026)', () => {
+	it('puts the tasks not done yet first, each group shuffled', () => {
+		const tasks = [1, 2, 3, 4, 5].map((move) => ({ move }));
+		const order = orderPrepared(tasks, [1, 2], () => 0);
+		expect(
+			order
+				.slice(0, 3)
+				.map((task) => task.move)
+				.sort()
+		).toEqual([3, 4, 5]);
+		expect(
+			order
+				.slice(3)
+				.map((task) => task.move)
+				.sort()
+		).toEqual([1, 2]);
+		// Another random source, another order of the fresh ones.
+		const other = orderPrepared(tasks, [1, 2], () => 0.99);
+		expect(other.slice(0, 3).map((task) => task.move)).not.toEqual(
+			order.slice(0, 3).map((task) => task.move)
+		);
+	});
+
+	it('remembers done tasks per game and starts afresh when all were done', () => {
+		window.localStorage.clear();
+		markMoveDone('url:a.sgf', 22, [22, 24]);
+		expect(loadDoneMoves('url:a.sgf')).toEqual([22]);
+		expect(loadDoneMoves('url:b.sgf')).toEqual([]);
+		markMoveDone('url:a.sgf', 24, [22, 24]);
+		expect(loadDoneMoves('url:a.sgf')).toEqual([]);
+		window.localStorage.clear();
 	});
 });

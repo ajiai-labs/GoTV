@@ -513,7 +513,8 @@
 		shownMoves: (nodeId: number) =>
 			kataGoMoves && kataGoMoves.nodeId === nodeId && !kataGoRegion ? kataGoMoves.moves : null,
 		size: () => (tree ? (tree.computedState[tree.rootNode]?.board.length ?? 19) : 19),
-		prepared: () => preparedTasks(progressUrl)
+		prepared: () => preparedTasks(progressUrl),
+		gameKey: () => progressKey
 	});
 
 	// Your own game began (e.g. the automatic opponent search found one): the

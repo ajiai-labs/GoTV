@@ -18,6 +18,9 @@ import { getMainLine, getNodeMove } from '#lib/model/ReplayVariation.ts';
 import type { GamePhase } from '#lib/model/myGames.ts';
 import {
 	guessesSide,
+	loadDoneMoves,
+	markMoveDone,
+	orderPrepared,
 	phaseMoves,
 	rateMove,
 	type TrainAnswer,
@@ -93,6 +96,8 @@ export type TrainHost = {
 	size: () => number;
 	// key moves of this game found beforehand (the bundled EM final)
 	prepared: () => Array<{ move: number; gap: number }>;
+	// the game's key for remembering done tasks (null: not remembered)
+	gameKey: () => string | null;
 };
 
 const at = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
@@ -255,7 +260,10 @@ export class Training {
 		const main = getMainLine(tree);
 		this.#prepared = [];
 		const ready: Array<TrainTask> = [];
-		for (const { move, gap } of prepared) {
+		// A new order each time, the tasks not done yet first.
+		const key = this.#host.gameKey();
+		const ordered = orderPrepared(prepared, key ? loadDoneMoves(key) : []);
+		for (const { move, gap } of ordered) {
 			const nodeId = main[move - 1];
 			const point = typeof main[move] === 'number' ? getNodeMove(tree, main[move]) : null;
 			const prop = point ? tree.nodes[main[move]].props.find((p) => p.name === 'MOVE') : null;
@@ -342,6 +350,9 @@ export class Training {
 		};
 		this.answer = answer;
 		this.answers = [...this.answers, answer];
+		// A key move answered (or skipped) comes last next time.
+		const key = this.#host.gameKey();
+		if (question.task && key) markMoveDone(key, question.move, this.#prepared);
 		if (point && engine) void this.#rate(tree, question, answer);
 	}
 

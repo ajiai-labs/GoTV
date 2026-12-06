@@ -174,3 +174,60 @@ export function keyMoveTask(
 		moves: analysis.moves
 	};
 }
+
+// Prepared key moves in a new order each time (user, 06.12.2026: closing
+// and opening again always started with the same task): the ones not yet
+// answered first, each group shuffled. Answered (or skipped) tasks are
+// remembered per game; once all were done, all count as new again.
+const DONE_KEY = 'gotv.trainingDone';
+const DONE_GAMES = 30;
+
+export function orderPrepared<T extends { move: number }>(
+	tasks: Array<T>,
+	done: Array<number>,
+	random: () => number = Math.random
+): Array<T> {
+	const shuffle = (list: Array<T>) => {
+		const out = [...list];
+		for (let i = out.length - 1; i > 0; i--) {
+			const j = Math.floor(random() * (i + 1));
+			[out[i], out[j]] = [out[j], out[i]];
+		}
+		return out;
+	};
+	const fresh = tasks.filter((task) => !done.includes(task.move));
+	const seen = tasks.filter((task) => done.includes(task.move));
+	return [...shuffle(fresh), ...shuffle(seen)];
+}
+
+type DoneStore = Record<string, { moves: Array<number>; at: number }>;
+
+function readDone(): DoneStore {
+	try {
+		const raw: unknown = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+		return raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as DoneStore) : {};
+	} catch {
+		return {};
+	}
+}
+
+export function loadDoneMoves(game: string): Array<number> {
+	const moves = readDone()[game]?.moves;
+	return Array.isArray(moves) ? moves.filter((move) => Number.isInteger(move)) : [];
+}
+
+// `all`: the moves of every prepared task - when each is done, start afresh.
+export function markMoveDone(game: string, move: number, all: Array<number> = []) {
+	const store = readDone();
+	const moves = [...new Set([...(store[game]?.moves ?? []), move])];
+	const complete = all.length > 0 && all.every((item) => moves.includes(item));
+	const next: DoneStore = { ...store, [game]: { moves: complete ? [] : moves, at: Date.now() } };
+	const kept = Object.entries(next)
+		.sort((a, b) => b[1].at - a[1].at)
+		.slice(0, DONE_GAMES);
+	try {
+		localStorage.setItem(DONE_KEY, JSON.stringify(Object.fromEntries(kept)));
+	} catch {
+		// not remembered without storage
+	}
+}

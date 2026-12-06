@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseSgf } from '#lib/model/sgf.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import { getMainLine } from '#lib/model/ReplayVariation.ts';
+import { loadDoneMoves } from '#lib/model/training.ts';
 import { Training } from './training.svelte.ts';
 
 describe('Training', () => {
@@ -23,7 +24,8 @@ describe('Training', () => {
 			blocked: () => false,
 			shownMoves: () => null,
 			size: () => 9,
-			prepared: () => [{ move: 3, gap: 4 }]
+			prepared: () => [{ move: 3, gap: 4 }],
+			gameKey: () => null
 		});
 		training.set({ source: 'key', target: 'either', side: 'black' });
 		training.searchKeys();
@@ -32,6 +34,38 @@ describe('Training', () => {
 		expect(node).toBe(getMainLine(tree)[2]);
 		// The search goes on for more, without the prepared move.
 		expect(search.mock.calls[0][1]).toMatchObject({ target: 'either', skip: [3] });
+		training.stop();
+	});
+
+	it('starts with a task not done yet and remembers the answered one (06.12.2026)', () => {
+		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc];W[dd];B[ee])');
+		let node = tree.rootNode;
+		vi.spyOn(getKataGoEngine(), 'findStrongMoves').mockImplementation(() => new Promise(() => {}));
+		const training = new Training({
+			tree: () => tree,
+			node: () => node,
+			jump: (id: number) => (node = id),
+			blocked: () => false,
+			shownMoves: () => null,
+			size: () => 9,
+			prepared: () => [
+				{ move: 1, gap: 4 },
+				{ move: 3, gap: 4 },
+				{ move: 5, gap: 4 }
+			],
+			gameKey: () => 'url:test.sgf'
+		});
+		// Moves 1 and 3 were done before: 5 comes first.
+		window.localStorage.setItem(
+			'gotv.trainingDone',
+			JSON.stringify({ 'url:test.sgf': { moves: [1, 3], at: 1 } })
+		);
+		training.set({ source: 'key', target: 'game', side: 'black' });
+		training.searchKeys();
+		expect(training.question?.move).toBe(5);
+		// Skipped: now all three were done - the next round starts afresh.
+		training.guess(null);
+		expect(loadDoneMoves('url:test.sgf')).toEqual([]);
 		training.stop();
 	});
 });

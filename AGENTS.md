@@ -1505,7 +1505,10 @@ Codex-Vorschlag. Ein Feld „Züge finden“ unter KataGo (`ui/tv/TrainingPanel.
 - Einstieg bei der Automatik-Gegnerwahl: „Züge finden · EM-Finale 2026“ (`?training=zuege`):
   Schlüsselzüge, Ziel Partiezug, **16 vorbereitete Aufgaben** (`model/trainingPresets.ts`, einmal mit
   KataGo im Browser gesucht, 189 s) - die erste steht nach 1,6 s da, die Bewertung nach ~6 s
-  (gemessen, WASM). **Beginnt die eigene Partie, endet das Training sofort** (Eingaben aus, Timer
+  (gemessen, WASM). Vorbereitete Aufgaben kommen in zufälliger Reihenfolge, schon beantwortete oder
+  übersprungene zuletzt (Nutzer 06.12.2026: nach dem Schließen fing es immer mit derselben an;
+  `orderPrepared`, `gotv.trainingDone` je Partie, 30 Partien; sind alle erledigt, zählen alle wieder
+  als neu). **Beginnt die eigene Partie, endet das Training sofort** (Eingaben aus, Timer
   aus, KataGo-Aufträge des Trainings abgebrochen, `Training.pause`).
 - Ersetzt `GuessPanel`/`guessMoves.ts` und `ProMovesPanel`/`proMoves.ts` (entfernt).
 
