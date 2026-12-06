@@ -23,7 +23,13 @@ export type LinkMessage =
 	| { t: 'snapshot'; owner: string; seq: number; state: AppState }
 	| { t: 'msgs'; owner: string; seq: number; msgs: Array<KgsMessage> }
 	| { t: 'call'; method: string; args: Array<unknown> }
-	| { t: 'sound'; name: SoundName; arg?: number };
+	| { t: 'sound'; name: SoundName; arg?: number }
+	// The connection to the main window (06.12.2026): a main window that is a
+	// follower asks a game window holding the connection for it ("want"); the
+	// game window stops talking to KGS and hands its state over ("handover"),
+	// the main window takes the lock (steal) and goes on with the session.
+	| { t: 'want'; from: string }
+	| { t: 'handover'; to: string; state: AppState };
 
 // What a follower window may ask the owner to do: the actions of a game
 // window and of a profile opened there.
@@ -84,32 +90,64 @@ export function canLinkWindows(): boolean {
 
 const held = () => new Promise<void>(() => {}); // kept until the window closes
 
+// What runs when another window takes the connection away (steal): the
+// window must stop talking to KGS at once.
+let onLost: () => void = () => {};
+export function setOnConnectionLost(run: () => void) {
+	onLost = run;
+}
+
 // 'owner' if this window got the connection, otherwise 'follower'.
 export function claimConnection(): Promise<'owner' | 'follower'> {
 	if (!canLinkWindows()) return Promise.resolve('owner');
 	return new Promise((resolve) => {
+		let granted = false;
 		navigator.locks
 			.request(LOCK_NAME, { ifAvailable: true }, (lock) => {
 				if (!lock) {
 					resolve('follower');
 					return;
 				}
+				granted = true;
 				resolve('owner');
 				return held();
 			})
-			.catch(() => resolve('owner'));
+			.catch(() => {
+				if (granted) onLost();
+				else resolve('owner');
+			});
 	});
 }
 
 // A follower waits here; `onFree` runs once the owner window is gone and
-// this window holds the connection.
-export function waitForConnection(onFree: () => void) {
+// this window holds the connection. The returned function stops waiting.
+export function waitForConnection(onFree: () => void): () => void {
+	const stop = new AbortController();
+	let granted = false;
 	navigator.locks
-		.request(LOCK_NAME, () => {
+		.request(LOCK_NAME, { signal: stop.signal }, () => {
+			granted = true;
 			onFree();
 			return held();
 		})
-		.catch(() => {});
+		.catch(() => {
+			if (granted) onLost();
+		});
+	return () => stop.abort();
+}
+
+// Takes the connection from the window holding it (after its "handover").
+export function stealConnection(onTaken: () => void) {
+	let granted = false;
+	navigator.locks
+		.request(LOCK_NAME, { steal: true }, () => {
+			granted = true;
+			onTaken();
+			return held();
+		})
+		.catch(() => {
+			if (granted) onLost();
+		});
 }
 
 // The follower side of the message stream: applies messages in order and

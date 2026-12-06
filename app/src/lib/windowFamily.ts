@@ -116,6 +116,14 @@ export function joinWindowFamily(
 	// The open windows answer at once: a new window knows at once whether it
 	// is the last one (asksBeforeClose).
 	post({ t: 'ping' });
+	// A game window that starts without any main window (reloaded after the
+	// main window was closed, Codex 06.12.2026): the main window is gone.
+	if (kind === 'child') {
+		const started = Date.now();
+		later(timing.waitMs + timing.answerMs, () => {
+			if (!mainSince(started)) onMainGone();
+		});
+	}
 	const heartbeat = setInterval(() => post({ t: 'here', id, kind }), timing.heartbeatMs);
 
 	return {

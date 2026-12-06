@@ -23,9 +23,12 @@ import {
 	FollowerFeed,
 	LINK_CHANNEL,
 	claimConnection,
+	setOnConnectionLost,
+	stealConnection,
 	VIEW_ID,
 	waitForConnection
 } from './windowLink';
+import { unloadWithoutAsking } from './windowFamily';
 import type { LinkMessage } from './windowLink';
 import { playByName, setSoundRelay } from './sound/gameSounds';
 import { bringToBoards, loadBoardsMode, loadGameWindows, openGameWindow } from './gameWindows';
@@ -82,6 +85,9 @@ const history = {
 };
 
 const LOGGED_OUT: KgsClientState = { status: 'loggedOut', network: 'online', retryTimes: 0 };
+
+// A game window waits that long for the main window to take the connection.
+const HANDOVER_MS = 3000;
 
 class GoTvApp {
 	// The whole app state, replaced (never mutated) on every message.
@@ -141,6 +147,13 @@ class GoTvApp {
 			.catch(() => this.startOwner(null));
 	}
 
+	// A game window (/partie) or the board overview (/bretter); everything
+	// else is a main window.
+	private isChildWindow(): boolean {
+		const path = window.location.pathname;
+		return /\/(partie|bretter)\/?$/.test(path);
+	}
+
 	// This window talks to KGS; other windows get every change. `mirrored`:
 	// the state of a follower taking over from a closed owner window - newer
 	// than the saved one, so it goes on from there.
@@ -169,6 +182,13 @@ class GoTvApp {
 			void client.poll(); // the same KGS session (shared cookie) goes on here
 		}
 		this.role = 'owner';
+		// Another window took the connection (the main window, after our
+		// handover): stop at once and come back as a follower.
+		setOnConnectionLost(() => {
+			client.handOver();
+			unloadWithoutAsking();
+			window.location.reload();
+		});
 		// Taken over from a closed owner: what this window shows (the other
 		// windows tell theirs when they see the new owner's snapshot).
 		this.registerViews();
@@ -193,11 +213,30 @@ class GoTvApp {
 			}
 		};
 		const snapshot = () => post({ t: 'snapshot', owner: VIEW_ID, seq, state: store.getState() });
+		// A main window wants the connection while this game window holds it
+		// (the main window was closed and opened again, 06.12.2026): hand it
+		// over, so Beobachten and Chat work there. Nobody took it within 3 s:
+		// go on here.
+		let handing = false;
+		const handOver = (to: string) => {
+			if (handing || !this.isChildWindow() || !this.client) return;
+			const client = this.client;
+			handing = true;
+			client.handOver();
+			actions.onSaveAppState();
+			post({ t: 'handover', to, state: store.getState() });
+			setTimeout(() => {
+				handing = false;
+				client.resume();
+			}, HANDOVER_MS);
+		};
 		store.setOnDispatch((msgs) => post({ t: 'msgs', owner: VIEW_ID, seq: ++seq, msgs }));
 		link.onmessage = (event: MessageEvent<LinkMessage>) => {
 			const message = event.data;
 			if (message.t === 'hello') {
 				snapshot();
+			} else if (message.t === 'want') {
+				handOver(message.from);
 			} else if (message.t === 'sound') {
 				playByName(message.name, message.arg);
 			} else if (message.t === 'call' && FORWARDED_ACTIONS.has(message.method)) {
@@ -229,7 +268,34 @@ class GoTvApp {
 			// A new window holds the connection: tell it what this one shows.
 			() => this.registerViews()
 		);
-		link.onmessage = (event: MessageEvent<LinkMessage>) => feed.receive(event.data);
+		// A main window asks a game window holding the connection for it
+		// (once per owner), and takes it on its handover.
+		const main = !this.isChildWindow();
+		let askedOwner: string | null = null;
+		let took = false;
+		let stopWaiting = () => {};
+		const takeOver = (mirrored: AppState | undefined) => {
+			if (took) return;
+			took = true;
+			stopWaiting();
+			setSoundRelay(null); // this window holds the connection now
+			link.close();
+			store.unsubscribe();
+			this._actions = null;
+			this.startOwner(new BroadcastChannel(LINK_CHANNEL), mirrored);
+		};
+		link.onmessage = (event: MessageEvent<LinkMessage>) => {
+			const message = event.data;
+			feed.receive(message);
+			if (!main || took) return;
+			if (message.t === 'snapshot' && message.owner !== askedOwner) {
+				askedOwner = message.owner;
+				link.postMessage({ t: 'want', from: VIEW_ID } satisfies LinkMessage);
+			} else if (message.t === 'handover' && message.to === VIEW_ID) {
+				const state = message.state;
+				stealConnection(() => takeOver(state));
+			}
+		};
 		const forward = new Proxy(
 			{},
 			{
@@ -252,16 +318,7 @@ class GoTvApp {
 			return true;
 		});
 		link.postMessage({ t: 'hello' } satisfies LinkMessage);
-		waitForConnection(() => {
-			setSoundRelay(null); // this window holds the connection now
-			link.close();
-			store.unsubscribe();
-			this._actions = null;
-			this.startOwner(
-				new BroadcastChannel(LINK_CHANNEL),
-				feed.ready ? store.getState() : undefined
-			);
-		});
+		stopWaiting = waitForConnection(() => takeOver(feed.ready ? store.getState() : undefined));
 	}
 
 	// The games this window shows (a game window, the Brettübersicht),

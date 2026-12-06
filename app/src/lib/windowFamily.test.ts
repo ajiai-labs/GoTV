@@ -54,6 +54,21 @@ describe('windowFamily', () => {
 		expect(child.count('main')).toBe(1);
 		expect(main.count('child')).toBe(1);
 	});
+	it('a game window that starts without a main window knows it is gone (06.12.2026)', async () => {
+		const alone = vi.fn();
+		join('child', alone, vi.fn(), FAST);
+		await wait(200);
+		expect(alone).toHaveBeenCalledTimes(1);
+	});
+
+	it('a game window started next to the main window stays', async () => {
+		join('main', vi.fn(), vi.fn(), FAST);
+		await wait(30);
+		const gone = vi.fn();
+		join('child', gone, vi.fn(), FAST);
+		await wait(200);
+		expect(gone).not.toHaveBeenCalled();
+	});
 });
 
 describe('asksBeforeClose (06.12.2026)', () => {

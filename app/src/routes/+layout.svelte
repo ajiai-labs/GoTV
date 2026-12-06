@@ -338,7 +338,11 @@
 	{#if mainGone}
 		<aside class="main-gone" role="status">
 			<span>{t('app.layout.mainGone')}</span>
-			<button type="button" class="button" onclick={() => window.open(resolve('/'), '_blank')}>
+			<button
+				type="button"
+				class="button"
+				onclick={() => window.open(resolve('/beobachten'), '_blank')}
+			>
 				{t('app.layout.openMain')}
 			</button>
 		</aside>

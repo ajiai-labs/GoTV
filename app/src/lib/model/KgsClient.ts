@@ -96,6 +96,19 @@ export class KgsClient {
 	setOnMessages = (listener: ((messages: Array<KgsMessage>) => any) | null | undefined) => {
 		this._onMessages = listener;
 	};
+	// Another GoTV window takes over the connection (windowLink.ts, the main
+	// window from a game window, 06.12.2026): stop polling and drop what is
+	// queued - the same KGS session (cookie) goes on in that window. The state
+	// stays as it is (no logout). `resume` polls again if nobody took it.
+	handOver = () => {
+		this._session++;
+		this._pollActive = false;
+		this._pollXhr?.abort();
+		this._pollXhr = null;
+	};
+	resume = () => {
+		if (this.state.status === 'loggedIn') void this.poll();
+	};
 	login = async (username: string, password: string, locale: string = 'en_US') => {
 		this._session++;
 		this._pollActive = false;

@@ -1214,6 +1214,20 @@ die schon offen sind, kommen nach vorn statt doppelt.
   angemeldet). Mit Playwright gegen das Übungs-KGS `--strict` geprüft: Hauptfenster allein fragt,
   mit Partiefenster fragt, Partiefenster allein fragt, mit Hauptfenster daneben schließt es ohne Frage.
   F5 im angemeldeten Hauptfenster fragt jetzt ebenfalls (Browser: „Website neu laden?“).
+  Verbindung zurück ans Hauptfenster (06.12.2026, Codex-Befund): War das Hauptfenster zu, hält das
+  Partiefenster die KGS-Verbindung; ein neu geöffnetes Hauptfenster war dann Folgefenster und zeigte auf
+  Beobachten/Chat nur „KGS läuft in einem anderen GoTV-Fenster“. Jetzt fragt ein Hauptfenster als
+  Folgefenster den Besitzer nach der Verbindung (`want`); ist der Besitzer ein Partiefenster/die
+  Brettübersicht, hört es auf, KGS abzufragen (`KgsClient.handOver`), speichert und schickt seinen
+  Zustand (`handover`); das Hauptfenster übernimmt den Web Lock per `steal` (springt vor wartende
+  Fenster) und fragt dieselbe Sitzung weiter ab; das alte Fenster merkt den Verlust des Locks
+  (`setOnConnectionLost`) und lädt sich als Folgefenster neu. Übernimmt niemand binnen 3 s, fragt es
+  selbst weiter ab. Ein Partiefenster, das ohne Hauptfenster startet (F5 nach dem Schließen), zeigt
+  den Hinweis „Hauptfenster öffnen“ wieder (`joinWindowFamily` fragt beim Start); der Knopf öffnet
+  Beobachten. Geprüft mit Playwright gegen das Übungs-KGS `--strict`: Hauptfenster neu → Beobachten
+  und Chat offen, eigener Zug und Antwort des Gegners kommen im Partiefenster an, keine Warnung.
+  Risiko wie beim Schließen des Besitzers: eine KGS-Antwort, die genau im abgebrochenen Abruf steckte,
+  kann verloren gehen. Tauri-Apps ungeprüft.
 - README-Bilder (28.11.2026) aufgenommen per Playwright gegen `tools/fake_kgs.py` (Port 8797, Kopie
   von `app/build`, 1280x800); die Brettübersicht als echtes Pop-up des angemeldeten Hauptfensters -
   ein Seitenwechsel per `page.goto` verliert dort Antworten (siehe `docs/agent-befunde.md`).
