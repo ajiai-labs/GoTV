@@ -890,6 +890,30 @@ von node.exe zu `C:/Program Files/Git/json/access` machte. Seitdem schreibt der 
 nicht direkt geprüft (Tauri bettet die Dateien komprimiert ein). Behoben in Desktop 0.4.2 (29.11.2026), vom Nutzer
 in WinBoat (Windows 11 in einer VM) an seinem echten KGS-Konto geprüft: Anmeldung klappt.
 
+## Android-App (Test, 06.12.2026)
+
+Wunsch des Nutzers: GoTV auf dem Handy, mit KGS spielen. Dieselbe Tauri-App wie die Desktop-Apps:
+`gotv-desktop/src/lib.rs` (`run()`, `#[cfg_attr(mobile, tauri::mobile_entry_point)]`; `main.rs` ruft
+nur `run()`), der KGS-Dienst `gotv-server` läuft in der App auf 127.0.0.1. Fenstergröße und
+Zusatzfenster nur `#[cfg(desktop)]`. Paketkennung nur für Android `io.github.ajiai_labs.gotv`
+(`tauri.android.conf.json` - Android verbietet `-`; die Desktop-Kennung bleibt, sonst wären die
+gespeicherten Daten der Desktop-App weg).
+- Oberfläche: `VITE_MOBILE_VERSION` → `config.mobile`. **Auf dem Handy nur Einzelpartien** (Nutzer:
+  sechs Bretter und Mannschaftskampf machen auf dem Handy keinen Sinn): `loadGameWindows()` immer
+  aus (Partien im einen Fenster), keine Brettübersicht (Beobachten, „Jetzt auf KGS“, Mehr-Menü,
+  Profil), keine Mannschaft (Banner, Watcher, Einstellungen, `TeamButton`), kein Skript-Update;
+  „Über GoTV“ nennt die Android-Version.
+- Bauen: `.github/workflows/android.yml` (Push auf `feature/android` oder von Hand), Job
+  `desktop-check` prüft, dass der Desktop noch kompiliert; `apk`: Frontend wie Desktop +
+  `VITE_MOBILE_VERSION`, `desktop/tauri/android-setup.sh` (erzeugt `gen/android` mit der
+  festen Tauri-CLI, Icons aus `desktop/icons/gotv.svg`, `network_security_config`: unverschlüsseltes
+  http NUR zu 127.0.0.1/localhost), `tauri android build --apk --target aarch64`, Signatur mit
+  `apksigner`. Mit den Secrets `ANDROID_KEYSTORE`/`ANDROID_KEY_PASSWORD` fester Schlüssel, sonst
+  Wegwerf-Schlüssel je Lauf (ein späterer Build braucht dann Deinstallieren). Die APK ist ein
+  Artefakt des Laufs.
+- Lokal fehlen Android-SDK/NDK - gebaut wird nur auf GitHub. Ungeprüft: KGS-Anmeldung auf einem
+  echten Handy; Android legt Apps im Hintergrund schlafen, eine eigene Partie kann dann abbrechen.
+
 ## Sprachen, Teilen, Lieblingsräume, Home-Bildschirm (24.11.2026)
 
 - Oberfläche Deutsch/Englisch: `app/src/lib/i18n/` (eigene kleine Schicht, `t()`, Typprüfung
