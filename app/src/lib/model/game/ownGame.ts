@@ -1,4 +1,4 @@
-import type { AppState } from '#lib/model/types.ts';
+import type { AppState, GameSummary } from '#lib/model/types.ts';
 import { isGamePlayer, isGamePlaying } from './tree.ts';
 
 // Your own running KGS game (joined, you are a player, not over): while it
@@ -24,4 +24,24 @@ export function isOwnRunningGame(state: AppState, gameId: number): boolean {
 	const me = state.currentUser?.name;
 	const game = state.gamesById[gameId];
 	return !!me && !!game?.players && isGamePlayer(me, game.players) && isGamePlaying(game);
+}
+
+// The channel of an archive entry that runs right now (user, 06.12.2026: a
+// click on "Läuft gerade" in the profile did nothing - the archive only knows
+// a game by its time stamp, and joining by time stamp a game GoTV already
+// shows changes nothing). The running game with the same two players, your
+// own game first; null if GoTV does not have it.
+export function runningChannelOf(state: AppState, summary: GameSummary): number | null {
+	const white = summary.players.white?.name.toLowerCase();
+	const black = summary.players.black?.name.toLowerCase();
+	if (!white || !black) return null;
+	const found = Object.values(state.gamesById).filter(
+		(game) =>
+			!!game &&
+			isGamePlaying(game) &&
+			game.players?.white?.name.toLowerCase() === white &&
+			game.players?.black?.name.toLowerCase() === black
+	);
+	const own = found.find((game) => game.id === state.playGameId);
+	return (own ?? found[0])?.id ?? null;
 }

@@ -5,7 +5,7 @@ import { app } from '#lib/app.svelte.ts';
 import type { AppActions } from '#lib/model/AppActions.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import { parseRankGraph } from '#lib/model/user.ts';
-import type { AppState, GameSummary, User, UserDetails } from '#lib/model/types.ts';
+import type { AppState, GameChannel, GameSummary, User, UserDetails } from '#lib/model/types.ts';
 import UserDetailsModal from './UserDetailsModal.svelte';
 import { myTeam } from './myTeam.svelte.ts';
 
@@ -254,6 +254,31 @@ describe('UserDetailsModal', () => {
 		app.state = { ...app.state, reviewGameId: 900 };
 		await vi.waitFor(() => expect(fake.onJoinGame).toHaveBeenCalledWith(900));
 		expect(fake.onCloseUserDetail).toHaveBeenCalled();
+	});
+
+	it('a game running right now opens its window (06.12.2026)', async () => {
+		// GoTV has the game (channel 77): a click on "Läuft gerade" shows it,
+		// not a join by time stamp that changes nothing.
+		const running = {
+			id: 77,
+			type: 'ranked',
+			players: { white: anna, black: me },
+			over: false
+		} as unknown as GameChannel;
+		const fake = setup({
+			userDetailsRequest: { name: 'anna', status: 'received' },
+			gameSummariesByUser: { anna: games },
+			gamesById: { 77: running },
+			playGameId: 77
+		});
+		const watch = vi.spyOn(app, 'watchGame').mockImplementation(() => undefined);
+		await render(UserDetailsModal);
+		await page.getByRole('tab', { name: '2 Partien' }).click();
+		await page.getByRole('button', { name: /Läuft gerade/ }).click();
+		expect(fake.onCloseUserDetail).toHaveBeenCalled();
+		expect(watch).toHaveBeenCalledWith(77);
+		expect(fake.onJoinGame).not.toHaveBeenCalled();
+		watch.mockRestore();
 	});
 
 	it('loads a finished game also while KGS still has it open', async () => {

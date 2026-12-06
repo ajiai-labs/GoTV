@@ -85,6 +85,7 @@
 	import RichContent from '#lib/ui/RichContent.svelte';
 	import UserName from '#lib/ui/UserName.svelte';
 	import GameSummaryList from '#lib/ui/game/GameSummaryList.svelte';
+	import { runningChannelOf } from '#lib/model/game/ownGame.ts';
 	import UserAvatar from './UserAvatar.svelte';
 	import UserDetailsEditForm from './UserDetailsEditForm.svelte';
 	import UserGameSummary from './UserGameSummary.svelte';
@@ -194,6 +195,17 @@
 	}
 
 	function selectGame(game: GameSummary) {
+		// A game running right now that GoTV has: its window (or the game here),
+		// as a click on it under Spielen (user, 06.12.2026).
+		const channel =
+			game.inPlay && game.type !== 'review' && !isFinished(game)
+				? runningChannelOf(appState, game)
+				: null;
+		if (channel !== null) {
+			app.actions.onCloseUserDetail();
+			app.watchGame(channel);
+			return;
+		}
 		if (game.inPlay && (game.type === 'review' || !isFinished(game))) {
 			app.actions.onCloseUserDetail();
 			if (game.type === 'review' && appState.reviewGameId) {
