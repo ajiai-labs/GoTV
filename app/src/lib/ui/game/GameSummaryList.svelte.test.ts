@@ -12,6 +12,11 @@ describe('GameSummaryList', () => {
 		await expect.element(items.nth(0)).toMatchTextContent(/gotvfan\s*\[3k\]\s*bernd\s*\[5k\]/);
 		// Won from gotvfan's view (white, won by resignation)
 		await expect.element(items.nth(0)).toMatchTextContent('Gewonnen: W+Aufgabe');
+		// The winner's name is bold, the loser's not (user, 06.12.2026).
+		const weight = (selector: string) =>
+			Number(getComputedStyle(items.nth(0).element().querySelector(selector)!).fontWeight);
+		expect(weight('.GamePlayersList-player1')).toBeGreaterThanOrEqual(700);
+		expect(weight('.GamePlayersList-player2')).toBeLessThan(600);
 		await expect.element(items.nth(1)).toMatchTextContent('Läuft gerade');
 		// Open on KGS right now: bold, as in CGoban's "Fortsetzen" list.
 		await expect.element(items.nth(1)).toHaveClass('GameSummaryList-item-open');

@@ -1,7 +1,8 @@
 <script lang="ts">
 	// The players of a game, one per line: white (or the owner of a demo, or
 	// the creator of a challenge), white's rengo partner, black, black's rengo
-	// partner. A dot marks the winner's side.
+	// partner. The winner's name is bold (user, 06.12.2026 - the dot that
+	// marked it was cut off by the line's overflow and never showed).
 	import type { GamePlayers, PlayerColor, User } from '#lib/model/types.ts';
 	import UserName from '#lib/ui/UserName.svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
@@ -85,19 +86,12 @@
 	}
 
 	.GamePlayersList-winner {
-		position: relative;
+		font-weight: 700;
+		color: var(--ink);
 	}
 
-	.GamePlayersList-winner::before {
-		content: '';
-		position: absolute;
-		left: -10px;
-		top: 50%;
-		width: 6px;
-		height: 6px;
-		margin-top: -3px;
-		border-radius: 50%;
-		background: var(--accent);
+	.GamePlayersList-winner :global(*) {
+		font-weight: inherit;
 	}
 
 	.sr-only {
