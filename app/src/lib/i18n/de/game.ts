@@ -21,6 +21,7 @@ export const game = {
 	'game.screen.board': 'Brett',
 	'game.screen.broadcast': 'Übertragung',
 	'game.screen.live': 'Live: {name}',
+	'game.screen.analyze': 'Mit KataGo analysieren',
 	'game.screen.splitter': 'Brett größer oder kleiner',
 	'game.screen.splitterValue': 'Brettbreite {width} Pixel',
 	'game.replay.discuss': 'Mit Gegner besprechen',

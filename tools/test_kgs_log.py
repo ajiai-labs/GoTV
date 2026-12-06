@@ -61,6 +61,17 @@ class SummaryTest(unittest.TestCase):
             with open(path, encoding="utf-8") as handle:
                 self.assertIn("<- HTTP 503, ?? keine JSON-Antwort", handle.read())
 
+    def test_game_join_names_the_result_kgs_sends(self):
+        body = json.dumps({"messages": [
+            {"type": "GAME_JOIN", "channelId": 913, "gameSummary": {"score": "W+RESIGN"}},
+            {"type": "GAME_JOIN", "channelId": 914, "gameSummary": {"timestamp": "t"}},
+            {"type": "GAME_JOIN", "channelId": 915, "score": 3.5},
+        ]}).encode("utf-8")
+        entries = summarize_response(body)
+        self.assertEqual(entries[0], "GAME_JOIN@913 summary.score=W+RESIGN")
+        self.assertEqual(entries[1], "GAME_JOIN@914 summary ohne score")
+        self.assertEqual(entries[2], "GAME_JOIN@915 score=3.5")
+
 
 class GameChannelNamesTest(unittest.TestCase):
     """Who entered or left a game: the name, only for game channels (not rooms)."""

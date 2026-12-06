@@ -18,6 +18,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': '棋盘',
 	'game.screen.broadcast': '直播',
 	'game.screen.live': '直播：{name}',
+	'game.screen.analyze': '用 KataGo 分析',
 	'game.screen.splitter': '放大或缩小棋盘',
 	'game.screen.splitterValue': '棋盘宽度 {width} 像素',
 	'game.replay.discuss': '与对手研讨',

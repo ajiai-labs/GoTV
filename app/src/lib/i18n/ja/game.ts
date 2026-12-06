@@ -21,6 +21,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': '碁盤',
 	'game.screen.broadcast': '中継',
 	'game.screen.live': 'ライブ: {name}',
+	'game.screen.analyze': 'KataGo で分析',
 	'game.screen.splitter': '碁盤を大きく・小さくする',
 	'game.screen.splitterValue': '碁盤の幅 {width} ピクセル',
 	'game.replay.discuss': '相手と検討する',

@@ -20,6 +20,7 @@ export const game: Translation<typeof de> = {
 	'game.screen.board': 'Board',
 	'game.screen.broadcast': 'Broadcast',
 	'game.screen.live': 'Live: {name}',
+	'game.screen.analyze': 'Analyse with KataGo',
 	'game.screen.splitter': 'Make the board bigger or smaller',
 	'game.screen.splitterValue': 'Board width {width} pixels',
 	'game.replay.discuss': 'Discuss with opponent',

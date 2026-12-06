@@ -21,6 +21,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': 'Дошка',
 	'game.screen.broadcast': 'Трансляція',
 	'game.screen.live': 'Наживо: {name}',
+	'game.screen.analyze': 'Аналіз з KataGo',
 	'game.screen.splitter': 'Збільшити або зменшити дошку',
 	'game.screen.splitterValue': 'Ширина дошки {width} пікселів',
 	'game.replay.discuss': 'Обговорити із суперником',

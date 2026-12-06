@@ -21,6 +21,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': 'Goban',
 	'game.screen.broadcast': 'Trasmissione',
 	'game.screen.live': 'Live: {name}',
+	'game.screen.analyze': 'Analizza con KataGo',
 	'game.screen.splitter': 'Ingrandisci o rimpicciolisci il goban',
 	'game.screen.splitterValue': 'Larghezza del goban {width} pixel',
 	'game.replay.discuss': 'Discuti con l’avversario',

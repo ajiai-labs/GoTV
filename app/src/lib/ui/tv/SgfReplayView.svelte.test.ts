@@ -737,6 +737,28 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: 'Training beenden' }).click();
 	});
 
+	it('shows who is ahead in percent for both colours (06.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(analysisOf([candidate(4, 4, 3.5, 0.62)]));
+		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
+		await render(SgfReplayView, { initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])') });
+		await expect
+			.element(
+				page.getByRole('img', { name: /Schwarz 62 %, Weiß 38 % – Schwarz führt mit 3,5 Punkten/ })
+			)
+			.toBeVisible();
+	});
+
+	it('lists the whole game chat and jumps to a line (06.12.2026)', async () => {
+		await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa]C[a: hi];W[bb];B[cc]C[b: thx])')
+		});
+		await page.getByText('Partiechat (2)').click();
+		await page.getByRole('button', { name: 'Zug 3' }).click();
+		await expect.element(page.getByText(/^Zug 3 ·/).first()).toBeVisible();
+	});
+
 	it('ends a training round when another game is loaded (Codex, 05.12.2026)', async () => {
 		const view = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')

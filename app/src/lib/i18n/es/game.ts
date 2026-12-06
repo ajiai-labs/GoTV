@@ -21,6 +21,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': 'Tablero',
 	'game.screen.broadcast': 'Retransmisión',
 	'game.screen.live': 'En directo: {name}',
+	'game.screen.analyze': 'Analizar con KataGo',
 	'game.screen.splitter': 'Agrandar o reducir el tablero',
 	'game.screen.splitterValue': 'Ancho del tablero {width} píxeles',
 	'game.replay.discuss': 'Comentar con el rival',

@@ -76,6 +76,8 @@ def summarize_response(body, game_channels=None):
             entry += "@%d" % message["channelId"]
         if kind in SAY_ALL and isinstance(message.get("text"), str):
             entry += " [%s]" % message["text"][:300]
+        if kind == "GAME_JOIN":
+            entry += _game_result(message)
         if game_channels is not None:
             _track_games(message, kind, game_channels)
             user = message.get("user")
@@ -84,6 +86,24 @@ def summarize_response(body, game_channels=None):
                     entry += " (%s)" % user["name"][:40]
         entries.append(entry)
     return entries
+
+
+def _game_result(message):
+    """Which result KGS sends with a game it opens (06.12.2026: a review of a
+    finished archive game seemed to come without one - GoTV took it as still
+    running). Results are no private data."""
+    parts = []
+    score = message.get("score")
+    if isinstance(score, (int, float, str)) and not isinstance(score, bool):
+        parts.append("score=%s" % score)
+    summary = message.get("gameSummary")
+    if isinstance(summary, dict):
+        summary_score = summary.get("score")
+        if isinstance(summary_score, (int, float, str)) and not isinstance(summary_score, bool):
+            parts.append("summary.score=%s" % summary_score)
+        else:
+            parts.append("summary ohne score")
+    return (" " + " ".join(parts)) if parts else ""
 
 
 def _track_games(message, kind, game_channels):

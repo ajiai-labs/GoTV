@@ -31,6 +31,13 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.view.backToGame': 'Volver a la partida',
 	'replay.view.removeVariation': 'Borrar variante',
 	'replay.view.continueWith': 'Continuar con:',
+	'replay.view.chatLog': 'Chat de la partida ({count})',
+	'replay.view.chatMove': 'Jugada {move}',
+	'replay.winBar.black': 'Negro',
+	'replay.winBar.white': 'Blanco',
+	'replay.winBar.lead': '{leader} +{points}',
+	'replay.winBar.label':
+		'Negro {black} %, Blanco {white} % – {leader} va {points} puntos por delante',
 	'replay.view.comment': 'Comentario:',
 	'replay.view.resumed': 'Continúas en la jugada {move}, donde lo dejaste la última vez.',
 	'replay.view.restart': 'Desde el principio',

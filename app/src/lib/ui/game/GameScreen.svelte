@@ -32,6 +32,7 @@
 		type ReviewTool
 	} from '#lib/model/game/review.ts';
 	import ReviewTools from './ReviewTools.svelte';
+	import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
 	import { getColorToPlay } from '#lib/model/ReplayVariation.ts';
 	import { kgsTvSource } from '#lib/model/TvSource.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
@@ -183,6 +184,14 @@
 	let chatSections = $derived(getGameChatSections(game));
 	let showReplaySuggestion = $derived(
 		!playing && !!game.over && !!tree && dismissedReplayForGameId !== game.id
+	);
+	// A finished game (also a review of a finished archive game): its
+	// analysis is one click away, not only under "Mehr" (user, 06.12.2026).
+	let canAnalyze = $derived(
+		!overview &&
+			!showReplaySuggestion &&
+			!!game.tree &&
+			!isRunningMatch(game, app.state.archiveResults?.[game.id])
 	);
 	// "Mit KataGo auswerten" only for a game the viewer played, and only once
 	// it is over - never KataGo while a game runs.
@@ -540,6 +549,13 @@
 						live={!game.over}
 						{onChangeCurrentNode}
 					/>
+					{#if canAnalyze}
+						<p class="GameScreen-analyze">
+							<button type="button" class="button" onclick={() => app.openLocalCopy(game)}>
+								{t('game.screen.analyze')}
+							</button>
+						</p>
+					{/if}
 				{/if}
 			</div>
 
@@ -1015,5 +1031,9 @@
 
 	:global([data-design='oldschool']) .GameScreen-access-denied {
 		border: 2px solid #000;
+	}
+
+	.GameScreen-analyze {
+		margin: 6px 0 0;
 	}
 </style>

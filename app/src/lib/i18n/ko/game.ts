@@ -21,6 +21,7 @@ export const game: PartialTranslation<typeof de> = {
 	'game.screen.board': '바둑판',
 	'game.screen.broadcast': '중계',
 	'game.screen.live': '라이브: {name}',
+	'game.screen.analyze': 'KataGo로 분석',
 	'game.screen.splitter': '바둑판 크게 또는 작게',
 	'game.screen.splitterValue': '바둑판 너비 {width}픽셀',
 	'game.replay.discuss': '상대와 복기',

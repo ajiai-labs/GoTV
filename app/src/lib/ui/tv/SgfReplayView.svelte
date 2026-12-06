@@ -882,6 +882,31 @@
 		const prop = tree?.nodes[currentNode]?.props.find((p) => p.name === 'COMMENT');
 		return prop ? getReadableComment(prop.text) : null;
 	});
+	// The whole game chat along the game's line (user, 06.12.2026: a local
+	// copy showed only the comment at the shown move) - click jumps there.
+	let chatLog = $derived.by(() => {
+		if (!tree) return [];
+		const game = tree;
+		return mainLine.flatMap((nodeId, move) => {
+			const prop = game.nodes[nodeId]?.props.find((p) => p.name === 'COMMENT');
+			const text = prop ? getReadableComment(prop.text) : null;
+			return text ? [{ nodeId, move, text }] : [];
+		});
+	});
+	// Who is ahead, in percent for both colours (user, 06.12.2026): KataGo's
+	// best move of the shown position, black's view. Not while practising
+	// (it would give answers away) and not for a picked region.
+	let winBar = $derived.by(() => {
+		if (!kataGoMoves || kataGoMoves.nodeId !== currentNode || kataGoRegion) return null;
+		if (training.running && !training.answer) return null;
+		const best = kataGoMoves.moves.find((move) => !move.pass) ?? kataGoMoves.moves[0];
+		if (!best) return null;
+		const black = Math.round(best.winRate * 100);
+		return { black, white: 100 - black, lead: best.scoreLead };
+	});
+	let showChatLog = $derived(
+		chatLog.length > 1 || (chatLog.length === 1 && chatLog[0].nodeId !== currentNode)
+	);
 	// The result only at the game's last move - replaying must not be
 	// spoiled, and an own variation's end is no game end.
 	let showResult = $derived(!!result && currentNode === mainLine[mainLine.length - 1]);
@@ -1071,6 +1096,21 @@
 			<div class="comment-text">{comment}</div>
 		</div>
 	{/if}
+	{#if showChatLog}
+		<details class="chat-log">
+			<summary>{t('replay.view.chatLog', { count: chatLog.length })}</summary>
+			<ol>
+				{#each chatLog as entry (entry.nodeId)}
+					<li class:current={entry.nodeId === currentNode}>
+						<button type="button" class="link" onclick={() => userJump(entry.nodeId)}>
+							{t('replay.view.chatMove', { move: entry.move })}
+						</button>
+						<span class="chat-text">{entry.text}</span>
+					</li>
+				{/each}
+			</ol>
+		</details>
+	{/if}
 {/snippet}
 
 {#snippet progress()}
@@ -1219,6 +1259,31 @@
 	<div class="board-side" class:panel={!compact}>
 		{#if compact}
 			{@render info()}
+		{/if}
+		{#if winBar}
+			{@const lead = Math.abs(winBar.lead).toLocaleString(locale(), {
+				minimumFractionDigits: 1,
+				maximumFractionDigits: 1
+			})}
+			{@const leader = winBar.lead >= 0 ? t('replay.winBar.black') : t('replay.winBar.white')}
+			<div
+				class="winbar"
+				role="img"
+				aria-label={t('replay.winBar.label', {
+					black: winBar.black,
+					white: winBar.white,
+					leader,
+					points: lead
+				})}
+			>
+				<div class="winbar-black" style:width="{winBar.black}%">
+					<span>{t('replay.winBar.black')} {winBar.black} %</span>
+				</div>
+				<div class="winbar-white">
+					<span>{t('replay.winBar.white')} {winBar.white} %</span>
+				</div>
+				<div class="winbar-lead">{t('replay.winBar.lead', { leader, points: lead })}</div>
+			</div>
 		{/if}
 		<Board
 			board={position.board}
@@ -1660,6 +1725,90 @@
 		border: 1px solid var(--rule);
 		border-radius: var(--radius-s);
 		background: var(--surface);
+	}
+
+	.winbar {
+		position: relative;
+		display: flex;
+		height: 22px;
+		margin-bottom: 6px;
+		overflow: hidden;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-pill);
+		background: #f4f1ea;
+		font-size: 0.8em;
+		font-weight: 650;
+		line-height: 22px;
+	}
+
+	.winbar-black {
+		min-width: 0;
+		background: #1d2421;
+		color: #ffffff;
+		transition: width 0.4s ease;
+	}
+
+	.winbar-black span,
+	.winbar-white span {
+		padding: 0 10px;
+		white-space: nowrap;
+	}
+
+	.winbar-white {
+		flex: 1;
+		min-width: 0;
+		color: #1d2421;
+		text-align: right;
+	}
+
+	.winbar-lead {
+		position: absolute;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0 8px;
+		border-radius: var(--radius-pill);
+		background: var(--accent-soft, #dfe9e3);
+		color: var(--ink);
+		white-space: nowrap;
+	}
+
+	:global([data-design='oldschool']) .winbar {
+		border-radius: 0;
+	}
+
+	.chat-log {
+		padding: 8px 12px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-s);
+		background: var(--surface);
+	}
+
+	.chat-log summary {
+		cursor: pointer;
+		font-weight: 650;
+	}
+
+	.chat-log ol {
+		margin: 8px 0 0;
+		padding: 0;
+		list-style: none;
+		max-height: 18em;
+		overflow-y: auto;
+	}
+
+	.chat-log li {
+		display: flex;
+		gap: 8px;
+		padding: 2px 0;
+	}
+
+	.chat-log li.current {
+		font-weight: 650;
+	}
+
+	.chat-log .chat-text {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 
 	.comment-title {

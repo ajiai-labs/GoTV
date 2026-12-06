@@ -85,6 +85,25 @@ describe('GameScreen', () => {
 		app._actions = null;
 	});
 
+	it('offers KataGo for a review of a finished archive game, never for a running one (06.12.2026)', async () => {
+		mockActions();
+		const others = { white: anna, black: kibitz, owner: me };
+		const review = fixtureGame({ id: 777, type: 'review', players: others, clocks: undefined });
+		app.state = { ...app.state, archiveResults: { 777: 'W+RESIGN' } };
+		const open = vi.spyOn(app, 'openLocalCopy').mockImplementation(() => {});
+		const screen = await render(GameScreen, { game: review });
+		await page.getByRole('button', { name: 'Mit KataGo analysieren' }).click();
+		expect(open).toHaveBeenCalledWith(review);
+		await screen.unmount();
+
+		// A game still being played (here watched): no button.
+		app.state = { ...app.state, archiveResults: {} };
+		await render(GameScreen, { game: fixtureGame({ players: { white: anna, black: kibitz } }) });
+		await expect.element(page.getByRole('img', { name: /anna \(Weiß\)/ })).toBeVisible();
+		expect(page.getByRole('button', { name: 'Mit KataGo analysieren' }).query()).toBeNull();
+		open.mockRestore();
+	});
+
 	it('shows players, clocks, board and observers of a watched game', async () => {
 		mockActions();
 		await render(GameScreen, { game: fixtureGame() });

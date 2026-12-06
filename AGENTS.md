@@ -1512,6 +1512,32 @@ Codex-Vorschlag. Ein Feld „Züge finden“ unter KataGo (`ui/tv/TrainingPanel.
   aus, KataGo-Aufträge des Trainings abgebrochen, `Training.pause`).
 - Ersetzt `GuessPanel`/`guessMoves.ts` und `ProMovesPanel`/`proMoves.ts` (entfernt).
 
+## Alte Partien analysieren (06.12.2026)
+
+Videos des Nutzers: eine beendete Archivpartie („W+Aufgabe“) über „Partie laden“ als KGS-Besprechung
+geöffnet, dann „Lokal betrachten“ → GoTV meldete „läuft auf KGS noch“, KataGo und „Züge finden“
+gesperrt. Analyse mit Codex, dann gebaut:
+- **Ergebnis mitnehmen:** `onLoadGame(timestamp, room, private, score)` merkt das Archivergebnis; kommt
+  die geladene Partie (`_isLoadedGame`), legt `ARCHIVE_RESULT` es unter `archiveResults[Kanal]` ab
+  (Zustand, an alle Fenster gespiegelt). `isRunningMatch(game, archiveScore)` (`fairPlay.ts`) gibt
+  eine Besprechung damit frei; „Nicht beendet“ (`UNFINISHED`) nie - die Partie kann fortgesetzt werden.
+  Beide Wege ins Nachspielen fragen dieselbe Regel (`openLocalCopy` und der direkte Weg über
+  `tvReplayGameId`: dort ist KataGo bei einer laufenden Partie jetzt gesperrt statt nur aus).
+- **`CANT_PLAY_TWICE`** (KGS-Antwort ohne Kanal auf `ROOM_LOAD_GAME`, z. B. während eine fortgesetzte
+  eigene Partie offen ist; im Protokoll des Nutzers 4×) beendet die Ladeanzeige mit Grund
+  (`loadFailedReason`). Vorher drehte sie ewig.
+- **Archiv-Dialog** (`UserGameSummary`): beendet → „Mit KataGo analysieren“ (Desktop: direkt über
+  `/kgs-sgf/…` aus KGS' öffentlichem SGF-Archiv, kein KGS-Raum; privat/Web: wie bisher private
+  Besprechung) und „Auf KGS besprechen“; nicht beendet → Hinweis „kann fortgesetzt werden, deshalb ohne
+  KataGo“, „Auf KGS fortsetzen“.
+- Partie-/Besprechungsfenster: Knopf „Mit KataGo analysieren“ unter der Navigation, sobald die Partie
+  beendet ist (nicht in der Brettübersicht, nicht neben dem eigenen Nachspiel-Vorschlag).
+- Nachspielen: „Partiechat (N)“ zum Aufklappen (alle Chatzeilen der Partielinie, Klick springt) und
+  ein Balken über dem Brett: Schwarz/Weiß in Prozent und wer mit wie vielen Punkten führt (KataGos
+  bester Zug der gezeigten Stellung; beim Üben verdeckt, nicht bei gewähltem Bereich).
+- `kgs-protocol.log` nennt bei `GAME_JOIN` das mitgeschickte Ergebnis (`score=`, `summary.score=`,
+  „summary ohne score“) - ob KGS es bei geladenen Besprechungen schickt, war ungeprüft.
+
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
 - **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests
