@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { joinWindowFamily, type WindowFamily } from './windowFamily.ts';
+import { asksBeforeClose, joinWindowFamily, type WindowFamily } from './windowFamily.ts';
 
 const FAST = { heartbeatMs: 50, staleMs: 400, waitMs: 60, answerMs: 60 };
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -44,5 +44,41 @@ describe('windowFamily', () => {
 		join('main', vi.fn(), vi.fn(), FAST); // the reloaded main window
 		await wait(300);
 		expect(gone).not.toHaveBeenCalled();
+	});
+
+	it('a new window learns at once which windows are open', async () => {
+		const main = join('main', vi.fn(), vi.fn(), { ...FAST, heartbeatMs: 10000 });
+		await wait(30);
+		const child = join('child', vi.fn(), vi.fn(), { ...FAST, heartbeatMs: 10000 });
+		await wait(60);
+		expect(child.count('main')).toBe(1);
+		expect(main.count('child')).toBe(1);
+	});
+});
+
+describe('asksBeforeClose (06.12.2026)', () => {
+	const ask = (
+		kind: 'main' | 'child',
+		mainWindows: number,
+		childWindows: number,
+		loggedIn: boolean
+	) => asksBeforeClose({ kind, mainWindows, childWindows, loggedIn });
+
+	it('asks in the main window while game windows are open', () => {
+		expect(ask('main', 0, 1, false)).toBe(true);
+		expect(ask('main', 0, 1, true)).toBe(true);
+	});
+
+	it('asks in the last GoTV window while logged in to KGS', () => {
+		expect(ask('main', 0, 0, true)).toBe(true);
+		// the window of your own game, the main window closed
+		expect(ask('child', 0, 0, true)).toBe(true);
+	});
+
+	it('does not ask when other windows stay or nobody is logged in', () => {
+		expect(ask('main', 0, 0, false)).toBe(false); // web version, login form
+		expect(ask('main', 1, 0, true)).toBe(false); // a second tab keeps KGS
+		expect(ask('child', 1, 0, true)).toBe(false); // the main window is open
+		expect(ask('child', 0, 1, true)).toBe(false); // e.g. the board overview
 	});
 });
