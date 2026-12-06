@@ -355,6 +355,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion': 'Пропозиція KataGo {rank}, хід {move} – клік додає варіант',
 	'replay.tree.resize': 'Висота дерева – потягніть або скористайтеся стрілками',
 	'replay.katago.layLineAt': 'Додати варіант {rank} ({point})',
+	'replay.katago.split': 'Ширина списку KataGo і дерева – потягніть або скористайтеся стрілками',
+	'replay.katago.splitValue': 'Список {percent} %',
 	'replay.tree.zoomSlider': 'Розмір каменів у дереві',
 	'replay.tree.heightPx': '{height} пікселів',
 	'replay.tree.heightLevel': '{height} пікселів, урівень з дошкою',

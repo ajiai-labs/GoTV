@@ -331,6 +331,8 @@ export const replay: PartialTranslation<typeof de> = {
 		'Suggerimento di KataGo {rank}, mossa {move} – un clic inserisce la variante',
 	'replay.tree.resize': 'Altezza dell’albero – trascina o usa le frecce',
 	'replay.katago.layLineAt': 'Inserisci la variante {rank} ({point})',
+	'replay.katago.split': 'Larghezza dell’elenco KataGo e dell’albero – trascina o usa le frecce',
+	'replay.katago.splitValue': 'Elenco {percent} %',
 	'replay.tree.zoomSlider': 'Dimensione delle pietre nell’albero',
 	'replay.tree.heightPx': '{height} pixel',
 	'replay.tree.heightLevel': '{height} pixel, allineato al goban',

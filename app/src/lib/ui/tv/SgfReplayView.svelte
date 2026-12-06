@@ -2173,7 +2173,7 @@
 		}
 
 		/* Tablet (Codex, 06.12.2026): the switch and the training right below
-		   the board, then KataGo, curve, tree, the rest. */
+		   the board (the curve, once there, between them), then KataGo, the rest. */
 		.side > .head,
 		.side > :global(.sources) {
 			order: 1;
@@ -2196,8 +2196,10 @@
 			order: 5;
 		}
 
+		/* Right after the board, as in the page's order: the keyboard follows
+		   what one sees (Codex, 06.12.2026). */
 		.board-column > :global(.graph-panel) {
-			order: 6;
+			order: 2;
 		}
 
 		.side > .fold-tree {

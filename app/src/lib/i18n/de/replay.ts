@@ -126,6 +126,8 @@ export const replay = {
 	'replay.katago.expected': 'erwartet {line}',
 	'replay.katago.layLine': 'Variante legen',
 	'replay.katago.layLineAt': 'Variante {rank} ({point}) legen',
+	'replay.katago.split': 'Breite von KataGo-Liste und Spielbaum – ziehen oder Pfeiltasten',
+	'replay.katago.splitValue': 'Liste {percent} %',
 	// KataGoEngine (errors shown in the panel)
 	'replay.katago.startFailed': 'KataGo konnte nicht starten',
 	'replay.katago.analysisFailed': 'Analyse fehlgeschlagen',

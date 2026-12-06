@@ -320,6 +320,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion': 'KataGo の候補 {rank}、{move} 手目 – クリックで変化を追加',
 	'replay.tree.resize': 'ツリーの高さ – ドラッグまたは矢印キー',
 	'replay.katago.layLineAt': '変化 {rank}（{point}）を置く',
+	'replay.katago.split': 'KataGo の一覧とツリーの幅 – ドラッグまたは矢印キー',
+	'replay.katago.splitValue': '一覧 {percent} %',
 	'replay.tree.zoomSlider': 'ツリーの石の大きさ',
 	'replay.tree.heightPx': '{height} ピクセル',
 	'replay.tree.heightLevel': '{height} ピクセル、碁盤とそろえる',

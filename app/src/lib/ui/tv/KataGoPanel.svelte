@@ -46,6 +46,7 @@
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
 	import GameGraph from './GameGraph.svelte';
+	import Splitter from '#lib/ui/Splitter.svelte';
 	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
 
 	let {
@@ -243,6 +244,42 @@
 		result: DrillResult | null;
 	};
 	let drill = $state.raw<Drill | null>(null);
+	// Share of the box for the list next to the tree (user, 06.12.2026: drag
+	// the line between them), remembered in this browser.
+	const SPLIT_KEY = 'gotv.katagoSplit';
+	const LIST_SHARE_MIN = 0.3;
+	const LIST_SHARE_MAX = 0.75;
+	const LIST_SHARE_STEP = 0.05;
+	function clampShare(value: number): number {
+		return Math.round(Math.max(LIST_SHARE_MIN, Math.min(LIST_SHARE_MAX, value)) * 1000) / 1000;
+	}
+	function loadShare(): number {
+		try {
+			const saved = Number(localStorage.getItem(SPLIT_KEY));
+			return saved ? clampShare(saved) : 0.5;
+		} catch {
+			return 0.5;
+		}
+	}
+	let listShare = $state(loadShare());
+	let boxGrid: HTMLDivElement | undefined = $state();
+	function setShare(value: number) {
+		listShare = clampShare(value);
+		try {
+			localStorage.setItem(SPLIT_KEY, String(listShare));
+		} catch {
+			// not remembered without storage
+		}
+	}
+	function onSplitPointer(clientX: number) {
+		const rect = boxGrid?.getBoundingClientRect();
+		if (rect && rect.width > 0) setShare((clientX - rect.left) / rect.width);
+	}
+	function onSplitKey(step: -1 | 1 | 'min' | 'max') {
+		if (step === 'min') setShare(LIST_SHARE_MIN);
+		else if (step === 'max') setShare(LIST_SHARE_MAX);
+		else setShare(listShare + step * LIST_SHARE_STEP);
+	}
 	// A drill question is open: no tree, no "Weiter mit" - they would show
 	// the answer (Codex, 06.12.2026).
 	let drillOpen = $derived(!!drill && (drill.phase === 'guess' || drill.phase === 'checking'));
@@ -924,7 +961,13 @@
 				<div class="body">
 					<!-- KataGo's answer and its tools left, the tree right down to the
 					     board's lower edge (user, 06.12.2026). -->
-					<div class="box-grid" class:with-tree={!!treeView && !drillOpen}>
+					<div
+						class="box-grid"
+						class:with-tree={!!treeView && !drillOpen}
+						bind:this={boxGrid}
+						style:--list-fr="{Math.round(listShare * 1000)}fr"
+						style:--tree-fr="{1000 - Math.round(listShare * 1000)}fr"
+					>
 						<div class="box-main">
 							{#if drill && drillMistake}
 								<div class="drill" role="status">
@@ -1253,6 +1296,21 @@
 							{/if}
 						</div>
 						{#if treeView && !drillOpen}
+							<!-- List and tree side by side, the line between them can be
+							     dragged (user, 06.12.2026). -->
+							<div class="box-split">
+								<Splitter
+									label={t('replay.katago.split')}
+									valuenow={Math.round(listShare * 100)}
+									valuemin={Math.round(LIST_SHARE_MIN * 100)}
+									valuemax={Math.round(LIST_SHARE_MAX * 100)}
+									valuetext={t('replay.katago.splitValue', {
+										percent: Math.round(listShare * 100)
+									})}
+									onpointer={onSplitPointer}
+									onkey={onSplitKey}
+								/>
+							</div>
 							<div class="box-tree">{@render treeView()}</div>
 						{/if}
 					</div>
@@ -1284,10 +1342,27 @@
 		gap: 12px;
 	}
 
+	.box-split {
+		display: none;
+	}
+
 	@container (min-width: 820px) {
 		.box-grid.with-tree {
-			grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr);
+			grid-template-columns:
+				minmax(320px, var(--list-fr, 1fr)) 18px
+				minmax(220px, var(--tree-fr, 1fr));
+			column-gap: 4px;
 			align-items: start;
+		}
+
+		.box-split {
+			display: flex;
+			align-self: stretch;
+			justify-content: center;
+		}
+
+		.box-split > :global(.splitter) {
+			height: 100%;
 		}
 	}
 

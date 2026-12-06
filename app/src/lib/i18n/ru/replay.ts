@@ -357,6 +357,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion': 'Предложение KataGo {rank}, ход {move} – щелчок добавляет вариант',
 	'replay.tree.resize': 'Высота дерева – потяните или используйте стрелки',
 	'replay.katago.layLineAt': 'Добавить вариант {rank} ({point})',
+	'replay.katago.split': 'Ширина списка KataGo и дерева – потяните или используйте стрелки',
+	'replay.katago.splitValue': 'Список {percent} %',
 	'replay.tree.zoomSlider': 'Размер камней в дереве',
 	'replay.tree.heightPx': '{height} пикселей',
 	'replay.tree.heightLevel': '{height} пикселей, вровень с доской',

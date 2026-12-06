@@ -1608,8 +1608,11 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   Hinweis beim Darüberfahren. Werkzeuge (Klick aufs Brett, Einstellungen, Gesamtauswertung) stehen
   links unter der Liste. Bei gesperrtem KataGo (Partie läuft doch) blendet der Baum gelegte KataGo-Äste
   aus und „Weiter mit“ nennt keine (`hideKataGoLines`, Fair Play). „1 K6“ zeigt die Folge auch bei
-  Tastaturfokus. Offen aus Codex' Prüfung: Tablet-Tab-Reihenfolge, Baum nach Layoutwechsel neu
-  zentrieren.
+  Tastaturfokus. Liste und Baum teilt im Kasten ein verschiebbarer Teiler ↔ (Nutzer 06.12.2026,
+  `KataGoPanel` `.box-split`, 30-75 % für die Liste, Pfeile ±5 %, `gotv.katagoSplit`; Spalten als
+  ganze `fr`-Zahlen - Anteile unter 1 fr verteilt CSS-Grid nicht ganz). Der Baum zentriert den
+  gezeigten Zug nach jeder Größenänderung neu. Tablet: die Kurve (nach der Gesamtauswertung) steht
+  direkt unter dem Brett vor den Reitern - so folgt die Tastatur der sichtbaren Reihenfolge (Codex).
 - Live-Beispiel (EM-Finale) „mit KataGo analysieren“: dieselbe Ansicht in voller Fensterbreite
   (`app.wideViews`, die Live-Seite ist sonst auf 1440 px begrenzt), ohne eigenen Rahmen um das
   Nachspielen, beginnt immer im Reiter „Analyse“ (eingebettet wird `gotv.replayMode` nicht gelesen),

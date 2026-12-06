@@ -124,6 +124,8 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.expected': 'expected {line}',
 	'replay.katago.layLine': 'Add as variation',
 	'replay.katago.layLineAt': 'Lay line {rank} ({point})',
+	'replay.katago.split': "Width of KataGo's list and the game tree – drag or use the arrow keys",
+	'replay.katago.splitValue': 'List {percent} %',
 	'replay.katago.startFailed': 'KataGo could not start',
 	'replay.katago.analysisFailed': 'Analysis failed',
 

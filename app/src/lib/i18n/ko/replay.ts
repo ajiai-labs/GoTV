@@ -315,6 +315,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion': 'KataGo 추천 {rank}, {move}수 – 클릭하면 변화를 추가',
 	'replay.tree.resize': '트리 높이 – 끌거나 화살표 키 사용',
 	'replay.katago.layLineAt': '변화 {rank} ({point}) 놓기',
+	'replay.katago.split': 'KataGo 목록과 트리의 너비 – 끌거나 화살표 키 사용',
+	'replay.katago.splitValue': '목록 {percent} %',
 	'replay.tree.zoomSlider': '트리의 돌 크기',
 	'replay.tree.heightPx': '{height} 픽셀',
 	'replay.tree.heightLevel': '{height} 픽셀, 바둑판과 맞춤',

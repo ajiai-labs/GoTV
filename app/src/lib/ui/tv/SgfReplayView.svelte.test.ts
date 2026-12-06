@@ -276,6 +276,13 @@ describe('SgfReplayView', () => {
 		expect(
 			page.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' }).element().closest('.katago')
 		).not.toBeNull();
+		// The line between KataGo's list and the tree moves (06.12.2026), remembered.
+		const split = document.querySelector<HTMLElement>('.box-split [role="slider"]')!;
+		expect(split.getAttribute('aria-valuenow')).toBe('50');
+		split.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+		await expect.poll(() => split.getAttribute('aria-valuenow')).toBe('45');
+		expect(window.localStorage.getItem('gotv.katagoSplit')).toBe('0.45');
+		window.localStorage.removeItem('gotv.katagoSplit');
 		await graph.click();
 		await expect.element(page.getByText(/Zug 1 · Gefangene/)).toBeVisible();
 	});

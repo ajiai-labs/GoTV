@@ -302,6 +302,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion': 'KataGo 推荐 {rank}，第 {move} 手 – 点击加入变化',
 	'replay.tree.resize': '树的高度 – 拖动或使用方向键',
 	'replay.katago.layLineAt': '放置变化 {rank}（{point}）',
+	'replay.katago.split': 'KataGo 列表与棋谱树的宽度 – 拖动或使用方向键',
+	'replay.katago.splitValue': '列表 {percent} %',
 	'replay.tree.zoomSlider': '树中棋子的大小',
 	'replay.tree.heightPx': '{height} 像素',
 	'replay.tree.heightLevel': '{height} 像素，与棋盘齐平',

@@ -271,10 +271,15 @@
 		box.addEventListener('wheel', onWheel, { passive: false });
 		return () => box.removeEventListener('wheel', onWheel);
 	});
+	// The box's size: a layout change (Kinomodus, the line beside it dragged)
+	// centres the shown position again (Codex, 06.12.2026).
+	let boxWidth = $state(0);
 	// Keep the shown position in view (only this box scrolls, not the page).
 	$effect(() => {
 		const box = scroller;
 		const cell = current;
+		void boxWidth;
+		void boxHeight;
 		if (!box || !cell) return;
 		const x = cx(cell) * zoom;
 		const y = cy(cell) * zoom;
@@ -309,6 +314,7 @@
 	<div
 		class="tree"
 		bind:this={scroller}
+		bind:clientWidth={boxWidth}
 		style:height="{boxHeight}px"
 		tabindex="0"
 		role="toolbar"
