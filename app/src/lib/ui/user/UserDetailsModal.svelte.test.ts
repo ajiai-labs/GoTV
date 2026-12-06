@@ -93,6 +93,28 @@ describe('UserDetailsModal', () => {
 		app.state = getInitialState({ status: 'loggedOut', network: 'online', retryTimes: 0 });
 	});
 
+	it('is large and can go full screen, remembered (06.12.2026)', async () => {
+		localStorage.removeItem('gotv.profileFull');
+		await page.viewport(1600, 1000);
+		setup({ userDetailsRequest: { name: 'anna', status: 'received' } });
+		await render(UserDetailsModal);
+		const dialog = page.getByRole('dialog', { name: 'Spielerprofil' });
+		await expect.element(dialog.getByText('Anna Berg')).toBeVisible();
+		const width = () => dialog.element().getBoundingClientRect().width;
+		expect(width()).toBe(1400);
+		await page.getByRole('button', { name: 'Vollbild', exact: true }).click();
+		await expect.poll(width).toBe(1600 - 16);
+		expect(localStorage.getItem('gotv.profileFull')).toBe('1');
+		// back, also by a double click on the title bar
+		dialog
+			.element()
+			.querySelector('header')!
+			.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+		await expect.poll(width).toBe(1400);
+		expect(localStorage.getItem('gotv.profileFull')).toBe('0');
+		localStorage.removeItem('gotv.profileFull');
+	});
+
 	it('shows the details of another user and starts a chat', async () => {
 		const fake = setup({ userDetailsRequest: { name: 'anna', status: 'received' } });
 		await render(UserDetailsModal);

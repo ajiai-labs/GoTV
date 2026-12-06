@@ -205,6 +205,8 @@ export const app: Translation<typeof de> = {
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)
 	'app.modal.close': 'Close',
+	'app.modal.fullOn': 'Full screen',
+	'app.modal.fullOff': 'Exit full screen',
 	'app.feedback.title': 'Feedback',
 	'app.feedback.text':
 		'Found a bug or have a wish for GoTV? GoTV is developed on GitHub. There you will find the project and how to get in touch.',

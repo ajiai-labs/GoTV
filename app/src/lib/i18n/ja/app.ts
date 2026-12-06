@@ -199,6 +199,8 @@ export const app: PartialTranslation<typeof de> = {
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)
 	'app.modal.close': '閉じる',
+	'app.modal.fullOn': '全画面',
+	'app.modal.fullOff': '全画面を終了',
 	'app.feedback.title': 'フィードバック',
 	'app.feedback.text':
 		'GoTV のバグを見つけた、または要望がありますか？ GoTV は GitHub で開発されています。そこでプロジェクトと連絡方法が見つかります。',

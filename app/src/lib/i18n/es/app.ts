@@ -202,6 +202,8 @@ export const app: PartialTranslation<typeof de> = {
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)
 	'app.modal.close': 'Cerrar',
+	'app.modal.fullOn': 'Pantalla completa',
+	'app.modal.fullOff': 'Salir de pantalla completa',
 	'app.feedback.title': 'Comentarios',
 	'app.feedback.text':
 		'¿Has encontrado un error o tienes un deseo para GoTV? GoTV se desarrolla en GitHub. Allí encontrarás el proyecto y cómo ponerte en contacto.',

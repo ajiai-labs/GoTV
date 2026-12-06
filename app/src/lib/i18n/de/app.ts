@@ -209,6 +209,8 @@ export const app = {
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)
 	'app.modal.close': 'Schließen',
+	'app.modal.fullOn': 'Vollbild',
+	'app.modal.fullOff': 'Vollbild beenden',
 	'app.feedback.title': 'Feedback',
 	'app.feedback.text':
 		'Fehler gefunden oder einen Wunsch für GoTV? GoTV wird auf GitHub entwickelt. Dort findest du das Projekt und wie du Kontakt aufnimmst.',

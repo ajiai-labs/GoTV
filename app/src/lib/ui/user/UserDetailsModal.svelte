@@ -250,6 +250,7 @@
 		<Modal
 			title={t('chat.profile.title')}
 			wide
+			fullKey="gotv.profileFull"
 			onclose={() => {
 				// Switching to the edit form or a game closes this dialog too.
 				if (!editing && !gameToLoad) close();
@@ -579,9 +580,12 @@
 		font-weight: 600;
 	}
 
+	/* The tabs fill the window's height (user, 06.12.2026: twice as large):
+	   the window minus the profile's head, at least 300 px - also with few
+	   games the window stays large. */
 	.tab-content {
 		padding-top: 12px;
-		max-height: min(52dvh, 480px);
+		height: max(300px, calc(100dvh - 360px));
 		overflow-y: auto;
 	}
 

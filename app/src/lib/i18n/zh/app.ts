@@ -181,6 +181,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.kgs.sessionExpired': '之前的会话已过期或失效',
 
 	'app.modal.close': '关闭',
+	'app.modal.fullOn': '全屏',
+	'app.modal.fullOff': '退出全屏',
 	'app.feedback.title': '反馈',
 	'app.feedback.text':
 		'发现了错误或对 GoTV 有什么愿望？GoTV 在 GitHub 上开发，你可以在那里找到项目和联系方式。',
