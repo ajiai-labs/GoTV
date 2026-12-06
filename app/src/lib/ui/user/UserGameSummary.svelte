@@ -35,6 +35,8 @@
 		loadFailedReason = null,
 		onOpenReplay,
 		onAnalyze,
+		onArchiveReviewOpened,
+		me = null,
 		tag = '',
 		tagStatus,
 		onTag
@@ -54,7 +56,15 @@
 		rooms?: Array<Room>;
 		resume?: boolean;
 		loadFailed?: boolean;
-		loadFailedReason?: 'cantPlayTwice' | null;
+		loadFailedReason?: 'cantPlayTwice' | 'busy' | null;
+		// The review this dialog opened: its archive result goes with it.
+		onArchiveReviewOpened?: (
+			gameId: number,
+			timestamp: string,
+			players: { white?: string; black?: string }
+		) => void;
+		// The logged-in user: an own unfinished game is resumed, not reviewed.
+		me?: string | null;
 		onOpenReplay?: (gameId: number) => void;
 		// Opens an SGF address on Nachspielen (the desktop apps' /kgs-sgf/).
 		onAnalyze?: (url: string) => void;
@@ -94,6 +104,10 @@
 	$effect(() => {
 		if (reviewGameId && reviewGameId !== initialReviewGameId) {
 			untrack(() => {
+				onArchiveReviewOpened?.(reviewGameId, game.timestamp, {
+					white: game.players.white?.name,
+					black: game.players.black?.name
+				});
 				if (target === 'replay' && onOpenReplay) {
 					onCloseUserDetail();
 					onOpenReplay(reviewGameId);
@@ -131,6 +145,11 @@
 		}
 	});
 	let canAnalyze = $derived(finished && !resume && (!!analyzeUrl || !!onOpenReplay));
+	// Our own unfinished game, also from the profile's archive: it goes on.
+	let resuming = $derived(
+		resume ||
+			(!finished && !!me && (game.players.white?.name === me || game.players.black?.name === me))
+	);
 
 	function analyze() {
 		if (analyzeUrl && onAnalyze) {
@@ -149,7 +168,12 @@
 		target = to;
 		showSpinner = true;
 		// Only for GoTV: nobody else needs to see the review.
-		onLoadGame(game.timestamp, targetRoom, to === 'replay' ? true : privateGame, game.score);
+		onLoadGame(
+			game.timestamp,
+			targetRoom,
+			to === 'replay' ? true : resuming ? false : privateGame,
+			game.score
+		);
 	}
 </script>
 
@@ -216,7 +240,7 @@
 			</button>
 			<p class="muted">{t('chat.summary.analyzeHint')}</p>
 		</div>
-	{:else if !finished && !resume}
+	{:else if !finished && !resuming}
 		<p class="muted unfinished">{t('chat.summary.unfinishedHint')}</p>
 	{/if}
 	{#if !targetRoom}
@@ -244,7 +268,7 @@
 				load('kgs');
 			}}
 		>
-			{#if resume}
+			{#if resuming}
 				<p>{t('chat.summary.resumeHint')}</p>
 			{/if}
 			{#if rooms.length > 1}
@@ -257,15 +281,15 @@
 			{:else if rooms.length === 1}
 				<p>{loadsIn[0]}<strong>{rooms[0].name}</strong>{loadsIn[1]}</p>
 			{/if}
-			{#if !resume}
+			{#if !resuming}
 				<label class="check">
 					<input type="checkbox" name="privateGame" bind:checked={privateGame} />
 					<span>{t('chat.summary.private')}</span>
 				</label>
 			{/if}
 			<div>
-				<button class="button" class:button-primary={resume || !canAnalyze} type="submit">
-					{resume ? t('chat.summary.resume') : t('chat.summary.load')}
+				<button class="button" class:button-primary={resuming || !canAnalyze} type="submit">
+					{resuming ? t('chat.summary.resume') : t('chat.summary.load')}
 				</button>
 			</div>
 		</form>

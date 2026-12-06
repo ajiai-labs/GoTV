@@ -38,4 +38,16 @@ describe('fair play: is the game still being played?', () => {
 		// A played game is never freed by an archive result.
 		expect(isRunningMatch({ type: 'ranked', over: false }, 'W+RESIGN')).toBe(true);
 	});
+
+	it('never frees an unfinished or adjourned game, whatever the archive says (Codex, 06.12.2026)', () => {
+		const summary = {
+			timestamp: 't',
+			type: 'ranked' as const,
+			rules: { size: 19 },
+			players: {},
+			score: 'UNFINISHED' as const
+		};
+		expect(isRunningMatch({ type: 'review', over: false, summary }, 'W+RESIGN')).toBe(true);
+		expect(isRunningMatch({ type: 'ranked', over: true, adjourned: true })).toBe(true);
+	});
 });

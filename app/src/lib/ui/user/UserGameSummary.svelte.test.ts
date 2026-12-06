@@ -116,4 +116,26 @@ describe('UserGameSummary', () => {
 		await screen.rerender({ loadFailed: true, loadFailedReason: 'cantPlayTwice' });
 		await expect.element(page.getByText(/Eine deiner Partien ist auf KGS offen/)).toBeVisible();
 	});
+
+	it('resumes an own unfinished game from the profile archive, without KataGo', async () => {
+		const p = props();
+		const game = { ...summaries[0], score: 'UNFINISHED' as const };
+		const me = game.players.white?.name ?? '';
+		await render(UserGameSummary, { ...p, game, me });
+		await expect.element(page.getByRole('button', { name: 'Auf KGS fortsetzen' })).toBeVisible();
+		expect(page.getByRole('button', { name: 'Mit KataGo analysieren' }).query()).toBeNull();
+	});
+
+	it('hands the opened review to the archive result, with the players', async () => {
+		const p = { ...props(), onArchiveReviewOpened: vi.fn() };
+		const screen = await render(UserGameSummary, p);
+		await page.getByRole('button', { name: 'Auf KGS besprechen' }).click();
+		await screen.rerender({ reviewGameId: 930 });
+		await vi.waitFor(() =>
+			expect(p.onArchiveReviewOpened).toHaveBeenCalledWith(930, summaries[0].timestamp, {
+				white: summaries[0].players.white?.name,
+				black: summaries[0].players.black?.name
+			})
+		);
+	});
 });

@@ -62,6 +62,7 @@
 		onJump,
 		onMistakes,
 		concealed = false,
+		hideGraph = false,
 		onCompare,
 		reviewKey = null,
 		reviewUrl = null,
@@ -108,6 +109,9 @@
 		// "Nächsten Zug raten": KataGo keeps analysing (to compare a guess
 		// with its best moves) but shows nothing that gives the move away.
 		concealed?: boolean;
+		// A training round: the whole-game curve would show where the good
+		// and bad moves are (Codex, 06.12.2026).
+		hideGraph?: boolean;
 		// Lernmomente: the game's or KataGo's line at the position before a
 		// mistake, shown on the board there (null: none).
 		onCompare?: (
@@ -432,6 +436,25 @@
 		}
 	}
 
+	// Blocked while open (the game turned out to be still running): stop at
+	// once - no more searching, nothing left on the board (Codex, 06.12.2026).
+	$effect(() => {
+		if (!blocked) return;
+		untrack(() => {
+			if (!enabled && !analysis) return;
+			enabled = false;
+			analysis = null;
+			status = 'idle';
+			if (timer) clearTimeout(timer);
+			stopGame = true;
+			drill = null;
+			onTool?.('play');
+			getKataGoEngine().cancel();
+			onMoves(nodeId, null);
+			onOwnership?.(nodeId, null);
+		});
+	});
+
 	function onChangeVisits(event: Event) {
 		visits = Number((event.currentTarget as HTMLSelectElement).value) || DEFAULT_VISITS;
 	}
@@ -755,7 +778,7 @@
 </script>
 
 {#snippet graph()}
-	{#if enabled && game.status === 'ready' && onJump}
+	{#if enabled && game.status === 'ready' && onJump && !hideGraph}
 		<div class:panel={!!layout} class:graph-panel={!!layout}>
 			<GameGraph
 				{tree}

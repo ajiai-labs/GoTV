@@ -156,6 +156,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'Sin terminar: la partida aún puede reanudarse en KGS, por eso sin KataGo (juego limpio).',
 	'chat.summary.cantPlayTwice':
 		'KGS no carga la partida ahora: una de tus partidas está abierta en KGS (p. ej. una reanudada). Termínala o sal de ella y vuelve a intentarlo.',
+	'chat.summary.loadBusy': 'Ya se está cargando una partida. Vuelve a intentarlo en un momento.',
 	'chat.summary.retry': 'Reintentar',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Gráfico de rango de {name} ({from} a {to})',

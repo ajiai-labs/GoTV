@@ -67,6 +67,7 @@ export const FORWARDED_ACTIONS = new Set([
 	'onUpdateProfileDetails',
 	'onUpdatePassword',
 	'onLoadGame',
+	'onArchiveReviewOpened',
 	'onCloneGame',
 	'onJoinGame',
 	'onOpenTvStream'

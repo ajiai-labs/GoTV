@@ -66,6 +66,8 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 		case 'LOGIN_SUCCESS':
 			return {
 				...prevState,
+				// A new session: channel numbers start afresh.
+				archiveResults: {},
 				loginError: null,
 				autoRelogin: false,
 				currentUser: parseUser(null, msg.you),
@@ -83,7 +85,10 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 
 		case 'LOGOUT':
 			if (!msg.text) {
-				return { ...prevState };
+				return {
+					archiveResults: {},
+					...prevState
+				};
 			}
 
 			return {
@@ -135,7 +140,8 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 			return {
 				...prevState,
 				loadFailed: msg.gameSummary?.timestamp ?? '',
-				loadFailedReason: msg.reason === 'cantPlayTwice' ? 'cantPlayTwice' : null
+				loadFailedReason:
+					msg.reason === 'cantPlayTwice' || msg.reason === 'busy' ? msg.reason : null
 			};
 
 		// GoTV's own: the archive's result of a game KGS loaded as a review.

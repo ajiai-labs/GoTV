@@ -91,6 +91,21 @@ describe('KataGoPanel', () => {
 		window.localStorage.clear();
 	});
 
+	it('stops at once when it gets blocked while open (Codex, 06.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const nodeId = getMainLine(tree)[1];
+		const onMoves = vi.fn();
+		const screen = await render(KataGoPanel, { tree, nodeId, onMoves });
+		await expect.element(page.getByText(/Gewinnchance Weiß 30 %/)).toBeVisible();
+		const cancel = vi.spyOn(engine, 'cancel');
+		await screen.rerender({ blocked: true });
+		await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();
+		expect(onMoves).toHaveBeenLastCalledWith(nodeId, null);
+		expect(cancel).toHaveBeenCalled();
+		expect(page.getByText(/Gewinnchance Weiß 30 %/).query()).toBeNull();
+	});
+
 	it("stays off until switched on, then rates the game's move", async () => {
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		const nodeId = getMainLine(tree)[1];

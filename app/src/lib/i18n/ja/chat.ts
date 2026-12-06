@@ -155,6 +155,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'未終局 – この対局は KGS で再開できるため、KataGo は使えません（フェアプレー）。',
 	'chat.summary.cantPlayTwice':
 		'KGS は今この対局を読み込みません：あなたの対局の 1 つが KGS で開いています（再開した対局など）。終えるか退出してからもう一度試してください。',
+	'chat.summary.loadBusy': 'すでに対局を読み込み中です。少ししてからもう一度試してください。',
 	'chat.summary.retry': '再試行',
 	// UserRankGraph
 	'chat.rankGraph.title': '{name} の段級位グラフ（{from}〜{to}）',

@@ -156,6 +156,7 @@ export const chat: Translation<typeof de> = {
 		'Not finished – the game can still be resumed on KGS, so no KataGo (fair play).',
 	'chat.summary.cantPlayTwice':
 		'KGS will not load the game right now: one of your games is open on KGS (e.g. a resumed one). Finish or leave it and try again.',
+	'chat.summary.loadBusy': 'A game is being loaded already. Try again in a moment.',
 	'chat.summary.retry': 'Try again',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Rank graph of {name} ({from} to {to})',

@@ -18,9 +18,14 @@ export function hasFinalScore(score: GameScore | null | undefined): boolean {
 // the review channel (user's video, 06.12.2026: "W+Aufgabe" in the archive,
 // "läuft noch" in the analysis).
 export function isRunningMatch(
-	game: Pick<GameChannel, 'over' | 'type' | 'score' | 'summary'>,
+	game: Pick<GameChannel, 'over' | 'type' | 'score' | 'summary' | 'adjourned'>,
 	archiveScore?: GameScore | null
 ): boolean {
+	// Unfinished or adjourned: it can go on - never KataGo, whatever else is
+	// known (Codex, 06.12.2026).
+	if (game.adjourned || game.score === 'UNFINISHED' || game.summary?.score === 'UNFINISHED') {
+		return true;
+	}
 	if (game.over) return false;
 	if (['review', 'rengo_review', 'demonstration'].includes(game.type)) {
 		// A game loaded from the archive has its result in the game summary

@@ -8,6 +8,13 @@ export function handleChannelMessage(prevState: AppState, msg: KgsMessage): AppS
 		const chanMem: ChannelMembership = { ...prevState.channelMembership };
 		delete chanMem[msg.channelId];
 		const nextState = { ...prevState, channelMembership: chanMem };
+		// The archive's result belongs to this review only: KGS may give the
+		// number to another game later (Codex, 06.12.2026).
+		if (prevState.archiveResults?.[msg.channelId] !== undefined) {
+			const archiveResults = { ...prevState.archiveResults };
+			delete archiveResults[msg.channelId];
+			nextState.archiveResults = archiveResults;
+		}
 
 		if (prevState.activeConversationId === msg.channelId) {
 			nextState.activeConversationId = null;

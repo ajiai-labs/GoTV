@@ -189,7 +189,8 @@
 				activeConversationId={appState.activeConversationId}
 				game={gameToResume}
 				resume
-				loadFailed={appState.loadFailed != null}
+				loadFailed={appState.loadFailed != null &&
+					(appState.loadFailed === '' || appState.loadFailed === gameToResume?.timestamp)}
 				loadFailedReason={appState.loadFailedReason ?? null}
 				onLoadGame={app.actions.onLoadGame}
 				onCloseUserDetail={() => (gameToResume = null)}

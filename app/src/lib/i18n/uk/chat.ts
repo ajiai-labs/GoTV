@@ -183,6 +183,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'Не завершена – партію ще можна продовжити на KGS, тому без KataGo (чесна гра).',
 	'chat.summary.cantPlayTwice':
 		'KGS зараз не завантажить партію: одна з ваших партій відкрита на KGS (наприклад, продовжена). Завершіть або залиште її та спробуйте знову.',
+	'chat.summary.loadBusy': 'Уже завантажується партія. Спробуйте трохи згодом.',
 	'chat.summary.retry': 'Спробувати ще раз',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Графік рангу {name} ({from} – {to})',

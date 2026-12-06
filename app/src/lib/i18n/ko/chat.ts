@@ -153,6 +153,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'미종국 – 이 대국은 KGS에서 이어 둘 수 있으므로 KataGo를 쓸 수 없습니다(페어플레이).',
 	'chat.summary.cantPlayTwice':
 		'KGS가 지금 대국을 불러오지 않습니다: 당신의 대국 중 하나가 KGS에 열려 있습니다(예: 이어 두는 대국). 끝내거나 나간 뒤 다시 시도하세요.',
+	'chat.summary.loadBusy': '이미 대국을 불러오는 중입니다. 잠시 후 다시 시도하세요.',
 	'chat.summary.retry': '다시 시도',
 	// UserRankGraph
 	'chat.rankGraph.title': '{name}의 기력 그래프({from} ~ {to})',

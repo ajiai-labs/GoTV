@@ -183,6 +183,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'Nieukończona – partię można jeszcze wznowić na KGS, dlatego bez KataGo (fair play).',
 	'chat.summary.cantPlayTwice':
 		'KGS nie wczyta teraz partii: jedna z twoich partii jest otwarta na KGS (np. wznowiona). Zakończ ją lub opuść i spróbuj ponownie.',
+	'chat.summary.loadBusy': 'Właśnie wczytuje się inna partia. Spróbuj za chwilę.',
 	'chat.summary.retry': 'Spróbuj ponownie',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Wykres rankingu gracza {name} ({from} do {to})',

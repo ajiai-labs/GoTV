@@ -540,6 +540,12 @@
 		});
 	});
 
+	// KataGo blocked while open (the game turned out to be still running):
+	// the training ends too (Codex, 06.12.2026).
+	$effect(() => {
+		if (kataGoBlocked) untrack(() => training.stop());
+	});
+
 	// Moving by hand: not while a question waits or the other side plays.
 	function userJump(nodeId: number) {
 		if (training.open || training.waiting) return;
@@ -921,7 +927,8 @@
 		return { black, white: 100 - black, lead: best.scoreLead };
 	});
 	let showChatLog = $derived(
-		chatLog.length > 1 || (chatLog.length === 1 && chatLog[0].nodeId !== currentNode)
+		!training.running &&
+			(chatLog.length > 1 || (chatLog.length === 1 && chatLog[0].nodeId !== currentNode))
 	);
 	// The result only at the game's last move - replaying must not be
 	// spoiled, and an own variation's end is no game end.
@@ -1106,7 +1113,9 @@
 {/snippet}
 
 {#snippet commentBox()}
-	{#if comment}
+	<!-- A training round: comments of the game could tell the answer
+	     (Codex, 06.12.2026) - the shown one after the answer, the chat never. -->
+	{#if comment && !(training.running && !training.answer)}
 		<div class="comment">
 			<div class="comment-title">{t('replay.view.comment')}</div>
 			<div class="comment-text">{comment}</div>
@@ -1366,6 +1375,7 @@
 					onJump={userJump}
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
 					concealed={training.running && !training.answer}
+					hideGraph={training.running}
 					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
 					reviewKey={progressKey}
 					reviewUrl={progressUrl}

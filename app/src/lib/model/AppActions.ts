@@ -328,16 +328,9 @@ export class AppActions {
 				Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS &&
 				this._isLoadedGame(msg, before)
 			) {
-				// A finished game: its result goes with the review, so KataGo may
-				// look at it (fairPlay.ts) even if KGS does not repeat it there.
-				if (hasFinalScore(this._loadRequestedScore)) {
-					this._store.dispatch({
-						type: 'ARCHIVE_RESULT',
-						gameId: msg.channelId,
-						score: this._loadRequestedScore
-					});
-				}
 				this.onLoadedGameJoined(msg.channelId);
+			} else if (msg.type === 'LOAD_FAILED') {
+				this._loadRequestedAt = 0;
 			} else if (
 				msg.type === 'CANT_PLAY_TWICE' &&
 				Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS
@@ -920,6 +913,16 @@ export class AppActions {
 		privateGame: boolean,
 		score: GameScore | null = null
 	) => {
+		// One load at a time: KGS's refusal (CANT_PLAY_TWICE) names no game, so
+		// it could not be told apart (Codex, 06.12.2026).
+		if (this._loadRequestedAt && Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS) {
+			this._store.dispatch({
+				type: 'LOAD_FAILED',
+				reason: 'busy',
+				gameSummary: { timestamp }
+			});
+			return;
+		}
 		this._loadRequestedAt = Date.now();
 		this._loadRequestedGame = timestamp;
 		this._loadRequestedScore = score;
@@ -1612,6 +1615,35 @@ export class AppActions {
 		this._store.dispatch({ type: 'PLAY_GAME', gameId });
 		this.onChangeNav('play');
 		playGameStart();
+	};
+	// The review the archive dialog opened for the game it asked KGS to load
+	// (UserGameSummary): the archive's final result goes with it, so KataGo
+	// may look at it (fairPlay.ts) even if KGS does not repeat it there. Only
+	// for the open request, only for a review of the same two players - not
+	// for any other game joined meanwhile, e.g. a clone of a running game
+	// (Codex, 06.12.2026) - and the request is done then.
+	onArchiveReviewOpened = (
+		gameId: number,
+		timestamp: string,
+		players: { white?: string; black?: string }
+	) => {
+		const game = this._store.getState().gamesById[gameId];
+		const score = this._loadRequestedScore;
+		const open =
+			this._loadRequestedAt > 0 &&
+			Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS &&
+			this._loadRequestedGame === timestamp;
+		const same =
+			!!game &&
+			game.type === 'review' &&
+			game.players?.white?.name === players.white &&
+			game.players?.black?.name === players.black;
+		if (!open || !same) return;
+		this._loadRequestedAt = 0;
+		this._loadRequestedScore = null;
+		if (hasFinalScore(score)) {
+			this._store.dispatch({ type: 'ARCHIVE_RESULT', gameId, score });
+		}
 	};
 	// A game loaded from the archive (onLoadGame) arrived. Our own unfinished
 	// game opens on the Spielen page to go on with it. A review (a finished

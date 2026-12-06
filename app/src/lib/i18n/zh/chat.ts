@@ -141,6 +141,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.unfinishedHint': '未结束——这盘棋还能在 KGS 上继续，所以不能用 KataGo（公平竞赛）。',
 	'chat.summary.cantPlayTwice':
 		'KGS 现在不会加载这盘棋：你的一盘棋正在 KGS 上打开（例如继续的对局）。结束或离开它后再试。',
+	'chat.summary.loadBusy': '已在加载一盘棋。请稍后再试。',
 	'chat.summary.retry': '重试',
 	'chat.rankGraph.title': '{name} 的段级位曲线（{from} 至 {to}）',
 	'chat.rankGraph.summary': '最近 {count} 天的段级位历史',

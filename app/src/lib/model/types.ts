@@ -505,7 +505,7 @@ export type AppState = {
 	readonly loadFailed?: string | null;
 	// Why: 'cantPlayTwice' when KGS refused it (CANT_PLAY_TWICE - e.g. one of
 	// your games is open already, 06.12.2026), else not known.
-	readonly loadFailedReason?: 'cantPlayTwice' | null;
+	readonly loadFailedReason?: 'cantPlayTwice' | 'busy' | null;
 	// The final result of games loaded from the archive as reviews (by the
 	// review's channel id): KGS need not repeat it in the review channel, and
 	// Fair Play lets KataGo look only at finished games (fairPlay.ts).

@@ -234,8 +234,11 @@
 				onLeaveGame={app.actions.onLeaveGame}
 				reviewGameId={appState.reviewGameId}
 				{rooms}
-				loadFailed={appState.loadFailed != null}
+				loadFailed={appState.loadFailed != null &&
+					(appState.loadFailed === '' || appState.loadFailed === gameToLoad?.timestamp)}
 				loadFailedReason={appState.loadFailedReason ?? null}
+				onArchiveReviewOpened={app.actions.onArchiveReviewOpened}
+				me={currentUser?.name ?? null}
 				onOpenReplay={(gameId: number) => app.openArchiveReplay(gameId)}
 				onAnalyze={(url: string) => app.openReplay(url)}
 				tag={myTags.find((game) => game.timestamp === gameToLoad?.timestamp)?.tag ?? ''}

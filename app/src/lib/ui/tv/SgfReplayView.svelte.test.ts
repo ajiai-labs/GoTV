@@ -755,6 +755,17 @@ describe('SgfReplayView', () => {
 			.toBeVisible();
 	});
 
+	it('hides the game chat during a training round (Codex, 06.12.2026)', async () => {
+		await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa]C[a: hi];W[bb];B[cc]C[b: C7 was best])')
+		});
+		await expect.element(page.getByText('Partiechat (2)')).toBeVisible();
+		await page.getByRole('button', { name: 'Von vorn üben' }).click();
+		await expect.element(page.getByText(/Zug 1: Schwarz am Zug/)).toBeVisible();
+		expect(page.getByText('Partiechat (2)').query()).toBeNull();
+		await page.getByRole('button', { name: 'Training beenden' }).click();
+	});
+
 	it('lists the whole game chat and jumps to a line (06.12.2026)', async () => {
 		await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa]C[a: hi];W[bb];B[cc]C[b: thx])')

@@ -161,6 +161,8 @@ export const chat = {
 		'Nicht beendet – die Partie kann auf KGS fortgesetzt werden, deshalb ohne KataGo (Fair Play).',
 	'chat.summary.cantPlayTwice':
 		'KGS lädt die Partie gerade nicht: Eine deiner Partien ist auf KGS offen (z. B. eine fortgesetzte). Beende oder verlasse sie und versuche es erneut.',
+	'chat.summary.loadBusy':
+		'Es wird gerade schon eine Partie geladen. Gleich noch einmal versuchen.',
 	'chat.summary.retry': 'Erneut versuchen',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Ranggraph für {name} ({from} bis {to})',

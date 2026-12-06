@@ -156,6 +156,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'Non finita: la partita può ancora essere ripresa su KGS, quindi niente KataGo (fair play).',
 	'chat.summary.cantPlayTwice':
 		'KGS non carica la partita ora: una delle tue partite è aperta su KGS (ad es. una ripresa). Finiscila o lasciala e riprova.',
+	'chat.summary.loadBusy': 'Si sta già caricando una partita. Riprova tra un attimo.',
 	'chat.summary.retry': 'Riprova',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Grafico del grado di {name} (da {from} a {to})',

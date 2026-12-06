@@ -157,6 +157,7 @@ export const chat: PartialTranslation<typeof de> = {
 		'Non terminée – la partie peut encore être reprise sur KGS, donc sans KataGo (fair-play).',
 	'chat.summary.cantPlayTwice':
 		'KGS ne charge pas la partie pour l’instant : une de vos parties est ouverte sur KGS (p. ex. une partie reprise). Terminez-la ou quittez-la et réessayez.',
+	'chat.summary.loadBusy': 'Une partie est déjà en cours de chargement. Réessayez dans un instant.',
 	'chat.summary.retry': 'Réessayer',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Graphique de rang de {name} ({from} à {to})',

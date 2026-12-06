@@ -155,18 +155,59 @@ describe('copying a watched game into a room', () => {
 		expect(store.getState().watchGameId).not.toBe(913);
 	});
 
-	it("hands the archive's result to the loaded review (user's video, 06.12.2026)", () => {
+	it("hands the archive's result to the review the dialog opened (user's video, 06.12.2026)", () => {
 		const { store, actions } = setup();
 		const stamp = '2026-12-06T08:54:00.000Z';
 		actions.onLoadGame(stamp, 5, false, 'W+RESIGN');
-		// KGS does not repeat the result in the review channel.
+		// KGS opens the review - without repeating the result.
+		const players = { owner: ME, white: ME, black: ANNA };
 		actions.onReceiveServerMessages([
 			{
-				...gameJoin(913, 'review', { owner: ME, white: ME, black: ANNA }),
-				gameSummary: { gameType: 'ranked', timestamp: stamp, players: {} }
+				...gameJoin(913, 'review', players),
+				gameSummary: { gameType: 'review', timestamp: stamp, players }
 			}
 		]);
+		expect(store.getState().reviewGameId).toBe(913);
+		expect(store.getState().archiveResults?.[913]).toBeUndefined();
+		// The dialog opens exactly this review: now it carries the result.
+		actions.onArchiveReviewOpened(913, stamp, { white: 'andy1975', black: 'anna' });
 		expect(store.getState().archiveResults?.[913]).toBe('W+RESIGN');
+		// The request is done: nothing more gets the result.
+		actions.onArchiveReviewOpened(913, stamp, { white: 'andy1975', black: 'anna' });
+		actions.onReceiveServerMessages([{ type: 'CLOSE', channelId: 913 }]);
+		expect(store.getState().archiveResults?.[913]).toBeUndefined();
+	});
+
+	it('gives no result to another review joined meanwhile, e.g. a clone of a running game', () => {
+		const { store, actions } = setup();
+		const stamp = '2026-12-06T08:54:00.000Z';
+		actions.onLoadGame(stamp, 5, false, 'W+RESIGN');
+		const others = { owner: ME, white: ANNA, black: { name: 'kibitz', rank: '1k', flags: {} } };
+		actions.onReceiveServerMessages([
+			{
+				...gameJoin(915, 'review', others),
+				gameSummary: { gameType: 'review', timestamp: stamp, players: others }
+			}
+		]);
+		actions.onArchiveReviewOpened(915, stamp, { white: 'andy1975', black: 'anna' });
+		expect(store.getState().archiveResults?.[915]).toBeUndefined();
+	});
+
+	it('forgets archive results with a new session', () => {
+		const { store } = setup();
+		store.dispatch({ type: 'ARCHIVE_RESULT', gameId: 916, score: 'B+RESIGN' });
+		expect(store.getState().archiveResults?.[916]).toBe('B+RESIGN');
+		store.dispatch({ type: 'LOGIN_SUCCESS', you: ME, rooms: [], friends: [] });
+		expect(store.getState().archiveResults?.[916]).toBeUndefined();
+	});
+
+	it('loads one game at a time - a second request says so', () => {
+		const { store, sendMessage, actions } = setup();
+		actions.onLoadGame('2026-12-06T08:54:00.000Z', 5, false, 'W+RESIGN');
+		actions.onLoadGame('2026-12-06T08:42:00.000Z', 5, false, 'UNFINISHED');
+		expect(sendMessage.mock.calls.filter(([msg]) => msg.type === 'ROOM_LOAD_GAME')).toHaveLength(1);
+		expect(store.getState().loadFailed).toBe('2026-12-06T08:42:00.000Z');
+		expect(store.getState().loadFailedReason).toBe('busy');
 	});
 
 	it('keeps no result for an unfinished game (it can be resumed)', () => {
