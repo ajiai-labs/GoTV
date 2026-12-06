@@ -182,14 +182,18 @@
 	</div>
 
 	<!-- First the tournaments of the calendar, then AlphaGo and the classics
-	     (user, 06.12.2026), then what you replayed or kept. -->
-	<div class="lists">
-		<RecentReplays {events} {now} onOpenReplay={openReplay} />
-		<ClassicGames group="alphago" onOpen={openClassic} />
-		<ClassicGames group="history" onOpen={openClassic} />
-		<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
-		<KeptMomentsList onOpen={(url: string, move: number) => app.openReplay(url, move)} />
-	</div>
+	     (user, 06.12.2026), then what you replayed or kept. Not under a KGS
+	     game being analysed (an own game after its end, "Lokal betrachten"):
+	     there only the analysis counts (user, 06.12.2026). -->
+	{#if !localCopy && !replayTree}
+		<div class="lists">
+			<RecentReplays {events} {now} onOpenReplay={openReplay} />
+			<ClassicGames group="alphago" onOpen={openClassic} />
+			<ClassicGames group="history" onOpen={openClassic} />
+			<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
+			<KeptMomentsList onOpen={(url: string, move: number) => app.openReplay(url, move)} />
+		</div>
+	{/if}
 </div>
 
 <style>

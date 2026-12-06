@@ -33,7 +33,7 @@
 		type ReviewTool
 	} from '#lib/model/game/review.ts';
 	import ReviewTools from './ReviewTools.svelte';
-	import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
+	import { isAdjournedGame, isRunningMatch } from '#lib/model/game/fairPlay.ts';
 	import { getColorToPlay } from '#lib/model/ReplayVariation.ts';
 	import { kgsTvSource } from '#lib/model/TvSource.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
@@ -144,11 +144,10 @@
 		playing && tree ? getGameLine(tree, tree.activeNode).length - 1 : undefined
 	);
 	let isOurMove = $derived(playing && !!tree && isPlayerMove(game, currentUser.name));
-	// Our game, adjourned by KGS (it says UNFINISHED): "Fortsetzen" loads it.
+	// Our game, adjourned by KGS: "Fortsetzen" loads it.
 	let adjourned = $derived(
 		playing &&
-			!game.over &&
-			game.summary?.score === 'UNFINISHED' &&
+			isAdjournedGame(game) &&
 			!!game.players &&
 			isGamePlayer(currentUser.name, game.players)
 	);

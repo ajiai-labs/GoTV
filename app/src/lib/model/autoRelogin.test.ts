@@ -191,12 +191,13 @@ describe('auto relogin', () => {
 			roomsById: { 13: { id: 13, name: 'English Game Room' } },
 			conversationsById: { 13: { id: 13, messages: [], status: 'created' } }
 		} as unknown as AppState);
-		// KGS gives the game back - as UNFINISHED: adjourned.
+		// KGS gives the game back adjourned: nobody may move.
 		actions.onReceiveServerMessages([
 			{
 				type: 'GAME_JOIN',
 				channelId: 726,
 				gameType: 'ranked',
+				actions: [],
 				gameSummary: {
 					timestamp: '2026-11-29T12:32:46.000Z',
 					gameType: 'ranked',
@@ -225,9 +226,12 @@ describe('auto relogin', () => {
 				type: 'GAME_JOIN',
 				channelId: 726,
 				gameType: 'ranked',
+				// A running game: the header says UNFINISHED all the same.
+				actions: [{ action: 'MOVE', user: { name: 'bert' } }],
 				gameSummary: {
 					timestamp: '2026-11-29T12:32:46.000Z',
 					gameType: 'ranked',
+					score: 'UNFINISHED',
 					players: { white: ME, black: { name: 'bert' } }
 				}
 			}

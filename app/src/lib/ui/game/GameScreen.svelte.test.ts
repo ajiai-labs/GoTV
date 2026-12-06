@@ -177,9 +177,17 @@ describe('GameScreen', () => {
 		// A running game shows nothing of it.
 	});
 
-	it('shows no "vertagt" for a running game', async () => {
+	it('shows no "vertagt" for a running game, though its header says UNFINISHED', async () => {
 		mockActions();
-		await render(GameScreen, { game: fixtureGame(), playing: true });
+		const game = fixtureGame({
+			summary: {
+				timestamp: '2026-12-06T16:00:55.000Z',
+				type: 'ranked',
+				players: { white: anna, black: me },
+				score: 'UNFINISHED'
+			} as GameChannel['summary']
+		});
+		await render(GameScreen, { game, playing: true });
 		await expect.element(page.getByRole('img', { name: /Zug 2/ })).toBeVisible();
 		expect(page.getByText(/Partie vertagt/).query()).toBeNull();
 	});

@@ -456,7 +456,15 @@ export function getSgfPlayerNames(tree: GameTree): {
 	white: string | null | undefined;
 } {
 	return {
-		black: getSgfRootProp(tree, 'PB'),
-		white: getSgfRootProp(tree, 'PW')
+		black: getSgfRootProp(tree, 'PB') ?? kgsRootProp(tree, 'PLAYERNAME', 'black'),
+		white: getSgfRootProp(tree, 'PW') ?? kgsRootProp(tree, 'PLAYERNAME', 'white')
 	};
+}
+
+// A game from KGS names its players as PLAYERNAME with a colour, not PB/PW
+// (06.12.2026: an own game opened for KataGo showed no names).
+function kgsRootProp(tree: GameTree, name: string, color: 'black' | 'white'): string | null {
+	const root = tree.nodes[tree.rootNode];
+	const prop = root?.props.find((p) => p.name === name && p.color === color);
+	return prop && typeof prop.text === 'string' ? prop.text : null;
 }

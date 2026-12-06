@@ -252,4 +252,13 @@ describe('parseSgf - side to move and rules (05.12.2026)', () => {
 		expect(rulesOf('Korean')).toBe('japanese');
 		expect(rulesOf('Ing')).toBe('chinese');
 	});
+
+	it('reads the players of a KGS game (PLAYERNAME with a colour, 06.12.2026)', () => {
+		const tree = parseSgf('(;SZ[9];B[aa])');
+		tree.nodes[tree.rootNode].props.push(
+			{ name: 'PLAYERNAME', color: 'black', text: 'Healing' },
+			{ name: 'PLAYERNAME', color: 'white', text: 'andy1975' }
+		);
+		expect(getSgfPlayerNames(tree)).toEqual({ black: 'Healing', white: 'andy1975' });
+	});
 });

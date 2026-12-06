@@ -49,6 +49,7 @@ const MANUAL_LOGOUT_MS = 15_000;
 const NETWORK_NOTE_MS = 3000;
 import { mailboxDeleteEntry, type FriendType, type MailboxMessage } from './community';
 import { hasOwnRunningGame } from './game/ownGame';
+import { isAdjournedGame } from './game/fairPlay';
 import { classifyLogout, markRelogin, recordConnectionEvent } from './connectionLog';
 import { loadNoChats } from './noChats';
 import { TAG_MAX_LENGTH } from './tags';
@@ -1708,14 +1709,17 @@ export class AppActions {
 		this.onLoadGame(timestamp, room, !!game?.private);
 		return true;
 	};
+	// Not the header's UNFINISHED - KGS sends that for every running game
+	// (06.12.2026) - but the game as KGS gave it back (isAdjournedGame).
 	_isRejoinedAdjourned = (msg: KgsMessage): boolean => {
-		const summary = msg.gameSummary as { timestamp?: unknown; score?: unknown } | undefined;
+		const summary = msg.gameSummary as { timestamp?: unknown } | undefined;
 		const stamp = summary?.timestamp;
 		if (typeof stamp !== 'string') return false;
 		const at = this._rejoinedGames.get(stamp);
 		if (at === undefined) return false;
 		this._rejoinedGames.delete(stamp);
-		return Date.now() - at < LOAD_JOIN_GRACE_MS && summary?.score === 'UNFINISHED';
+		const game = this._store.getState().gamesById[msg.channelId as number];
+		return Date.now() - at < LOAD_JOIN_GRACE_MS && !!game && isAdjournedGame(game);
 	};
 	onLoadedGameJoined = (gameId: number) => {
 		const state = this._store.getState();

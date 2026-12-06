@@ -21,12 +21,14 @@ export function isRunningMatch(
 	game: Pick<GameChannel, 'over' | 'type' | 'score' | 'summary' | 'adjourned'>,
 	archiveScore?: GameScore | null
 ): boolean {
-	// Unfinished or adjourned: it can go on - never KataGo, whatever else is
-	// known (Codex, 06.12.2026).
-	if (game.adjourned || game.score === 'UNFINISHED' || game.summary?.score === 'UNFINISHED') {
-		return true;
-	}
+	// Adjourned: it can go on - never KataGo (Codex, 06.12.2026).
+	if (game.adjourned) return true;
+	// Over at KGS: finished. Its game header may still say UNFINISHED - KGS
+	// sends that for every game that starts (user's video, 06.12.2026: no
+	// KataGo after his own game had ended).
 	if (game.over) return false;
+	// Unfinished, e.g. an archive game loaded as a review: it can go on.
+	if (game.score === 'UNFINISHED' || game.summary?.score === 'UNFINISHED') return true;
 	if (['review', 'rengo_review', 'demonstration'].includes(game.type)) {
 		// A game loaded from the archive has its result in the game summary
 		// (Codex follow-up, 05.12.2026).
@@ -37,4 +39,15 @@ export function isRunningMatch(
 		);
 	}
 	return true;
+}
+
+// KGS adjourned this game (a broken connection): it shows, but nobody may
+// move until it is loaded again. Not the header's UNFINISHED - KGS sends that
+// for every running game (06.12.2026) - but KGS's flag, or no action at all
+// for anyone in a game that is not over.
+export function isAdjournedGame(
+	game: Pick<GameChannel, 'over' | 'adjourned' | 'actions'>
+): boolean {
+	if (game.over) return false;
+	return game.adjourned === true || (Array.isArray(game.actions) && game.actions.length === 0);
 }

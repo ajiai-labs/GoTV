@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { hasFinalScore, isRunningMatch } from './fairPlay.ts';
+import { hasFinalScore, isAdjournedGame, isRunningMatch } from './fairPlay.ts';
+import type { GameChannel } from '../types.ts';
 
 describe('fair play: is the game still being played?', () => {
 	it('a running game is, a finished one is not', () => {
@@ -49,5 +50,26 @@ describe('fair play: is the game still being played?', () => {
 		};
 		expect(isRunningMatch({ type: 'review', over: false, summary }, 'W+RESIGN')).toBe(true);
 		expect(isRunningMatch({ type: 'ranked', over: true, adjourned: true })).toBe(true);
+	});
+
+	it('frees my own game once it is over, though its header still says UNFINISHED (06.12.2026)', () => {
+		const summary = {
+			timestamp: 't',
+			type: 'ranked' as const,
+			rules: { size: 19 },
+			players: {},
+			score: 'UNFINISHED' as const
+		};
+		expect(isRunningMatch({ type: 'ranked', over: true, score: 16.5, summary })).toBe(false);
+		expect(isRunningMatch({ type: 'ranked', over: false, summary })).toBe(true);
+	});
+
+	it('knows an adjourned game by KGS flag or by no action for anyone (06.12.2026)', () => {
+		const move = [{ action: 'MOVE', user: { name: 'anna' } }] as GameChannel['actions'];
+		expect(isAdjournedGame({ over: false, actions: move })).toBe(false); // running
+		expect(isAdjournedGame({ over: false })).toBe(false); // nothing known yet
+		expect(isAdjournedGame({ over: false, actions: [] })).toBe(true);
+		expect(isAdjournedGame({ over: false, adjourned: true, actions: move })).toBe(true);
+		expect(isAdjournedGame({ over: true, actions: [] })).toBe(false);
 	});
 });

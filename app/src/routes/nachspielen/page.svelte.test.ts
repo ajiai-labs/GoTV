@@ -76,6 +76,8 @@ describe('Nachspielen', () => {
 		};
 		await render(Page);
 		await expect.element(page.getByRole('img', { name: /kim gegen lee/ })).toBeVisible();
+		// Only the analysis: no lists of other games below (06.12.2026).
+		expect(page.getByRole('heading', { name: 'Klassiker der Edo-Zeit' }).query()).toBeNull();
 		// Its place is remembered under the KGS game.
 		await page.getByRole('button', { name: 'Ein Zug vor' }).click();
 		expect(
@@ -139,7 +141,17 @@ describe('Nachspielen', () => {
 		app.state = {
 			...getInitialState(LOGGED_OUT),
 			tvReplayGameId: 77,
-			gamesById: { 77: { id: 77, type: 'free', over: true, tree } as unknown as GameChannel }
+			// KGS's header says UNFINISHED for every game that starts - it
+			// stays so after the end (user's video, 06.12.2026).
+			gamesById: {
+				77: {
+					id: 77,
+					type: 'free',
+					over: true,
+					tree,
+					summary: { timestamp: 't', type: 'free', players: {}, score: 'UNFINISHED' }
+				} as unknown as GameChannel
+			}
 		};
 		const over = await render(Page);
 		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();
