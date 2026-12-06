@@ -123,6 +123,22 @@ export const replay: PartialTranslation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Нещодавно відтворені',
+	'replay.classics.historyTitle': 'Класика доби Едо',
+	'replay.classics.alphagoNote': 'Партії, у яких програма перемогла найкращих гравців світу.',
+	'replay.classics.historyNote': 'Знамениті партії японських майстрів XVII–XIX століть.',
+	'replay.classics.source': 'Лише ходи, зі збірки Андріса Брауера (CWI, Амстердам):',
+	'replay.classics.atMove': 'Хід {move}',
+	'replay.classics.openAt': 'Відкрити на ході {move}',
+	'replay.classics.openAtGame': 'Відкрити {game} на ході {move}',
+	'replay.classics.aboutFanHui': 'перша перемога програми над професіоналом',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match, партія {game}',
+	'replay.classics.aboutKeJie': 'Future of Go Summit, партія {game}',
+	'replay.classics.aboutZero': 'з публікації DeepMind у Nature',
+	'replay.classics.aboutCastle': 'замкова партія',
+	'replay.classics.aboutHikaru': 'партія з «Hikaru no Go»',
+	'replay.classics.aboutBlood': '«партія кривавого блювання»',
+	'replay.classics.aboutEars': '«партія почервонілих вух»',
+	'replay.classics.aboutOta': 'з матчу з 30 партій',
 	'replay.recently.resume': 'продовжити з ходу {move}',
 	'replay.recently.bookmarks': {
 		one: '{count} закладка',

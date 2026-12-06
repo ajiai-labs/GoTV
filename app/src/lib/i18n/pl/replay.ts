@@ -123,6 +123,22 @@ export const replay: PartialTranslation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Ostatnio odtwarzane',
+	'replay.classics.historyTitle': 'Klasyka okresu Edo',
+	'replay.classics.alphagoNote': 'Partie, w których program pokonał najlepszych graczy świata.',
+	'replay.classics.historyNote': 'Słynne partie japońskich mistrzów z XVII–XIX wieku.',
+	'replay.classics.source': 'Tylko ruchy, ze zbioru Andriesa Brouwera (CWI Amsterdam):',
+	'replay.classics.atMove': 'Ruch {move}',
+	'replay.classics.openAt': 'Otwórz przy ruchu {move}',
+	'replay.classics.openAtGame': 'Otwórz {game} przy ruchu {move}',
+	'replay.classics.aboutFanHui': 'pierwsze zwycięstwo programu nad zawodowcem',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match, partia {game}',
+	'replay.classics.aboutKeJie': 'Future of Go Summit, partia {game}',
+	'replay.classics.aboutZero': 'z publikacji DeepMind w Nature',
+	'replay.classics.aboutCastle': 'partia zamkowa',
+	'replay.classics.aboutHikaru': 'partia z „Hikaru no Go”',
+	'replay.classics.aboutBlood': '„partia krwawego kaszlu”',
+	'replay.classics.aboutEars': '„partia czerwonych uszu”',
+	'replay.classics.aboutOta': 'z meczu na 30 partii',
 	'replay.recently.resume': 'kontynuuj od ruchu {move}',
 	'replay.recently.bookmarks': {
 		one: '{count} zakładka',

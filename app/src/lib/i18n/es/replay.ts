@@ -128,6 +128,24 @@ export const replay: PartialTranslation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Repasadas recientemente',
+	'replay.classics.historyTitle': 'Clásicos del período Edo',
+	'replay.classics.alphagoNote':
+		'Las partidas en las que un programa venció a los mejores jugadores del mundo.',
+	'replay.classics.historyNote':
+		'Partidas famosas de maestros japoneses de los siglos XVII al XIX.',
+	'replay.classics.source': 'Solo las jugadas, de la colección de Andries Brouwer (CWI Ámsterdam):',
+	'replay.classics.atMove': 'Jugada {move}',
+	'replay.classics.openAt': 'Abrir en la jugada {move}',
+	'replay.classics.openAtGame': 'Abrir {game} en la jugada {move}',
+	'replay.classics.aboutFanHui': 'primera victoria de un programa contra un profesional',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match, partida {game}',
+	'replay.classics.aboutKeJie': 'Future of Go Summit, partida {game}',
+	'replay.classics.aboutZero': 'de la publicación de DeepMind en Nature',
+	'replay.classics.aboutCastle': 'partida del castillo',
+	'replay.classics.aboutHikaru': 'la partida de «Hikaru no Go»',
+	'replay.classics.aboutBlood': 'la «partida del vómito de sangre»',
+	'replay.classics.aboutEars': 'la «partida de las orejas rojas»',
+	'replay.classics.aboutOta': 'del match a 30 partidas',
 	'replay.recently.resume': 'continuar en la jugada {move}',
 	'replay.recently.bookmarks': { one: '{count} marcador', other: '{count} marcadores' },
 

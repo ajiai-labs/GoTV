@@ -1,0 +1,31 @@
+Klassische Partien unter "Nachspielen" (06.12.2026)
+
+Quelle: Partiesammlung von Andries Brouwer, CWI Amsterdam
+https://homepages.cwi.nl/~aeb/go/games/ (Archive shusaku.tgz, dosaku.tgz,
+jowa.tgz, alphago.tgz; einmal von Hand geladen am 06.12.2026).
+
+Übernommen wurden nur die Züge und die Kopfangaben (Spieler, Ränge, Datum,
+Ort, Ereignis, Runde, Komi, Vorgabe, Regeln, Ergebnis). Kommentare der
+Sammlung wurden entfernt. Zeichensatz UTF-8.
+
+Rechtliches (Einschätzung, keine Rechtsberatung): Partien des 17. bis
+19. Jahrhunderts sind gemeinfrei. Die Partie AlphaGo Master - AlphaGo Zero
+hat DeepMind mit dem Nature-Artikel 2017 veröffentlicht. Die Partien von
+AlphaGo gegen Fan Hui (2015), Lee Sedol (2016) und Ke Jie (2017) wurden
+öffentlich gespielt und übertragen; übernommen sind nur die Züge.
+Moderne japanische Titelpartien derselben Sammlung sind bewusst NICHT dabei
+(der Nihon Ki-in beansprucht Rechte an Partieaufzeichnungen).
+
+Datei                              Original in der Sammlung
+dosaku-chitetsu-1682.sgf           Dosaku/111.sgf
+dosaku-jiseibo-1682.sgf            Dosaku/115.sgf
+jowa-intetsu-1835.sgf              ancient/Honinbo_Jowa/276.sgf
+shusaku-gennan-1846.sgf            Shusaku/126.sgf
+shusaku-sanchi-1849.sgf            Shusaku/245.sgf
+shusaku-ota-1853.sgf               Shusaku/342.sgf
+alphago-fanhui-2015.sgf            AlphaGo/FanHui/1.sgf
+alphago-leesedol-2016-1..5.sgf     AlphaGo/LeeSedol/1..5.sgf
+alphago-kejie-2017-1.sgf           AlphaGo/May2017/1.sgf
+alphago-kejie-2017-2.sgf           AlphaGo/May2017/2.sgf
+alphago-kejie-2017-3.sgf           AlphaGo/May2017/5.sgf
+alphago-zero-master-2017.sgf       AlphaGo/Nature2017/AlphaGo_Zero_40_block_vs_AlphaGo_Master/01.sgf

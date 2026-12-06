@@ -121,6 +121,22 @@ export const replay: PartialTranslation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': '最近再生した対局',
+	'replay.classics.historyTitle': '江戸時代の名局',
+	'replay.classics.alphagoNote': 'プログラムが世界最強の棋士たちに勝った対局。',
+	'replay.classics.historyNote': '17〜19世紀の日本の名人たちの有名な対局。',
+	'replay.classics.source': '着手のみ。Andries Brouwer（CWI アムステルダム）の棋譜集より：',
+	'replay.classics.atMove': '{move}手目',
+	'replay.classics.openAt': '{move}手目で開く',
+	'replay.classics.openAtGame': '{game}を{move}手目で開く',
+	'replay.classics.aboutFanHui': 'プログラムがプロに初めて勝った対局',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match 第{game}局',
+	'replay.classics.aboutKeJie': 'Future of Go Summit 第{game}局',
+	'replay.classics.aboutZero': 'DeepMind の Nature 論文より',
+	'replay.classics.aboutCastle': '御城碁',
+	'replay.classics.aboutHikaru': '『ヒカルの碁』の対局',
+	'replay.classics.aboutBlood': '「吐血の一局」',
+	'replay.classics.aboutEars': '「耳赤の一局」',
+	'replay.classics.aboutOta': '三十番碁より',
 	'replay.recently.resume': '{move}手目から続ける',
 	'replay.recently.bookmarks': { one: 'ブックマーク {count} 件', other: 'ブックマーク {count} 件' },
 

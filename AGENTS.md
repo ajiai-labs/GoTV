@@ -1458,6 +1458,22 @@ Python antwortet POST/HEAD mit 405 (vorher Startseite mit 200), Rust nimmt als d
 nur eine Zahl wie Python. (6) „Auf Stream abstimmen“ bei Videoverzögerung größer als der
 Zugabstand: „Anderer Zug …“ mit den letzten 5 Zügen.
 
+## AlphaGo und Klassiker unter Nachspielen (06.12.2026)
+
+Wunsch des Nutzers: große asiatische Turniere nachspielbar - dafür gibt es keine erlaubte Quelle
+(`docs/asien-quellen.md`; Anfrage an den koreanischen Verband als Entwurf beim Nutzer). Stattdessen
+unter Nachspielen, unter den Turnierpartien des Kalenders: „AlphaGo (2015–2017)“ (Fan Hui, Lee Sedol
+1-5, Ke Jie 1-3, AlphaGo Master gegen Zero aus DeepMinds Nature-Veröffentlichung) und „Klassiker der
+Edo-Zeit“ (Dosaku 1682 zweimal, davon die Partie aus „Hikaru no Go“, Jowa–Intetsu 1835
+„Blutspuck-Partie“, Shusaku–Gennan 1846 „Partie der roten Ohren“, Shusaku 1849 Burgpartie, Ota–Shusaku
+1853). 16 Dateien in `public/tv/klassiker/` (mitgeliefert, offline im Service Worker), nur Züge und
+Kopfangaben, Kommentare entfernt; Herkunft je Datei in `public/tv/klassiker/NOTICE.txt` (Sammlung
+Andries Brouwer, CWI, einmal von Hand geladen). Moderne japanische Titelpartien derselben Sammlung
+bewusst nicht (Nihon Ki-in). Liste `model/classicGames.ts`, Anzeige `ui/tv/ClassicGames.svelte`, ohne
+Ergebnis (kein Spoiler); Knöpfe „Zug 37“, „Zug 78“ (Lee Sedol 2 und 4), „Zug 127“ (Ohrenrot-Zug)
+öffnen dort. Tests prüfen die Dateien (Spieler, Datum, keine Kommentare) und die drei Züge (P10, L11,
+K11). Reihenfolge der Seite: Turnierpartien, AlphaGo, Klassiker, Zuletzt nachgespielt, Gemerkt.
+
 ## Spielbaum, Prüfbericht-Korrekturen, Lernmomente (05.12.2026)
 
 Gebaut in den Worktrees `shinkgs-baum` (`feature/katago-baum`) und darauf `shinkgs-lernen`

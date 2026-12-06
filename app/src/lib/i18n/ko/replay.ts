@@ -121,6 +121,22 @@ export const replay: PartialTranslation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': '최근 복기한 대국',
+	'replay.classics.historyTitle': '에도 시대의 명국',
+	'replay.classics.alphagoNote': '프로그램이 세계 최고의 기사들을 이긴 대국.',
+	'replay.classics.historyNote': '17~19세기 일본 명인들의 유명한 대국.',
+	'replay.classics.source': '착수만, Andries Brouwer(암스테르담 CWI)의 기보 모음에서:',
+	'replay.classics.atMove': '{move}수',
+	'replay.classics.openAt': '{move}수에서 열기',
+	'replay.classics.openAtGame': '{game}을(를) {move}수에서 열기',
+	'replay.classics.aboutFanHui': '프로그램이 프로를 처음 이긴 대국',
+	'replay.classics.aboutLeeSedol': '구글 딥마인드 챌린지 매치 제{game}국',
+	'replay.classics.aboutKeJie': 'Future of Go Summit 제{game}국',
+	'replay.classics.aboutZero': '딥마인드의 Nature 논문에서',
+	'replay.classics.aboutCastle': '어성기',
+	'replay.classics.aboutHikaru': '「고스트 바둑왕」의 대국',
+	'replay.classics.aboutBlood': '"토혈국"',
+	'replay.classics.aboutEars': '"이적의 묘수" 대국',
+	'replay.classics.aboutOta': '30번기에서',
 	'replay.recently.resume': '{move}수부터 이어 보기',
 	'replay.recently.bookmarks': { one: '책갈피 {count}개', other: '책갈피 {count}개' },
 

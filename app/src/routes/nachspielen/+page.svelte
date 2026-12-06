@@ -22,6 +22,7 @@
 	import RecentlyReplayed from '#lib/ui/tv/RecentlyReplayed.svelte';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
+	import ClassicGames from '#lib/ui/tv/ClassicGames.svelte';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 
 	// Calendar data and "now" are refreshed like the old TV screen did.
@@ -119,6 +120,17 @@
 		app.openReplay(url);
 	}
 
+	// A classic game, at a famous move if asked.
+	function openClassic(url: string, move?: number) {
+		if (move === undefined) {
+			openReplay(url);
+			return;
+		}
+		scrollPending = true;
+		app.openReplay(url, move);
+		if (url === sgfUrl) scrollToReplay();
+	}
+
 	$effect(() => {
 		void sgfUrl;
 		if (scrollPending) {
@@ -169,10 +181,14 @@
 		{/key}
 	</div>
 
+	<!-- First the tournaments of the calendar, then AlphaGo and the classics
+	     (user, 06.12.2026), then what you replayed or kept. -->
 	<div class="lists">
+		<RecentReplays {events} {now} onOpenReplay={openReplay} />
+		<ClassicGames group="alphago" onOpen={openClassic} />
+		<ClassicGames group="history" onOpen={openClassic} />
 		<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
 		<KeptMomentsList onOpen={(url: string, move: number) => app.openReplay(url, move)} />
-		<RecentReplays {events} {now} onOpenReplay={openReplay} />
 	</div>
 </div>
 

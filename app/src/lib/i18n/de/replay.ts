@@ -191,6 +191,26 @@ export const replay = {
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Zuletzt nachgespielt',
+	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
+	'replay.classics.historyTitle': 'Klassiker der Edo-Zeit',
+	'replay.classics.alphagoNote':
+		'Die Partien, in denen ein Programm die besten Spieler der Welt schlug.',
+	'replay.classics.historyNote':
+		'Berühmte Partien japanischer Meister aus dem 17. bis 19. Jahrhundert.',
+	'replay.classics.source':
+		'Nur die Züge, aus der Partiesammlung von Andries Brouwer (CWI Amsterdam):',
+	'replay.classics.atMove': 'Zug {move}',
+	'replay.classics.openAt': 'Bei Zug {move} öffnen',
+	'replay.classics.openAtGame': '{game} bei Zug {move} öffnen',
+	'replay.classics.aboutFanHui': 'erster Sieg eines Programms gegen einen Profi',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match, Partie {game}',
+	'replay.classics.aboutKeJie': 'Future of Go Summit, Partie {game}',
+	'replay.classics.aboutZero': 'aus DeepMinds Nature-Veröffentlichung',
+	'replay.classics.aboutCastle': 'Burgpartie',
+	'replay.classics.aboutHikaru': 'die Partie aus „Hikaru no Go“',
+	'replay.classics.aboutBlood': 'die „Blutspuck-Partie“',
+	'replay.classics.aboutEars': 'die „Partie der roten Ohren“',
+	'replay.classics.aboutOta': 'aus dem 30-Partien-Wettkampf',
 	'replay.recently.resume': 'weiter bei Zug {move}',
 	'replay.recently.bookmarks': { one: '{count} Lesezeichen', other: '{count} Lesezeichen' },
 

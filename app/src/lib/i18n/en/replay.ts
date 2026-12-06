@@ -189,6 +189,25 @@ export const replay: Translation<typeof de> = {
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Recently replayed',
+	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
+	'replay.classics.historyTitle': 'Classics of the Edo period',
+	'replay.classics.alphagoNote': 'The games in which a program beat the best players in the world.',
+	'replay.classics.historyNote':
+		'Famous games of Japanese masters from the 17th to the 19th century.',
+	'replay.classics.source':
+		'Moves only, from the game collection of Andries Brouwer (CWI Amsterdam):',
+	'replay.classics.atMove': 'Move {move}',
+	'replay.classics.openAt': 'Open at move {move}',
+	'replay.classics.openAtGame': 'Open {game} at move {move}',
+	'replay.classics.aboutFanHui': 'first win of a program against a professional',
+	'replay.classics.aboutLeeSedol': 'DeepMind Challenge Match, game {game}',
+	'replay.classics.aboutKeJie': 'Future of Go Summit, game {game}',
+	'replay.classics.aboutZero': 'from DeepMind’s Nature paper',
+	'replay.classics.aboutCastle': 'castle game',
+	'replay.classics.aboutHikaru': 'the game from “Hikaru no Go”',
+	'replay.classics.aboutBlood': 'the “blood-vomiting game”',
+	'replay.classics.aboutEars': 'the “ear-reddening game”',
+	'replay.classics.aboutOta': 'from the 30-game match',
 	'replay.recently.resume': 'continue at move {move}',
 	'replay.recently.bookmarks': { one: '{count} bookmark', other: '{count} bookmarks' },
 
