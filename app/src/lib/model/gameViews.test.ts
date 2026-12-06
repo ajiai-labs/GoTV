@@ -18,12 +18,21 @@ function game(id: number): GameChannel {
 	} as unknown as GameChannel;
 }
 
+// A running game of mine (andy1975 is black).
+function ownGame(id: number): GameChannel {
+	return {
+		id,
+		type: 'ranked',
+		players: { white: { name: 'anna' }, black: { name: 'andy1975' } }
+	} as unknown as GameChannel;
+}
+
 function setup(listed: Array<number> = [42]) {
 	const state = {
 		...getInitialState({ status: 'loggedIn', network: 'online', retryTimes: 0 }),
 		initialized: true,
 		currentUser: ME,
-		gamesById: { 42: game(42), 43: game(43) },
+		gamesById: { 42: game(42), 43: game(43), 44: ownGame(44) },
 		activeGames: listed.map(game)
 	} as AppState;
 	const store = new AppStore(handleMessage, state);
@@ -60,6 +69,27 @@ describe('game views', () => {
 		actions.onUnviewGame(42, 'bretter');
 		vi.advanceTimersByTime(10_000);
 		expect(sent('UNJOIN_REQUEST')).toEqual([42]);
+	});
+
+	it('leaves my own game when its window was closed, not on a reload (06.12.2026)', () => {
+		const { actions, sent } = setup([44]);
+		actions.onViewGame(44, 'partie');
+		expect(sent('JOIN_REQUEST')).toEqual([44]);
+		// A reload: the window says goodbye and is back at once - nothing left.
+		actions.onUnviewGame(44, 'partie', { leaveOwn: true });
+		vi.advanceTimersByTime(500);
+		actions.onViewGame(44, 'partie-2');
+		vi.advanceTimersByTime(3_500);
+		expect(sent('UNJOIN_REQUEST')).toEqual([]);
+		// Without the close of its window my own game is never let go.
+		actions.onUnviewGame(44, 'partie-2');
+		vi.advanceTimersByTime(3_500);
+		expect(sent('UNJOIN_REQUEST')).toEqual([]);
+		// Closed (asked first): left at KGS, as "Partie verlassen".
+		actions.onViewGame(44, 'partie-3');
+		actions.onUnviewGame(44, 'partie-3', { leaveOwn: true });
+		vi.advanceTimersByTime(3_500);
+		expect(sent('UNJOIN_REQUEST')).toEqual([44]);
 	});
 
 	it('keeps the game joined when its window is opened afresh', () => {

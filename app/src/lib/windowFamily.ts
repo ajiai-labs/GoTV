@@ -29,14 +29,19 @@ export function asksBeforeUnload(): boolean {
 //   close with it, 28.11.2026);
 // - the LAST GoTV window while logged in to KGS (user 06.12.2026: closed by
 //   accident, you have to log in again - and in the window of your own game
-//   the game runs on at KGS without you).
+//   the game runs on at KGS without you);
+// - the window of your own running game: closing it leaves the game.
 export function asksBeforeClose(options: {
 	kind: WindowKind;
 	mainWindows: number; // other open GoTV main windows
 	childWindows: number; // other open game windows / board overviews
 	loggedIn: boolean;
+	// This window shows your own running game (user, 06.12.2026: closing it
+	// leaves the game, as "Partie verlassen" - ask first).
+	ownGame?: boolean;
 }): boolean {
 	if (quiet) return false;
+	if (options.ownGame && options.loggedIn) return true;
 	if (options.kind === 'main' && options.childWindows > 0) return true;
 	return options.loggedIn && options.mainWindows + options.childWindows === 0;
 }

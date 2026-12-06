@@ -1214,6 +1214,19 @@ die schon offen sind, kommen nach vorn statt doppelt.
   angemeldet). Mit Playwright gegen das Übungs-KGS `--strict` geprüft: Hauptfenster allein fragt,
   mit Partiefenster fragt, Partiefenster allein fragt, mit Hauptfenster daneben schließt es ohne Frage.
   F5 im angemeldeten Hauptfenster fragt jetzt ebenfalls (Browser: „Website neu laden?“).
+  Eigene laufende Partie, Fenster per X geschlossen (Nutzer 06.12.2026: „sonst läuft die Partie
+  weiter“): das Partiefenster fragt immer (Browserfrage; eigene Knöpfe wie „Zurück zur Partie / Aufgeben
+  / Verlassen“ erlaubt kein Browser beim X), ebenso das Hauptfenster, das sie unter Spielen zeigt.
+  Bestätigt: das Fenster meldet sich mit `leaveOwn` ab (`app.unviewGame`), das Fenster mit der
+  KGS-Verbindung verlässt die Partie nach 3 s wie „Partie verlassen“ (`onLeaveGame explicit`) - kommt
+  das Fenster vorher wieder (F5), bleibt sie. Chromium zeigt die Frage nur, wenn im Fenster schon
+  geklickt wurde. Mit Playwright gegen das Übungs-KGS geprüft (Abbrechen bleibt, F5 bleibt,
+  Bestätigen → `UNJOIN_REQUEST` 3 s später). Tauri-Apps: ungeprüft (die WebViews zeigen die
+  Browserfrage evtl. nicht; dort ginge ein echter Dialog über das CloseRequested-Ereignis).
+  Profil: ein Klick auf „Läuft gerade“ im Archiv öffnet die laufende Partie (`runningChannelOf`) statt
+  eines wirkungslosen Beitritts per Zeitstempel. Spielerprofil 1400 px breit, Liste fast fensterhoch,
+  Knopf „Vollbild“ (auch Doppelklick auf die Titelleiste, `gotv.profileFull`). Partie-Archiv: Sieger
+  fett (der Punkt dafür wurde abgeschnitten).
   Verbindung zurück ans Hauptfenster (06.12.2026, Codex-Befund): War das Hauptfenster zu, hält das
   Partiefenster die KGS-Verbindung; ein neu geöffnetes Hauptfenster war dann Folgefenster und zeigte auf
   Beobachten/Chat nur „KGS läuft in einem anderen GoTV-Fenster“. Jetzt fragt ein Hauptfenster als

@@ -9,6 +9,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { closeWhenSessionEnds } from '#lib/ui/closeOnSessionEnd.svelte.ts';
 	import { isGamePlayer, isGamePlaying } from '#lib/model/game/index.ts';
+	import { isOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import KgsGate from '#lib/ui/KgsGate.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import GameScreen from '#lib/ui/game/GameScreen.svelte';
@@ -61,14 +62,18 @@
 	});
 
 	onMount(() => {
-		const leave = () => {
-			if (viewing && app.started) app.unviewGame(gameId);
+		const leave = (closing: boolean) => {
+			// Your own running game: closing its window leaves it (asked first,
+			// +layout.svelte) - a reload comes back before that happens.
+			const leaveOwn = closing && isOwnRunningGame(app.state, gameId);
+			if (viewing && app.started) app.unviewGame(gameId, { leaveOwn });
 			viewing = false;
 		};
-		window.addEventListener('pagehide', leave);
+		const onPageHide = () => leave(true);
+		window.addEventListener('pagehide', onPageHide);
 		return () => {
-			window.removeEventListener('pagehide', leave);
-			leave();
+			window.removeEventListener('pagehide', onPageHide);
+			leave(false);
 		};
 	});
 </script>

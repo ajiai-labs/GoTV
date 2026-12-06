@@ -334,9 +334,13 @@ class GoTvApp {
 		this.actions.onViewGame(gameId, VIEW_ID);
 	}
 
-	unviewGame(gameId: number) {
+	// `leaveOwn`: the window of your own running game was closed (asked
+	// first): leave it at KGS like "Partie verlassen" - unless the window comes
+	// back at once (a reload).
+	unviewGame(gameId: number, options: { leaveOwn?: boolean } = {}) {
 		if (!this.views.delete(gameId)) return;
-		this.actions.onUnviewGame(gameId, VIEW_ID);
+		if (options.leaveOwn) this.actions.onUnviewGame(gameId, VIEW_ID, options);
+		else this.actions.onUnviewGame(gameId, VIEW_ID);
 	}
 
 	private registerViews() {

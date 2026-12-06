@@ -90,6 +90,27 @@ describe('asksBeforeClose (06.12.2026)', () => {
 		expect(ask('child', 0, 0, true)).toBe(true);
 	});
 
+	it('asks in the window of your own running game, whatever else is open', () => {
+		expect(
+			asksBeforeClose({
+				kind: 'child',
+				mainWindows: 1,
+				childWindows: 1,
+				loggedIn: true,
+				ownGame: true
+			})
+		).toBe(true);
+		expect(
+			asksBeforeClose({
+				kind: 'child',
+				mainWindows: 1,
+				childWindows: 0,
+				loggedIn: false,
+				ownGame: true
+			})
+		).toBe(false);
+	});
+
 	it('does not ask when other windows stay or nobody is logged in', () => {
 		expect(ask('main', 0, 0, false)).toBe(false); // web version, login form
 		expect(ask('main', 1, 0, true)).toBe(false); // a second tab keeps KGS

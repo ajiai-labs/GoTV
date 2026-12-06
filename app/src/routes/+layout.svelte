@@ -102,11 +102,19 @@
 			() => (mainGone = false)
 		);
 		const beforeUnload = (event: BeforeUnloadEvent) => {
+			const id = Number(page.url.searchParams.get('id'));
 			const ask = asksBeforeClose({
 				kind: child ? 'child' : 'main',
 				mainWindows: family.count('main'),
 				childWindows: family.count('child'),
-				loggedIn: app.state.clientState.status === 'loggedIn'
+				loggedIn: app.state.clientState.status === 'loggedIn',
+				// Your own running game in this window (its own window, or shown
+				// here under Spielen): ask (user, 06.12.2026: wherever it runs).
+				ownGame:
+					(page.route.id === '/partie' && id > 0 && isOwnRunningGame(app.state, id)) ||
+					(page.route.id === '/spielen' &&
+						typeof app.state.playGameId === 'number' &&
+						isOwnRunningGame(app.state, app.state.playGameId))
 			});
 			if (!ask) return;
 			event.preventDefault();

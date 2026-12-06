@@ -603,7 +603,7 @@ export class AppActions {
 		this._joinForViews(gameId);
 	};
 
-	onUnviewGame = (gameId: number, viewId: string) => {
+	onUnviewGame = (gameId: number, viewId: string, options: { leaveOwn?: boolean } = {}) => {
 		const views = this._gameViews.get(gameId);
 		if (!views) return;
 		views.delete(viewId);
@@ -616,7 +616,13 @@ export class AppActions {
 			gameId,
 			setTimeout(() => {
 				this._releaseTimers.delete(gameId);
-				if (!this._gameViews.has(gameId)) this._releaseGame(gameId);
+				if (this._gameViews.has(gameId)) return;
+				if (options.leaveOwn && this._isOwnRunningGame(gameId)) {
+					// Its window was closed (user, 06.12.2026): as "Partie verlassen".
+					this.onLeaveGame(gameId, { explicit: true });
+				} else {
+					this._releaseGame(gameId);
+				}
 			}, GAME_RELEASE_DELAY_MS)
 		);
 	};
@@ -647,6 +653,13 @@ export class AppActions {
 
 	// Unjoin a game nobody shows any more: not the game this window shows,
 	// not an own running game, and only a channel we are in.
+	_isOwnRunningGame = (gameId: number): boolean => {
+		const state = this._store.getState();
+		const me = state.currentUser?.name;
+		const game = state.gamesById[gameId];
+		return !!game && !!me && isGamePlayer(me, game.players) && isGamePlaying(game);
+	};
+
 	_releaseGame = (gameId: number) => {
 		const state = this._store.getState();
 		if (state.watchGameId === gameId || state.playGameId === gameId) return;
