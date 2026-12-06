@@ -1205,6 +1205,15 @@ die schon offen sind, kommen nach vorn statt doppelt.
   und zeigt „Hauptfenster öffnen“. GoTVs eigenes Neuladen nach einem Update fragt nicht
   (`unloadWithoutAsking`). Mit Playwright gegen das Übungs-KGS geprüft (Rückfrage, beobachtete Partie
   zu, eigene offen, Zug kommt an). Tauri-Apps: ungeprüft, ob die Rückfrage dort erscheint.
+  Seit 06.12.2026 fragt auch das LETZTE GoTV-Fenster bei angemeldeter KGS-Sitzung nach (Nutzer: aus
+  Versehen geschlossen, dann neu anmelden; im Fenster der eigenen Partie liefe sie ohne dich weiter) -
+  `asksBeforeClose` in `windowFamily.ts`; nicht, solange ein anderes GoTV-Fenster offen bleibt, nicht
+  ohne Anmeldung (Web-Version, Anmeldeformular). Ein neues Fenster fragt beim Start („ping“), welche
+  offen sind, statt bis zu 5 s auf deren „here“ zu warten. Eigene Knöpfe kann die Browser-Rückfrage
+  nicht haben - den Weg zurück bietet das Partiefenster selbst („Hauptfenster öffnen“, öffnet es
+  angemeldet). Mit Playwright gegen das Übungs-KGS `--strict` geprüft: Hauptfenster allein fragt,
+  mit Partiefenster fragt, Partiefenster allein fragt, mit Hauptfenster daneben schließt es ohne Frage.
+  F5 im angemeldeten Hauptfenster fragt jetzt ebenfalls (Browser: „Website neu laden?“).
 - README-Bilder (28.11.2026) aufgenommen per Playwright gegen `tools/fake_kgs.py` (Port 8797, Kopie
   von `app/build`, 1280x800); die Brettübersicht als echtes Pop-up des angemeldeten Hauptfensters -
   ein Seitenwechsel per `page.goto` verliert dort Antworten (siehe `docs/agent-befunde.md`).
@@ -1510,6 +1519,8 @@ Codex-Vorschlag. Ein Feld „Züge finden“ unter KataGo (`ui/tv/TrainingPanel.
   `orderPrepared`, `gotv.trainingDone` je Partie, 30 Partien; sind alle erledigt, zählen alle wieder
   als neu). **Beginnt die eigene Partie, endet das Training sofort** (Eingaben aus, Timer
   aus, KataGo-Aufträge des Trainings abgebrochen, `Training.pause`).
+- Der Knopf „Züge finden · EM-Finale 2026“ unter Automatische Gegnerwahl steht seit 06.12.2026
+  immer da (Nutzer), „Während du wartest:“ nur bei laufender Suche; die Suche bleibt davon unberührt.
 - Ersetzt `GuessPanel`/`guessMoves.ts` und `ProMovesPanel`/`proMoves.ts` (entfernt).
 
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
