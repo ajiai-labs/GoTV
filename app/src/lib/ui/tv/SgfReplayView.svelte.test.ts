@@ -531,6 +531,12 @@ describe('SgfReplayView', () => {
 		// Coloured as on the board: the best line blue, the one 5 points behind red.
 		expect(container.querySelectorAll('.tree .ghost.tone-best')).toHaveLength(3);
 		expect(container.querySelectorAll('.tree .ghost.tone-poor')).toHaveLength(2);
+		// Each branch ends in a sign: its number in KataGo's list and its values
+		// for the side to move (user, 06.12.2026).
+		const signs = [...container.querySelectorAll('.tree .ghost-sign')].map((sign) =>
+			[...sign.querySelectorAll('text')].map((text) => text.textContent).join(' ')
+		);
+		expect(signs).toEqual(['1 E5 · 60 % · +1,0', '2 C3 · 40 % · −4,0']);
 
 		container
 			.querySelector('.tree .ghost[aria-label^="KataGo-Vorschlag 1, Zug 2"]')!

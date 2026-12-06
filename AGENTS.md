@@ -1608,6 +1608,10 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   Hinweis beim Darüberfahren. Werkzeuge (Klick aufs Brett, Einstellungen, Gesamtauswertung) stehen
   links unter der Liste. Bei gesperrtem KataGo (Partie läuft doch) blendet der Baum gelegte KataGo-Äste
   aus und „Weiter mit“ nennt keine (`hideKataGoLines`, Fair Play). „1 K6“ zeigt die Folge auch bei
+  Tastaturfokus. Schilder an den KataGo-Ästen (Nutzer 06.12.2026: bei gleichen Werten haben alle Äste
+  dieselbe Farbe, man sah nicht, welcher Ast welcher Vorschlag ist): hinter dem letzten Stein jedes
+  Asts die Nummer der Liste in der Farbe ihres Kreises und „R16 · 51 % · +0,9“ (Seite am Zug); mit
+  Ästen scrollt der Baum den gezeigten Zug ins linke Viertel, damit Äste und Schilder Platz haben.
   Tastaturfokus. Liste und Baum teilt im Kasten ein verschiebbarer Teiler ↔ (Nutzer 06.12.2026,
   `KataGoPanel` `.box-split`, 30-75 % für die Liste, Pfeile ±5 %, `gotv.katagoSplit`; Spalten als
   ganze `fr`-Zahlen - Anteile unter 1 fr verteilt CSS-Grid nicht ganz). Der Baum zentriert den

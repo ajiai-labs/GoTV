@@ -13,6 +13,9 @@
 	// KataGo's suggestions at the shown position, as on the board (05.12.2026).
 	export type TreeSuggestion = {
 		move: KataGoMove;
+		// its number in KataGo's list and "R16 · 51 % · +0,9" (user, 06.12.2026)
+		rank: number;
+		label: string;
 		tone: MoveTone;
 		// the expected line, its first move by `first`
 		points: Array<{ x: number; y: number }>;
@@ -246,9 +249,21 @@
 			: []
 	);
 	let width = $derived(
-		Math.max(layout.cols, ...ghosts.map((ghost) => (current?.col ?? 0) + 1 + ghost.stones.length))
+		Math.max(
+			layout.cols,
+			...ghosts.map(
+				(ghost) =>
+					(current?.col ?? 0) + 1 + ghost.stones.length + 1 + labelCols(ghost.suggestion.label)
+			)
+		)
 	);
 	let height = $derived(layout.rows + ghosts.length);
+
+	// Room for a branch's sign behind its last stone: number + values.
+	const LABEL_CHAR_PX = 5.6;
+	function labelCols(label: string): number {
+		return Math.ceil((label.length * LABEL_CHAR_PX + 8) / CELL);
+	}
 
 	const cx = (cell: TreeCell) => cell.col * CELL + CELL / 2;
 	const cy = (cell: TreeCell) => cell.row * CELL + CELL / 2;
@@ -280,12 +295,16 @@
 		const cell = current;
 		void boxWidth;
 		void boxHeight;
+		// With KataGo's branches the shown move goes to the left quarter: they
+		// and their signs need the room to its right (user, 06.12.2026).
+		const branches = ghosts.length > 0;
 		if (!box || !cell) return;
 		const x = cx(cell) * zoom;
 		const y = cy(cell) * zoom;
 		const margin = CELL * zoom;
-		if (x < box.scrollLeft + margin || x > box.scrollLeft + box.clientWidth - margin) {
-			box.scrollLeft = Math.max(0, x - box.clientWidth / 2);
+		const right = branches ? box.clientWidth * 0.45 : box.clientWidth - margin;
+		if (x < box.scrollLeft + margin || x > box.scrollLeft + right) {
+			box.scrollLeft = Math.max(0, x - box.clientWidth * (branches ? 0.25 : 0.5));
 		}
 		if (y < box.scrollTop + margin || y > box.scrollTop + box.clientHeight - margin) {
 			box.scrollTop = Math.max(0, y - box.clientHeight / 2);
@@ -394,7 +413,10 @@
 						class="node ghost tone-{ghost.suggestion.tone}"
 						role="button"
 						tabindex="-1"
-						aria-label={t('replay.tree.suggestion', { rank: index + 1, move: stone.col })}
+						aria-label={t('replay.tree.suggestion', {
+							rank: ghost.suggestion.rank,
+							move: stone.col
+						})}
 						onclick={() => onLaySuggestion?.(ghost.suggestion.move, step + 1)}
 						onkeydown={(event) =>
 							event.key === 'Enter' && onLaySuggestion?.(ghost.suggestion.move, step + 1)}
@@ -405,6 +427,18 @@
 						<text {x} {y} class={stone.color} class:small={stone.col >= 100}>{stone.col}</text>
 					</g>
 				{/each}
+				<!-- Its sign behind the last stone: the number of KataGo's list in
+				     the colour of its circle, and its values (user, 06.12.2026). -->
+				{@const last = ghost.stones[ghost.stones.length - 1]}
+				{#if last}
+					{@const bx = (last.col + 1) * CELL + CELL / 2}
+					{@const by = ghost.row * CELL + CELL / 2}
+					<g class="ghost-sign tone-{ghost.suggestion.tone}" aria-hidden="true">
+						<rect x={bx - 8} y={by - 8} width="16" height="16" rx="3" class="sign-badge" />
+						<text x={bx} y={by} class="sign-rank">{ghost.suggestion.rank}</text>
+						<text x={bx + 12} y={by} class="sign-label">{ghost.suggestion.label}</text>
+					</g>
+				{/if}
 			{/each}
 		</svg>
 	</div>
@@ -653,6 +687,36 @@
 	.ghost-edge {
 		stroke-width: 2;
 		stroke-dasharray: 3 2;
+	}
+
+	/* The sign behind a branch: number in the circle's colour, values. */
+	.sign-badge {
+		fill: var(--tone-fair, #c99a12);
+	}
+
+	.tone-best .sign-badge {
+		fill: var(--tone-best, #1f6fd1);
+	}
+
+	.tone-good .sign-badge {
+		fill: var(--tone-good, #2e8b57);
+	}
+
+	.tone-poor .sign-badge {
+		fill: var(--tone-poor, #c0462f);
+	}
+
+	text.sign-rank {
+		fill: #fff;
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	text.sign-label {
+		fill: #2b2112;
+		font-size: 9.5px;
+		font-weight: 600;
+		text-anchor: start;
 	}
 
 	.tone-best .ghost-stone,

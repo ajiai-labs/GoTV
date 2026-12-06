@@ -743,9 +743,27 @@
 		const best = kataGoMoves.moves[0];
 		const size = computed.board.length;
 		// A pass has no stones to show as a branch (it stays in the list).
+		// Rank and values as in KataGo's list, for the side to move (user,
+		// 06.12.2026: which branch is which suggestion).
+		const mover = (value: number, black: number) => (first === 'black' ? black : value);
+		const label = (move: KataGoMove) => {
+			const rate = mover(1 - move.winRate, move.winRate);
+			const lead = mover(-move.scoreLead, move.scoreLead);
+			return [
+				formatPoint(move.x, move.y, size),
+				t('replay.katago.percent', { value: Math.round(rate * 100) }),
+				(lead >= 0 ? '+' : '−') +
+					Math.abs(lead).toLocaleString(locale(), {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1
+					})
+			].join(' · ');
+		};
 		return kataGoMoves.moves
 			.map((move, index) => ({
 				move,
+				rank: index + 1,
+				label: label(move),
 				tone: moveTone(index, pointsBehind(best, move, first)),
 				points: getPvPoints(move, size),
 				first
