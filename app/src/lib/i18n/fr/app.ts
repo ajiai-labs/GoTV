@@ -349,6 +349,8 @@ export const app: PartialTranslation<typeof de> = {
 		'Les dates, parties et vidéos de GoTV proviennent de leurs organisateurs et plateformes : KGS, OGS (online-go.com), la Fédération européenne de go, la Fédération allemande de go, la Speed Go Championship, YouTube et Twitch. GoTV les affiche et renvoie vers les sources ; les droits leur appartiennent.',
 	'app.update.noAiTraining':
 		'La lecture automatisée de GoTV et de son fichier de calendrier pour l’entraînement de modèles d’IA (fouille de textes et de données) n’est pas autorisée – réserve de droits au titre de l’art. 4 de la directive (UE) 2019/790 (§ 44b UrhG).',
+	'app.update.android':
+		'GoTV pour Android {version} – version de test. Installez une nouvelle version à la main (nouvel APK).',
 	'app.update.web': 'Version web – toujours à jour.',
 	'app.boards.teamScore': 'Équipe {wins} : {losses}',
 	'app.boards.teamRunning': {

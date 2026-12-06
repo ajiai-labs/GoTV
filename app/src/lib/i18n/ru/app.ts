@@ -363,6 +363,8 @@ export const app: PartialTranslation<typeof de> = {
 		'Даты, партии и видео в GoTV получены от их организаторов и платформ: KGS, OGS (online-go.com), Европейская федерация го, Немецкая ассоциация го, Speed Go Championship, YouTube и Twitch. GoTV показывает их и даёт ссылки на источники; права остаются у них.',
 	'app.update.noAiTraining':
 		'Автоматическое считывание GoTV и его файла календаря для обучения моделей ИИ (анализ текста и данных) не разрешено – оговорка о сохранении прав согласно ст. 4 Директивы ЕС 2019/790 (§ 44b UrhG).',
+	'app.update.android':
+		'GoTV для Android {version} – тестовая версия. Новую версию устанавливайте вручную (новый APK).',
 	'app.update.web': 'Веб-версия – всегда актуальная.',
 	'app.boards.teamScore': 'Команда {wins} : {losses}',
 	'app.boards.teamRunning': {

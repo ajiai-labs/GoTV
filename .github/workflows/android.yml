@@ -1,0 +1,167 @@
+# GoTV for Android (test builds, 06.12.2026): the same Tauri app as the
+# desktop apps (desktop/tauri), with its local KGS server, built as an APK
+# for arm64 phones. One window: no game windows, no board overview, no team
+# feature (VITE_MOBILE_VERSION, app/src/lib/config.ts).
+#
+# Signing: with the repository secrets ANDROID_KEYSTORE (base64 of a .jks)
+# and ANDROID_KEY_PASSWORD the APK is signed with that key - updates then
+# install over the old version. Without them a throwaway key is made for
+# this run: installing a later build needs uninstalling first.
+#
+# The APK is a workflow artifact (download on the run page).
+name: Android
+
+on:
+  push:
+    branches: [feature/android]
+    paths:
+      - ".github/workflows/android.yml"
+      - "desktop/tauri/**"
+      - "app/**"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, z. B. 0.1.0"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TAURI_CLI_VERSION: "2.12.6"
+
+jobs:
+  # The desktop app shares its code with the Android app (lib.rs): it must
+  # still build.
+  desktop-check:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Linux system packages (Tauri 2)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf libssl-dev libxdo-dev build-essential file
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (2026-11-15)
+        with:
+          toolchain: stable
+
+      - name: Check desktop app
+        working-directory: desktop/tauri
+        run: |
+          # frontendDist must exist for the compile-time asset embedding.
+          mkdir -p ../../app/build && echo '<!doctype html>' > ../../app/build/index.html
+          cargo check -p gotv-desktop
+
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ github.event.inputs.version || format('0.1.{0}', github.run_number) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set version
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+          node -e '
+            const fs = require("fs");
+            const file = "desktop/tauri/gotv-desktop/tauri.conf.json";
+            const conf = JSON.parse(fs.readFileSync(file, "utf8"));
+            conf.version = process.argv[1];
+            fs.writeFileSync(file, JSON.stringify(conf, null, 2) + "\n");
+          ' "$VERSION"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable (2026-11-15)
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop/tauri -> target
+
+      # Like the desktop apps: KGS through the local server, the calendar from
+      # GitHub first; VITE_MOBILE_VERSION makes it the one-window phone app.
+      - name: Build frontend
+        working-directory: app
+        run: |
+          printf 'VITE_API_URL=/json/access\n' > .env.production.local
+          npm ci
+          npm run build
+          grep -rqE 'VITE_API_URL:./json/access.' build
+          grep -rqF "VITE_MOBILE_VERSION:\"$VERSION\"" build
+        env:
+          VITE_EVENTS_REMOTE_FIRST: "true"
+          VITE_MOBILE_VERSION: ${{ env.VERSION }}
+
+      - name: Server tests
+        working-directory: desktop/tauri
+        run: cargo test -p gotv-server
+
+      - name: Android project
+        working-directory: desktop/tauri
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          sh android-setup.sh
+
+      - name: Build APK
+        working-directory: desktop/tauri/gotv-desktop
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          npx --yes "@tauri-apps/cli@$TAURI_CLI_VERSION" android build --apk --target aarch64
+
+      - name: Sign APK
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -eu
+          UNSIGNED=$(find desktop/tauri/gotv-desktop/gen/android -name '*release-unsigned.apk' | head -n 1)
+          test -n "$UNSIGNED"
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          if [ -n "${KEYSTORE:-}" ]; then
+            printf '%s' "$KEYSTORE" | base64 -d > gotv.jks
+            PASS="$KEY_PASSWORD"
+          else
+            echo "::warning::Kein ANDROID_KEYSTORE: Wegwerf-Schlüssel, ein Update braucht Deinstallieren."
+            PASS=$(head -c 24 /dev/urandom | base64)
+            keytool -genkeypair -keystore gotv.jks -alias gotv -keyalg RSA -keysize 4096 \
+              -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=GoTV test"
+          fi
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks gotv.jks --ks-pass "pass:$PASS" \
+            --out "GoTV-android-arm64-$VERSION.apk" aligned.apk
+          "$BUILD_TOOLS/apksigner" verify "GoTV-android-arm64-$VERSION.apk"
+          rm -f gotv.jks aligned.apk
+          ls -l GoTV-android-*.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoTV-android-arm64-${{ env.VERSION }}
+          path: GoTV-android-arm64-*.apk
+          if-no-files-found: error

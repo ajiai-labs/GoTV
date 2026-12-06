@@ -208,28 +208,30 @@
 		{/each}
 	</fieldset>
 
-	<fieldset class="my-team">
-		<legend>{t('app.myTeam.title')}</legend>
-		<MyTeamSettings />
-	</fieldset>
+	{#if !config.mobile}
+		<fieldset class="my-team">
+			<legend>{t('app.myTeam.title')}</legend>
+			<MyTeamSettings />
+		</fieldset>
 
-	<fieldset class="windows">
-		<legend>{t('settings.gameWindows')}</legend>
-		<label class="sound-switch">
-			<input
-				type="checkbox"
-				checked={gameWindows}
-				onchange={(event) => {
-					gameWindows = event.currentTarget.checked;
-					saveGameWindows(gameWindows);
-				}}
-			/>
-			<span>
-				<span class="name">{t('settings.gameWindows.name')}</span>
-				<span class="muted">{t('settings.gameWindows.description')}</span>
-			</span>
-		</label>
-	</fieldset>
+		<fieldset class="windows">
+			<legend>{t('settings.gameWindows')}</legend>
+			<label class="sound-switch">
+				<input
+					type="checkbox"
+					checked={gameWindows}
+					onchange={(event) => {
+						gameWindows = event.currentTarget.checked;
+						saveGameWindows(gameWindows);
+					}}
+				/>
+				<span>
+					<span class="name">{t('settings.gameWindows.name')}</span>
+					<span class="muted">{t('settings.gameWindows.description')}</span>
+				</span>
+			</label>
+		</fieldset>
+	{/if}
 {/if}
 
 <fieldset>

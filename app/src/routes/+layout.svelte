@@ -320,12 +320,12 @@
 		<DesktopUpdateBanner />
 	{/if}
 	<!-- Script installation: new changes on GitHub, updated from "Über GoTV" -->
-	{#if !DESKTOP_VERSION && !config.guestOnly && isDesktop()}
+	{#if !DESKTOP_VERSION && !config.guestOnly && !config.mobile && isDesktop()}
 		<ScriptUpdateBanner fetchesGitHub={!mirror} />
 	{/if}
 	{#if !config.guestOnly && !mirror}
 		<MailboxNotice />
-		<MyTeamBanner />
+		{#if !config.mobile}<MyTeamBanner />{/if}
 	{/if}
 
 	{#if mainGone}
@@ -361,7 +361,7 @@
 	{#if !config.guestOnly && !mirror}
 		<FollowWatcher />
 		<FavoriteRoomsWatcher />
-		<MyTeamWatcher />
+		{#if !config.mobile}<MyTeamWatcher />{/if}
 	{/if}
 
 	{#if appState.showUnderConstruction}

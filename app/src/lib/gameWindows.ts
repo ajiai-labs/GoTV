@@ -17,6 +17,7 @@ const FEATURES = 'popup,width=1180,height=820';
 
 export function loadGameWindows(): boolean {
 	if (config.guestOnly) return false; // the web version has no KGS
+	if (config.mobile) return false; // one window on a phone: games show here
 	try {
 		const stored = localStorage.getItem(GAME_WINDOWS_KEY);
 		if (stored) return stored !== 'off';

@@ -11,6 +11,11 @@ repository.workspace = true
 name = "gotv"
 path = "src/main.rs"
 
+# The app as a library: Android (and later iOS) load it from Java/Kotlin.
+[lib]
+name = "gotv_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

@@ -12,7 +12,7 @@
 	let inTeam = $derived(myTeam.has(name));
 </script>
 
-{#if myTeam.enabled && !config.guestOnly && name && (inTeam || !myTeam.full)}
+{#if myTeam.enabled && !config.guestOnly && !config.mobile && name && (inTeam || !myTeam.full)}
 	<button
 		class="button TeamButton"
 		type="button"

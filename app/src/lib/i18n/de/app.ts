@@ -353,5 +353,7 @@ export const app = {
 		'Termine, Partien und Videos in GoTV stammen von ihren Veranstaltern und Plattformen: KGS, OGS (online-go.com), European Go Federation, Deutscher Go-Bund, Speed Go Championship, YouTube und Twitch. GoTV zeigt sie an und verlinkt auf die Quellen; die Rechte bleiben bei ihnen.',
 	'app.update.noAiTraining':
 		'Das automatische Auslesen von GoTV und seiner Kalenderdatei für das Training von KI-Modellen (Text- und Data-Mining) ist nicht gestattet – Nutzungsvorbehalt nach § 44b UrhG und Art. 4 der EU-Richtlinie 2019/790.',
+	'app.update.android':
+		'GoTV für Android {version} – Testversion. Eine neue Version installierst du von Hand (neue APK).',
 	'app.update.web': 'Web-Version – sie ist immer auf dem neuesten Stand.'
 } satisfies Record<string, Message>;

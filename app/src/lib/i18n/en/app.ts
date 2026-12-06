@@ -345,5 +345,7 @@ export const app: Translation<typeof de> = {
 		'Dates, games and videos in GoTV come from their organisers and platforms: KGS, OGS (online-go.com), the European Go Federation, the German Go Association, the Speed Go Championship, YouTube and Twitch. GoTV shows them and links to the sources; the rights stay with them.',
 	'app.update.noAiTraining':
 		'Automated reading of GoTV and its calendar file for training AI models (text and data mining) is not permitted – reservation of rights under Art. 4 of EU Directive 2019/790 (§ 44b UrhG).',
+	'app.update.android':
+		'GoTV for Android {version} – test version. Install a new version by hand (new APK).',
 	'app.update.web': 'Web version – always up to date.'
 };

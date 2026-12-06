@@ -12,6 +12,7 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import GameInfo from './GameInfo.svelte';
 	import { app } from '#lib/app.svelte.ts';
+	import { config } from '#lib/config.ts';
 	import { bringToBoards } from '#lib/gameWindows.ts';
 	import ScoreEstimateDialog from './ScoreEstimateDialog.svelte';
 
@@ -194,7 +195,7 @@
 						{t('game.moreMenu.localCopy')}
 					</button>
 				{/if}
-				{#if !overview}
+				{#if !overview && !config.mobile}
 					<button type="button" class="GameMoreMenu-dropdown-item" onclick={toBoards}>
 						{t('app.boards.add')}
 					</button>

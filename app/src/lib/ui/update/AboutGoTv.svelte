@@ -10,11 +10,19 @@
 
 	let {
 		version = DESKTOP_VERSION,
-		kind = version ? 'desktop' : config.guestOnly ? 'web' : isDesktop() ? 'script' : 'web',
+		kind = config.mobile
+			? 'mobile'
+			: version
+				? 'desktop'
+				: config.guestOnly
+					? 'web'
+					: isDesktop()
+						? 'script'
+						: 'web',
 		fetchFn = fetch
 	}: {
 		version?: string | null;
-		kind?: 'desktop' | 'script' | 'web';
+		kind?: 'desktop' | 'script' | 'web' | 'mobile';
 		fetchFn?: typeof fetch;
 	} = $props();
 </script>
@@ -47,6 +55,8 @@
 		{#if desktopUpdate.status === 'available'}
 			<UpdateDownloads {fetchFn} />
 		{/if}
+	{:else if kind === 'mobile'}
+		<p>{t('app.update.android', { version: config.mobileVersion ?? '?' })}</p>
 	{:else if kind === 'script'}
 		<ScriptUpdate {fetchFn} />
 	{:else}

@@ -313,9 +313,11 @@
 								<button type="button" class="button" onclick={() => app.watchGame(game.id)}>
 									{t('app.boards.watch')}
 								</button>
-								<button type="button" class="button" onclick={() => toBoards(game.id)}>
-									{t('app.boards.add')}
-								</button>
+								{#if !config.mobile}
+									<button type="button" class="button" onclick={() => toBoards(game.id)}>
+										{t('app.boards.add')}
+									</button>
+								{/if}
 							</div>
 						{/each}
 						{#if boardsNote}<p class="muted" role="status">{boardsNote}</p>{/if}

@@ -336,6 +336,8 @@ export const app: PartialTranslation<typeof de> = {
 		'GoTV의 일정, 대국, 영상은 각 주최 측과 플랫폼에서 옵니다: KGS, OGS(online-go.com), 유럽바둑연맹(European Go Federation), 독일바둑협회(DGoB), Speed Go Championship, YouTube, Twitch. GoTV는 이를 보여 주고 출처로 링크하며, 권리는 각 권리자에게 있습니다.',
 	'app.update.noAiTraining':
 		'AI 모델 학습(텍스트 및 데이터 마이닝)을 위해 GoTV와 그 일정 파일을 자동으로 읽어 가는 것은 허용되지 않습니다. EU 지침 2019/790 제4조(독일 저작권법 § 44b UrhG)에 따른 권리 유보입니다.',
+	'app.update.android':
+		'Android용 GoTV {version} – 테스트 버전. 새 버전은 직접 설치합니다(새 APK).',
 	'app.update.web': '웹 버전 – 항상 최신입니다.',
 	'app.boards.teamScore': '팀 {wins} : {losses}',
 	'app.boards.teamRunning': {
