@@ -11,8 +11,12 @@
 //! system browser.
 //!
 //! Android (mobile): one window, no further windows - the page knows it
-//! (VITE_MOBILE) and shows games in the main window. Size and title are
-//! desktop-only settings.
+//! (VITE_MOBILE_VERSION) and shows games in the main window. Size and title
+//! are desktop-only settings. A link that leaves the app (target=_blank,
+//! window.open: Android loads it into the one window) opens in the phone's
+//! browser instead, so no other site can pose as GoTV there and ask for the
+//! KGS password (security review, 06.12.2026). The stream players
+//! (YouTube, Twitch) may navigate inside their frames.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -35,7 +39,10 @@ type NewWindowHandler<R> =
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_opener::init());
+    builder
         .setup(|app| {
             let server = gotv_server::Server::start(
                 gotv_server::Config::default(),
@@ -51,6 +58,22 @@ pub fn run() {
                 .min_inner_size(480.0, 360.0)
                 .resizable(true)
                 .on_new_window(new_window_handler(app.handle().clone(), url));
+            #[cfg(mobile)]
+            let builder = {
+                let handle = app.handle().clone();
+                builder.on_navigation(move |target| {
+                    if stays_in_app(&url, target) {
+                        return true;
+                    }
+                    if matches!(target.scheme(), "http" | "https") {
+                        use tauri_plugin_opener::OpenerExt;
+                        if let Err(err) = handle.opener().open_url(target.as_str(), None::<&str>) {
+                            eprintln!("GoTV: could not open {target}: {err}");
+                        }
+                    }
+                    false
+                })
+            };
             builder.build()?;
             // Keeps the server running as long as the app.
             app.manage(server);
@@ -104,6 +127,28 @@ fn new_window_handler<R: Runtime>(app: AppHandle<R>, server: Url) -> NewWindowHa
     })
 }
 
+/// Hosts of the stream players GoTV embeds (official embeds only, AGENTS.md):
+/// navigations inside their frames stay in the app.
+const PLAYER_HOSTS: [&str; 3] = ["youtube-nocookie.com", "youtube.com", "twitch.tv"];
+
+/// Android: may the one app window go to `target`? The app's own server,
+/// blank/data pages, and the stream players; everything else leaves the app.
+#[cfg_attr(desktop, allow(dead_code))]
+fn stays_in_app(server: &Url, target: &Url) -> bool {
+    if target.origin() == server.origin() {
+        return true;
+    }
+    match target.scheme() {
+        "about" | "data" | "blob" => true,
+        "http" | "https" => target.host_str().is_some_and(|host| {
+            PLAYER_HOSTS
+                .iter()
+                .any(|player| host == *player || host.ends_with(&format!(".{player}")))
+        }),
+        _ => false,
+    }
+}
+
 /// The app build (frontendDist, embedded at compile time) as a resolver.
 /// Only exact file names are looked up: Tauri's own resolver would fall
 /// back to index.html, but gotv-server does its own SPA fallback.
@@ -123,4 +168,28 @@ fn embedded_files(handle: &tauri::AppHandle) -> gotv_server::Resolver {
             .get(path.to_string())
             .map(|asset| asset.bytes)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn url(text: &str) -> Url {
+        text.parse().unwrap()
+    }
+
+    #[test]
+    fn only_the_app_and_the_stream_players_stay_in_the_app_window() {
+        let server = url("http://127.0.0.1:43210/");
+        assert!(stays_in_app(&server, &url("http://127.0.0.1:43210/beobachten")));
+        assert!(stays_in_app(&server, &url("about:blank")));
+        assert!(stays_in_app(&server, &url("https://www.youtube-nocookie.com/embed/x")));
+        assert!(stays_in_app(&server, &url("https://player.twitch.tv/?channel=egf")));
+        // Another port of 127.0.0.1, a chat link, a look-alike: the browser.
+        assert!(!stays_in_app(&server, &url("http://127.0.0.1:9999/")));
+        assert!(!stays_in_app(&server, &url("https://example.org/kgs-login")));
+        assert!(!stays_in_app(&server, &url("https://youtube.com.evil.example/")));
+        assert!(!stays_in_app(&server, &url("https://notyoutube.com/")));
+        assert!(!stays_in_app(&server, &url("intent://scan/#Intent;end")));
+    }
 }

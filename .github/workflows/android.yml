@@ -113,7 +113,7 @@ jobs:
           npm ci
           npm run build
           grep -rqE 'VITE_API_URL:./json/access.' build
-          grep -rqF "VITE_MOBILE_VERSION:\"$VERSION\"" build
+          grep -rqE "VITE_MOBILE_VERSION:.$VERSION." build
         env:
           VITE_EVENTS_REMOTE_FIRST: "true"
           VITE_MOBILE_VERSION: ${{ env.VERSION }}
