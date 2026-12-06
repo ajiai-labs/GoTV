@@ -1,6 +1,7 @@
 #!/bin/sh
 # Prepares the Android project of the GoTV app (06.12.2026) - run in CI
 # before "tauri android build", from desktop/tauri:
+#   0. writes gotv-desktop/package.json (gradle runs "npm run tauri"),
 #   1. generates gen/android with the pinned Tauri CLI (not kept in git: the
 #      template comes from the CLI version, the changes below from here),
 #   2. lets the WebView talk plain http ONLY to the app's own server on
@@ -10,6 +11,11 @@
 set -eu
 CLI="npx --yes @tauri-apps/cli@${TAURI_CLI_VERSION:?}"
 cd gotv-desktop
+# Gradle calls the CLI back as "npm run tauri ..." from here: a minimal
+# package.json pointing at the pinned CLI (made here, not kept in git).
+cat > package.json <<JSON
+{ "private": true, "scripts": { "tauri": "npx --yes @tauri-apps/cli@$TAURI_CLI_VERSION" } }
+JSON
 [ -d gen/android ] || $CLI android init --ci
 $CLI icon ../../icons/gotv.svg
 
