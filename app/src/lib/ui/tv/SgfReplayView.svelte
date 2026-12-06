@@ -926,6 +926,45 @@
 		const black = Math.round(best.winRate * 100);
 		return { black, white: 100 - black, lead: best.scoreLead };
 	});
+	// Codex, 06.12.2026: one switch at the board between the analysis and the
+	// training; KataGo's branches in the tree on request; the other game's
+	// loader behind a button in the head.
+	const MODE_KEY = 'gotv.replayMode';
+	const TREE_KATAGO_KEY = 'gotv.treeKataGo';
+	function loadFlag(key: string, on: string): boolean {
+		try {
+			return localStorage.getItem(key) === on;
+		} catch {
+			return false;
+		}
+	}
+	function saveFlag(key: string, value: string) {
+		try {
+			localStorage.setItem(key, value);
+		} catch {
+			// not remembered without storage
+		}
+	}
+	let sideMode = $state<'analysis' | 'training'>(
+		untrack(() => (trainOnOpen || loadFlag(MODE_KEY, 'training') ? 'training' : 'analysis'))
+	);
+	let mode = $derived(training.running ? 'training' : sideMode);
+	function setMode(next: 'analysis' | 'training') {
+		sideMode = next;
+		saveFlag(MODE_KEY, next);
+	}
+	let treeKataGo = $state(loadFlag(TREE_KATAGO_KEY, '1'));
+	function setTreeKataGo(on: boolean) {
+		treeKataGo = on;
+		saveFlag(TREE_KATAGO_KEY, on ? '1' : '0');
+	}
+	let sourcesOpen = $state(false);
+
+	// KataGo on (KataGoPanel onEnabled): the percentage row keeps its place.
+	let kataGoOn = $state(false);
+	let showWinRow = $derived(
+		!compact && kataGoOn && !kataGoBlocked && !(training.running && !training.answer)
+	);
 	let showChatLog = $derived(
 		!training.running &&
 			(chatLog.length > 1 || (chatLog.length === 1 && chatLog[0].nodeId !== currentNode))
@@ -1138,6 +1177,55 @@
 	{/if}
 {/snippet}
 
+{#snippet toolbar()}
+	<div class="progress-actions toolbar">
+		<button type="button" class="small-button" onclick={() => (estimateShowing = true)}>
+			{t('game.estimate.title')}
+		</button>
+		<!-- A copy of a game still running on KGS: no file or link that could
+			     be opened elsewhere with KataGo (no help during a game). -->
+		<button
+			type="button"
+			class="small-button"
+			disabled={kataGoBlocked}
+			title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
+			onclick={onExportSgf}
+		>
+			{t('replay.view.exportSgf')}
+		</button>
+		<button
+			type="button"
+			class="small-button"
+			disabled={!shareLink || kataGoBlocked}
+			title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
+			aria-describedby={shareReason ? `${uid}-share-reason` : undefined}
+			onclick={onCopyLink}
+		>
+			{t('replay.view.copyLink')}
+		</button>
+		{#if progressKey && bookmarkDraft === null}
+			<button
+				type="button"
+				class="small-button"
+				disabled={moveNum < 1}
+				onclick={() => (bookmarkDraft = '')}
+			>
+				{t('replay.view.addBookmark', { move: moveNum })}
+			</button>
+		{/if}
+		{#if !embedded}
+			<button
+				type="button"
+				class="small-button"
+				aria-expanded={sourcesOpen}
+				onclick={() => (sourcesOpen = !sourcesOpen)}
+			>
+				{t('replay.view.otherGame')}
+			</button>
+		{/if}
+	</div>
+{/snippet}
+
 {#snippet progress()}
 	<div class="progress">
 		{#if resumedFrom}
@@ -1171,42 +1259,6 @@
 				{/each}
 			</ul>
 		{/if}
-		<div class="progress-actions">
-			<button type="button" class="small-button" onclick={() => (estimateShowing = true)}>
-				{t('game.estimate.title')}
-			</button>
-			<!-- A copy of a game still running on KGS: no file or link that could
-			     be opened elsewhere with KataGo (no help during a game). -->
-			<button
-				type="button"
-				class="small-button"
-				disabled={kataGoBlocked}
-				title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
-				onclick={onExportSgf}
-			>
-				{t('replay.view.exportSgf')}
-			</button>
-			<button
-				type="button"
-				class="small-button"
-				disabled={!shareLink || kataGoBlocked}
-				title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
-				aria-describedby={shareReason ? `${uid}-share-reason` : undefined}
-				onclick={onCopyLink}
-			>
-				{t('replay.view.copyLink')}
-			</button>
-			{#if progressKey && bookmarkDraft === null}
-				<button
-					type="button"
-					class="small-button"
-					disabled={moveNum < 1}
-					onclick={() => (bookmarkDraft = '')}
-				>
-					{t('replay.view.addBookmark', { move: moveNum })}
-				</button>
-			{/if}
-		</div>
 		{#if shareReason}
 			<p id="{uid}-share-reason" class="share-note muted">{t(shareReason)}</p>
 		{/if}
@@ -1285,29 +1337,38 @@
 		{#if compact}
 			{@render info()}
 		{/if}
-		{#if winBar}
-			{@const lead = Math.abs(winBar.lead).toLocaleString(locale(), {
-				minimumFractionDigits: 1,
-				maximumFractionDigits: 1
-			})}
-			{@const leader = winBar.lead >= 0 ? t('replay.winBar.black') : t('replay.winBar.white')}
-			<div
-				class="winbar"
-				role="img"
-				aria-label={t('replay.winBar.label', {
-					black: winBar.black,
-					white: winBar.white,
-					leader,
-					points: lead
-				})}
-			>
-				<div class="winbar-black" style:width="{winBar.black}%">
-					<span>{t('replay.winBar.black')} {winBar.black} %</span>
-				</div>
-				<div class="winbar-white">
-					<span>{t('replay.winBar.white')} {winBar.white} %</span>
-				</div>
-				<div class="winbar-lead">{t('replay.winBar.lead', { leader, points: lead })}</div>
+		<!-- Who is ahead (06.12.2026): the numbers outside the coloured parts,
+		     the lead beside them; the row stays while KataGo is on, so the
+		     board does not jump (Codex, 06.12.2026). -->
+		{#if showWinRow}
+			<div class="winrow">
+				{#if winBar}
+					{@const lead = Math.abs(winBar.lead).toLocaleString(locale(), {
+						minimumFractionDigits: 1,
+						maximumFractionDigits: 1
+					})}
+					{@const leader = winBar.lead >= 0 ? t('replay.winBar.black') : t('replay.winBar.white')}
+					<span class="winrow-label">{t('replay.winBar.black')} {winBar.black} %</span>
+					<div
+						class="winbar"
+						role="img"
+						aria-label={t('replay.winBar.label', {
+							black: winBar.black,
+							white: winBar.white,
+							leader,
+							points: lead
+						})}
+					>
+						<div class="winbar-black" style:width="{winBar.black}%"></div>
+					</div>
+					<span class="winrow-label">{winBar.white} % {t('replay.winBar.white')}</span>
+					<span class="winrow-lead">{t('replay.winBar.lead', { leader, points: lead })}</span>
+				{:else}
+					<span class="winrow-label muted">{t('replay.winBar.black')} – %</span>
+					<div class="winbar winbar-waiting"></div>
+					<span class="winrow-label muted">– % {t('replay.winBar.white')}</span>
+					<span class="winrow-lead muted">…</span>
+				{/if}
 			</div>
 		{/if}
 		<Board
@@ -1376,6 +1437,7 @@
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
 					concealed={training.running && !training.answer}
 					hideGraph={training.running}
+					onEnabled={(on: boolean) => (kataGoOn = on)}
 					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
 					reviewKey={progressKey}
 					reviewUrl={progressUrl}
@@ -1391,6 +1453,9 @@
 						>
 							<div class="board-column">
 								{@render board(position)}
+								<!-- The win curve right below the board, as a way to move
+								     through the game (Codex, 06.12.2026). -->
+								{@render graph()}
 								<!-- The tree with every variation, always shown (user, 05.12.2026);
 								     on a narrow screen folded below KataGo (tablet). -->
 								{#if tree}
@@ -1402,11 +1467,21 @@
 										}}
 									>
 										<summary>{t('replay.tablet.tree')}</summary>
+										<label class="tree-katago">
+											<input
+												type="checkbox"
+												checked={treeKataGo}
+												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
+											/>
+											{t('replay.tree.kataGo')}
+										</label>
 										<GameTreeView
 											{tree}
 											{currentNode}
 											onJump={userJump}
-											suggestions={training.running && !training.answer ? [] : treeSuggestions}
+											suggestions={treeKataGo && !(training.running && !training.answer)
+												? treeSuggestions
+												: []}
 											onLaySuggestion={laySuggestion}
 											onPreview={(move: KataGoMove | null) => (listPreview = move)}
 											mistakes={mistakeNodes}
@@ -1414,7 +1489,6 @@
 										/>
 									</details>
 								{/if}
-								{@render graph()}
 							</div>
 							<div class="board-splitter">
 								<Splitter
@@ -1431,23 +1505,46 @@
 								<header class="head">
 									{@render info()}
 									{@render captures()}
+									{@render toolbar()}
 								</header>
-								{@render navigation()}
-								{@render controls()}
-								{@render progress()}
-								<!-- Below KataGo, the real analysis tool (user, 05.12.2026). -->
-								<TrainingPanel
-									{training}
-									size={position.board.length}
-									blocked={kataGoBlocked}
-									ownGame={ownGameRunning}
-									kept={trainingKept}
-									onKeep={progressKey ? keepTraining : null}
-								/>
-								{@render commentBox()}
-								{#if !embedded}
+								{#if !embedded && sourcesOpen}
 									{@render sources()}
 								{/if}
+								<div class="mode-tabs" role="tablist" aria-label={t('replay.mode.label')}>
+									<button
+										type="button"
+										role="tab"
+										aria-selected={mode === 'analysis'}
+										disabled={training.running}
+										onclick={() => setMode('analysis')}
+									>
+										{t('replay.mode.analysis')}
+									</button>
+									<button
+										type="button"
+										role="tab"
+										aria-selected={mode === 'training'}
+										onclick={() => setMode('training')}
+									>
+										{t('replay.mode.training')}
+									</button>
+								</div>
+								{@render navigation()}
+								{#if mode === 'analysis'}
+									{@render controls()}
+									{@render progress()}
+								{:else}
+									<!-- The training at the board (Codex, 06.12.2026). -->
+									<TrainingPanel
+										{training}
+										size={position.board.length}
+										blocked={kataGoBlocked}
+										ownGame={ownGameRunning}
+										kept={trainingKept}
+										onKeep={progressKey ? keepTraining : null}
+									/>
+								{/if}
+								{@render commentBox()}
 							</div>
 						</div>
 					{/snippet}
@@ -1753,53 +1850,96 @@
 		background: var(--surface);
 	}
 
-	.winbar {
-		position: relative;
-		display: flex;
-		height: 22px;
+	.winrow {
+		display: grid;
+		grid-template-columns: auto minmax(60px, 1fr) auto auto;
+		align-items: center;
+		gap: 8px;
+		height: 24px;
 		margin-bottom: 6px;
-		overflow: hidden;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-pill);
-		background: #f4f1ea;
-		font-size: 0.8em;
+		font-size: 0.82em;
 		font-weight: 650;
-		line-height: 22px;
+		font-variant-numeric: tabular-nums;
 	}
 
-	.winbar-black {
-		min-width: 0;
-		background: #1d2421;
-		color: #ffffff;
-		transition: width 0.4s ease;
-	}
-
-	.winbar-black span,
-	.winbar-white span {
-		padding: 0 10px;
+	.winrow-label {
 		white-space: nowrap;
 	}
 
-	.winbar-white {
-		flex: 1;
-		min-width: 0;
-		color: #1d2421;
-		text-align: right;
-	}
-
-	.winbar-lead {
-		position: absolute;
-		left: 50%;
-		transform: translateX(-50%);
-		padding: 0 8px;
+	.winrow-lead {
+		padding: 1px 8px;
 		border-radius: var(--radius-pill);
 		background: var(--accent-soft, #dfe9e3);
 		color: var(--ink);
 		white-space: nowrap;
 	}
 
-	:global([data-design='oldschool']) .winbar {
+	.winbar {
+		height: 10px;
+		overflow: hidden;
+		border: 1px solid #1d2421;
+		border-radius: var(--radius-pill);
+		background: #f6f3ec;
+	}
+
+	.winbar-black {
+		height: 100%;
+		background: #1d2421;
+		transition: width 0.4s ease;
+	}
+
+	.winbar-waiting {
+		border-color: var(--rule);
+		background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 12px);
+	}
+
+	:global([data-design='oldschool']) .winbar,
+	:global([data-design='oldschool']) .winrow-lead {
 		border-radius: 0;
+	}
+
+	.mode-tabs {
+		display: flex;
+		gap: 0;
+		border-bottom: 2px solid var(--rule);
+	}
+
+	.mode-tabs button {
+		padding: 8px 16px;
+		border: none;
+		border-bottom: 3px solid transparent;
+		margin-bottom: -2px;
+		background: none;
+		color: var(--muted);
+		font: inherit;
+		font-weight: 650;
+		cursor: pointer;
+	}
+
+	.mode-tabs button[aria-selected='true'] {
+		border-bottom-color: var(--accent);
+		color: var(--ink);
+	}
+
+	.mode-tabs button:disabled {
+		cursor: default;
+		opacity: 0.6;
+	}
+
+	:global([data-design='oldschool']) .mode-tabs button[aria-selected='true'] {
+		background: var(--bevel-face, #ece9e2);
+	}
+
+	.head .toolbar {
+		margin-top: 6px;
+	}
+
+	.tree-katago {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 4px 8px;
+		font-size: 0.85em;
 	}
 
 	.chat-log {
@@ -1970,7 +2110,10 @@
 			display: contents;
 		}
 
-		.side > .head {
+		/* Tablet (Codex, 06.12.2026): the switch and the training right below
+		   the board, then KataGo, curve, tree, the rest. */
+		.side > .head,
+		.side > :global(.sources) {
 			order: 1;
 		}
 
@@ -1978,15 +2121,16 @@
 			order: 2;
 		}
 
-		.side > * {
+		.side > .mode-tabs {
 			order: 3;
 		}
 
-		.side > :global(.katago) {
+		.side > * {
 			order: 4;
 		}
 
-		.board-column > .fold-tree {
+		.side > :global(.katago),
+		.side > :global(.training) {
 			order: 5;
 		}
 
@@ -1994,16 +2138,16 @@
 			order: 6;
 		}
 
-		.side > .progress {
+		.board-column > .fold-tree {
 			order: 7;
 		}
 
-		.side > :global(.training) {
+		.side > .progress {
 			order: 8;
 		}
 
 		.side > :global(.comment),
-		.side > :global(.sources) {
+		.side > :global(.chat-log) {
 			order: 9;
 		}
 

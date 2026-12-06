@@ -62,6 +62,8 @@ describe('Nachspielen', () => {
 		await render(Page);
 		await expect.element(page.getByRole('img', { name: /Ann gegen Bob/ })).toBeVisible();
 		expect(fetch).toHaveBeenCalledWith('https://example.org/g.sgf');
+		// The loader for another game sits behind a button in the head (06.12.2026).
+		await page.getByRole('button', { name: 'Andere Partie …' }).click();
 		await expect.element(page.getByRole('heading', { name: 'Andere Partie laden' })).toBeVisible();
 	});
 

@@ -1538,6 +1538,31 @@ gesperrt. Analyse mit Codex, dann gebaut:
 - `kgs-protocol.log` nennt bei `GAME_JOIN` das mitgeschickte Ergebnis (`score=`, `summary.score=`,
   „summary ohne score“) - ob KGS es bei geladenen Besprechungen schickt, war ungeprüft.
 
+### Codex-Prüfung und neue Oberfläche des Nachspielens (06.12.2026)
+
+Codex las den Stand gegen (Befunde behoben):
+- Das Archivergebnis bindet sich nicht mehr an irgendeinen Join, sondern an die Besprechung, die der
+  Archiv-Dialog öffnet (`onArchiveReviewOpened`: offene Anfrage, gleicher Zeitstempel, Weiß und
+  Schwarz wie im Archiv), danach ist die Anfrage erledigt; vergessen bei `CLOSE`/`UNJOIN` des Kanals,
+  `LOGIN_SUCCESS`, `LOGOUT`.
+- `UNFINISHED` (Kanal oder Zusammenfassung) und `adjourned` sperren KataGo immer, auch mit Archivergebnis.
+- Wird KataGo im offenen Feld nachträglich gesperrt, stoppt es sofort (Suche, Übung, Brett, Training).
+- Ein Laden zur Zeit (`busy`, `CANT_PLAY_TWICE` nennt keine Partie); Fehler nur im Dialog seiner Partie.
+- Eigene nicht beendete Partie im Profil-Archiv: „Auf KGS fortsetzen“ (`me`).
+- Training: Partiechat und Gewinnkurve während der ganzen Runde verdeckt, Kommentar bis zur Antwort.
+
+Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
+- Reiter **„Analyse | Züge finden“** oben in der rechten Spalte (Tablet: direkt unter dem Brett,
+  `gotv.replayMode`; während einer Runde fest auf Training).
+- KataGo-Feld: Antwort zuerst - Vorschläge als Spalten (Zug, Gewinnchance, Punkte, Visits, Folge
+  darunter), dann „Klick aufs Brett“, dann **„Einstellungen (Visits, Netz, Anzeige)“ eingeklappt**
+  (`gotv.foldKataGoOptions`, auch am Desktop), dann Gesamtauswertung.
+- Prozentzeile: Zahlen außerhalb der Farbflächen, Vorsprung extra, feste Zeile solange KataGo an ist
+  (`onEnabled`), Platzhalter beim Rechnen - das Brett springt nicht.
+- Gewinnkurve direkt unter dem Brett, darunter der Spielbaum; KataGo-Äste im Baum nur per Haken
+  (`gotv.treeKataGo`, Vorgabe aus).
+- Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
+
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
 - **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests

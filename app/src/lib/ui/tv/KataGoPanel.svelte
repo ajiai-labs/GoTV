@@ -41,7 +41,7 @@
 
 	type KataGoTool = 'play' | 'rate' | 'region';
 	import { kataGoLineComment } from './kataGoLine.ts';
-	import { loadFold, media, saveFold } from '#lib/ui/media.svelte.ts';
+	import { loadFold, saveFold } from '#lib/ui/media.svelte.ts';
 	import { isMomentKept, pickMoments, type MomentSide } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
@@ -63,6 +63,7 @@
 		onMistakes,
 		concealed = false,
 		hideGraph = false,
+		onEnabled,
 		onCompare,
 		reviewKey = null,
 		reviewUrl = null,
@@ -112,6 +113,8 @@
 		// A training round: the whole-game curve would show where the good
 		// and bad moves are (Codex, 06.12.2026).
 		hideGraph?: boolean;
+		// Whether KataGo is on (the percentage bar keeps its row then).
+		onEnabled?: (on: boolean) => unknown;
 		// Lernmomente: the game's or KataGo's line at the position before a
 		// mistake, shown on the board there (null: none).
 		onCompare?: (
@@ -435,6 +438,10 @@
 			onOwnership?.(nodeId, null);
 		}
 	}
+
+	$effect(() => {
+		onEnabled?.(enabled && !blocked);
+	});
 
 	// Blocked while open (the game turned out to be still running): stop at
 	// once - no more searching, nothing left on the board (Codex, 06.12.2026).
@@ -793,6 +800,36 @@
 	{/if}
 {/snippet}
 
+{#snippet toolRow()}
+	{#if onTool}
+		<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
+			<span class="muted">{t('replay.katago.tool')}</span>
+			{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
+				<button
+					type="button"
+					class="small-button"
+					class:active={tool === id}
+					aria-pressed={tool === id}
+					onclick={() => onTool?.(id)}
+				>
+					{t(label)}
+				</button>
+			{/each}
+			{#if regionText}
+				<span class="region">{regionText}</span>
+				<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
+					{t('replay.katago.regionClear')}
+				</button>
+			{/if}
+		</span>
+		{#if tool !== 'play'}
+			<span class="muted hint tool-hint">
+				{tool === 'rate' ? t('replay.katago.toolRateHint') : t('replay.katago.toolRegionHint')}
+			</span>
+		{/if}
+	{/if}
+{/snippet}
+
 {#snippet optionRows()}
 	<span class="options">
 		<label>
@@ -847,33 +884,6 @@
 			{/if}
 		</span>
 	</span>
-	{#if onTool}
-		<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
-			<span class="muted">{t('replay.katago.tool')}</span>
-			{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
-				<button
-					type="button"
-					class="small-button"
-					class:active={tool === id}
-					aria-pressed={tool === id}
-					onclick={() => onTool?.(id)}
-				>
-					{t(label)}
-				</button>
-			{/each}
-			{#if regionText}
-				<span class="region">{regionText}</span>
-				<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
-					{t('replay.katago.regionClear')}
-				</button>
-			{/if}
-		</span>
-		{#if tool !== 'play'}
-			<span class="muted hint tool-hint">
-				{tool === 'rate' ? t('replay.katago.toolRateHint') : t('replay.katago.toolRegionHint')}
-			</span>
-		{/if}
-	{/if}
 {/snippet}
 
 {#snippet controls()}
@@ -888,21 +898,7 @@
 					<input type="checkbox" checked={enabled} onchange={onToggle} />
 					<strong>{t('replay.katago.title')}</strong>
 				</label>
-				{#if enabled}
-					{#if media.narrow}
-						<!-- Tablet: the settings fold, KataGo's answer comes first. -->
-						<details
-							class="options-fold"
-							open={optionsOpen}
-							ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
-						>
-							<summary>{t('replay.tablet.options')}</summary>
-							{@render optionRows()}
-						</details>
-					{:else}
-						{@render optionRows()}
-					{/if}
-				{:else}
+				{#if !enabled}
 					<span class="muted hint">
 						{t('replay.katago.offHint')}
 					</span>
@@ -911,90 +907,6 @@
 
 			{#if enabled}
 				<div class="body">
-					{#if game.status === 'running'}
-						<p class="game" role="status">
-							{t(game.step === 'curve' ? 'replay.katago.evaluating' : 'replay.katago.checking', {
-								done: game.done,
-								total: game.total || '?'
-							})}
-							<button type="button" class="link" onclick={() => (stopGame = true)}>
-								{t('replay.cancel')}
-							</button>
-						</p>
-					{:else if game.status !== 'ready' || !onJump}
-						<p class="game">
-							<button type="button" class="small-button" onclick={evaluateGame}>
-								{t('replay.katago.evaluateGame')}
-							</button>
-							<span class="muted">
-								{game.status === 'error'
-									? t('replay.katago.evaluationFailed', { error: game.error || '' })
-									: t('replay.katago.evaluateHint')}
-							</span>
-						</p>
-					{:else if !layout}
-						{@render graph()}
-					{/if}
-
-					{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
-						<p class="game">
-							<button
-								type="button"
-								class="small-button"
-								onclick={() => startDrill(0, game.mistakes, false)}
-							>
-								{t('replay.drill.start', { count: game.mistakes.length })}
-							</button>
-							<span class="muted">{t('replay.drill.startHint')}</span>
-						</p>
-					{/if}
-					{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
-						<p class="game moments-start">
-							<span>{t('replay.moments.start')}</span>
-							{#each MOMENT_SIDES as side (side)}
-								<button
-									type="button"
-									class="small-button"
-									disabled={!momentCounts[side]}
-									onclick={() => startMoments(side)}
-								>
-									{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
-								</button>
-							{/each}
-							<span class="muted">{t('replay.moments.startHint')}</span>
-						</p>
-					{/if}
-					{#if enabled && keptHere.length && onJump && !drill}
-						<p class="game kept-moments">
-							<span>{t('replay.moments.keptTitle')}</span>
-							{#each keptHere as moment (moment.move)}
-								<span class="kept-moment">
-									<button
-										type="button"
-										class="small-button"
-										onclick={() => jumpToKept(moment.move)}
-									>
-										{t('replay.moments.keptEntry', {
-											move: moment.move + 1,
-											color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
-											points: formatPoints(moment.pointsLost)
-										})}
-									</button>
-									<button
-										type="button"
-										class="link"
-										aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
-										title={t('replay.moments.forget', { move: moment.move + 1 })}
-										onclick={() => {
-											if (reviewKey) keptMoments.forget(reviewKey, moment.move);
-										}}
-									>
-										×
-									</button>
-								</span>
-							{/each}
-						</p>
-					{/if}
 					{#if drill && drillMistake}
 						<div class="drill" role="status">
 							<p class="drill-title">
@@ -1165,16 +1077,19 @@
 										>
 											{index + 1}
 										</span>
-										<span class="move-text">
-											<strong>{formatPoint(move.x, move.y, size)}</strong> · {toMoveName}
-											{formatPercent(moverRate(move.winRate))} · {moverLead(move.scoreLead) >= 0
-												? '+'
-												: '−'}{formatPoints(moverLead(move.scoreLead))} · {t(
-												'replay.katago.visitCount',
-												{
-													visits: move.visits
-												}
-											)}
+										<!-- Columns: move, win chance, lead, visits (Codex, 06.12.2026);
+										     the expected line below. -->
+										<span class="move-cols">
+											<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
+											<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
+											<span class="m-lead">
+												{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(
+													moverLead(move.scoreLead)
+												)}
+											</span>
+											<span class="m-visits muted">
+												{t('replay.katago.visitCount', { visits: move.visits })}
+											</span>
 											{#if move.pv.length > 1}
 												<span class="muted pv">
 													{t('replay.katago.expected', {
@@ -1206,6 +1121,100 @@
 								<p class="rated">{item.text}</p>
 							{/each}
 						</div>
+					{/if}
+					{@render toolRow()}
+					<!-- KataGo's answer first, the settings folded (Codex, 06.12.2026). -->
+					<details
+						class="options-fold"
+						open={optionsOpen}
+						ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
+					>
+						<summary>{t('replay.katago.settings')}</summary>
+						{@render optionRows()}
+					</details>
+					{#if game.status === 'running'}
+						<p class="game" role="status">
+							{t(game.step === 'curve' ? 'replay.katago.evaluating' : 'replay.katago.checking', {
+								done: game.done,
+								total: game.total || '?'
+							})}
+							<button type="button" class="link" onclick={() => (stopGame = true)}>
+								{t('replay.cancel')}
+							</button>
+						</p>
+					{:else if game.status !== 'ready' || !onJump}
+						<p class="game">
+							<button type="button" class="small-button" onclick={evaluateGame}>
+								{t('replay.katago.evaluateGame')}
+							</button>
+							<span class="muted">
+								{game.status === 'error'
+									? t('replay.katago.evaluationFailed', { error: game.error || '' })
+									: t('replay.katago.evaluateHint')}
+							</span>
+						</p>
+					{:else if !layout}
+						{@render graph()}
+					{/if}
+
+					{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
+						<p class="game">
+							<button
+								type="button"
+								class="small-button"
+								onclick={() => startDrill(0, game.mistakes, false)}
+							>
+								{t('replay.drill.start', { count: game.mistakes.length })}
+							</button>
+							<span class="muted">{t('replay.drill.startHint')}</span>
+						</p>
+					{/if}
+					{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
+						<p class="game moments-start">
+							<span>{t('replay.moments.start')}</span>
+							{#each MOMENT_SIDES as side (side)}
+								<button
+									type="button"
+									class="small-button"
+									disabled={!momentCounts[side]}
+									onclick={() => startMoments(side)}
+								>
+									{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
+								</button>
+							{/each}
+							<span class="muted">{t('replay.moments.startHint')}</span>
+						</p>
+					{/if}
+					{#if enabled && keptHere.length && onJump && !drill}
+						<p class="game kept-moments">
+							<span>{t('replay.moments.keptTitle')}</span>
+							{#each keptHere as moment (moment.move)}
+								<span class="kept-moment">
+									<button
+										type="button"
+										class="small-button"
+										onclick={() => jumpToKept(moment.move)}
+									>
+										{t('replay.moments.keptEntry', {
+											move: moment.move + 1,
+											color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
+											points: formatPoints(moment.pointsLost)
+										})}
+									</button>
+									<button
+										type="button"
+										class="link"
+										aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
+										title={t('replay.moments.forget', { move: moment.move + 1 })}
+										onclick={() => {
+											if (reviewKey) keptMoments.forget(reviewKey, moment.move);
+										}}
+									>
+										×
+									</button>
+								</span>
+							{/each}
+						</p>
 					{/if}
 				</div>
 			{/if}
@@ -1442,6 +1451,29 @@
 		gap: 10px;
 		padding: 6px 0;
 		border-top: 1px solid var(--rule);
+	}
+
+	.move-cols {
+		display: grid;
+		grid-template-columns: 3.2em 4em 4.2em minmax(0, 1fr);
+		align-items: baseline;
+		column-gap: 8px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.move-cols .m-win,
+	.move-cols .m-lead {
+		text-align: right;
+	}
+
+	.move-cols .m-visits {
+		font-size: 0.85em;
+	}
+
+	.move-cols .pv {
+		grid-column: 1 / -1;
+		font-size: 0.85em;
+		overflow-wrap: anywhere;
 	}
 
 	.badge {

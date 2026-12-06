@@ -50,7 +50,11 @@ const back = () => page.getByRole('button', { name: 'Ein Zug zurück' }).click()
 const last = () => page.getByRole('button', { name: 'Zum letzten Zug' }).click();
 
 describe('SgfReplayView', () => {
-	beforeEach(() => window.localStorage.clear());
+	beforeEach(() => {
+		window.localStorage.clear();
+		// The KataGo settings are folded by default (06.12.2026); tests use them.
+		window.localStorage.setItem('gotv.foldKataGoOptions', '1');
+	});
 	afterEach(async () => {
 		vi.restoreAllMocks();
 		window.localStorage.clear();
@@ -489,6 +493,7 @@ describe('SgfReplayView', () => {
 		});
 		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
 		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		window.localStorage.setItem('gotv.treeKataGo', '1');
 		const { container } = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
@@ -563,6 +568,7 @@ describe('SgfReplayView', () => {
 			const { container } = await render(SgfReplayView, {
 				initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc];W[dd];B[ee])')
 			});
+			await page.getByRole('tab', { name: 'Züge finden' }).click();
 			await page.getByRole('button', { name: 'Ab hier üben' }).click();
 			const ask1 = page.getByText('Zug 1: Schwarz am Zug – setze deinen Zug aufs Brett.');
 			await expect.element(ask1).toBeVisible();
@@ -618,6 +624,7 @@ describe('SgfReplayView', () => {
 		const { container } = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'KataGos Zug' }).click();
 		await page.getByRole('button', { name: 'Von vorn üben' }).click();
 		clickPoint(container, 4, 4);
@@ -628,6 +635,8 @@ describe('SgfReplayView', () => {
 	});
 
 	it('on a tablet: tree and KataGo settings fold, a tap shows the line first (05.12.2026)', async () => {
+		// Folded by default (the other tests open it).
+		window.localStorage.removeItem('gotv.foldKataGoOptions');
 		media.narrow = true;
 		media.coarse = true;
 		try {
@@ -730,6 +739,7 @@ describe('SgfReplayView', () => {
 		const { container } = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'Schlüsselzüge' }).click();
 		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();
 		clickPoint(container, 4, 4);
@@ -760,6 +770,7 @@ describe('SgfReplayView', () => {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa]C[a: hi];W[bb];B[cc]C[b: C7 was best])')
 		});
 		await expect.element(page.getByText('Partiechat (2)')).toBeVisible();
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'Von vorn üben' }).click();
 		await expect.element(page.getByText(/Zug 1: Schwarz am Zug/)).toBeVisible();
 		expect(page.getByText('Partiechat (2)').query()).toBeNull();
@@ -779,6 +790,7 @@ describe('SgfReplayView', () => {
 		const view = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'Von vorn üben' }).click();
 		await expect.element(page.getByRole('button', { name: 'Training beenden' })).toBeVisible();
 		await view.rerender({ initialTree: parseSgf('(;SZ[9]PB[c]PW[d];B[cc])') });
@@ -819,6 +831,7 @@ describe('SgfReplayView', () => {
 		});
 		const cancel = vi.spyOn(engine, 'cancelGroup');
 		const view = await render(SgfReplayView, { initialTree: tree, replayKey: 'key-test' });
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'Schlüsselzüge' }).click();
 		await page.getByRole('button', { name: 'Eröffnung' }).click();
 		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();

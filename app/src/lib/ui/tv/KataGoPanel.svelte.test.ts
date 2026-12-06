@@ -82,6 +82,8 @@ describe('KataGoPanel', () => {
 
 	beforeEach(() => {
 		window.localStorage.clear();
+		// The settings are folded by default (06.12.2026); the tests use them.
+		window.localStorage.setItem('gotv.foldKataGoOptions', '1');
 		kataGoContinue.set(false);
 		engine = stubEngine();
 	});
