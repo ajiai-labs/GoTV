@@ -895,9 +895,12 @@ in WinBoat (Windows 11 in einer VM) an seinem echten KGS-Konto geprüft: Anmeldu
 Wunsch des Nutzers: GoTV auf dem Handy, mit KGS spielen. Dieselbe Tauri-App wie die Desktop-Apps:
 `gotv-desktop/src/lib.rs` (`run()`, `#[cfg_attr(mobile, tauri::mobile_entry_point)]`; `main.rs` ruft
 nur `run()`), der KGS-Dienst `gotv-server` läuft in der App auf 127.0.0.1. Fenstergröße und
-Zusatzfenster nur `#[cfg(desktop)]`. Paketkennung nur für Android `io.github.ajiai_labs.gotv`
-(`tauri.android.conf.json` - Android verbietet `-`; die Desktop-Kennung bleibt, sonst wären die
-gespeicherten Daten der Desktop-App weg).
+Zusatzfenster nur `#[cfg(desktop)]`. Paketkennung wie Desktop `io.github.ajiai-labs.gotv` (Tauri
+macht daraus selbst ein gültiges Android-Paket; ein eigener Wert mit `_` scheitert an Tauris Prüfung).
+Links, die die App verlassen, öffnet Android im Browser (`on_navigation` + `tauri-plugin-opener`, nur
+mobil): im Fenster bleiben nur der eigene Dienst und die Stream-Player (YouTube, Twitch) -
+`stays_in_app`, Sicherheitsbefund 06.12.2026: sonst lüde ein Chat-Link eine fremde Seite ins
+GoTV-Fenster.
 - Oberfläche: `VITE_MOBILE_VERSION` → `config.mobile`. **Auf dem Handy nur Einzelpartien** (Nutzer:
   sechs Bretter und Mannschaftskampf machen auf dem Handy keinen Sinn): `loadGameWindows()` immer
   aus (Partien im einen Fenster), keine Brettübersicht (Beobachten, „Jetzt auf KGS“, Mehr-Menü,
