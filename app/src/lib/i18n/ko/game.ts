@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': '저장되지 않음 – KGS가 확인하지 않았습니다.',
 	'game.review.youControl': '진행권이 나에게 있습니다: 여기 있는 모두가 내 착수와 이동을 봅니다.',
 	'game.review.control': '진행권: {name}',
+	'game.screen.adjourned':
+		'대국 보류 – 연결이 끊겨 KGS가 대국을 중단했습니다. ‘계속’을 누르면 다시 불러오고 상대에게 알립니다.',
+	'game.screen.resume': '계속',
 	'game.screen.moveFailed': '착수가 KGS에 전달되지 않았습니다. 연결이 돌아오면 다시 두세요.',
 	'game.screen.splitterFitValue': '바둑판 너비 {width}픽셀, 사이드바 {side}픽셀',
 	'game.screen.tabs': '보기',

@@ -39,6 +39,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': '未保存——KGS 没有确认。',
 	'game.review.youControl': '你拥有控制权：这里的所有人都能看到你的着手和翻看。',
 	'game.review.control': '控制权：{name}',
+	'game.screen.adjourned': '对局已暂停——连接中断后 KGS 中止了它。“继续”会重新载入并通知对手。',
+	'game.screen.resume': '继续',
 	'game.screen.moveFailed': '着手未送达 KGS——连接恢复后请重新下这一手。',
 	'game.screen.splitterFitValue': '棋盘宽度 {width} 像素，侧栏 {side} 像素',
 	'game.screen.tabs': '视图',

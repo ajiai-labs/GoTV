@@ -43,6 +43,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.youControl':
 		'あなたが操作権を持っています: ここにいる全員にあなたの着手と操作が表示されます。',
 	'game.review.control': '操作権: {name}',
+	'game.screen.adjourned':
+		'対局は打ち掛け – 接続が切れたため KGS が中断しました。「再開」で読み込み直し、相手に知らせます。',
+	'game.screen.resume': '再開',
 	'game.screen.moveFailed':
 		'着手が KGS に届きませんでした – 接続が戻ったらもう一度打ってください。',
 	'game.screen.splitterFitValue': '碁盤の幅 {width} ピクセル、サイドバー {side} ピクセル',

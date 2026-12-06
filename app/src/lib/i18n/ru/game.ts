@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Не сохранено – KGS не подтвердил.',
 	'game.review.youControl': 'Управление у тебя: все здесь видят твои ходы и переходы.',
 	'game.review.control': 'Управление: {name}',
+	'game.screen.adjourned':
+		'Партия отложена – KGS прервал её после обрыва соединения. «Продолжить» загрузит её снова и известит соперника.',
+	'game.screen.resume': 'Продолжить',
 	'game.screen.moveFailed':
 		'Ход не дошёл до KGS – пожалуйста, сделай его снова, когда соединение восстановится.',
 	'game.screen.splitterFitValue': 'Ширина доски {width} пикселей, боковая панель {side} пикселей',

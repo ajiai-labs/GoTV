@@ -114,7 +114,7 @@ export class KgsClient {
 		this._pollActive = false;
 		this._pollXhr?.abort();
 		this._pollXhr = null;
-		this.setState({ ...this.state, status: 'loggingIn' });
+		this.setState({ ...this.state, status: 'loggingIn', lostAfterNetworkError: false });
 
 		try {
 			await this.sendMessage({
@@ -204,6 +204,10 @@ export class KgsClient {
 			const nextState: KgsClientState = { ...this.state };
 
 			if (isRecord(err) && err.type === 'noClient') {
+				// Right after a broken connection (a retry was under way): the
+				// session was lost with it - GoTV may log in again by itself
+				// (AppActions). Without one: logged in elsewhere, for example.
+				nextState.lostAfterNetworkError = this.state.retryTimes > 0;
 				nextState.status = 'loggedOut';
 				nextState.network = 'online';
 				nextState.retryTimes = 0;
@@ -294,6 +298,10 @@ export class KgsClient {
 			const nextState: KgsClientState = { ...this.state };
 
 			if (isRecord(err) && err.type === 'noClient') {
+				// Right after a broken connection (a retry was under way): the
+				// session was lost with it - GoTV may log in again by itself
+				// (AppActions). Without one: logged in elsewhere, for example.
+				nextState.lostAfterNetworkError = this.state.retryTimes > 0;
 				nextState.status = 'loggedOut';
 				nextState.network = 'online';
 				nextState.retryTimes = 0;

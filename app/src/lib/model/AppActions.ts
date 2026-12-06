@@ -78,6 +78,16 @@ import { distinct } from '../util/collection';
 // How long a game nobody shows stays joined (a window opened afresh).
 const GAME_RELEASE_DELAY_MS = 3000;
 const APP_STATE_SAVE_KEY = 'savedAppState';
+// A room to load an adjourned game into: its own room if we are in it,
+// otherwise the first room we are in (as the "Fortsetzen" dialog).
+export function resumeRoomOf(state: AppState, roomId: number | null | undefined): number | null {
+	const rooms = Object.keys(state.conversationsById)
+		.map(Number)
+		.filter((id) => !!state.roomsById[id]);
+	if (typeof roomId === 'number' && rooms.includes(roomId)) return roomId;
+	return rooms[0] ?? null;
+}
+
 export class AppActions {
 	_store: AppStore;
 	_client: KgsClient;
@@ -122,6 +132,9 @@ export class AppActions {
 	_reloginBudget = new ReloginBudget();
 	_reloginTimer: ReturnType<typeof setTimeout> | null = null;
 	_resumeTimestamps: Array<string> = [];
+	// Own games rejoined after a new login (time stamp -> when): if KGS has
+	// adjourned one meanwhile, it is loaded again (onResumeGame).
+	_rejoinedGames = new Map<string, number>();
 	_loadSavedLogin = loadSavedLogin;
 	// When we last asked KGS to load a game from the archive (onLoadGame),
 	// and which (its time stamp).
@@ -320,6 +333,14 @@ export class AppActions {
 				this.onCheckRoomNames(msg.games);
 			} else if (msg.type === 'GAME_TIME_EXPIRED' && msg.channelId) {
 				this.onGameTimeExpired(msg.channelId);
+			} else if (
+				msg.type === 'GAME_JOIN' &&
+				typeof msg.channelId === 'number' &&
+				this._isRejoinedAdjourned(msg)
+			) {
+				// My game, rejoined after a new login, was adjourned by KGS
+				// meanwhile: joining shows it, only loading lets it go on.
+				this.onResumeGame(msg.channelId);
 			} else if (msg.type === 'GAME_JOIN' && msg.channelId && wasAutomatching) {
 				this.onAutomatchGameJoined(msg.channelId);
 			} else if (
@@ -436,6 +457,7 @@ export class AppActions {
 		}
 
 		for (const timestamp of resume) {
+			this._rejoinedGames.set(timestamp, Date.now());
 			this._client.sendMessage({ type: 'JOIN_GAME_BY_ID', timestamp });
 		}
 	};
@@ -1272,7 +1294,19 @@ export class AppActions {
 	};
 
 	onClientStateChange = (clientState: KgsClientState) => {
-		this._noteNetwork(this._store.getState().clientState, clientState);
+		const before = this._store.getState().clientState;
+		this._noteNetwork(before, clientState);
+		// The session went with a broken connection (06.12.2026: a 502 from
+		// KGS, then 204 - logged out in the middle of a game): log in again by
+		// itself, as after a KGS internal error. Not after "Abmelden".
+		if (
+			before.status === 'loggedIn' &&
+			clientState.status === 'loggedOut' &&
+			clientState.lostAfterNetworkError &&
+			Date.now() - this._manualLogoutAt >= MANUAL_LOGOUT_MS
+		) {
+			this._startAutoRelogin();
+		}
 		this._store.dispatch({
 			type: 'CLIENT_STATE_CHANGE',
 			clientState
@@ -1661,6 +1695,28 @@ export class AppActions {
 	// A game loaded from the archive (onLoadGame) arrived. Our own unfinished
 	// game opens on the Spielen page to go on with it. A review (a finished
 	// game) is opened by whoever asked for it (UserGameSummary).
+	// An own game KGS adjourned (06.12.2026: the connection broke, after the
+	// new login the board took no move - CGoban could go on, it loads the
+	// game): load it again into a room, as "Fortsetzen" under Spielen. KGS
+	// calls the opponent back; the game opens again as our own.
+	onResumeGame = (gameId: number) => {
+		const state = this._store.getState();
+		const game = state.gamesById[gameId];
+		const timestamp = game?.summary?.timestamp;
+		const room = resumeRoomOf(state, game?.roomId);
+		if (!timestamp || room === null || this._isOffline()) return false;
+		this.onLoadGame(timestamp, room, !!game?.private);
+		return true;
+	};
+	_isRejoinedAdjourned = (msg: KgsMessage): boolean => {
+		const summary = msg.gameSummary as { timestamp?: unknown; score?: unknown } | undefined;
+		const stamp = summary?.timestamp;
+		if (typeof stamp !== 'string') return false;
+		const at = this._rejoinedGames.get(stamp);
+		if (at === undefined) return false;
+		this._rejoinedGames.delete(stamp);
+		return Date.now() - at < LOAD_JOIN_GRACE_MS && summary?.score === 'UNFINISHED';
+	};
 	onLoadedGameJoined = (gameId: number) => {
 		const state = this._store.getState();
 		const game = state.gamesById[gameId];

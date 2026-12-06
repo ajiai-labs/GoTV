@@ -74,6 +74,8 @@ export const FORWARDED_ACTIONS = new Set([
 	'onUpdatePassword',
 	'onLoadGame',
 	'onArchiveReviewOpened',
+	// An adjourned own game in its window: "Fortsetzen" (06.12.2026).
+	'onResumeGame',
 	'onCloneGame',
 	'onJoinGame',
 	'onOpenTvStream'

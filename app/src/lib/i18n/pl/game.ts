@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Nie zapisano – KGS nie potwierdził.',
 	'game.review.youControl': 'Masz kontrolę: wszyscy tutaj widzą twoje ruchy i nawigację.',
 	'game.review.control': 'Kontrola: {name}',
+	'game.screen.adjourned':
+		'Partia odroczona – KGS przerwał ją po zerwaniu połączenia. „Wznów” wczytuje ją ponownie i powiadamia przeciwnika.',
+	'game.screen.resume': 'Wznów',
 	'game.screen.moveFailed': 'Ruch nie dotarł do KGS – zagraj go ponownie, gdy połączenie wróci.',
 	'game.screen.splitterFitValue': 'Szerokość planszy {width} pikseli, panel boczny {side} pikseli',
 	'game.screen.tabs': 'Widok',

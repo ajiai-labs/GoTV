@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Не збережено – KGS не підтвердив.',
 	'game.review.youControl': 'Керування в тебе: усі тут бачать твої ходи й навігацію.',
 	'game.review.control': 'Керування: {name}',
+	'game.screen.adjourned':
+		'Партію відкладено – KGS перервав її після обриву з’єднання. «Продовжити» завантажить її знову й повідомить суперника.',
+	'game.screen.resume': 'Продовжити',
 	'game.screen.moveFailed':
 		'Хід не дійшов до KGS – будь ласка, зроби його ще раз, коли зʼєднання відновиться.',
 	'game.screen.splitterFitValue': 'Ширина дошки {width} пікселів, бічна панель {side} пікселів',

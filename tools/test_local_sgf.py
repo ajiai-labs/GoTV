@@ -127,3 +127,21 @@ class SgfRouteTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UpstreamErrorTest(unittest.TestCase):
+    """An error page from KGS itself is logged with its text (06.12.2026)."""
+
+    def test_excerpt_of_an_html_error_page(self):
+        page = (
+            b"<html><head><title>502 Bad Gateway</title><style>b{}</style></head>"
+            b"<body><h1>502 Bad Gateway</h1><hr><center>nginx</center></body></html>"
+        )
+        self.assertEqual(
+            goTV_local.upstream_excerpt(page), "502 Bad Gateway 502 Bad Gateway nginx"
+        )
+
+    def test_excerpt_is_short_and_never_empty(self):
+        self.assertEqual(goTV_local.upstream_excerpt(b""), "(leer)")
+        self.assertTrue(goTV_local.upstream_excerpt(b"x" * 500).endswith(" …"))
+        self.assertLessEqual(len(goTV_local.upstream_excerpt(b"x" * 500)), 162)

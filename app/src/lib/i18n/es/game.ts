@@ -43,6 +43,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.youControl':
 		'Tienes el control: todos los presentes ven tus jugadas y tu navegación.',
 	'game.review.control': 'Control: {name}',
+	'game.screen.adjourned':
+		'Partida aplazada – KGS la interrumpió tras cortarse la conexión. «Continuar» la vuelve a cargar y avisa a tu rival.',
+	'game.screen.resume': 'Continuar',
 	'game.screen.moveFailed':
 		'La jugada no llegó a KGS: vuelve a jugarla cuando se recupere la conexión.',
 	'game.screen.splitterFitValue': 'Ancho del tablero {width} píxeles, barra lateral {side} píxeles',

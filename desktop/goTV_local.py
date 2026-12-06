@@ -112,6 +112,15 @@ SGF_UPSTREAM_HOST = "files.gokgs.com"
 MAX_SGF_BYTES = 2 * 1024 * 1024
 
 
+
+def upstream_excerpt(body, limit=160):
+    """The readable text of an error page from KGS, shortened."""
+    text = body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body or "")
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text, flags=re.S | re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = " ".join(text.split())
+    return (text[:limit] + " …") if len(text) > limit else (text or "(leer)")
+
 class GoTvHandler(http.server.BaseHTTPRequestHandler):
     server_version = "GoTvLocal/1.0"
 
@@ -321,6 +330,13 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
 
         if type(self).protocol_log:
             type(self).protocol_log.request(method, body, resp.status, resp_body)
+        if resp.status >= 500 or (method == "GET" and resp.status != 200):
+            # KGS itself answered with an error (06.12.2026: a 502 from KGS
+            # ended a game; only "502" was in this log, no reason).
+            server_log.write(
+                "gotv-local KGS answered %d to %s: %s"
+                % (resp.status, method, upstream_excerpt(resp_body))
+            )
 
         self.send_response(resp.status)
         for name, value in resp.getheaders():

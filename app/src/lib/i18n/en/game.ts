@@ -41,6 +41,9 @@ export const game: Translation<typeof de> = {
 	'game.review.saveFailed': 'Not saved – KGS did not confirm.',
 	'game.review.youControl': 'You have control: everyone here sees your moves and navigation.',
 	'game.review.control': 'Control: {name}',
+	'game.screen.adjourned':
+		'Game adjourned – KGS paused it after the connection broke. “Resume” loads it again and lets your opponent know.',
+	'game.screen.resume': 'Resume',
 	'game.screen.moveFailed':
 		'Move did not reach KGS – please play it again once the connection is back.',
 	'game.screen.splitterFitValue': 'Board width {width} pixels, sidebar {side} pixels',

@@ -59,7 +59,8 @@ function mockActions() {
 		onChangeCurrentNode: vi.fn(),
 		onSendGameChat: vi.fn(),
 		onUserDetail: vi.fn(),
-		onOpenTvStream: vi.fn()
+		onOpenTvStream: vi.fn(),
+		onResumeGame: vi.fn()
 	};
 	app._actions = actions as unknown as AppActions;
 	return actions;
@@ -144,6 +145,43 @@ describe('GameScreen', () => {
 		// An occupied point (C3 = x 2, y 6) does nothing.
 		clickPoint(2, 6);
 		expect(actions.onPlayMove).toHaveBeenCalledTimes(1);
+	});
+
+	it('sends one move at a time - a second quick click waits for KGS (06.12.2026)', async () => {
+		const actions = mockActions();
+		const game = fixtureGame();
+		await render(GameScreen, { game, playing: true });
+		await expect.element(page.getByRole('img', { name: /Zug 2/ })).toBeVisible();
+		clickPoint(4, 4);
+		clickPoint(5, 5); // a second click before the stone showed
+		clickPoint(4, 4);
+		expect(actions.onPlayMove).toHaveBeenCalledTimes(1);
+	});
+
+	it('offers to resume our game when KGS adjourned it (06.12.2026)', async () => {
+		const actions = mockActions();
+		const game = fixtureGame({
+			actions: [],
+			summary: {
+				timestamp: '2026-12-06T16:00:55.000Z',
+				type: 'ranked',
+				players: { white: anna, black: me },
+				score: 'UNFINISHED'
+			} as GameChannel['summary']
+		});
+		await render(GameScreen, { game, playing: true });
+		await expect.element(page.getByText(/Partie vertagt/)).toBeVisible();
+		await page.getByRole('button', { name: 'Fortsetzen' }).click();
+		expect(actions.onResumeGame).toHaveBeenCalledWith(501);
+		await expect.element(page.getByRole('button', { name: 'Fortsetzen' })).toBeDisabled();
+		// A running game shows nothing of it.
+	});
+
+	it('shows no "vertagt" for a running game', async () => {
+		mockActions();
+		await render(GameScreen, { game: fixtureGame(), playing: true });
+		await expect.element(page.getByRole('img', { name: /Zug 2/ })).toBeVisible();
+		expect(page.getByText(/Partie vertagt/).query()).toBeNull();
 	});
 
 	it('says when our last move did not reach KGS', async () => {

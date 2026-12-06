@@ -150,4 +150,88 @@ describe('auto relogin', () => {
 		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
 		expect(login).not.toHaveBeenCalled();
 	});
+
+	// 06.12.2026: in the middle of a game KGS answered with 502, then 204 -
+	// the session was gone, no LOGOUT; the user had to log in by hand and the
+	// game was adjourned meanwhile.
+	const lost = (afterNetworkError: boolean) => ({
+		status: 'loggedOut' as const,
+		network: 'online' as const,
+		retryTimes: 0,
+		lostAfterNetworkError: afterNetworkError
+	});
+
+	it('logs in again after the session went with a broken connection', async () => {
+		const { store, actions, login, sent } = setup();
+		actions.onClientStateChange(lost(true));
+		expect(store.getState().autoRelogin).toBe(true);
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		expect(login).toHaveBeenCalledWith('andy1975', 'pw');
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		expect(sent('JOIN_GAME_BY_ID')).toHaveLength(1);
+	});
+
+	it('does not log in again when the session ended without a broken connection', async () => {
+		// e.g. logged in with CGoban: KGS answers 204 to a quiet GoTV
+		const { actions, login } = setup();
+		actions.onClientStateChange(lost(false));
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS * 2);
+		expect(login).not.toHaveBeenCalled();
+	});
+
+	it('loads my game again when KGS adjourned it meanwhile', async () => {
+		const { store, actions, sent } = setup();
+		actions.onClientStateChange(lost(true));
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onClientStateChange({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+		// back in a room (KGS rejoins them with the login)
+		store.replaceState({
+			...store.getState(),
+			roomsById: { 13: { id: 13, name: 'English Game Room' } },
+			conversationsById: { 13: { id: 13, messages: [], status: 'created' } }
+		} as unknown as AppState);
+		// KGS gives the game back - as UNFINISHED: adjourned.
+		actions.onReceiveServerMessages([
+			{
+				type: 'GAME_JOIN',
+				channelId: 726,
+				gameType: 'ranked',
+				gameSummary: {
+					timestamp: '2026-11-29T12:32:46.000Z',
+					gameType: 'ranked',
+					score: 'UNFINISHED',
+					players: { white: ME, black: { name: 'bert' } }
+				}
+			}
+		]);
+		expect(sent('ROOM_LOAD_GAME')).toEqual([
+			{
+				type: 'ROOM_LOAD_GAME',
+				channelId: 13,
+				private: false,
+				timestamp: '2026-11-29T12:32:46.000Z'
+			}
+		]);
+	});
+
+	it('only joins my game again when it still runs', async () => {
+		const { actions, sent } = setup();
+		actions.onClientStateChange(lost(true));
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onReceiveServerMessages([
+			{
+				type: 'GAME_JOIN',
+				channelId: 726,
+				gameType: 'ranked',
+				gameSummary: {
+					timestamp: '2026-11-29T12:32:46.000Z',
+					gameType: 'ranked',
+					players: { white: ME, black: { name: 'bert' } }
+				}
+			}
+		]);
+		expect(sent('ROOM_LOAD_GAME')).toEqual([]);
+	});
 });

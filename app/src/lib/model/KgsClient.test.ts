@@ -70,6 +70,19 @@ describe('KgsClient.poll', () => {
 		vi.unstubAllGlobals();
 	});
 
+	it('tells whether the session went with a broken connection (06.12.2026)', async () => {
+		// 502, then 204: KGS lost the session with the connection.
+		const broken = new KgsClient({ status: 'loggedIn', network: 'error', retryTimes: 1 });
+		vi.spyOn(broken, '_receiveMessages').mockRejectedValue({ type: 'noClient' });
+		await broken.poll();
+		expect(broken.state).toMatchObject({ status: 'loggedOut', lostAfterNetworkError: true });
+		// 204 out of a quiet connection: logged in elsewhere, for example.
+		const quiet = new KgsClient({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+		vi.spyOn(quiet, '_receiveMessages').mockRejectedValue({ type: 'noClient' });
+		await quiet.poll();
+		expect(quiet.state).toMatchObject({ status: 'loggedOut', lostAfterNetworkError: false });
+	});
+
 	it('drops a late answer of the old session after logging in again', async () => {
 		const client = new KgsClient({ status: 'loggedIn', network: 'online', retryTimes: 0 });
 		let answerOld: (msgs: Array<{ type: string }>) => void = () => {};

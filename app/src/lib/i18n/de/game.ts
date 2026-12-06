@@ -42,6 +42,9 @@ export const game = {
 	'game.review.saveFailed': 'Nicht gespeichert – KGS hat nicht bestätigt.',
 	'game.review.youControl': 'Du hast die Kontrolle: Züge und Blättern sehen alle im Raum.',
 	'game.review.control': 'Kontrolle: {name}',
+	'game.screen.adjourned':
+		'Partie vertagt – nach dem Verbindungsabbruch hat KGS sie unterbrochen. „Fortsetzen“ lädt sie wieder, dein Gegner wird benachrichtigt.',
+	'game.screen.resume': 'Fortsetzen',
 	'game.screen.moveFailed':
 		'Zug nicht bei KGS angekommen – bitte noch einmal setzen, sobald die Verbindung steht.',
 	'game.screen.splitterFitValue': 'Brettbreite {width} Pixel, Seitenleiste {side} Pixel',

@@ -21,6 +21,7 @@
 		getGameLine,
 		getGamePlayerRole,
 		getGameRoleColor,
+		isGamePlayer,
 		isGameScoring,
 		isPlayerMove
 	} from '#lib/model/game/tree.ts';
@@ -143,6 +144,15 @@
 		playing && tree ? getGameLine(tree, tree.activeNode).length - 1 : undefined
 	);
 	let isOurMove = $derived(playing && !!tree && isPlayerMove(game, currentUser.name));
+	// Our game, adjourned by KGS (it says UNFINISHED): "Fortsetzen" loads it.
+	let adjourned = $derived(
+		playing &&
+			!game.over &&
+			game.summary?.score === 'UNFINISHED' &&
+			!!game.players &&
+			isGamePlayer(currentUser.name, game.players)
+	);
+	let resumeAsked = $state(false);
 	// A private or KGS Plus game: why there is no board.
 	let accessNotice = $derived(accessNoticeDe(game));
 	let scoring = $derived(isGameScoring(game));
@@ -333,9 +343,26 @@
 				locMark === 'blackTerritory' || locMark === 'whiteTerritory' || locMark === 'dead';
 			app.actions.onMarkLife(clicked, loc, alive);
 		} else if (!locColor) {
+			if (moveUnderWay(clicked)) return;
+			movePending = { node: clicked.tree?.activeNode ?? null, at: Date.now() };
 			const role = getGamePlayerRole(currentUser.name, clicked.players);
 			app.actions.onPlayMove(clicked, loc, role ? getGameRoleColor(role) : null);
 		}
+	}
+
+	// One move at a time (06.12.2026: the log showed many moves sent twice in
+	// the same second - a second click before the first stone showed, mostly
+	// in a game window, where it appears a moment later). Free again with
+	// KGS's answer (a new position), a failed move, or after a few seconds.
+	const MOVE_WAIT_MS = 5000;
+	let movePending: { node: number | null; at: number } | null = null;
+	function moveUnderWay(clicked: GameChannel): boolean {
+		if (clicked.tree?.pendingMove) return true;
+		const pending = movePending;
+		if (!pending || clicked.moveFailed) return false;
+		return (
+			pending.node === (clicked.tree?.activeNode ?? null) && Date.now() - pending.at < MOVE_WAIT_MS
+		);
 	}
 
 	function onAcceptUndo() {
@@ -471,6 +498,24 @@
 					<p class="GameScreen-move-failed" role="alert">
 						{t(reviewNotice === 'ko' ? 'replay.view.koNotice' : 'replay.view.suicideNotice')}
 					</p>
+				{/if}
+				{#if adjourned}
+					<!-- KGS adjourned our game (a broken connection, 06.12.2026): the
+					     board takes no move until it is loaded again. -->
+					<div class="GameScreen-adjourned" role="status">
+						<span>{t('game.screen.adjourned')}</span>
+						<button
+							type="button"
+							class="button button-primary"
+							disabled={resumeAsked}
+							onclick={() => {
+								resumeAsked = true;
+								app.actions.onResumeGame(game.id);
+							}}
+						>
+							{t('game.screen.resume')}
+						</button>
+					</div>
 				{/if}
 				{#if game.moveFailed && playing}
 					<p class="GameScreen-move-failed" role="alert">{t('game.screen.moveFailed')}</p>
@@ -717,6 +762,26 @@
 		background: var(--warn-bg, #fff3cd);
 		color: var(--warn-ink, #5c4400);
 		text-align: center;
+	}
+
+	/* Over the board, like the other notices there: the board takes no move
+	   while the game is adjourned. */
+	.GameScreen-adjourned {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 8px 12px;
+		margin: 0;
+		padding: 10px 16px;
+		background: var(--warn-bg, #fff3cd);
+		color: var(--warn-ink, #5c4400);
+		font-weight: 600;
 	}
 
 	.GameScreen-move-failed {

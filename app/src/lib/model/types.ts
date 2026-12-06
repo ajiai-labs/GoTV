@@ -432,6 +432,9 @@ export type KgsClientState = {
 	status: 'loggedOut' | 'loggingIn' | 'loggedIn' | 'loggingOut';
 	network: 'online' | 'offline' | 'error';
 	retryTimes: number;
+	// The session ended right after a broken connection (KGS answered the
+	// next request with a non-200, 06.12.2026) - not a logout elsewhere.
+	lostAfterNetworkError?: boolean;
 };
 export type Preferences = {
 	username?: string;

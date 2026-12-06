@@ -1346,6 +1346,29 @@ Banner sagt „GoTV meldet dich neu an …“. Abmelden von Hand bricht ab. Test
 `model/autoRelogin.test.ts`. NOCH NICHT an einer echten KGS-Sitzung geprüft (der Fehler lässt sich
 nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error“ schicken).
 
+## Verbindungsabbruch mitten in der Partie (06.12.2026)
+
+Befund aus `kgs-protocol.log` (Partie gegen Poitiv, Kanal 110031711): 17:23:45 antwortete KGS selbst mit
+HTTP 502 (der Dienst reichte KGS' Fehlerseite durch, kein „proxy error“), 17:24:09 mit 204 - laut
+KGS-Doku heißt jede Nicht-200-Antwort „abgemeldet“. Nach der Anmeldung von Hand trat GoTV der Partie
+per `JOIN_GAME_BY_ID` bei; KGS meldete sie als UNFINISHED (vertagt), das Brett nahm keinen Zug (kein
+MOVE in `actions`) - CGoban konnte weiterspielen, es lädt die Partie. Gebaut:
+1. Vertagte eigene Partie: Hinweis über dem Brett „Partie vertagt …“ mit „Fortsetzen“
+   (`AppActions.onResumeGame`: `ROOM_LOAD_GAME` in den Raum der Partie bzw. den ersten betretenen
+   Raum, wie „Fortsetzen“ unter Spielen; auch aus dem Partiefenster, `FORWARDED_ACTIONS`). Nach einer
+   Neuanmeldung lädt GoTV eine vertagte eigene Partie selbst (`_rejoinedGames`, `summary.score`
+   UNFINISHED im `GAME_JOIN`); eine laufende wird wie bisher nur betreten.
+2. Neu anmelden auch nach einem Verbindungsabbruch: `KgsClient` setzt `lostAfterNetworkError`, wenn die
+   Nicht-200-Antwort direkt auf einen Netzfehler folgt (`retryTimes > 0`); dann `_startAutoRelogin`
+   (gespeichertes Passwort, 3-mal in 10 Min.). Eine 204 aus ruhiger Verbindung (z. B. in CGoban
+   angemeldet, 17:44:46 im selben Log) löst nichts aus - sonst würfen sich GoTV und CGoban gegenseitig
+   hinaus.
+3. Doppelte Züge (den ganzen Tag zwei `GAME_MOVE` in derselben Sekunde): ein Zug zur Zeit
+   (`GameScreen moveUnderWay`, frei mit neuem Brettstand, fehlgeschlagenem Zug oder nach 5 s).
+4. Dienst-Protokoll: antwortet KGS mit einem Fehler (ab 500, beim Abruf jede Nicht-200), schreibt
+   `server.log` „KGS answered 502 to GET: <Text der Fehlerseite>“ (`upstream_excerpt`).
+Ungeprüft an echtem KGS (ein Abbruch lässt sich nicht auslösen; das Übungs-KGS kann nicht vertagen).
+
 ## Meine Mannschaft (01.12.2026)
 
 Wunsch des Nutzers (Go-Bundesliga): Eine Mannschaft sind VIER persönliche KGS-Konten (er und drei
