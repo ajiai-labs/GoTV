@@ -80,7 +80,13 @@
 		// help for a running game - decision of 24.11.2026), only a note.
 		blocked?: boolean;
 		// Top moves for the board labels (null: none to show).
-		onMoves: (nodeId: number, moves: Array<KataGoMove> | null) => unknown;
+		// `root`: KataGo's value of the position itself, black's view (the
+		// percentage bar above the board shows the same as the headline here).
+		onMoves: (
+			nodeId: number,
+			moves: Array<KataGoMove> | null,
+			root?: { winRate: number; scoreLead: number } | null
+		) => unknown;
 		// Moves rated on request at this position (the game's move, Zug
 		// bewerten): the comparison uses the game's move from here when it
 		// was no suggestion.
@@ -324,7 +330,7 @@
 		noteDrillAnalysis(asked, result);
 		// The exercise: no suggestions on the board before the answer.
 		const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
-		onMoves(asked, hide ? null : result.moves);
+		onMoves(asked, hide ? null : result.moves, hide ? null : result);
 		// The exercise shows no ownership either (it would give the answer away).
 		onOwnership?.(asked, hide ? null : (result.ownership ?? null));
 		continueSearch(asked, target, goOn, result.visits);
@@ -597,7 +603,7 @@
 		drill = null;
 		onCompare?.(null);
 		if (analysis && analysedNode === nodeId) {
-			onMoves(nodeId, analysis.moves);
+			onMoves(nodeId, analysis.moves, analysis);
 			onOwnership?.(nodeId, analysis.ownership ?? null);
 		}
 	}

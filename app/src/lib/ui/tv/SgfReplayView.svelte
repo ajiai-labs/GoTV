@@ -190,7 +190,11 @@
 	// Text of a bookmark being written; null while the field is closed.
 	let bookmarkDraft = $state<string | null>(null);
 	// KataGo's top moves for the shown position, as board labels 1-5.
-	let kataGoMoves = $state.raw<{ nodeId: number; moves: Array<KataGoMove> } | null>(null);
+	let kataGoMoves = $state.raw<{
+		nodeId: number;
+		moves: Array<KataGoMove>;
+		root: { winRate: number; scoreLead: number } | null;
+	} | null>(null);
 	// "Ergebnis schätzen" (as CGoban) for the position shown.
 	let estimateShowing = $state(false);
 	// Why the last click on the board was not played (ko, suicide).
@@ -713,8 +717,18 @@
 		changeCurrentNode(followLine(laid.tree, currentNode, points, moves));
 	}
 
-	function onKataGoMoves(nodeId: number, moves: Array<KataGoMove> | null) {
-		kataGoMoves = moves ? { nodeId, moves } : null;
+	function onKataGoMoves(
+		nodeId: number,
+		moves: Array<KataGoMove> | null,
+		root?: { winRate: number; scoreLead: number } | null
+	) {
+		kataGoMoves = moves
+			? {
+					nodeId,
+					moves,
+					root: root ? { winRate: root.winRate, scoreLead: root.scoreLead } : null
+				}
+			: null;
 	}
 
 	// Moves KataGo rated on request at a position: the game's move when it
@@ -899,7 +913,9 @@
 	let winBar = $derived.by(() => {
 		if (!kataGoMoves || kataGoMoves.nodeId !== currentNode || kataGoRegion) return null;
 		if (training.running && !training.answer) return null;
-		const best = kataGoMoves.moves.find((move) => !move.pass) ?? kataGoMoves.moves[0];
+		// The position's value (as the KataGo headline), else its best move.
+		const best =
+			kataGoMoves.root ?? kataGoMoves.moves.find((move) => !move.pass) ?? kataGoMoves.moves[0];
 		if (!best) return null;
 		const black = Math.round(best.winRate * 100);
 		return { black, white: 100 - black, lead: best.scoreLead };

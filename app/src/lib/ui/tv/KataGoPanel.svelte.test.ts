@@ -112,7 +112,7 @@ describe('KataGoPanel', () => {
 		await expect
 			.element(page.getByText('Die Partie spielte G3: laut KataGo 1,2 Punkte schlechter als E5.'))
 			.toBeVisible();
-		expect(onMoves).toHaveBeenLastCalledWith(nodeId, ANALYSIS.moves);
+		expect(onMoves).toHaveBeenLastCalledWith(nodeId, ANALYSIS.moves, ANALYSIS);
 		expect(window.localStorage.getItem('gotv.katago')).toBe('1');
 
 		// KataGo's expected line becomes a variation.
@@ -278,7 +278,7 @@ describe('KataGoPanel', () => {
 		const onMoves = vi.fn();
 		await screen.rerender({ tree, nodeId: line[0], onMoves });
 		// Back at the first position: its moves at once, the worker not asked.
-		expect(onMoves).toHaveBeenLastCalledWith(line[0], ANALYSIS.moves);
+		expect(onMoves).toHaveBeenLastCalledWith(line[0], ANALYSIS.moves, ANALYSIS);
 		await new Promise((resolve) => setTimeout(resolve, 400));
 		expect(engine.analyze).toHaveBeenCalledTimes(2);
 	});
@@ -501,7 +501,7 @@ describe('KataGoPanel', () => {
 		await expect.element(page.getByText(/Weiß ist am Zug \(Zug 2\)/)).toBeVisible();
 		// No suggestions on the board, no evaluation shown before the answer.
 		await expect.poll(() => engine.analyze.mock.lastCall?.[1]).toBe(1);
-		await expect.poll(() => onMoves.mock.lastCall).toEqual([1, null]);
+		await expect.poll(() => onMoves.mock.lastCall).toEqual([1, null, null]);
 		expect(document.querySelector('.moves')).toBeNull();
 		await screen.rerender({ nodeId: 3 }); // W E5 placed
 		await expect.element(page.getByText('Stark - so gut wie KataGos bester Zug!')).toBeVisible();

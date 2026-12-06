@@ -740,7 +740,12 @@ describe('SgfReplayView', () => {
 	it('shows who is ahead in percent for both colours (06.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const engine = getKataGoEngine();
-		vi.spyOn(engine, 'analyze').mockResolvedValue(analysisOf([candidate(4, 4, 3.5, 0.62)]));
+		// The position's value (KataGo's headline), not its best move's.
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			...analysisOf([candidate(4, 4, 2, 0.58)]),
+			winRate: 0.62,
+			scoreLead: 3.5
+		});
 		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
 		await render(SgfReplayView, { initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])') });
 		await expect
