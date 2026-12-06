@@ -237,7 +237,7 @@ describe('SgfReplayView', () => {
 			.not.toBeInTheDocument();
 	});
 
-	it('shows the interactive win curve and the tree below the board, one block (06.12.2026)', async () => {
+	it('shows the win curve below the board and the tree in the KataGo box (06.12.2026)', async () => {
 		await page.viewport(1500, 950);
 		window.localStorage.setItem('gotv.katago', '1');
 		const engine = getKataGoEngine();
@@ -269,11 +269,13 @@ describe('SgfReplayView', () => {
 			.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' })
 			.element()
 			.getBoundingClientRect();
-		// board, curve and tree in one column (Codex, 06.12.2026)
+		// the curve below the board, the tree inside KataGo's box (user, 06.12.2026)
 		expect(graphBox.top).toBeGreaterThan(boardBox.bottom);
 		expect(graphBox.width).toBeGreaterThan(boardBox.width * 0.9);
-		expect(treeBox.top).toBeGreaterThan(graphBox.bottom);
-		expect(treeBox.left).toBeLessThan(boardBox.right);
+		expect(treeBox.left).toBeGreaterThan(boardBox.right);
+		expect(
+			page.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' }).element().closest('.katago')
+		).not.toBeNull();
 		await graph.click();
 		await expect.element(page.getByText(/Zug 1 · Gefangene/)).toBeVisible();
 	});
@@ -450,20 +452,25 @@ describe('SgfReplayView', () => {
 			.toBe('Zug 3, Schwarz');
 		// The main line's W bb is not on the shown line any more.
 		expect(container.querySelectorAll('.tree .node.faded')).toHaveLength(1);
-		// The box grows downwards with its grip, remembered (05.12.2026).
-		const grip = page.getByRole('slider', { name: /Höhe des Spielbaums/ });
-		const before = Number(grip.element().getAttribute('aria-valuenow'));
-		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-		await expect.poll(() => Number(grip.element().getAttribute('aria-valuenow'))).toBe(before + 26);
-		expect(window.localStorage.getItem('gotv.treeHeight')).toBe(String(before + 26));
-		window.localStorage.removeItem('gotv.treeHeight');
-		// Larger stones with + (05.12.2026), remembered.
+		// The grip makes stones and box larger without steps (06.12.2026), remembered.
 		const svg = () => container.querySelector('.tree svg')!;
 		const width = Number(svg().getAttribute('width'));
+		const grip = page.getByRole('slider', { name: /Größe des Spielbaums/ });
+		expect(grip.element().getAttribute('aria-valuenow')).toBe('125');
+		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		await expect.poll(() => grip.element().getAttribute('aria-valuenow')).toBe('138');
+		expect(Number(svg().getAttribute('width'))).toBeCloseTo((width / 1.25) * 1.38, 1);
+		expect(window.localStorage.getItem('gotv.treeZoom')).toBe('1.38');
+		// The box's most height grows with them: 180 px × 1.38 / 1.25.
+		expect(window.localStorage.getItem('gotv.treeHeight')).toBe('199');
+		// − / + in steps: 1.38 → 1.5.
 		await page.getByRole('button', { name: /Spielbaum größer/ }).click();
-		await expect.poll(() => Number(svg().getAttribute('width'))).toBe((width / 1.25) * 1.5);
+		await expect
+			.poll(() => Number(svg().getAttribute('width')))
+			.toBeCloseTo((width / 1.25) * 1.5, 1);
 		expect(window.localStorage.getItem('gotv.treeZoom')).toBe('1.5');
 		window.localStorage.removeItem('gotv.treeZoom');
+		window.localStorage.removeItem('gotv.treeHeight');
 	});
 
 	it("shows KataGo's suggestions as branches of the tree and lays one on click (05.12.2026)", async () => {
@@ -589,12 +596,16 @@ describe('SgfReplayView', () => {
 			await page.getByRole('button', { name: 'Ab hier üben' }).click();
 			const ask1 = page.getByText('Zug 1: Schwarz am Zug – setze deinen Zug aufs Brett.');
 			await expect.element(ask1).toBeVisible();
+			// No tree while the question is open (Codex, 06.12.2026).
+			expect(container.querySelector('.tree')).toBeNull();
 			// The board stays while the question is open (no peeking ahead).
 			await next();
 			await expect.element(ask1).toBeVisible();
 			// The game's move A9 (aa).
 			clickPoint(container, 0, 0);
 			await expect.element(page.getByText('Getroffen – A9 ist der Partiezug!')).toBeVisible();
+			// After the answer it is back.
+			expect(container.querySelector('.tree')).not.toBeNull();
 			await expect.element(page.getByText(/2,0 Punkte hinter KataGos bestem Zug E5/)).toBeVisible();
 			expect(container.querySelector('.label-own')).not.toBeNull();
 			await page.getByRole('button', { name: 'Weiter', exact: true }).click();
@@ -942,7 +953,7 @@ describe('SgfReplayView', () => {
 		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
 		await expect.poll(() => container.querySelector('.label text')?.textContent).toBe('1');
 		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
-		await page.getByRole('button', { name: 'Variante legen' }).click();
+		await page.getByRole('button', { name: 'Variante zu E5 legen' }).click();
 		await expect.element(page.getByText('Kommentar:')).toBeVisible();
 		await expect.element(page.getByText(/^KataGo-Variante: E5/)).toBeVisible();
 		await back();

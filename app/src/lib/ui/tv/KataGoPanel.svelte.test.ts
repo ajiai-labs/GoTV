@@ -134,7 +134,10 @@ describe('KataGoPanel', () => {
 
 		// KataGo's expected line becomes a variation.
 		await expect.element(page.getByText(/erwartet E5 F4 pass/)).toBeVisible();
-		await page.getByRole('button', { name: 'Variante legen' }).first().click();
+		await page
+			.getByRole('button', { name: /^Variante zu / })
+			.first()
+			.click();
 		expect(onLayLine).toHaveBeenCalledWith(
 			[
 				{ x: 4, y: 4 },
@@ -280,8 +283,10 @@ describe('KataGoPanel', () => {
 		expect(badges[0].classList.contains('tone-best')).toBe(true);
 		expect(badges[1].classList.contains('tone-fair')).toBe(true);
 		// No line to lay for a pass.
-		expect(container.querySelectorAll('.moves li')[0].querySelector('.lay')).toBeNull();
-		expect(container.querySelectorAll('.moves li')[1].querySelector('.lay')).not.toBeNull();
+		const lay = (row: number) =>
+			container.querySelectorAll('.moves li')[row].querySelector<HTMLButtonElement>('.row-lay')!;
+		expect(lay(0).disabled).toBe(true);
+		expect(lay(1).disabled).toBe(false);
 	});
 
 	it('shows a position it already analysed at once, without asking again (05.12.2026)', async () => {

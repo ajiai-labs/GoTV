@@ -123,6 +123,7 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.running': 'KataGo is thinking … (the network loads the first time)',
 	'replay.katago.expected': 'expected {line}',
 	'replay.katago.layLine': 'Add as variation',
+	'replay.katago.layLineAt': 'Lay the line from {point}',
 	'replay.katago.startFailed': 'KataGo could not start',
 	'replay.katago.analysisFailed': 'Analysis failed',
 
@@ -137,7 +138,7 @@ export const replay: Translation<typeof de> = {
 	'replay.graph.nextMistakeKey': 'Page Down key',
 	'replay.tree.label': 'Game tree: game and variations',
 	'replay.tree.suggestion': 'KataGo suggestion {rank}, move {move} – click lays the line',
-	'replay.tree.resize': 'Height of the game tree – drag or use the arrow keys',
+	'replay.tree.resize': 'Size of the game tree – drag down or use the arrow keys',
 	'replay.tree.zoom': 'Size of the stones in the game tree',
 	'replay.tree.zoomIn': 'Larger game tree (also Ctrl + mouse wheel)',
 	'replay.tree.zoomOut': 'Smaller game tree (also Ctrl + mouse wheel)',

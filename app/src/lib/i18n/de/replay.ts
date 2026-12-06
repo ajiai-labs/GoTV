@@ -125,6 +125,7 @@ export const replay = {
 	'replay.katago.running': 'KataGo rechnet … (beim ersten Mal wird das Netz geladen)',
 	'replay.katago.expected': 'erwartet {line}',
 	'replay.katago.layLine': 'Variante legen',
+	'replay.katago.layLineAt': 'Variante zu {point} legen',
 	// KataGoEngine (errors shown in the panel)
 	'replay.katago.startFailed': 'KataGo konnte nicht starten',
 	'replay.katago.analysisFailed': 'Analyse fehlgeschlagen',
@@ -140,7 +141,7 @@ export const replay = {
 	'replay.graph.nextMistakeKey': 'Taste Bild ↓',
 	'replay.tree.label': 'Spielbaum: Partie und Varianten',
 	'replay.tree.suggestion': 'KataGo-Vorschlag {rank}, Zug {move} – Klick legt die Variante',
-	'replay.tree.resize': 'Höhe des Spielbaums – ziehen oder Pfeiltasten',
+	'replay.tree.resize': 'Größe des Spielbaums – nach unten ziehen oder Pfeiltasten',
 	'replay.tree.zoom': 'Größe der Steine im Spielbaum',
 	'replay.tree.zoomIn': 'Spielbaum größer (auch Strg + Mausrad)',
 	'replay.tree.zoomOut': 'Spielbaum kleiner (auch Strg + Mausrad)',

@@ -1590,6 +1590,15 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   Fensterrand reichen; rechts Spieler, Werkzeuge, Reiter, KataGo, Kommentar. Der Baumkasten ist nur
   so hoch wie sein Inhalt (`gotv.treeHeight` = Obergrenze, `max-height`), große Bäume scrollen innen.
   Tablet unverändert einspaltig.
+- Muster 06.12.2026 (Nutzer, nach Video angesehen): der Spielbaum steht IM KataGo-Kasten rechts neben
+  den Vorschlägen (`KataGoPanel` Prop `treeView`, ab 820 px Kastenbreite zweispaltig, sonst darunter;
+  auch bei ausgeschaltetem KataGo und gesperrter Analyse), die Kurve bleibt unter dem Brett. Statt
+  „Variante legen“ je Zeile ist „1 K6“ (Ziffer + Punkt) ein Knopf, der die Folge legt („Variante zu K6
+  legen“); der Rest der Zeile zeigt nur die Folge (Codex: Lesen legt nie aus Versehen). Im Training
+  steht der Baum unter dem Trainingsfeld und fehlt, solange eine Frage offen ist. Der Griff unter dem
+  Baum vergrößert die Steine stufenlos (nach unten ziehen, Pfeiltasten ×1,1; Nutzer: „der Schieber
+  neben dem Brett macht das Brett größer, dieser den Baum“), die Höchsthöhe des Kastens wächst mit;
+  − / + in Stufen; `gotv.treeZoom` 0,8-3.
 - Live-Beispiel (EM-Finale) „mit KataGo analysieren“: dieselbe Ansicht in voller Fensterbreite
   (`app.wideViews`, die Live-Seite ist sonst auf 1440 px begrenzt), ohne eigenen Rahmen um das
   Nachspielen, beginnt immer im Reiter „Analyse“ (eingebettet wird `gotv.replayMode` nicht gelesen),

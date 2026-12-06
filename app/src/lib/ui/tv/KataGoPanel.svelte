@@ -63,6 +63,7 @@
 		onMistakes,
 		concealed = false,
 		hideGraph = false,
+		treeView,
 		onEnabled,
 		onCompare,
 		reviewKey = null,
@@ -113,6 +114,9 @@
 		// A training round: the whole-game curve would show where the good
 		// and bad moves are (Codex, 06.12.2026).
 		hideGraph?: boolean;
+		// The game tree inside the box, next to the suggestions (user,
+		// 06.12.2026); below them when the box is narrow.
+		treeView?: Snippet;
 		// Whether KataGo is on (the percentage bar keeps its row then).
 		onEnabled?: (on: boolean) => unknown;
 		// Lernmomente: the game's or KataGo's line at the position before a
@@ -890,6 +894,9 @@
 	{#if blocked}
 		<section class="katago panel" aria-label={t('replay.katago.title')}>
 			<p class="blocked-note">{t('replay.katago.blockedRunning')}</p>
+			{#if treeView}
+				<div class="box-tree">{@render treeView()}</div>
+			{/if}
 		</section>
 	{:else}
 		<section class="katago panel" aria-label={t('replay.katago.title')}>
@@ -905,319 +912,330 @@
 				{/if}
 			</div>
 
-			{#if enabled}
-				<div class="body">
-					{#if drill && drillMistake}
-						<div class="drill" role="status">
-							<p class="drill-title">
-								{t(drill.moments ? 'replay.moments.title' : 'replay.drill.title', {
-									number: drill.index + 1,
-									count: drill.list.length
-								})}
-							</p>
-							{#if drill.phase === 'guess'}
-								<p>
-									{t('replay.drill.task', {
-										color: t(drillMistake.color === 'black' ? 'replay.black' : 'replay.white'),
-										move: drillMistake.move,
-										lost: formatPoints(drillMistake.pointsLost)
+			<div class="box-grid" class:with-tree={!!treeView}>
+				{#if enabled}
+					<div class="body">
+						{#if drill && drillMistake}
+							<div class="drill" role="status">
+								<p class="drill-title">
+									{t(drill.moments ? 'replay.moments.title' : 'replay.drill.title', {
+										number: drill.index + 1,
+										count: drill.list.length
 									})}
 								</p>
-								{#if nodeId !== drillMistake.beforeNodeId}
-									<button
-										type="button"
-										class="small-button"
-										onclick={() => onJump?.(drillMistake.beforeNodeId)}
-									>
-										{t('replay.drill.back')}
-									</button>
-								{/if}
-								<button type="button" class="link" onclick={revealDrill}>
-									{t('replay.drill.revealButton')}
-								</button>
-							{:else if drill.phase === 'checking'}
-								<p class="muted">{t('replay.drill.checking')}</p>
-								<!-- A search cancelled by moving on would leave the check hanging:
-								     try again or show the answer (Codex, 05.12.2026). -->
-								<p class="drill-actions">
-									<button
-										type="button"
-										class="small-button"
-										onclick={() => startDrill(drill!.index)}
-									>
-										{t('replay.drill.again')}
-									</button>
+								{#if drill.phase === 'guess'}
+									<p>
+										{t('replay.drill.task', {
+											color: t(drillMistake.color === 'black' ? 'replay.black' : 'replay.white'),
+											move: drillMistake.move,
+											lost: formatPoints(drillMistake.pointsLost)
+										})}
+									</p>
+									{#if nodeId !== drillMistake.beforeNodeId}
+										<button
+											type="button"
+											class="small-button"
+											onclick={() => onJump?.(drillMistake.beforeNodeId)}
+										>
+											{t('replay.drill.back')}
+										</button>
+									{/if}
 									<button type="button" class="link" onclick={revealDrill}>
 										{t('replay.drill.revealButton')}
 									</button>
-								</p>
-							{:else}
-								{#if drillText}<p><strong>{drillText}</strong></p>{/if}
-								<p>{drillReveal}</p>
-								{#if drill.moments && comparisonLines}
-									<p class="compare-lines" role="group" aria-label={t('replay.moments.compare')}>
-										<span>{t('replay.moments.compare')}</span>
+								{:else if drill.phase === 'checking'}
+									<p class="muted">{t('replay.drill.checking')}</p>
+									<!-- A search cancelled by moving on would leave the check hanging:
+								     try again or show the answer (Codex, 05.12.2026). -->
+									<p class="drill-actions">
 										<button
 											type="button"
 											class="small-button"
-											class:active={drill.view === 'game'}
-											aria-pressed={drill.view === 'game'}
-											disabled={!comparisonLines.game.length}
-											onclick={() => showComparison('game')}
+											onclick={() => startDrill(drill!.index)}
 										>
-											{t('replay.moments.showGame')}
+											{t('replay.drill.again')}
 										</button>
-										<button
-											type="button"
-											class="small-button"
-											class:active={drill.view === 'katago'}
-											aria-pressed={drill.view === 'katago'}
-											disabled={!comparisonLines.kataGo.length}
-											onclick={() => showComparison('katago')}
-										>
-											{t('replay.moments.showKataGo')}
+										<button type="button" class="link" onclick={revealDrill}>
+											{t('replay.drill.revealButton')}
 										</button>
 									</p>
-									{#if drill.view}
-										<p class="muted">
-											{drill.view === 'game'
-												? t('replay.moments.gameLine', { moves: comparisonLines.gameText })
-												: t('replay.moments.kataGoLine', { moves: comparisonLines.kataGoText })}
-										</p>
-									{/if}
-									{#if reviewKey}
-										<p>
+								{:else}
+									{#if drillText}<p><strong>{drillText}</strong></p>{/if}
+									<p>{drillReveal}</p>
+									{#if drill.moments && comparisonLines}
+										<p class="compare-lines" role="group" aria-label={t('replay.moments.compare')}>
+											<span>{t('replay.moments.compare')}</span>
 											<button
 												type="button"
 												class="small-button"
-												aria-pressed={momentKept}
-												onclick={toggleKeep}
+												class:active={drill.view === 'game'}
+												aria-pressed={drill.view === 'game'}
+												disabled={!comparisonLines.game.length}
+												onclick={() => showComparison('game')}
 											>
-												{momentKept ? t('replay.moments.kept') : t('replay.moments.keep')}
+												{t('replay.moments.showGame')}
+											</button>
+											<button
+												type="button"
+												class="small-button"
+												class:active={drill.view === 'katago'}
+												aria-pressed={drill.view === 'katago'}
+												disabled={!comparisonLines.kataGo.length}
+												onclick={() => showComparison('katago')}
+											>
+												{t('replay.moments.showKataGo')}
 											</button>
 										</p>
-									{/if}
-									{#if drill.index + 1 >= drill.list.length}
-										<p>
-											<strong>
-												{t('replay.moments.done', { count: drill.list.length, kept: momentsKept })}
-											</strong>
-										</p>
+										{#if drill.view}
+											<p class="muted">
+												{drill.view === 'game'
+													? t('replay.moments.gameLine', { moves: comparisonLines.gameText })
+													: t('replay.moments.kataGoLine', { moves: comparisonLines.kataGoText })}
+											</p>
+										{/if}
+										{#if reviewKey}
+											<p>
+												<button
+													type="button"
+													class="small-button"
+													aria-pressed={momentKept}
+													onclick={toggleKeep}
+												>
+													{momentKept ? t('replay.moments.kept') : t('replay.moments.keep')}
+												</button>
+											</p>
+										{/if}
+										{#if drill.index + 1 >= drill.list.length}
+											<p>
+												<strong>
+													{t('replay.moments.done', {
+														count: drill.list.length,
+														kept: momentsKept
+													})}
+												</strong>
+											</p>
+										{/if}
 									{/if}
 								{/if}
-							{/if}
-							<p class="drill-actions">
-								{#if drill.phase === 'done'}
-									<button
-										type="button"
-										class="small-button"
-										onclick={() => startDrill(drill!.index)}
-									>
-										{t('replay.drill.again')}
-									</button>
-									{#if drill.index + 1 < drill.list.length}
+								<p class="drill-actions">
+									{#if drill.phase === 'done'}
 										<button
 											type="button"
 											class="small-button"
-											onclick={() => startDrill(drill!.index + 1)}
+											onclick={() => startDrill(drill!.index)}
 										>
-											{t(drill.moments ? 'replay.moments.next' : 'replay.drill.next')}
+											{t('replay.drill.again')}
 										</button>
+										{#if drill.index + 1 < drill.list.length}
+											<button
+												type="button"
+												class="small-button"
+												onclick={() => startDrill(drill!.index + 1)}
+											>
+												{t(drill.moments ? 'replay.moments.next' : 'replay.drill.next')}
+											</button>
+										{/if}
 									{/if}
+									<button type="button" class="link" onclick={endDrill}>
+										{t(drill.moments ? 'replay.moments.end' : 'replay.drill.end')}
+									</button>
+								</p>
+							</div>
+						{/if}
+
+						{#if concealed}
+							<p class="muted">{t('replay.train.concealed')}</p>
+						{:else if drill && drill.phase !== 'done'}
+							<!-- No evaluation of the position before the answer. -->
+						{:else if status === 'error'}
+							<p class="error" role="alert">
+								{t('replay.katago.failed', { error: error || t('replay.katago.unknownError') })}
+							</p>
+						{:else if !analysis || analysedNode !== nodeId}
+							<p class="muted running" role="status">
+								{t('replay.katago.running')}
+							</p>
+						{:else}
+							<div class="position">
+								<p class="summary">
+									{t('replay.katago.winRateFor', {
+										color: toMoveName,
+										winRate: formatPercent(moverRate(analysis.winRate))
+									})} · {formatLead(analysis.scoreLead)}
+									<span class="muted meta">
+										({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
+											? ', ' + analysis.backend.toUpperCase()
+											: ''}{continuing && status === 'running'
+											? ' · ' + t('replay.katago.continuing')
+											: ''})
+									</span>
+								</p>
+								<ol class="moves">
+									{#each analysis.moves as move, index (move.x + '-' + move.y)}
+										<li
+											onpointerenter={() => onPreview?.(move)}
+											onpointerleave={() => onPreview?.(null)}
+										>
+											<!-- Number and point lay KataGo's line (user, 06.12.2026: "Variante
+											     legen" on every row took the room); the rest of the row only
+											     reads and previews, so reading never lays a line (Codex). -->
+											<button
+												type="button"
+												class="row-lay"
+												disabled={!onLayLine || move.pass}
+												title={t('replay.katago.layLine')}
+												aria-label={t('replay.katago.layLineAt', {
+													point: formatPoint(move.x, move.y, size)
+												})}
+												onclick={() => layLine(move)}
+											>
+												<!-- Coloured like its circle on the board (user, 05.12.2026). -->
+												<span
+													class="badge"
+													class:tone={kataGoBoardValues.on}
+													class:tone-best={kataGoBoardValues.on && toneOf(move, index) === 'best'}
+													class:tone-good={kataGoBoardValues.on && toneOf(move, index) === 'good'}
+													class:tone-fair={kataGoBoardValues.on && toneOf(move, index) === 'fair'}
+													class:tone-poor={kataGoBoardValues.on && toneOf(move, index) === 'poor'}
+													aria-hidden="true"
+												>
+													{index + 1}
+												</span>
+												<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
+											</button>
+											<!-- Columns: move, win chance, lead, visits (Codex, 06.12.2026);
+											     the expected line below. -->
+											<span class="move-cols">
+												<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
+												<span class="m-lead">
+													{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(
+														moverLead(move.scoreLead)
+													)}
+												</span>
+												<span class="m-visits muted">
+													{t('replay.katago.visitCount', { visits: move.visits })}
+												</span>
+												{#if move.pv.length > 1}
+													<span class="muted pv">
+														{t('replay.katago.expected', {
+															line:
+																move.pv.slice(0, PV_SHOWN).join(' ') +
+																(move.pv.length > PV_SHOWN ? ' …' : '')
+														})}
+													</span>
+												{/if}
+											</span>
+										</li>
+									{/each}
+								</ol>
+								{#if compareText}
+									<p class="compare">{compareText}</p>
 								{/if}
-								<button type="button" class="link" onclick={endDrill}>
-									{t(drill.moments ? 'replay.moments.end' : 'replay.drill.end')}
+								{#each ratedByViewer as item (item.move.x + '-' + item.move.y)}
+									<p class="rated">{item.text}</p>
+								{/each}
+							</div>
+						{/if}
+						{@render toolRow()}
+						<!-- KataGo's answer first, the settings folded (Codex, 06.12.2026). -->
+						<details
+							class="options-fold"
+							open={optionsOpen}
+							ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
+						>
+							<summary>{t('replay.katago.settings')}</summary>
+							{@render optionRows()}
+						</details>
+						{#if game.status === 'running'}
+							<p class="game" role="status">
+								{t(game.step === 'curve' ? 'replay.katago.evaluating' : 'replay.katago.checking', {
+									done: game.done,
+									total: game.total || '?'
+								})}
+								<button type="button" class="link" onclick={() => (stopGame = true)}>
+									{t('replay.cancel')}
 								</button>
 							</p>
-						</div>
-					{/if}
-
-					{#if concealed}
-						<p class="muted">{t('replay.train.concealed')}</p>
-					{:else if drill && drill.phase !== 'done'}
-						<!-- No evaluation of the position before the answer. -->
-					{:else if status === 'error'}
-						<p class="error" role="alert">
-							{t('replay.katago.failed', { error: error || t('replay.katago.unknownError') })}
-						</p>
-					{:else if !analysis || analysedNode !== nodeId}
-						<p class="muted running" role="status">
-							{t('replay.katago.running')}
-						</p>
-					{:else}
-						<div class="position">
-							<p class="summary">
-								{t('replay.katago.winRateFor', {
-									color: toMoveName,
-									winRate: formatPercent(moverRate(analysis.winRate))
-								})} · {formatLead(analysis.scoreLead)}
-								<span class="muted meta">
-									({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
-										? ', ' + analysis.backend.toUpperCase()
-										: ''}{continuing && status === 'running'
-										? ' · ' + t('replay.katago.continuing')
-										: ''})
+						{:else if game.status !== 'ready' || !onJump}
+							<p class="game">
+								<button type="button" class="small-button" onclick={evaluateGame}>
+									{t('replay.katago.evaluateGame')}
+								</button>
+								<span class="muted">
+									{game.status === 'error'
+										? t('replay.katago.evaluationFailed', { error: game.error || '' })
+										: t('replay.katago.evaluateHint')}
 								</span>
 							</p>
-							<ol class="moves">
-								{#each analysis.moves as move, index (move.x + '-' + move.y)}
-									<li
-										onpointerenter={() => onPreview?.(move)}
-										onpointerleave={() => onPreview?.(null)}
-									>
-										<!-- Coloured like its circle on the board (user, 05.12.2026). -->
-										<span
-											class="badge"
-											class:tone={kataGoBoardValues.on}
-											class:tone-best={kataGoBoardValues.on && toneOf(move, index) === 'best'}
-											class:tone-good={kataGoBoardValues.on && toneOf(move, index) === 'good'}
-											class:tone-fair={kataGoBoardValues.on && toneOf(move, index) === 'fair'}
-											class:tone-poor={kataGoBoardValues.on && toneOf(move, index) === 'poor'}
-											aria-hidden="true"
-										>
-											{index + 1}
-										</span>
-										<!-- Columns: move, win chance, lead, visits (Codex, 06.12.2026);
-										     the expected line below. -->
-										<span class="move-cols">
-											<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
-											<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
-											<span class="m-lead">
-												{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(
-													moverLead(move.scoreLead)
-												)}
-											</span>
-											<span class="m-visits muted">
-												{t('replay.katago.visitCount', { visits: move.visits })}
-											</span>
-											{#if move.pv.length > 1}
-												<span class="muted pv">
-													{t('replay.katago.expected', {
-														line:
-															move.pv.slice(0, PV_SHOWN).join(' ') +
-															(move.pv.length > PV_SHOWN ? ' …' : '')
-													})}
-												</span>
-											{/if}
-										</span>
-										{#if onLayLine}
-											{#if !move.pass}
-												<button
-													type="button"
-													class="small-button lay"
-													onclick={() => layLine(move)}
-												>
-													{t('replay.katago.layLine')}
-												</button>
-											{/if}
-										{/if}
-									</li>
-								{/each}
-							</ol>
-							{#if compareText}
-								<p class="compare">{compareText}</p>
-							{/if}
-							{#each ratedByViewer as item (item.move.x + '-' + item.move.y)}
-								<p class="rated">{item.text}</p>
-							{/each}
-						</div>
-					{/if}
-					{@render toolRow()}
-					<!-- KataGo's answer first, the settings folded (Codex, 06.12.2026). -->
-					<details
-						class="options-fold"
-						open={optionsOpen}
-						ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
-					>
-						<summary>{t('replay.katago.settings')}</summary>
-						{@render optionRows()}
-					</details>
-					{#if game.status === 'running'}
-						<p class="game" role="status">
-							{t(game.step === 'curve' ? 'replay.katago.evaluating' : 'replay.katago.checking', {
-								done: game.done,
-								total: game.total || '?'
-							})}
-							<button type="button" class="link" onclick={() => (stopGame = true)}>
-								{t('replay.cancel')}
-							</button>
-						</p>
-					{:else if game.status !== 'ready' || !onJump}
-						<p class="game">
-							<button type="button" class="small-button" onclick={evaluateGame}>
-								{t('replay.katago.evaluateGame')}
-							</button>
-							<span class="muted">
-								{game.status === 'error'
-									? t('replay.katago.evaluationFailed', { error: game.error || '' })
-									: t('replay.katago.evaluateHint')}
-							</span>
-						</p>
-					{:else if !layout}
-						{@render graph()}
-					{/if}
+						{:else if !layout}
+							{@render graph()}
+						{/if}
 
-					{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
-						<p class="game">
-							<button
-								type="button"
-								class="small-button"
-								onclick={() => startDrill(0, game.mistakes, false)}
-							>
-								{t('replay.drill.start', { count: game.mistakes.length })}
-							</button>
-							<span class="muted">{t('replay.drill.startHint')}</span>
-						</p>
-					{/if}
-					{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
-						<p class="game moments-start">
-							<span>{t('replay.moments.start')}</span>
-							{#each MOMENT_SIDES as side (side)}
+						{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
+							<p class="game">
 								<button
 									type="button"
 									class="small-button"
-									disabled={!momentCounts[side]}
-									onclick={() => startMoments(side)}
+									onclick={() => startDrill(0, game.mistakes, false)}
 								>
-									{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
+									{t('replay.drill.start', { count: game.mistakes.length })}
 								</button>
-							{/each}
-							<span class="muted">{t('replay.moments.startHint')}</span>
-						</p>
-					{/if}
-					{#if enabled && keptHere.length && onJump && !drill}
-						<p class="game kept-moments">
-							<span>{t('replay.moments.keptTitle')}</span>
-							{#each keptHere as moment (moment.move)}
-								<span class="kept-moment">
+								<span class="muted">{t('replay.drill.startHint')}</span>
+							</p>
+						{/if}
+						{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
+							<p class="game moments-start">
+								<span>{t('replay.moments.start')}</span>
+								{#each MOMENT_SIDES as side (side)}
 									<button
 										type="button"
 										class="small-button"
-										onclick={() => jumpToKept(moment.move)}
+										disabled={!momentCounts[side]}
+										onclick={() => startMoments(side)}
 									>
-										{t('replay.moments.keptEntry', {
-											move: moment.move + 1,
-											color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
-											points: formatPoints(moment.pointsLost)
-										})}
+										{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
 									</button>
-									<button
-										type="button"
-										class="link"
-										aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
-										title={t('replay.moments.forget', { move: moment.move + 1 })}
-										onclick={() => {
-											if (reviewKey) keptMoments.forget(reviewKey, moment.move);
-										}}
-									>
-										×
-									</button>
-								</span>
-							{/each}
-						</p>
-					{/if}
-				</div>
-			{/if}
+								{/each}
+								<span class="muted">{t('replay.moments.startHint')}</span>
+							</p>
+						{/if}
+						{#if enabled && keptHere.length && onJump && !drill}
+							<p class="game kept-moments">
+								<span>{t('replay.moments.keptTitle')}</span>
+								{#each keptHere as moment (moment.move)}
+									<span class="kept-moment">
+										<button
+											type="button"
+											class="small-button"
+											onclick={() => jumpToKept(moment.move)}
+										>
+											{t('replay.moments.keptEntry', {
+												move: moment.move + 1,
+												color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
+												points: formatPoints(moment.pointsLost)
+											})}
+										</button>
+										<button
+											type="button"
+											class="link"
+											aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
+											title={t('replay.moments.forget', { move: moment.move + 1 })}
+											onclick={() => {
+												if (reviewKey) keptMoments.forget(reviewKey, moment.move);
+											}}
+										>
+											×
+										</button>
+									</span>
+								{/each}
+							</p>
+						{/if}
+					</div>
+				{/if}
+				{#if treeView}
+					<div class="box-tree">{@render treeView()}</div>
+				{/if}
+			</div>
 		</section>
 	{/if}
 {/snippet}
@@ -1229,6 +1247,29 @@
 {/if}
 
 <style>
+	/* The tree in the box (06.12.2026): suggestions left, tree right; one
+	   column when the box is narrow. */
+	.katago {
+		container-type: inline-size;
+	}
+
+	.box-grid.with-tree {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+	}
+
+	@container (min-width: 820px) {
+		.box-grid.with-tree {
+			grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr);
+			align-items: start;
+		}
+	}
+
+	.box-tree {
+		min-width: 0;
+	}
+
 	.options-fold {
 		flex-basis: 100%;
 	}
@@ -1446,16 +1487,40 @@
 
 	.moves li {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-columns: 5.6em minmax(0, 1fr);
 		align-items: center;
 		gap: 10px;
 		padding: 6px 0;
 		border-top: 1px solid var(--rule);
 	}
 
+	/* [1 R16]: a button that lays the line. */
+	.row-lay {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 2px 8px 2px 2px;
+		border: 1px solid var(--rule);
+		border-radius: 999px;
+		background: var(--surface);
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.row-lay:hover:not(:disabled),
+	.row-lay:focus-visible {
+		border-color: var(--accent);
+		background: var(--accent-soft, var(--surface-2, rgba(0, 0, 0, 0.05)));
+	}
+
+	.row-lay:disabled {
+		cursor: default;
+	}
+
 	.move-cols {
 		display: grid;
-		grid-template-columns: 3.2em 4em 4.2em minmax(0, 1fr);
+		grid-template-columns: 4em 4.2em minmax(0, 1fr);
 		align-items: baseline;
 		column-gap: 8px;
 		font-variant-numeric: tabular-nums;
@@ -1520,6 +1585,12 @@
 
 	:global([data-design='oldschool']) .badge {
 		border-radius: 0;
+	}
+
+	:global([data-design='oldschool']) .row-lay {
+		border: 1px solid var(--bevel-dark, #808080);
+		border-radius: 0;
+		background: var(--bevel-face, #ece9e2);
 	}
 
 	:global([data-design='oldschool']) .moves li {

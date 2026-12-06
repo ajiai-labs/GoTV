@@ -55,40 +55,31 @@
 	const HEIGHT_DEFAULT = 180;
 
 	// Zoom of the tree's stones (user, 05.12.2026: too small on a 14-inch
-	// screen), − / + and Ctrl + mouse wheel, remembered in this browser.
+	// screen), − / + and Ctrl + mouse wheel in steps, remembered in this
+	// browser. The grip below the box zooms without steps (user, 06.12.2026:
+	// "nach unten ziehen, die Steine werden größer" - the splitter beside the
+	// board sizes the board, this grip the tree): the box grows with them.
 	const ZOOM_KEY = 'gotv.treeZoom';
 	const ZOOMS = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.5];
+	const ZOOM_MIN = ZOOMS[0];
+	const ZOOM_MAX = 3;
 	const ZOOM_DEFAULT = 1.25;
+	// Dragging the grip that far doubles the size.
+	const DRAG_DOUBLE_PX = 200;
+	const KEY_FACTOR = 1.1;
+
+	function clampZoom(value: number): number {
+		return Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value)) * 100) / 100;
+	}
 
 	function loadZoom(): number {
 		try {
 			const saved = Number(localStorage.getItem(ZOOM_KEY));
-			return ZOOMS.includes(saved) ? saved : ZOOM_DEFAULT;
+			return saved >= ZOOM_MIN && saved <= ZOOM_MAX ? saved : ZOOM_DEFAULT;
 		} catch {
 			return ZOOM_DEFAULT;
 		}
 	}
-
-	let zoom = $state(loadZoom());
-	let zoomIndex = $derived(ZOOMS.indexOf(zoom));
-
-	function stepZoom(step: number) {
-		const next = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, zoomIndex + step))];
-		if (next === zoom) return;
-		zoom = next;
-		try {
-			localStorage.setItem(ZOOM_KEY, String(next));
-		} catch {
-			// not remembered without storage
-		}
-	}
-
-	function onWheel(event: WheelEvent) {
-		if (!event.ctrlKey) return;
-		event.preventDefault();
-		stepZoom(event.deltaY < 0 ? 1 : -1);
-	}
-	const HEIGHT_KEY_STEP = 26;
 
 	function clampHeight(value: number): number {
 		return Math.round(Math.max(HEIGHT_MIN, Math.min(HEIGHT_MAX, value)));
@@ -103,25 +94,53 @@
 		}
 	}
 
+	let zoom = $state(loadZoom());
 	let boxHeight = $state(loadHeight());
 
-	function setHeight(value: number) {
-		boxHeight = clampHeight(value);
+	function remember(key: string, value: number) {
 		try {
-			localStorage.setItem(HEIGHT_KEY, String(boxHeight));
+			localStorage.setItem(key, String(value));
 		} catch {
 			// not remembered without storage
 		}
 	}
 
-	let dragStart: { y: number; height: number } | null = null;
+	// New size of the stones; the box (its most) grows and shrinks with them,
+	// so it shows as many rows as before.
+	function setZoom(next: number, from = { zoom, height: boxHeight }) {
+		const value = clampZoom(next);
+		if (value === zoom) return;
+		zoom = value;
+		boxHeight = clampHeight((from.height * value) / from.zoom);
+		remember(ZOOM_KEY, zoom);
+		remember(HEIGHT_KEY, boxHeight);
+	}
+
+	// − / +: the next step of ZOOMS.
+	function stepZoom(step: number) {
+		const next =
+			step > 0
+				? ZOOMS.find((value) => value > zoom + 0.001)
+				: [...ZOOMS].reverse().find((value) => value < zoom - 0.001);
+		if (next !== undefined) setZoom(next);
+	}
+
+	function onWheel(event: WheelEvent) {
+		if (!event.ctrlKey) return;
+		event.preventDefault();
+		stepZoom(event.deltaY < 0 ? 1 : -1);
+	}
+
+	let dragStart: { y: number; zoom: number; height: number } | null = null;
 	function onGripDown(event: PointerEvent) {
-		dragStart = { y: event.clientY, height: boxHeight };
+		dragStart = { y: event.clientY, zoom, height: boxHeight };
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
 		event.preventDefault();
 	}
 	function onGripMove(event: PointerEvent) {
-		if (dragStart) setHeight(dragStart.height + event.clientY - dragStart.y);
+		if (!dragStart) return;
+		const factor = 2 ** ((event.clientY - dragStart.y) / DRAG_DOUBLE_PX);
+		setZoom(dragStart.zoom * factor, dragStart);
 	}
 	function onGripUp() {
 		dragStart = null;
@@ -131,7 +150,7 @@
 		if (!step) return;
 		event.preventDefault();
 		event.stopPropagation();
-		setHeight(boxHeight + step * HEIGHT_KEY_STEP);
+		setZoom(step > 0 ? zoom * KEY_FACTOR : zoom / KEY_FACTOR);
 	}
 
 	// Only a new tree (a variation, another game) lays it out again - moving
@@ -361,16 +380,17 @@
 		</svg>
 	</div>
 	<div class="tree-bar">
-		<!-- A slider for screen readers: the height of the tree box. -->
+		<!-- A slider for screen readers: the size of the tree (stones and box). -->
 		<div
 			class="tree-grip"
 			role="slider"
 			tabindex="0"
 			aria-label={t('replay.tree.resize')}
 			aria-orientation="vertical"
-			aria-valuemin={HEIGHT_MIN}
-			aria-valuemax={HEIGHT_MAX}
-			aria-valuenow={boxHeight}
+			aria-valuemin={Math.round(ZOOM_MIN * 100)}
+			aria-valuemax={Math.round(ZOOM_MAX * 100)}
+			aria-valuenow={Math.round(zoom * 100)}
+			aria-valuetext="{Math.round(zoom * 100)} %"
 			title={t('replay.tree.resize')}
 			onpointerdown={onGripDown}
 			onpointermove={onGripMove}
@@ -381,7 +401,7 @@
 		<span class="tree-zoom" role="group" aria-label={t('replay.tree.zoom')}>
 			<button
 				type="button"
-				disabled={zoomIndex <= 0}
+				disabled={zoom <= ZOOM_MIN}
 				aria-label={t('replay.tree.zoomOut')}
 				title={t('replay.tree.zoomOut')}
 				onclick={() => stepZoom(-1)}
@@ -390,7 +410,7 @@
 			</button>
 			<button
 				type="button"
-				disabled={zoomIndex >= ZOOMS.length - 1}
+				disabled={zoom >= ZOOMS[ZOOMS.length - 1]}
 				aria-label={t('replay.tree.zoomIn')}
 				title={t('replay.tree.zoomIn')}
 				onclick={() => stepZoom(1)}

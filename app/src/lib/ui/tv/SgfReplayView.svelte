@@ -1182,6 +1182,42 @@
 	{/if}
 {/snippet}
 
+{#snippet treeBox()}
+	<!-- The tree INSIDE KataGo's box, next to the suggestions where "Variante
+	     legen" took room (user, 06.12.2026); the curve stays under the board.
+	     In "Züge finden" it follows the training, hidden while a question is
+	     open (Codex: it shows the game's mistakes and moves). -->
+	{#if tree && !(training.running && !training.answer)}
+		<details
+			class="fold fold-tree"
+			open={!media.narrow || treeOpen}
+			ontoggle={(event) => {
+				if (media.narrow) setTreeOpen(event.currentTarget.open);
+			}}
+		>
+			<summary>{t('replay.tablet.tree')}</summary>
+			<label class="tree-katago">
+				<input
+					type="checkbox"
+					checked={treeKataGo}
+					onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
+				/>
+				{t('replay.tree.kataGo')}
+			</label>
+			<GameTreeView
+				{tree}
+				{currentNode}
+				onJump={userJump}
+				suggestions={treeKataGo && !(training.running && !training.answer) ? treeSuggestions : []}
+				onLaySuggestion={laySuggestion}
+				onPreview={(move: KataGoMove | null) => (listPreview = move)}
+				mistakes={mistakeNodes}
+				bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+			/>
+		</details>
+	{/if}
+{/snippet}
+
 {#snippet toolbar()}
 	<div class="progress-actions toolbar">
 		<button type="button" class="small-button" onclick={() => (estimateShowing = true)}>
@@ -1426,6 +1462,7 @@
 			{#key progressKey || 'replay'}
 				<KataGoPanel
 					{tree}
+					treeView={treeBox}
 					nodeId={currentNode}
 					startEnabled={kataGoStart && !kataGoBlocked}
 					blocked={kataGoBlocked}
@@ -1463,39 +1500,6 @@
 								     game as the board. The board keeps its size; curve and
 								     tree may go below the window's edge. Tablet: CSS order. -->
 								{@render graph()}
-								<!-- The tree with every variation, always shown (user, 05.12.2026);
-								     on a narrow screen folded below KataGo (tablet). -->
-								{#if tree}
-									<details
-										class="fold fold-tree"
-										open={!media.narrow || treeOpen}
-										ontoggle={(event) => {
-											if (media.narrow) setTreeOpen(event.currentTarget.open);
-										}}
-									>
-										<summary>{t('replay.tablet.tree')}</summary>
-										<label class="tree-katago">
-											<input
-												type="checkbox"
-												checked={treeKataGo}
-												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
-											/>
-											{t('replay.tree.kataGo')}
-										</label>
-										<GameTreeView
-											{tree}
-											{currentNode}
-											onJump={userJump}
-											suggestions={treeKataGo && !(training.running && !training.answer)
-												? treeSuggestions
-												: []}
-											onLaySuggestion={laySuggestion}
-											onPreview={(move: KataGoMove | null) => (listPreview = move)}
-											mistakes={mistakeNodes}
-											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
-										/>
-									</details>
-								{/if}
 							</div>
 							<div class="board-splitter">
 								<Splitter
@@ -1550,6 +1554,7 @@
 										kept={trainingKept}
 										onKeep={progressKey ? keepTraining : null}
 									/>
+									{@render treeBox()}
 								{/if}
 								{@render commentBox()}
 							</div>
@@ -2145,7 +2150,7 @@
 			order: 6;
 		}
 
-		.board-column > .fold-tree {
+		.side > .fold-tree {
 			order: 7;
 		}
 
