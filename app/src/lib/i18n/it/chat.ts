@@ -144,14 +144,18 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': 'Carica la partita in:',
 	'chat.summary.loadsIn': 'La partita viene caricata in {room}.',
 	'chat.summary.private': 'Privata',
-	'chat.summary.load': 'Carica la partita',
-	'chat.summary.replay': 'Rivedi in GoTV',
-	'chat.summary.replayHint':
-		'Con analisi KataGo, varianti e segnalibri. Oppure caricala qui sotto come revisione su KGS:',
-	'chat.summary.resume': 'Riprendi la partita',
+	'chat.summary.load': 'Commenta su KGS',
+	'chat.summary.resume': 'Riprendi su KGS',
 	'chat.summary.resumeHint':
 		'KGS apre la partita nella stanza. Riprende appena ci sono entrambi i giocatori.',
 	'chat.summary.loadFailed': 'KGS non è riuscito a caricare la partita.',
+	'chat.summary.analyze': 'Analizza con KataGo',
+	'chat.summary.analyzeHint':
+		'Solo per te: mosse migliori, analisi completa, albero di gioco e «Trova le mosse». Per commentarla con altri (con chat), caricala su KGS qui sotto:',
+	'chat.summary.unfinishedHint':
+		'Non finita: la partita può ancora essere ripresa su KGS, quindi niente KataGo (fair play).',
+	'chat.summary.cantPlayTwice':
+		'KGS non carica la partita ora: una delle tue partite è aperta su KGS (ad es. una ripresa). Finiscila o lasciala e riprova.',
 	'chat.summary.retry': 'Riprova',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Grafico del grado di {name} (da {from} a {to})',

@@ -145,14 +145,18 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': 'Charger la partie dans :',
 	'chat.summary.loadsIn': 'La partie est chargée dans {room}.',
 	'chat.summary.private': 'Privée',
-	'chat.summary.load': 'Charger la partie',
-	'chat.summary.replay': 'Rejouer dans GoTV',
-	'chat.summary.replayHint':
-		'Avec analyse KataGo, variantes et signets. Ou chargez-la comme revue sur KGS ci-dessous :',
-	'chat.summary.resume': 'Reprendre la partie',
+	'chat.summary.load': 'Commenter sur KGS',
+	'chat.summary.resume': 'Reprendre sur KGS',
 	'chat.summary.resumeHint':
 		'KGS ouvre la partie dans le salon. Elle reprend dès que les deux joueurs sont là.',
 	'chat.summary.loadFailed': 'KGS n’a pas pu charger la partie.',
+	'chat.summary.analyze': 'Analyser avec KataGo',
+	'chat.summary.analyzeHint':
+		'Rien que pour vous : meilleurs coups, analyse complète, arbre de jeu et « Trouver les coups ». Pour commenter avec d’autres (avec chat), chargez-la sur KGS ci-dessous :',
+	'chat.summary.unfinishedHint':
+		'Non terminée – la partie peut encore être reprise sur KGS, donc sans KataGo (fair-play).',
+	'chat.summary.cantPlayTwice':
+		'KGS ne charge pas la partie pour l’instant : une de vos parties est ouverte sur KGS (p. ex. une partie reprise). Terminez-la ou quittez-la et réessayez.',
 	'chat.summary.retry': 'Réessayer',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Graphique de rang de {name} ({from} à {to})',

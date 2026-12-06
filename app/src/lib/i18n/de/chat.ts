@@ -149,14 +149,18 @@ export const chat = {
 	'chat.summary.loadInto': 'Partie laden in:',
 	'chat.summary.loadsIn': 'Die Partie wird in {room} geladen.',
 	'chat.summary.private': 'Privat',
-	'chat.summary.load': 'Partie laden',
-	'chat.summary.replay': 'In GoTV nachspielen',
-	'chat.summary.replayHint':
-		'Mit KataGo-Analyse, Varianten und Lesezeichen. Oder darunter als Besprechung bei KGS laden:',
-	'chat.summary.resume': 'Partie fortsetzen',
+	'chat.summary.load': 'Auf KGS besprechen',
+	'chat.summary.resume': 'Auf KGS fortsetzen',
 	'chat.summary.resumeHint':
 		'KGS öffnet die Partie im Raum. Sie geht weiter, sobald beide Spieler da sind.',
 	'chat.summary.loadFailed': 'KGS konnte die Partie nicht laden.',
+	'chat.summary.analyze': 'Mit KataGo analysieren',
+	'chat.summary.analyzeHint':
+		'Nur für dich: bessere Züge, Gesamtauswertung, Spielbaum und „Züge finden“. Mit anderen besprechen (mit Chat) geht darunter auf KGS:',
+	'chat.summary.unfinishedHint':
+		'Nicht beendet – die Partie kann auf KGS fortgesetzt werden, deshalb ohne KataGo (Fair Play).',
+	'chat.summary.cantPlayTwice':
+		'KGS lädt die Partie gerade nicht: Eine deiner Partien ist auf KGS offen (z. B. eine fortgesetzte). Beende oder verlasse sie und versuche es erneut.',
 	'chat.summary.retry': 'Erneut versuchen',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Ranggraph für {name} ({from} bis {to})',

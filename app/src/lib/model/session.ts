@@ -129,10 +129,21 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 			return { ...prevState, tvReplayGameId: msg.gameId };
 
 		case 'LOAD_GAME_START':
-			return { ...prevState, loadFailed: null };
+			return { ...prevState, loadFailed: null, loadFailedReason: null };
 
 		case 'LOAD_FAILED':
-			return { ...prevState, loadFailed: msg.gameSummary?.timestamp ?? '' };
+			return {
+				...prevState,
+				loadFailed: msg.gameSummary?.timestamp ?? '',
+				loadFailedReason: msg.reason === 'cantPlayTwice' ? 'cantPlayTwice' : null
+			};
+
+		// GoTV's own: the archive's result of a game KGS loaded as a review.
+		case 'ARCHIVE_RESULT':
+			return {
+				...prevState,
+				archiveResults: { ...(prevState.archiveResults ?? {}), [msg.gameId]: msg.score }
+			};
 
 		case 'UPDATE_PREFERENCES':
 			return { ...prevState, preferences: { ...prevState.preferences, ...msg.preferences } };

@@ -70,8 +70,10 @@ import type {
 	UserDetails,
 	Room,
 	Point,
-	PlayerColor
+	PlayerColor,
+	GameScore
 } from './types';
+import { hasFinalScore } from './game/fairPlay';
 import { distinct } from '../util/collection';
 // How long a game nobody shows stays joined (a window opened afresh).
 const GAME_RELEASE_DELAY_MS = 3000;
@@ -125,6 +127,8 @@ export class AppActions {
 	// and which (its time stamp).
 	_loadRequestedAt = 0;
 	_loadRequestedGame = '';
+	// Its result as the archive showed it (handed to the review, fairPlay.ts).
+	_loadRequestedScore: GameScore | null = null;
 	// When we last asked KGS to copy a game into a room (onCloneGame).
 	_cloneRequestedAt = 0;
 
@@ -324,7 +328,28 @@ export class AppActions {
 				Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS &&
 				this._isLoadedGame(msg, before)
 			) {
+				// A finished game: its result goes with the review, so KataGo may
+				// look at it (fairPlay.ts) even if KGS does not repeat it there.
+				if (hasFinalScore(this._loadRequestedScore)) {
+					this._store.dispatch({
+						type: 'ARCHIVE_RESULT',
+						gameId: msg.channelId,
+						score: this._loadRequestedScore
+					});
+				}
 				this.onLoadedGameJoined(msg.channelId);
+			} else if (
+				msg.type === 'CANT_PLAY_TWICE' &&
+				Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS
+			) {
+				// KGS refused to load the game (one of your games is open): the
+				// loading notice ends with the reason (user's video, 06.12.2026).
+				this._loadRequestedAt = 0;
+				this._store.dispatch({
+					type: 'LOAD_FAILED',
+					reason: 'cantPlayTwice',
+					gameSummary: { timestamp: this._loadRequestedGame }
+				});
 			} else if (
 				msg.type === 'GAME_JOIN' &&
 				msg.channelId &&
@@ -889,9 +914,15 @@ export class AppActions {
 
 		this._store.dispatch(msgs);
 	};
-	onLoadGame = (timestamp: string, channelId: number, privateGame: boolean) => {
+	onLoadGame = (
+		timestamp: string,
+		channelId: number,
+		privateGame: boolean,
+		score: GameScore | null = null
+	) => {
 		this._loadRequestedAt = Date.now();
 		this._loadRequestedGame = timestamp;
+		this._loadRequestedScore = score;
 		this._store.dispatch({ type: 'LOAD_GAME_START' });
 		this._client.sendMessage({
 			type: 'ROOM_LOAD_GAME',

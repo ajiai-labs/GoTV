@@ -171,14 +171,18 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': 'Wczytaj partię do:',
 	'chat.summary.loadsIn': 'Partia zostanie wczytana do {room}.',
 	'chat.summary.private': 'Prywatna',
-	'chat.summary.load': 'Wczytaj partię',
-	'chat.summary.replay': 'Odtwórz w GoTV',
-	'chat.summary.replayHint':
-		'Z analizą KataGo, wariantami i zakładkami. Albo wczytaj ją poniżej jako przegląd na KGS:',
-	'chat.summary.resume': 'Wznów partię',
+	'chat.summary.load': 'Omów na KGS',
+	'chat.summary.resume': 'Wznów na KGS',
 	'chat.summary.resumeHint':
 		'KGS otwiera partię w pokoju. Gra toczy się dalej, gdy obaj gracze są obecni.',
 	'chat.summary.loadFailed': 'KGS nie mógł wczytać partii.',
+	'chat.summary.analyze': 'Analizuj z KataGo',
+	'chat.summary.analyzeHint':
+		'Tylko dla ciebie: lepsze ruchy, analiza całej partii, drzewo gry i „Znajdź ruchy”. Aby omówić z innymi (z czatem), wczytaj ją niżej na KGS:',
+	'chat.summary.unfinishedHint':
+		'Nieukończona – partię można jeszcze wznowić na KGS, dlatego bez KataGo (fair play).',
+	'chat.summary.cantPlayTwice':
+		'KGS nie wczyta teraz partii: jedna z twoich partii jest otwarta na KGS (np. wznowiona). Zakończ ją lub opuść i spróbuj ponownie.',
 	'chat.summary.retry': 'Spróbuj ponownie',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Wykres rankingu gracza {name} ({from} do {to})',

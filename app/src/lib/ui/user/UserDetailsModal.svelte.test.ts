@@ -218,8 +218,13 @@ describe('UserDetailsModal', () => {
 		await page.getByRole('button', { name: /W\+6[.,]5/ }).click();
 		const summary = page.getByRole('dialog', { name: 'Partie aus dem Archiv' });
 		await expect.element(summary.getByText('Deutscher Raum')).toBeVisible();
-		await summary.getByRole('button', { name: 'Partie laden' }).click();
-		expect(fake.onLoadGame).toHaveBeenCalledWith('2026-11-20T18:00:00.000Z', 5, true);
+		await summary.getByRole('button', { name: 'Auf KGS besprechen' }).click();
+		expect(fake.onLoadGame).toHaveBeenCalledWith(
+			'2026-11-20T18:00:00.000Z',
+			5,
+			true,
+			expect.anything()
+		);
 		await expect.element(summary.getByText('Partie wird geladen …')).toBeVisible();
 
 		// KGS opens the loaded game as a review: join it and close the profile.
@@ -257,7 +262,7 @@ describe('UserDetailsModal', () => {
 		await page.getByRole('tab', { name: '1 Partie' }).click();
 		await page.getByRole('button', { name: /Aufgabe/ }).click();
 		const summary = page.getByRole('dialog', { name: 'Partie aus dem Archiv' });
-		await expect.element(summary.getByRole('button', { name: 'Partie laden' })).toBeVisible();
+		await expect.element(summary.getByRole('button', { name: 'Auf KGS besprechen' })).toBeVisible();
 		expect(fake.onJoinGame).not.toHaveBeenCalled();
 	});
 

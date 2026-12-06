@@ -190,6 +190,7 @@
 				game={gameToResume}
 				resume
 				loadFailed={appState.loadFailed != null}
+				loadFailedReason={appState.loadFailedReason ?? null}
 				onLoadGame={app.actions.onLoadGame}
 				onCloseUserDetail={() => (gameToResume = null)}
 				onJoinGame={app.actions.onJoinGame}

@@ -44,6 +44,8 @@ export function getEmptyServerState(): ServerState {
 		tvStreamUrl: null,
 		tvReplayGameId: null,
 		loadFailed: null,
+		loadFailedReason: null,
+		archiveResults: {},
 		...getEmptyCommunityState()
 	};
 }

@@ -95,14 +95,19 @@ describe('Spielen page', () => {
 		const dialog = page.getByRole('dialog', { name: 'Nicht beendete Partie' });
 		await expect.element(dialog.getByText('English Game Room')).toBeVisible();
 		await expect.element(dialog.getByLabelText('Privat')).not.toBeInTheDocument();
-		await dialog.getByRole('button', { name: 'Partie fortsetzen' }).click();
-		expect(actions.onLoadGame).toHaveBeenCalledWith(summaries[0].timestamp, ENGLISH_ROOM, false);
+		await dialog.getByRole('button', { name: 'Auf KGS fortsetzen' }).click();
+		expect(actions.onLoadGame).toHaveBeenCalledWith(
+			summaries[0].timestamp,
+			ENGLISH_ROOM,
+			false,
+			summaries[0].score
+		);
 
 		// KGS cannot load it: say so and offer another try.
 		app.state = { ...app.state, loadFailed: summaries[0].timestamp };
 		await expect.element(dialog.getByText('KGS konnte die Partie nicht laden.')).toBeVisible();
 		await dialog.getByRole('button', { name: 'Erneut versuchen' }).click();
-		await expect.element(dialog.getByRole('button', { name: 'Partie fortsetzen' })).toBeVisible();
+		await expect.element(dialog.getByRole('button', { name: 'Auf KGS fortsetzen' })).toBeVisible();
 	});
 
 	it('opens the editor for a new challenge and closes it again', async () => {

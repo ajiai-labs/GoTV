@@ -394,7 +394,7 @@ class GoTvApp {
 		this.localCopy = {
 			tree,
 			gameId: game.id,
-			running: isRunningMatch(game),
+			running: isRunningMatch(game, this.state.archiveResults?.[game.id]),
 			move,
 			serial: ++this.localCopySerial
 		};

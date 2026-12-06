@@ -144,13 +144,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': '対局の読み込み先:',
 	'chat.summary.loadsIn': '対局は {room} に読み込まれます。',
 	'chat.summary.private': '非公開',
-	'chat.summary.load': '対局を読み込む',
-	'chat.summary.replay': 'GoTV で再生',
-	'chat.summary.replayHint':
-		'KataGo 解析、変化図、ブックマーク付き。または下で KGS の検討として読み込みます:',
-	'chat.summary.resume': '対局を再開',
+	'chat.summary.load': 'KGS で検討する',
+	'chat.summary.resume': 'KGS で再開する',
 	'chat.summary.resumeHint': 'KGS がルームで対局を開きます。両対局者がそろうと再開します。',
 	'chat.summary.loadFailed': 'KGS は対局を読み込めませんでした。',
+	'chat.summary.analyze': 'KataGo で分析',
+	'chat.summary.analyzeHint':
+		'自分だけで：より良い手、全局分析、棋譜ツリー、「手を見つける」。他の人と（チャット付きで）検討するには、下で KGS に読み込みます：',
+	'chat.summary.unfinishedHint':
+		'未終局 – この対局は KGS で再開できるため、KataGo は使えません（フェアプレー）。',
+	'chat.summary.cantPlayTwice':
+		'KGS は今この対局を読み込みません：あなたの対局の 1 つが KGS で開いています（再開した対局など）。終えるか退出してからもう一度試してください。',
 	'chat.summary.retry': '再試行',
 	// UserRankGraph
 	'chat.rankGraph.title': '{name} の段級位グラフ（{from}〜{to}）',

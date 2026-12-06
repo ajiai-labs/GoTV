@@ -142,13 +142,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': '대국을 불러올 곳:',
 	'chat.summary.loadsIn': '대국을 {room}에 불러옵니다.',
 	'chat.summary.private': '비공개',
-	'chat.summary.load': '대국 불러오기',
-	'chat.summary.replay': 'GoTV에서 복기',
-	'chat.summary.replayHint':
-		'KataGo 분석, 변화도, 책갈피와 함께. 또는 아래에서 KGS 복기로 불러오세요:',
-	'chat.summary.resume': '대국 이어 두기',
+	'chat.summary.load': 'KGS에서 검토',
+	'chat.summary.resume': 'KGS에서 이어 두기',
 	'chat.summary.resumeHint': 'KGS가 대화방에서 대국을 엽니다. 두 대국자가 모두 오면 이어집니다.',
 	'chat.summary.loadFailed': 'KGS가 대국을 불러오지 못했습니다.',
+	'chat.summary.analyze': 'KataGo로 분석',
+	'chat.summary.analyzeHint':
+		'나만을 위해: 더 좋은 수, 전체 대국 분석, 기보 트리, 「수 찾기」. 다른 사람과 (채팅과 함께) 검토하려면 아래에서 KGS에 불러오세요:',
+	'chat.summary.unfinishedHint':
+		'미종국 – 이 대국은 KGS에서 이어 둘 수 있으므로 KataGo를 쓸 수 없습니다(페어플레이).',
+	'chat.summary.cantPlayTwice':
+		'KGS가 지금 대국을 불러오지 않습니다: 당신의 대국 중 하나가 KGS에 열려 있습니다(예: 이어 두는 대국). 끝내거나 나간 뒤 다시 시도하세요.',
 	'chat.summary.retry': '다시 시도',
 	// UserRankGraph
 	'chat.rankGraph.title': '{name}의 기력 그래프({from} ~ {to})',

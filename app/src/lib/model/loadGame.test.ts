@@ -154,4 +154,39 @@ describe('copying a watched game into a room', () => {
 		actions.onReceiveServerMessages([gameJoin(913, 'free', { white: ANNA, black: ME })]);
 		expect(store.getState().watchGameId).not.toBe(913);
 	});
+
+	it("hands the archive's result to the loaded review (user's video, 06.12.2026)", () => {
+		const { store, actions } = setup();
+		const stamp = '2026-12-06T08:54:00.000Z';
+		actions.onLoadGame(stamp, 5, false, 'W+RESIGN');
+		// KGS does not repeat the result in the review channel.
+		actions.onReceiveServerMessages([
+			{
+				...gameJoin(913, 'review', { owner: ME, white: ME, black: ANNA }),
+				gameSummary: { gameType: 'ranked', timestamp: stamp, players: {} }
+			}
+		]);
+		expect(store.getState().archiveResults?.[913]).toBe('W+RESIGN');
+	});
+
+	it('keeps no result for an unfinished game (it can be resumed)', () => {
+		const { store, actions } = setup();
+		const stamp = '2026-12-06T08:42:00.000Z';
+		actions.onLoadGame(stamp, 5, false, 'UNFINISHED');
+		actions.onReceiveServerMessages([
+			{
+				...gameJoin(914, 'ranked', { white: ME, black: ANNA }),
+				gameSummary: { gameType: 'ranked', timestamp: stamp, players: {} }
+			}
+		]);
+		expect(store.getState().archiveResults?.[914]).toBeUndefined();
+	});
+
+	it('ends the loading when KGS refuses with CANT_PLAY_TWICE', () => {
+		const { store, actions } = setup();
+		actions.onLoadGame('2026-12-06T08:54:00.000Z', 5, false, 'W+RESIGN');
+		actions.onReceiveServerMessages([{ type: 'CANT_PLAY_TWICE' }]);
+		expect(store.getState().loadFailed).toBe('2026-12-06T08:54:00.000Z');
+		expect(store.getState().loadFailedReason).toBe('cantPlayTwice');
+	});
 });

@@ -28,4 +28,14 @@ describe('fair play: is the game still being played?', () => {
 		).toBe(false);
 		expect(isRunningMatch({ type: 'review', over: false, summary })).toBe(true);
 	});
+
+	it("takes the archive's result of a loaded game when the review lacks it (06.12.2026)", () => {
+		const review = { type: 'review' as const, over: false };
+		expect(isRunningMatch(review)).toBe(true);
+		expect(isRunningMatch(review, 'W+RESIGN')).toBe(false);
+		// An unfinished archive game stays closed to KataGo: it can be resumed.
+		expect(isRunningMatch(review, 'UNFINISHED')).toBe(true);
+		// A played game is never freed by an archive result.
+		expect(isRunningMatch({ type: 'ranked', over: false }, 'W+RESIGN')).toBe(true);
+	});
 });

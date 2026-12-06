@@ -5,6 +5,10 @@
 	// details close - or, with "In GoTV nachspielen", it opens on Nachspielen.
 	// `resume`: our own unfinished game; loading it lets it go on (KGS opens
 	// it in the room, AppActions.onLoadedGameJoined shows it on Spielen).
+	// Two ways for a finished game (user, 06.12.2026): "Mit KataGo analysieren"
+	// (your own analysis; in the desktop apps straight from KGS's public SGF
+	// archive, no KGS room needed) and "Auf KGS besprechen" (a review with
+	// chat). An unfinished game never gets KataGo: it can still be resumed.
 	import { untrack } from 'svelte';
 	import type { GameChannel, GameSummary, Room, SaveStatus } from '#lib/model/types.ts';
 	import { formatLocaleDateTime } from '#lib/util/date.ts';
@@ -13,6 +17,9 @@
 	import { TAG_MAX_LENGTH } from '#lib/model/tags.ts';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { hasFinalScore } from '#lib/model/game/fairPlay.ts';
+	import { localSgfUrl } from '#lib/model/myGames.ts';
+	import { isDesktop } from '#lib/config.ts';
 
 	let {
 		activeConversationId,
@@ -25,7 +32,9 @@
 		rooms = [],
 		resume = false,
 		loadFailed = false,
+		loadFailedReason = null,
 		onOpenReplay,
+		onAnalyze,
 		tag = '',
 		tagStatus,
 		onTag
@@ -34,13 +43,21 @@
 		game: GameSummary;
 		onCloseUserDetail: () => void;
 		onJoinGame: (gameId: number | string) => void;
-		onLoadGame: (timestamp: string, channelId: number, privateGame: boolean) => void;
+		onLoadGame: (
+			timestamp: string,
+			channelId: number,
+			privateGame: boolean,
+			score?: GameSummary['score'] | null
+		) => void;
 		onLeaveGame: (game: GameChannel | number) => void;
 		reviewGameId: number | null | undefined;
 		rooms?: Array<Room>;
 		resume?: boolean;
 		loadFailed?: boolean;
+		loadFailedReason?: 'cantPlayTwice' | null;
 		onOpenReplay?: (gameId: number) => void;
+		// Opens an SGF address on Nachspielen (the desktop apps' /kgs-sgf/).
+		onAnalyze?: (url: string) => void;
 		// "Spiel kommentieren": our comment on this game (KGS tag).
 		tag?: string;
 		// Whether our last comment reached KGS (AppState.saveStatus).
@@ -101,6 +118,29 @@
 		}
 	});
 
+	// Finished: KataGo may look at it. Unfinished: it can still go on.
+	let finished = $derived(hasFinalScore(game.score));
+	// The desktop apps fetch public finished games from KGS's SGF archive
+	// through their local server - no review channel at KGS needed.
+	let analyzeUrl = $derived.by(() => {
+		if (!finished || !sgfUrl || !isDesktop() || !onAnalyze) return null;
+		try {
+			return localSgfUrl(game);
+		} catch {
+			return null;
+		}
+	});
+	let canAnalyze = $derived(finished && !resume && (!!analyzeUrl || !!onOpenReplay));
+
+	function analyze() {
+		if (analyzeUrl && onAnalyze) {
+			onCloseUserDetail();
+			onAnalyze(analyzeUrl);
+			return;
+		}
+		load('replay');
+	}
+
 	// "Die Partie wird in {room} geladen.": the room name in bold.
 	let loadsIn = $derived(t('chat.summary.loadsIn').split('{room}'));
 
@@ -109,7 +149,7 @@
 		target = to;
 		showSpinner = true;
 		// Only for GoTV: nobody else needs to see the review.
-		onLoadGame(game.timestamp, targetRoom, to === 'replay' ? true : privateGame);
+		onLoadGame(game.timestamp, targetRoom, to === 'replay' ? true : privateGame, game.score);
 	}
 </script>
 
@@ -169,10 +209,26 @@
 			{/if}
 		</form>
 	{/if}
+	{#if canAnalyze && !showSpinner && (analyzeUrl || targetRoom)}
+		<div class="replay">
+			<button class="button button-primary" type="button" onclick={analyze}>
+				{t('chat.summary.analyze')}
+			</button>
+			<p class="muted">{t('chat.summary.analyzeHint')}</p>
+		</div>
+	{:else if !finished && !resume}
+		<p class="muted unfinished">{t('chat.summary.unfinishedHint')}</p>
+	{/if}
 	{#if !targetRoom}
 		<p class="note"><strong>{t('chat.summary.joinRoomFirst')}</strong></p>
 	{:else if showSpinner && loadFailed}
-		<p class="note" role="alert">{t('chat.summary.loadFailed')}</p>
+		<p class="note" role="alert">
+			{t(
+				loadFailedReason === 'cantPlayTwice'
+					? 'chat.summary.cantPlayTwice'
+					: 'chat.summary.loadFailed'
+			)}
+		</p>
 		<div>
 			<button class="button" type="button" onclick={() => (showSpinner = false)}>
 				{t('chat.summary.retry')}
@@ -190,13 +246,6 @@
 		>
 			{#if resume}
 				<p>{t('chat.summary.resumeHint')}</p>
-			{:else if onOpenReplay}
-				<div class="replay">
-					<button class="button button-primary" type="button" onclick={() => load('replay')}>
-						{t('chat.summary.replay')}
-					</button>
-					<p class="muted">{t('chat.summary.replayHint')}</p>
-				</div>
 			{/if}
 			{#if rooms.length > 1}
 				<label class="room" for="{formId}-room">{t('chat.summary.loadInto')}</label>
@@ -215,7 +264,7 @@
 				</label>
 			{/if}
 			<div>
-				<button class="button" class:button-primary={resume || !onOpenReplay} type="submit">
+				<button class="button" class:button-primary={resume || !canAnalyze} type="submit">
 					{resume ? t('chat.summary.resume') : t('chat.summary.load')}
 				</button>
 			</div>

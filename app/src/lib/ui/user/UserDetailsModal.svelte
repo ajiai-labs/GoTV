@@ -235,7 +235,9 @@
 				reviewGameId={appState.reviewGameId}
 				{rooms}
 				loadFailed={appState.loadFailed != null}
+				loadFailedReason={appState.loadFailedReason ?? null}
 				onOpenReplay={(gameId: number) => app.openArchiveReplay(gameId)}
+				onAnalyze={(url: string) => app.openReplay(url)}
 				tag={myTags.find((game) => game.timestamp === gameToLoad?.timestamp)?.tag ?? ''}
 				onTag={currentUser ? app.actions.onTagGame : undefined}
 				tagStatus={gameToLoad ? appState.saveStatus?.['tag:' + gameToLoad.timestamp] : undefined}

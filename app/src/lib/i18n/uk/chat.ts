@@ -171,14 +171,18 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.loadInto': 'Завантажити партію в:',
 	'chat.summary.loadsIn': 'Партія завантажується в {room}.',
 	'chat.summary.private': 'Приватно',
-	'chat.summary.load': 'Завантажити партію',
-	'chat.summary.replay': 'Відтворити в GoTV',
-	'chat.summary.replayHint':
-		'З аналізом KataGo, варіантами й закладками. Або завантаж її як розбір на KGS нижче:',
-	'chat.summary.resume': 'Продовжити партію',
+	'chat.summary.load': 'Обговорити на KGS',
+	'chat.summary.resume': 'Продовжити на KGS',
 	'chat.summary.resumeHint':
 		'KGS відкриває партію в кімнаті. Вона продовжиться, щойно обидва гравці будуть там.',
 	'chat.summary.loadFailed': 'KGS не зміг завантажити партію.',
+	'chat.summary.analyze': 'Аналіз з KataGo',
+	'chat.summary.analyzeHint':
+		'Лише для вас: кращі ходи, розбір усієї партії, дерево гри та «Знайти ходи». Щоб обговорити з іншими (з чатом), завантажте її на KGS нижче:',
+	'chat.summary.unfinishedHint':
+		'Не завершена – партію ще можна продовжити на KGS, тому без KataGo (чесна гра).',
+	'chat.summary.cantPlayTwice':
+		'KGS зараз не завантажить партію: одна з ваших партій відкрита на KGS (наприклад, продовжена). Завершіть або залиште її та спробуйте знову.',
 	'chat.summary.retry': 'Спробувати ще раз',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Графік рангу {name} ({from} – {to})',

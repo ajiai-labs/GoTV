@@ -144,14 +144,28 @@ describe('Nachspielen', () => {
 		expect(window.localStorage.getItem('gotv.katago')).toBeNull();
 		await over.unmount();
 
-		// A running game: KataGo stays off.
+		// A running game: no KataGo at all - the same rule as "Lokal betrachten"
+		// (Codex, 06.12.2026; before, the switch was only off).
 		app.state = {
 			...getInitialState(LOGGED_OUT),
 			tvReplayGameId: 78,
 			gamesById: { 78: { id: 78, type: 'free', tree } as unknown as GameChannel }
 		};
+		const running = await render(Page);
+		await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();
+		expect(page.getByRole('checkbox', { name: 'KataGo-Analyse' }).query()).toBeNull();
+		await running.unmount();
+
+		// A review of a finished archive game whose channel has no result: the
+		// archive's result frees KataGo (user's video, 06.12.2026).
+		app.state = {
+			...getInitialState(LOGGED_OUT),
+			tvReplayGameId: 79,
+			archiveResults: { 79: 'W+RESIGN' },
+			gamesById: { 79: { id: 79, type: 'review', tree } as unknown as GameChannel }
+		};
 		await render(Page);
-		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).not.toBeChecked();
+		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeVisible();
 	});
 
 	it('opens a local copy of a running game at its move, without KataGo', async () => {

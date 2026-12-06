@@ -144,14 +144,18 @@ export const chat: Translation<typeof de> = {
 	'chat.summary.loadInto': 'Load game into:',
 	'chat.summary.loadsIn': 'The game is loaded into {room}.',
 	'chat.summary.private': 'Private',
-	'chat.summary.load': 'Load game',
-	'chat.summary.replay': 'Replay in GoTV',
-	'chat.summary.replayHint':
-		'With KataGo analysis, variations and bookmarks. Or load it as a review on KGS below:',
-	'chat.summary.resume': 'Resume game',
+	'chat.summary.load': 'Discuss on KGS',
+	'chat.summary.resume': 'Resume on KGS',
 	'chat.summary.resumeHint':
 		'KGS opens the game in the room. It goes on once both players are there.',
 	'chat.summary.loadFailed': 'KGS could not load the game.',
+	'chat.summary.analyze': 'Analyse with KataGo',
+	'chat.summary.analyzeHint':
+		'Just for you: better moves, whole-game review, game tree and “Find the moves”. To discuss with others (with chat), load it on KGS below:',
+	'chat.summary.unfinishedHint':
+		'Not finished – the game can still be resumed on KGS, so no KataGo (fair play).',
+	'chat.summary.cantPlayTwice':
+		'KGS will not load the game right now: one of your games is open on KGS (e.g. a resumed one). Finish or leave it and try again.',
 	'chat.summary.retry': 'Try again',
 	// UserRankGraph
 	'chat.rankGraph.title': 'Rank graph of {name} ({from} to {to})',

@@ -22,8 +22,13 @@ describe('UserGameSummary', () => {
 	it('loads a finished game privately and opens it on Nachspielen', async () => {
 		const p = props();
 		const screen = await render(UserGameSummary, p);
-		await page.getByRole('button', { name: 'In GoTV nachspielen' }).click();
-		expect(p.onLoadGame).toHaveBeenCalledWith(summaries[0].timestamp, ENGLISH_ROOM, true);
+		await page.getByRole('button', { name: 'Mit KataGo analysieren' }).click();
+		expect(p.onLoadGame).toHaveBeenCalledWith(
+			summaries[0].timestamp,
+			ENGLISH_ROOM,
+			true,
+			summaries[0].score
+		);
 		// KGS reports the new review: it goes to Nachspielen, not to Beobachten.
 		await screen.rerender({ reviewGameId: 920 });
 		await vi.waitFor(() => expect(p.onOpenReplay).toHaveBeenCalledWith(920));
@@ -34,8 +39,13 @@ describe('UserGameSummary', () => {
 	it('still loads a game as a KGS review', async () => {
 		const p = props();
 		const screen = await render(UserGameSummary, p);
-		await page.getByRole('button', { name: 'Partie laden' }).click();
-		expect(p.onLoadGame).toHaveBeenCalledWith(summaries[0].timestamp, ENGLISH_ROOM, true);
+		await page.getByRole('button', { name: 'Auf KGS besprechen' }).click();
+		expect(p.onLoadGame).toHaveBeenCalledWith(
+			summaries[0].timestamp,
+			ENGLISH_ROOM,
+			true,
+			summaries[0].score
+		);
 		await screen.rerender({ reviewGameId: 921 });
 		await vi.waitFor(() => expect(p.onJoinGame).toHaveBeenCalledWith(921));
 		expect(p.onOpenReplay).not.toHaveBeenCalled();
@@ -90,5 +100,20 @@ describe('UserGameSummary', () => {
 		await expect.element(page.getByText(/Kommentar nicht gespeichert/)).toBeVisible();
 		await page.getByRole('button', { name: 'Speichern' }).click();
 		expect(onTag).toHaveBeenCalledTimes(2);
+	});
+
+	it('offers no KataGo for an unfinished game - it can still be resumed (06.12.2026)', async () => {
+		const p = props();
+		await render(UserGameSummary, { ...p, game: { ...summaries[0], score: 'UNFINISHED' } });
+		await expect.element(page.getByText(/Nicht beendet – die Partie kann auf KGS/)).toBeVisible();
+		expect(page.getByRole('button', { name: 'Mit KataGo analysieren' }).query()).toBeNull();
+	});
+
+	it('says why KGS refused to load the game (CANT_PLAY_TWICE)', async () => {
+		const p = props();
+		const screen = await render(UserGameSummary, p);
+		await page.getByRole('button', { name: 'Auf KGS besprechen' }).click();
+		await screen.rerender({ loadFailed: true, loadFailedReason: 'cantPlayTwice' });
+		await expect.element(page.getByText(/Eine deiner Partien ist auf KGS offen/)).toBeVisible();
 	});
 });

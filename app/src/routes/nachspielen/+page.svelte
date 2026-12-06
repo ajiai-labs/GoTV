@@ -6,6 +6,7 @@
 	// &zug=<n> (a shared link) opens ?sgf= at move n of the main line;
 	// ?katago=1 switches KataGo on for the handed-over KGS game - only once
 	// that game is over (no help during a running game).
+	import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -35,6 +36,11 @@
 		!sgfUrl && replayGameId ? (app.state.gamesById[replayGameId] ?? null) : null
 	);
 	let replayTree = $derived(replayGame?.tree ?? null);
+	// Both ways in decide alike (Codex, 06.12.2026): no KataGo for a game that
+	// is still being played; a finished archive game is free (fairPlay.ts).
+	let replayRunning = $derived(
+		!!replayGame && isRunningMatch(replayGame, app.state.archiveResults?.[replayGame.id])
+	);
 	let replayKataGo = $derived(
 		!!replayTree && !!replayGame?.over && page.url.searchParams.get('katago') === '1'
 	);
@@ -155,6 +161,7 @@
 					replayKey={replayTree ? 'kgs-' + String(replayGameId) : null}
 					initialMove={linkedMove}
 					kataGo={replayKataGo}
+					kataGoBlocked={replayRunning}
 					ownGameRunning={hasOwnRunningGame(app.state)}
 					trainOnOpen={page.url.searchParams.get('training') === 'zuege'}
 				/>

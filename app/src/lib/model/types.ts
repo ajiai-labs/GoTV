@@ -503,6 +503,13 @@ export type AppState = {
 	// KGS could not load a game from the archive (LOAD_FAILED): the game's
 	// timestamp ('' if KGS did not say); cleared by the next load request.
 	readonly loadFailed?: string | null;
+	// Why: 'cantPlayTwice' when KGS refused it (CANT_PLAY_TWICE - e.g. one of
+	// your games is open already, 06.12.2026), else not known.
+	readonly loadFailedReason?: 'cantPlayTwice' | null;
+	// The final result of games loaded from the archive as reviews (by the
+	// review's channel id): KGS need not repeat it in the review channel, and
+	// Fair Play lets KataGo look only at finished games (fairPlay.ts).
+	readonly archiveResults?: Readonly<Record<number, GameScore>>;
 	// Friend lists, mailbox, server statistics (community.ts).
 	readonly friends: Array<import('./community').Friend>;
 	readonly mailbox: Array<import('./community').MailboxMessage>;
