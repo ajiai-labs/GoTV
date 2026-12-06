@@ -499,10 +499,14 @@ describe('SgfReplayView', () => {
 		});
 		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
 		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
-		window.localStorage.setItem('gotv.treeKataGo', '1');
+		// No stored choice: KataGo's branches are in the tree (user, 06.12.2026).
+		window.localStorage.removeItem('gotv.treeKataGo');
 		const { container } = await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
+		await expect
+			.element(page.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' }))
+			.toBeChecked();
 		await expect.poll(() => container.querySelectorAll('.tree .ghost').length).toBe(5);
 		// Coloured as on the board: the best line blue, the one 5 points behind red.
 		expect(container.querySelectorAll('.tree .ghost.tone-best')).toHaveLength(3);
@@ -515,6 +519,12 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByText(/^Zug 2 ·/).first()).toBeVisible();
 		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
 		expect(container.querySelectorAll('.tree circle.kataGo')).toHaveLength(3);
+
+		// Switched off: no branches, remembered.
+		await page.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' }).click();
+		await expect.poll(() => container.querySelectorAll('.tree .ghost').length).toBe(0);
+		expect(window.localStorage.getItem('gotv.treeKataGo')).toBe('0');
+		window.localStorage.removeItem('gotv.treeKataGo');
 	});
 
 	it('throws away a rating of the old net after a net change (05.12.2026)', async () => {

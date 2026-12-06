@@ -927,7 +927,7 @@
 		return { black, white: 100 - black, lead: best.scoreLead };
 	});
 	// Codex, 06.12.2026: one switch at the board between the analysis and the
-	// training; KataGo's branches in the tree on request; the other game's
+	// training; KataGo's branches in the tree (switch, on by default); the other game's
 	// loader behind a button in the head.
 	const MODE_KEY = 'gotv.replayMode';
 	const TREE_KATAGO_KEY = 'gotv.treeKataGo';
@@ -953,7 +953,8 @@
 		sideMode = next;
 		saveFlag(MODE_KEY, next);
 	}
-	let treeKataGo = $state(loadFlag(TREE_KATAGO_KEY, '1'));
+	// On unless switched off (user 06.12.2026: ticked by default).
+	let treeKataGo = $state(!loadFlag(TREE_KATAGO_KEY, '0'));
 	function setTreeKataGo(on: boolean) {
 		treeKataGo = on;
 		saveFlag(TREE_KATAGO_KEY, on ? '1' : '0');

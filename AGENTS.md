@@ -1572,8 +1572,8 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   (`onEnabled`), Platzhalter beim Rechnen - das Brett springt nicht.
 - Gewinnkurve und darunter der Spielbaum in der RECHTEN Spalte unter Analyse bzw. Training (Nutzer
   06.12.2026, vorher unter dem Brett): die Brettspalte ist nur das Brett, es kann größer werden, der
-  Baum bleibt im Blick; Tablet unverändert einspaltig. KataGo-Äste im Baum nur per Haken
-  (`gotv.treeKataGo`, Vorgabe aus).
+  Baum bleibt im Blick; Tablet unverändert einspaltig. KataGo-Äste im Baum per Haken „KataGo-Vorschläge
+  im Baum“ (`gotv.treeKataGo`, Vorgabe an seit 06.12.2026 - Nutzer; nur ein gespeichertes „0“ schaltet ab).
 - Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
 
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
