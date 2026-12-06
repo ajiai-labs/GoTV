@@ -237,7 +237,7 @@ describe('SgfReplayView', () => {
 			.not.toBeInTheDocument();
 	});
 
-	it('shows the interactive win curve below the board at board width', async () => {
+	it('shows the interactive win curve and the tree right of the board (06.12.2026)', async () => {
 		await page.viewport(1500, 950);
 		window.localStorage.setItem('gotv.katago', '1');
 		const engine = getKataGoEngine();
@@ -265,8 +265,14 @@ describe('SgfReplayView', () => {
 			.element()
 			.getBoundingClientRect();
 		const graphBox = graph.element().getBoundingClientRect();
-		expect(graphBox.top).toBeGreaterThan(boardBox.bottom);
-		expect(graphBox.width).toBeGreaterThan(boardBox.width * 0.9);
+		const treeBox = page
+			.getByRole('checkbox', { name: 'KataGo-Vorschläge im Baum' })
+			.element()
+			.getBoundingClientRect();
+		// the board column is only the board: curve and tree beside it
+		expect(graphBox.left).toBeGreaterThan(boardBox.right);
+		expect(treeBox.left).toBeGreaterThan(boardBox.right);
+		expect(treeBox.top).toBeGreaterThan(graphBox.bottom);
 		await graph.click();
 		await expect.element(page.getByText(/Zug 1 · Gefangene/)).toBeVisible();
 	});

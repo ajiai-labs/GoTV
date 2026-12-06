@@ -1453,42 +1453,6 @@
 						>
 							<div class="board-column">
 								{@render board(position)}
-								<!-- The win curve right below the board, as a way to move
-								     through the game (Codex, 06.12.2026). -->
-								{@render graph()}
-								<!-- The tree with every variation, always shown (user, 05.12.2026);
-								     on a narrow screen folded below KataGo (tablet). -->
-								{#if tree}
-									<details
-										class="fold fold-tree"
-										open={!media.narrow || treeOpen}
-										ontoggle={(event) => {
-											if (media.narrow) setTreeOpen(event.currentTarget.open);
-										}}
-									>
-										<summary>{t('replay.tablet.tree')}</summary>
-										<label class="tree-katago">
-											<input
-												type="checkbox"
-												checked={treeKataGo}
-												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
-											/>
-											{t('replay.tree.kataGo')}
-										</label>
-										<GameTreeView
-											{tree}
-											{currentNode}
-											onJump={userJump}
-											suggestions={treeKataGo && !(training.running && !training.answer)
-												? treeSuggestions
-												: []}
-											onLaySuggestion={laySuggestion}
-											onPreview={(move: KataGoMove | null) => (listPreview = move)}
-											mistakes={mistakeNodes}
-											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
-										/>
-									</details>
-								{/if}
 							</div>
 							<div class="board-splitter">
 								<Splitter
@@ -1543,6 +1507,44 @@
 										kept={trainingKept}
 										onKeep={progressKey ? keepTraining : null}
 									/>
+								{/if}
+								<!-- Curve and tree on the right, under the analysis (user,
+								     06.12.2026): the board column is only the board - it can
+								     grow, and the tree stays in view. On a narrow screen
+								     everything goes into one column (CSS order below). -->
+								{@render graph()}
+								<!-- The tree with every variation, always shown (user, 05.12.2026);
+								     on a narrow screen folded below KataGo (tablet). -->
+								{#if tree}
+									<details
+										class="fold fold-tree"
+										open={!media.narrow || treeOpen}
+										ontoggle={(event) => {
+											if (media.narrow) setTreeOpen(event.currentTarget.open);
+										}}
+									>
+										<summary>{t('replay.tablet.tree')}</summary>
+										<label class="tree-katago">
+											<input
+												type="checkbox"
+												checked={treeKataGo}
+												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
+											/>
+											{t('replay.tree.kataGo')}
+										</label>
+										<GameTreeView
+											{tree}
+											{currentNode}
+											onJump={userJump}
+											suggestions={treeKataGo && !(training.running && !training.answer)
+												? treeSuggestions
+												: []}
+											onLaySuggestion={laySuggestion}
+											onPreview={(move: KataGoMove | null) => (listPreview = move)}
+											mistakes={mistakeNodes}
+											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+										/>
+									</details>
 								{/if}
 								{@render commentBox()}
 							</div>
@@ -2134,11 +2136,11 @@
 			order: 5;
 		}
 
-		.board-column > :global(.graph-panel) {
+		.side > :global(.graph-panel) {
 			order: 6;
 		}
 
-		.board-column > .fold-tree {
+		.side > .fold-tree {
 			order: 7;
 		}
 

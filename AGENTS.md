@@ -1570,7 +1570,9 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   (`gotv.foldKataGoOptions`, auch am Desktop), dann Gesamtauswertung.
 - Prozentzeile: Zahlen außerhalb der Farbflächen, Vorsprung extra, feste Zeile solange KataGo an ist
   (`onEnabled`), Platzhalter beim Rechnen - das Brett springt nicht.
-- Gewinnkurve direkt unter dem Brett, darunter der Spielbaum; KataGo-Äste im Baum nur per Haken
+- Gewinnkurve und darunter der Spielbaum in der RECHTEN Spalte unter Analyse bzw. Training (Nutzer
+  06.12.2026, vorher unter dem Brett): die Brettspalte ist nur das Brett, es kann größer werden, der
+  Baum bleibt im Blick; Tablet unverändert einspaltig. KataGo-Äste im Baum nur per Haken
   (`gotv.treeKataGo`, Vorgabe aus).
 - Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
 
