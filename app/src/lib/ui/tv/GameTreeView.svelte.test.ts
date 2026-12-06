@@ -48,4 +48,19 @@ describe('GameTreeView', () => {
 		tree.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
 		expect(onJump).not.toHaveBeenCalled();
 	});
+
+	it('a short tree takes a short box, never more than it needs (06.12.2026)', async () => {
+		const { container } = await render(GameTreeView, {
+			tree: { ...TREE, currentLine: MAIN },
+			currentNode: MAIN[0],
+			onJump: vi.fn()
+		});
+		const box = container.querySelector<HTMLElement>('.tree')!;
+		const svg = container.querySelector('.tree svg')!;
+		// two rows of stones: the box ends right below them, not at 180 px
+		expect(box.getBoundingClientRect().height).toBeLessThan(180);
+		expect(box.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+			svg.getBoundingClientRect().height
+		);
+	});
 });

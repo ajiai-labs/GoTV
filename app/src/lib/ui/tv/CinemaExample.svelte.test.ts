@@ -1,6 +1,7 @@
 import { page } from 'vitest/browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
+import { app } from '#lib/app.svelte.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import CinemaExample from './CinemaExample.svelte';
 
@@ -56,7 +57,18 @@ describe('CinemaExample', () => {
 		expect(page.getByText('Andere Partie laden').query()).toBeNull();
 		// The event's notes give way to the analysis.
 		await expect.element(page.getByText(/unabhängig vom Video/)).not.toBeVisible();
+		// The analysis opens on its tab, the whole window wide (Codex, 06.12.2026).
+		await expect
+			.element(page.getByRole('tab', { name: 'Analyse' }))
+			.toHaveAttribute('aria-selected', 'true');
+		expect(app.wideViews).toBe(1);
+		// Kinomodus keeps the analysis and its move (Codex, 06.12.2026).
+		await page.getByRole('button', { name: 'Kinomodus', exact: true }).click();
+		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();
+		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
+		await page.getByRole('button', { name: 'Kinomodus beenden (Esc)' }).click();
 		await page.getByRole('button', { name: 'Video zuschalten' }).click();
+		await expect.poll(() => app.wideViews).toBe(0);
 		await expect.poll(() => document.querySelector('iframe')).not.toBeNull();
 		await expect.element(page.getByText(/^Zug 1 ·/).first()).toBeVisible();
 		expect(page.getByRole('checkbox', { name: 'KataGo-Analyse' }).query()).toBeNull();

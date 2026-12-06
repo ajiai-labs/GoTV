@@ -47,7 +47,8 @@
 	const RADIUS = 10;
 
 	// The box grows with a grip below it (user, 05.12.2026), remembered in
-	// this browser; it never shows more than the tree needs.
+	// this browser. The height is the most it may take (Codex, 06.12.2026):
+	// a short tree is a short box, a big one scrolls inside.
 	const HEIGHT_KEY = 'gotv.treeHeight';
 	const HEIGHT_MIN = 60;
 	const HEIGHT_MAX = 900;
@@ -266,7 +267,7 @@
 	<div
 		class="tree"
 		bind:this={scroller}
-		style:height="{boxHeight}px"
+		style:max-height="{boxHeight}px"
 		tabindex="0"
 		role="toolbar"
 		aria-label={t('replay.tree.keys')}

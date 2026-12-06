@@ -187,8 +187,17 @@
 	let kgsInline = $derived(!!app.state.currentUser && app.started);
 	let inline = $derived(streamLoaded && (!!recordingUrl || hasOgs || kgsInline));
 	let cinema = $derived(cinemaOn && streamLoaded);
-	// A recording with the video hidden: the full replay with KataGo.
-	let analysing = $derived(!!recordingUrl && streamLoaded && !showVideo && !cinema);
+	// A recording with the video hidden: the full replay with KataGo - also
+	// in Kinomodus, so entering it keeps the analysis (Codex, 06.12.2026).
+	let analysing = $derived(!!recordingUrl && streamLoaded && !showVideo);
+	// The analysis gets the whole window width, as on Nachspielen.
+	$effect(() => {
+		if (!analysing || cinema) return;
+		untrack(() => app.wideViews++); // count, do not depend on the count
+		return () => {
+			untrack(() => app.wideViews--);
+		};
+	});
 	let recordingMove = $state<number | null>(null);
 	// Open broadcast outside Kinomodus: name and buttons in one bar above both
 	// columns, so the video and the board start at the same height (user,
@@ -513,7 +522,7 @@
 		onclick={() => (videoVisible = !videoVisible)}
 	>
 		{videoVisible
-			? recordingUrl && !cinema
+			? recordingUrl
 				? t('tv.broadcast.analyse')
 				: t('tv.broadcast.boardOnly')
 			: t('tv.broadcast.showVideo')}
@@ -1151,9 +1160,18 @@
 		display: none;
 	}
 
-	/* The analysis needs the whole width: board, splitter, KataGo panel. */
+	/* The analysis needs the whole width: board, splitter, KataGo panel -
+	   and no frame of its own around the replay's boxes (Codex, 06.12.2026). */
 	.BroadcastCard-boardonly.BroadcastCard-analysing .BroadcastCard-boards {
 		max-width: none;
+		padding: 0;
+		border: 0;
+		background: none;
+	}
+
+	/* Kinomodus without video: the same analysis, scrolling in the layer. */
+	.BroadcastCard-cinema.BroadcastCard-analysing {
+		overflow: auto;
 	}
 
 	/* Kinomodus: the whole broadcast fills the window - stream left, board

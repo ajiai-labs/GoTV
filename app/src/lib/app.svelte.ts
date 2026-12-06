@@ -115,6 +115,9 @@ class GoTvApp {
 	// asked for by a follower, so this (owner) window does not show it.
 	detailsHere: string | null = $state(null);
 	detailsElsewhere: string | null = $state(null);
+	// Views that want the whole window width though their page has a limit
+	// (the analysis in the example card under Live, Codex 06.12.2026).
+	wideViews = $state(0);
 	private starting = false;
 
 	get actions(): AppActions {

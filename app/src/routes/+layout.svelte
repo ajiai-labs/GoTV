@@ -263,7 +263,7 @@
 	{/each}
 {/snippet}
 
-<div class="app" class:wide-board={wideBoard} class:board-open={boardOpen}>
+<div class="app" class:wide-board={wideBoard || app.wideViews > 0} class:board-open={boardOpen}>
 	{#if !boardOpen}<header class="top">
 			<a
 				class="brand"

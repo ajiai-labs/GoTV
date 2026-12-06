@@ -946,7 +946,11 @@
 		}
 	}
 	let sideMode = $state<'analysis' | 'training'>(
-		untrack(() => (trainOnOpen || loadFlag(MODE_KEY, 'training') ? 'training' : 'analysis'))
+		// Embedded (the example under Live, "mit KataGo analysieren"): always
+		// the analysis first (Codex, 06.12.2026).
+		untrack(() =>
+			trainOnOpen || (!embedded && loadFlag(MODE_KEY, 'training')) ? 'training' : 'analysis'
+		)
 	);
 	let mode = $derived(training.running ? 'training' : sideMode);
 	function setMode(next: 'analysis' | 'training') {
@@ -1403,7 +1407,7 @@
 {/snippet}
 
 <div class="replay" class:compact>
-	{#if compact && status === 'empty'}
+	{#if (compact || embedded) && status === 'empty'}
 		<p class="notice muted" role="status">{t('replay.view.loadingExample')}</p>
 	{/if}
 	{#if status === 'error'}
@@ -1454,6 +1458,44 @@
 						>
 							<div class="board-column">
 								{@render board(position)}
+								<!-- Board, curve and tree as one block (Codex, 06.12.2026, after
+								     a day with them on the right): both move through the same
+								     game as the board. The board keeps its size; curve and
+								     tree may go below the window's edge. Tablet: CSS order. -->
+								{@render graph()}
+								<!-- The tree with every variation, always shown (user, 05.12.2026);
+								     on a narrow screen folded below KataGo (tablet). -->
+								{#if tree}
+									<details
+										class="fold fold-tree"
+										open={!media.narrow || treeOpen}
+										ontoggle={(event) => {
+											if (media.narrow) setTreeOpen(event.currentTarget.open);
+										}}
+									>
+										<summary>{t('replay.tablet.tree')}</summary>
+										<label class="tree-katago">
+											<input
+												type="checkbox"
+												checked={treeKataGo}
+												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
+											/>
+											{t('replay.tree.kataGo')}
+										</label>
+										<GameTreeView
+											{tree}
+											{currentNode}
+											onJump={userJump}
+											suggestions={treeKataGo && !(training.running && !training.answer)
+												? treeSuggestions
+												: []}
+											onLaySuggestion={laySuggestion}
+											onPreview={(move: KataGoMove | null) => (listPreview = move)}
+											mistakes={mistakeNodes}
+											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+										/>
+									</details>
+								{/if}
 							</div>
 							<div class="board-splitter">
 								<Splitter
@@ -1508,44 +1550,6 @@
 										kept={trainingKept}
 										onKeep={progressKey ? keepTraining : null}
 									/>
-								{/if}
-								<!-- Curve and tree on the right, under the analysis (user,
-								     06.12.2026): the board column is only the board - it can
-								     grow, and the tree stays in view. On a narrow screen
-								     everything goes into one column (CSS order below). -->
-								{@render graph()}
-								<!-- The tree with every variation, always shown (user, 05.12.2026);
-								     on a narrow screen folded below KataGo (tablet). -->
-								{#if tree}
-									<details
-										class="fold fold-tree"
-										open={!media.narrow || treeOpen}
-										ontoggle={(event) => {
-											if (media.narrow) setTreeOpen(event.currentTarget.open);
-										}}
-									>
-										<summary>{t('replay.tablet.tree')}</summary>
-										<label class="tree-katago">
-											<input
-												type="checkbox"
-												checked={treeKataGo}
-												onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
-											/>
-											{t('replay.tree.kataGo')}
-										</label>
-										<GameTreeView
-											{tree}
-											{currentNode}
-											onJump={userJump}
-											suggestions={treeKataGo && !(training.running && !training.answer)
-												? treeSuggestions
-												: []}
-											onLaySuggestion={laySuggestion}
-											onPreview={(move: KataGoMove | null) => (listPreview = move)}
-											mistakes={mistakeNodes}
-											bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
-										/>
-									</details>
 								{/if}
 								{@render commentBox()}
 							</div>
@@ -2137,11 +2141,11 @@
 			order: 5;
 		}
 
-		.side > :global(.graph-panel) {
+		.board-column > :global(.graph-panel) {
 			order: 6;
 		}
 
-		.side > .fold-tree {
+		.board-column > .fold-tree {
 			order: 7;
 		}
 

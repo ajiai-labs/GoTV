@@ -1584,9 +1584,20 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   (`gotv.foldKataGoOptions`, auch am Desktop), dann Gesamtauswertung.
 - Prozentzeile: Zahlen außerhalb der Farbflächen, Vorsprung extra, feste Zeile solange KataGo an ist
   (`onEnabled`), Platzhalter beim Rechnen - das Brett springt nicht.
-- Gewinnkurve und darunter der Spielbaum in der RECHTEN Spalte unter Analyse bzw. Training (Nutzer
-  06.12.2026, vorher unter dem Brett): die Brettspalte ist nur das Brett, es kann größer werden, der
-  Baum bleibt im Blick; Tablet unverändert einspaltig. KataGo-Äste im Baum per Haken „KataGo-Vorschläge
+- Brett, Gewinnkurve und Spielbaum als EIN Block in der linken Spalte (Codex-Empfehlung, vom Nutzer
+  am 06.12.2026 gewählt, nachdem Kurve und Baum einen Tag rechts standen; Nutzer: „die Kästchen mit
+  dem Brett kompakt zusammen“): das Brett behält seine Größe, Kurve und Baum dürfen unter den
+  Fensterrand reichen; rechts Spieler, Werkzeuge, Reiter, KataGo, Kommentar. Der Baumkasten ist nur
+  so hoch wie sein Inhalt (`gotv.treeHeight` = Obergrenze, `max-height`), große Bäume scrollen innen.
+  Tablet unverändert einspaltig.
+- Live-Beispiel (EM-Finale) „mit KataGo analysieren“: dieselbe Ansicht in voller Fensterbreite
+  (`app.wideViews`, die Live-Seite ist sonst auf 1440 px begrenzt), ohne eigenen Rahmen um das
+  Nachspielen, beginnt immer im Reiter „Analyse“ (eingebettet wird `gotv.replayMode` nicht gelesen),
+  Ladehinweis auch eingebettet. Der Kinomodus behält die Analyse (vorher baute er sie ab und lud die
+  Partie neu - laufende Gesamtauswertung abgebrochen, Stelle in einer Variante verloren). Mit Video
+  bleibt es bei Player links, Brett rechts ohne KataGo (Codex: der Twitch-Kanal zeigt beim Beispiel
+  sein aktuelles Programm, nicht diese Partie). Offen (Codex-Vorschlag 4): „Finalpartie analysieren“
+  direkt, ohne erst den Player zu laden. KataGo-Äste im Baum per Haken „KataGo-Vorschläge
   im Baum“ (`gotv.treeKataGo`, Vorgabe an seit 06.12.2026 - Nutzer; nur ein gespeichertes „0“ schaltet ab).
 - Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
 
