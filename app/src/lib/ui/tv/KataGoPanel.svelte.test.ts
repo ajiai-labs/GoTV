@@ -135,7 +135,7 @@ describe('KataGoPanel', () => {
 		// KataGo's expected line becomes a variation.
 		await expect.element(page.getByText(/erwartet E5 F4 pass/)).toBeVisible();
 		await page
-			.getByRole('button', { name: /^Variante zu / })
+			.getByRole('button', { name: /^Variante 1 / })
 			.first()
 			.click();
 		expect(onLayLine).toHaveBeenCalledWith(

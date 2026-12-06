@@ -336,6 +336,11 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.tree.suggestion':
 		'Sugerencia de KataGo {rank}, jugada {move} – un clic coloca la variante',
 	'replay.tree.resize': 'Altura del árbol – arrastra o usa las flechas',
+	'replay.katago.layLineAt': 'Colocar la variante {rank} ({point})',
+	'replay.tree.zoomSlider': 'Tamaño de las piedras en el árbol',
+	'replay.tree.heightPx': '{height} píxeles',
+	'replay.tree.heightLevel': '{height} píxeles, alineado con el tablero',
+	'replay.tree.resizeHint': 'Arrastrar: altura del árbol – se ajusta al borde inferior del tablero',
 	'replay.tree.zoom': 'Tamaño de las piedras en el árbol',
 	'replay.tree.zoomIn': 'Árbol más grande (también Ctrl + rueda)',
 	'replay.tree.zoomOut': 'Árbol más pequeño (también Ctrl + rueda)',

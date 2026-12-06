@@ -27,7 +27,9 @@
 		onLaySuggestion,
 		onPreview,
 		mistakes = [],
-		bookmarkMoves = []
+		bookmarkMoves = [],
+		fitHeight = null,
+		hideKataGoLines = false
 	}: {
 		tree: GameTree;
 		currentNode: number;
@@ -41,79 +43,82 @@
 		// bookmarked move numbers of the game; comments come from the nodes.
 		mistakes?: Array<number>;
 		bookmarkMoves?: Array<number>;
+		// Height of the box that ends level with the board's lower edge (the
+		// parent measures it), null when there is no such edge (one column).
+		fitHeight?: number | null;
+		// KataGo is blocked (a game still being played): laid KataGo lines
+		// are not shown either (Codex, 06.12.2026, Fair Play).
+		hideKataGoLines?: boolean;
 	} = $props();
 
 	const CELL = 26;
 	const RADIUS = 10;
 
-	// The box grows with a grip below it (user, 05.12.2026), remembered in
-	// this browser. The height is the most it may take (Codex, 06.12.2026):
-	// a short tree is a short box, a big one scrolls inside.
-	const HEIGHT_KEY = 'gotv.treeHeight';
+	// Height and stone size are two controls (user and Codex, 06.12.2026):
+	// the grip below the box sets its height - by default the box ends level
+	// with the board's lower edge and follows it ("auto"); dragged near that
+	// edge it snaps back to it. The stones have their own slider (no steps),
+	// − / + and Ctrl + mouse wheel. Both remembered in this browser.
+	const BOX_KEY = 'gotv.treeBox'; // 'auto' or a height in px
 	const HEIGHT_MIN = 60;
-	const HEIGHT_MAX = 900;
-	const HEIGHT_DEFAULT = 180;
-
-	// Zoom of the tree's stones (user, 05.12.2026: too small on a 14-inch
-	// screen), − / + and Ctrl + mouse wheel in steps, remembered in this
-	// browser. The grip below the box zooms without steps (user, 06.12.2026:
-	// "nach unten ziehen, die Steine werden größer" - the splitter beside the
-	// board sizes the board, this grip the tree): the box grows with them.
+	const HEIGHT_MAX = 1200;
+	const HEIGHT_DEFAULT = 180; // no board edge to follow (one column)
+	const HEIGHT_KEY_STEP = 26;
+	const SNAP_PX = 12;
 	const ZOOM_KEY = 'gotv.treeZoom';
-	const ZOOMS = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.5];
+	const ZOOMS = [0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 	const ZOOM_MIN = ZOOMS[0];
-	const ZOOM_MAX = 3;
+	const ZOOM_MAX = ZOOMS[ZOOMS.length - 1];
 	const ZOOM_DEFAULT = 1.25;
-	// Dragging the grip that far doubles the size.
-	const DRAG_DOUBLE_PX = 200;
-	const KEY_FACTOR = 1.1;
 
 	function clampZoom(value: number): number {
 		return Math.round(Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, value)) * 100) / 100;
-	}
-
-	function loadZoom(): number {
-		try {
-			const saved = Number(localStorage.getItem(ZOOM_KEY));
-			return saved >= ZOOM_MIN && saved <= ZOOM_MAX ? saved : ZOOM_DEFAULT;
-		} catch {
-			return ZOOM_DEFAULT;
-		}
 	}
 
 	function clampHeight(value: number): number {
 		return Math.round(Math.max(HEIGHT_MIN, Math.min(HEIGHT_MAX, value)));
 	}
 
-	function loadHeight(): number {
+	function load(key: string): string | null {
 		try {
-			const saved = Number(localStorage.getItem(HEIGHT_KEY));
-			return saved ? clampHeight(saved) : HEIGHT_DEFAULT;
+			return localStorage.getItem(key);
 		} catch {
-			return HEIGHT_DEFAULT;
+			return null;
 		}
 	}
 
-	let zoom = $state(loadZoom());
-	let boxHeight = $state(loadHeight());
-
-	function remember(key: string, value: number) {
+	function remember(key: string, value: string) {
 		try {
-			localStorage.setItem(key, String(value));
+			localStorage.setItem(key, value);
 		} catch {
 			// not remembered without storage
 		}
 	}
 
-	// New size of the stones; the box (its most) grows and shrinks with them,
-	// so it shows as many rows as before.
-	function setZoom(next: number, from = { zoom, height: boxHeight }) {
+	function loadZoom(): number {
+		const saved = Number(load(ZOOM_KEY));
+		return saved >= ZOOM_MIN && saved <= ZOOM_MAX ? saved : ZOOM_DEFAULT;
+	}
+
+	// A height the user chose, or null: level with the board.
+	function loadBox(): number | null {
+		const saved = Number(load(BOX_KEY));
+		return saved ? clampHeight(saved) : null;
+	}
+
+	let zoom = $state(loadZoom());
+	let chosenHeight = $state<number | null>(loadBox());
+	let fits = $derived(fitHeight !== null && fitHeight >= HEIGHT_MIN);
+	let boxHeight = $derived(
+		chosenHeight ?? (fits ? clampHeight(fitHeight as number) : HEIGHT_DEFAULT)
+	);
+	let level = $derived(chosenHeight === null && fits);
+
+	function setZoom(next: number) {
 		const value = clampZoom(next);
 		if (value === zoom) return;
 		zoom = value;
-		boxHeight = clampHeight((from.height * value) / from.zoom);
-		remember(ZOOM_KEY, zoom);
-		remember(HEIGHT_KEY, boxHeight);
+		remember(ZOOM_KEY, String(zoom));
 	}
 
 	// − / +: the next step of ZOOMS.
@@ -131,26 +136,40 @@
 		stepZoom(event.deltaY < 0 ? 1 : -1);
 	}
 
-	let dragStart: { y: number; zoom: number; height: number } | null = null;
+	// null: level with the board again.
+	function setHeight(value: number | null) {
+		if (value !== null && fits && Math.abs(value - (fitHeight as number)) <= SNAP_PX) value = null;
+		chosenHeight = value === null ? null : clampHeight(value);
+		remember(BOX_KEY, chosenHeight === null ? 'auto' : String(chosenHeight));
+	}
+
+	let dragStart: { y: number; height: number } | null = null;
+	let dragging = $state(false);
 	function onGripDown(event: PointerEvent) {
-		dragStart = { y: event.clientY, zoom, height: boxHeight };
+		dragStart = { y: event.clientY, height: boxHeight };
+		dragging = true;
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
 		event.preventDefault();
 	}
 	function onGripMove(event: PointerEvent) {
-		if (!dragStart) return;
-		const factor = 2 ** ((event.clientY - dragStart.y) / DRAG_DOUBLE_PX);
-		setZoom(dragStart.zoom * factor, dragStart);
+		if (dragStart) setHeight(dragStart.height + event.clientY - dragStart.y);
 	}
 	function onGripUp() {
 		dragStart = null;
+		dragging = false;
 	}
 	function onGripKey(event: KeyboardEvent) {
-		const step = event.key === 'ArrowDown' ? 1 : event.key === 'ArrowUp' ? -1 : 0;
-		if (!step) return;
+		const keys: Record<string, () => void> = {
+			ArrowDown: () => setHeight(boxHeight + HEIGHT_KEY_STEP),
+			ArrowUp: () => setHeight(boxHeight - HEIGHT_KEY_STEP),
+			Home: () => setHeight(HEIGHT_MIN),
+			End: () => setHeight(null) // level with the board
+		};
+		const run = keys[event.key];
+		if (!run) return;
 		event.preventDefault();
-		event.stopPropagation();
-		setZoom(step > 0 ? zoom * KEY_FACTOR : zoom / KEY_FACTOR);
+		event.stopPropagation(); // the board's move keys
+		run();
 	}
 
 	// Only a new tree (a variation, another game) lays it out again - moving
@@ -203,6 +222,10 @@
 		}
 		return found;
 	});
+
+	let shownCells = $derived(
+		hideKataGoLines ? layout.cells.filter((cell) => !kataGoNodes[cell.id]) : layout.cells
+	);
 
 	// The suggestions below all rows, starting one column after the shown move.
 	let ghosts = $derived(
@@ -286,7 +309,7 @@
 	<div
 		class="tree"
 		bind:this={scroller}
-		style:max-height="{boxHeight}px"
+		style:height="{boxHeight}px"
 		tabindex="0"
 		role="toolbar"
 		aria-label={t('replay.tree.keys')}
@@ -299,7 +322,7 @@
 			role="group"
 			aria-label={t('replay.tree.label')}
 		>
-			{#each layout.cells as cell (cell.id)}
+			{#each shownCells as cell (cell.id)}
 				{@const path = linePath(cell)}
 				{#if path}
 					<path d={path} class="edge" class:faded={!onLine.has(cell.id)} />
@@ -323,7 +346,7 @@
 					height={CELL}
 				/>
 			{/if}
-			{#each layout.cells as cell (cell.id)}
+			{#each shownCells as cell (cell.id)}
 				<g
 					class="node"
 					class:faded={!onLine.has(cell.id)}
@@ -380,24 +403,31 @@
 		</svg>
 	</div>
 	<div class="tree-bar">
-		<!-- A slider for screen readers: the size of the tree (stones and box). -->
+		<!-- The grip (user, 06.12.2026: visibly something to drag): the box's
+		     height, level with the board by default. -->
 		<div
 			class="tree-grip"
+			class:dragging
+			class:level
 			role="slider"
 			tabindex="0"
 			aria-label={t('replay.tree.resize')}
 			aria-orientation="vertical"
-			aria-valuemin={Math.round(ZOOM_MIN * 100)}
-			aria-valuemax={Math.round(ZOOM_MAX * 100)}
-			aria-valuenow={Math.round(zoom * 100)}
-			aria-valuetext="{Math.round(zoom * 100)} %"
-			title={t('replay.tree.resize')}
+			aria-valuemin={HEIGHT_MIN}
+			aria-valuemax={HEIGHT_MAX}
+			aria-valuenow={boxHeight}
+			aria-valuetext={level
+				? t('replay.tree.heightLevel', { height: boxHeight })
+				: t('replay.tree.heightPx', { height: boxHeight })}
+			title={t('replay.tree.resizeHint')}
 			onpointerdown={onGripDown}
 			onpointermove={onGripMove}
 			onpointerup={onGripUp}
 			onpointercancel={onGripUp}
 			onkeydown={onGripKey}
-		></div>
+		>
+			<span class="grip-mark" aria-hidden="true">↕</span>
+		</div>
 		<span class="tree-zoom" role="group" aria-label={t('replay.tree.zoom')}>
 			<button
 				type="button"
@@ -408,9 +438,22 @@
 			>
 				−
 			</button>
+			<input
+				type="range"
+				class="zoom-slider"
+				min={Math.round(ZOOM_MIN * 100)}
+				max={Math.round(ZOOM_MAX * 100)}
+				step="1"
+				value={Math.round(zoom * 100)}
+				aria-label={t('replay.tree.zoomSlider')}
+				aria-valuetext="{Math.round(zoom * 100)} %"
+				title={t('replay.tree.zoomSlider')}
+				oninput={(event) => setZoom(Number(event.currentTarget.value) / 100)}
+				onkeydown={(event) => event.stopPropagation()}
+			/>
 			<button
 				type="button"
-				disabled={zoom >= ZOOMS[ZOOMS.length - 1]}
+				disabled={zoom >= ZOOM_MAX}
 				aria-label={t('replay.tree.zoomIn')}
 				title={t('replay.tree.zoomIn')}
 				onclick={() => stepZoom(1)}
@@ -429,6 +472,7 @@
 	}
 
 	.tree {
+		box-sizing: border-box; /* the height is the whole box: level with the board */
 		overflow: auto;
 		padding: 4px;
 		border: var(--panel-border);
@@ -440,8 +484,8 @@
 		display: block;
 	}
 
-	/* Under the box: the grip (a darker strip of the same wood with three
-	   lines, drag it down) and the zoom buttons. */
+	/* Under the box: the grip (a darker strip of the same wood with a
+	   capsule ↕, drag it down) and the stone size. */
 	.tree-bar {
 		display: flex;
 		align-items: stretch;
@@ -454,17 +498,49 @@
 
 	.tree-grip {
 		flex: 1;
-		height: 20px;
-		background:
-			linear-gradient(#5a4524, #5a4524) center 6px / 48px 2px no-repeat,
-			linear-gradient(#5a4524, #5a4524) center 10px / 48px 2px no-repeat,
-			linear-gradient(#5a4524, #5a4524) center 14px / 48px 2px no-repeat;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 24px;
 		cursor: ns-resize;
 		touch-action: none;
+		outline: none;
 	}
 
-	.tree-grip:hover {
+	.grip-mark {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 56px;
+		height: 16px;
+		border-radius: 999px;
+		background: #5a4524;
+		color: #f3e3bd;
+		font-size: 12px;
+		line-height: 1;
+	}
+
+	.tree-grip:hover,
+	.tree-grip.dragging {
 		background-color: #b88d3f;
+	}
+
+	.tree-grip:hover .grip-mark,
+	.tree-grip:focus-visible .grip-mark,
+	.tree-grip.dragging .grip-mark {
+		background: var(--accent);
+		color: var(--accent-ink, #fff);
+	}
+
+	.tree-grip:focus-visible {
+		box-shadow: inset 0 0 0 2px var(--focus, var(--accent));
+	}
+
+	.zoom-slider {
+		width: 90px;
+		margin: 0 4px;
+		accent-color: #5a4524;
+		cursor: pointer;
 	}
 
 	.tree-zoom {
@@ -616,5 +692,20 @@
 	:global([data-design='oldschool']) .tree,
 	:global([data-design='oldschool']) .tree-bar {
 		border-radius: 0;
+	}
+
+	/* Classic: a raised grip with grooves, pressed while dragging. */
+	:global([data-design='oldschool']) .grip-mark {
+		border-radius: 0;
+		border: 1px solid;
+		border-color: var(--bevel-light, #fff) var(--bevel-dark, #808080) var(--bevel-dark, #808080)
+			var(--bevel-light, #fff);
+		background: var(--bevel-face, #ece9e2);
+		color: #000;
+	}
+
+	:global([data-design='oldschool']) .tree-grip.dragging .grip-mark {
+		border-color: var(--bevel-dark, #808080) var(--bevel-light, #fff) var(--bevel-light, #fff)
+			var(--bevel-dark, #808080);
 	}
 </style>

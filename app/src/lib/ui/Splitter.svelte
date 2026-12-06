@@ -65,6 +65,7 @@
 	role="slider"
 	tabindex="0"
 	aria-label={label}
+	title={label}
 	aria-orientation="horizontal"
 	aria-valuenow={valuenow}
 	aria-valuemin={valuemin}
@@ -76,7 +77,8 @@
 	onpointercancel={up}
 	onkeydown={key}
 >
-	<span class="grip" aria-hidden="true"></span>
+	<!-- A capsule with ↔ (user, 06.12.2026: one must see it can be dragged). -->
+	<span class="grip" aria-hidden="true"><span class="arrows">↔</span></span>
 </div>
 
 <style>
@@ -84,22 +86,55 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		width: 14px;
+		width: 18px;
 		cursor: col-resize;
 		touch-action: none;
 		border-radius: var(--radius-pill);
+		outline: none;
 	}
 
 	.grip {
-		width: 4px;
-		height: 48px;
-		border-radius: 2px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 56px;
+		border-radius: 999px;
 		background: var(--rule);
+		color: var(--muted, #555);
+	}
+
+	.arrows {
+		font-size: 11px;
+		line-height: 1;
+		transform: rotate(0deg);
+		writing-mode: horizontal-tb;
+		letter-spacing: -1px;
 	}
 
 	.splitter:hover .grip,
 	.splitter:focus-visible .grip,
 	.dragging .grip {
 		background: var(--accent);
+		color: var(--accent-ink, #fff);
+	}
+
+	.splitter:focus-visible .grip {
+		box-shadow: 0 0 0 2px var(--focus, var(--accent));
+	}
+
+	/* Classic: a raised grip, pressed while dragging. */
+	:global([data-design='oldschool']) .grip {
+		border-radius: 0;
+		border: 1px solid;
+		border-color: var(--bevel-light, #fff) var(--bevel-dark, #808080) var(--bevel-dark, #808080)
+			var(--bevel-light, #fff);
+		background: var(--bevel-face, #ece9e2);
+		color: #000;
+	}
+
+	:global([data-design='oldschool']) .dragging .grip {
+		border-color: var(--bevel-dark, #808080) var(--bevel-light, #fff) var(--bevel-light, #fff)
+			var(--bevel-dark, #808080);
 	}
 </style>

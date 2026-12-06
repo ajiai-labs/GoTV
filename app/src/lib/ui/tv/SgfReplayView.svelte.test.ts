@@ -452,25 +452,30 @@ describe('SgfReplayView', () => {
 			.toBe('Zug 3, Schwarz');
 		// The main line's W bb is not on the shown line any more.
 		expect(container.querySelectorAll('.tree .node.faded')).toHaveLength(1);
-		// The grip makes stones and box larger without steps (06.12.2026), remembered.
+		// The stones: a slider without steps and − / + (06.12.2026), remembered.
 		const svg = () => container.querySelector('.tree svg')!;
 		const width = Number(svg().getAttribute('width'));
-		const grip = page.getByRole('slider', { name: /Größe des Spielbaums/ });
-		expect(grip.element().getAttribute('aria-valuenow')).toBe('125');
-		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-		await expect.poll(() => grip.element().getAttribute('aria-valuenow')).toBe('138');
-		expect(Number(svg().getAttribute('width'))).toBeCloseTo((width / 1.25) * 1.38, 1);
+		const size = page.getByRole('slider', { name: 'Größe der Steine im Spielbaum' });
+		await size.fill('138');
+		await expect
+			.poll(() => Number(svg().getAttribute('width')))
+			.toBeCloseTo((width / 1.25) * 1.38, 1);
 		expect(window.localStorage.getItem('gotv.treeZoom')).toBe('1.38');
-		// The box's most height grows with them: 180 px × 1.38 / 1.25.
-		expect(window.localStorage.getItem('gotv.treeHeight')).toBe('199');
-		// − / + in steps: 1.38 → 1.5.
 		await page.getByRole('button', { name: /Spielbaum größer/ }).click();
 		await expect
 			.poll(() => Number(svg().getAttribute('width')))
 			.toBeCloseTo((width / 1.25) * 1.5, 1);
 		expect(window.localStorage.getItem('gotv.treeZoom')).toBe('1.5');
 		window.localStorage.removeItem('gotv.treeZoom');
-		window.localStorage.removeItem('gotv.treeHeight');
+		// The grip: the box's height, remembered; End = level with the board.
+		const grip = page.getByRole('slider', { name: /Höhe des Spielbaums/ });
+		const before = Number(grip.element().getAttribute('aria-valuenow'));
+		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+		await expect.poll(() => Number(grip.element().getAttribute('aria-valuenow'))).toBe(before + 26);
+		expect(window.localStorage.getItem('gotv.treeBox')).toBe(String(before + 26));
+		grip.element().dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+		await expect.poll(() => window.localStorage.getItem('gotv.treeBox')).toBe('auto');
+		window.localStorage.removeItem('gotv.treeBox');
 	});
 
 	it("shows KataGo's suggestions as branches of the tree and lays one on click (05.12.2026)", async () => {
@@ -953,7 +958,7 @@ describe('SgfReplayView', () => {
 		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
 		await expect.poll(() => container.querySelector('.label text')?.textContent).toBe('1');
 		await page.getByRole('checkbox', { name: 'Werte auf dem Brett' }).click();
-		await page.getByRole('button', { name: 'Variante zu E5 legen' }).click();
+		await page.getByRole('button', { name: 'Variante 1 (E5) legen' }).click();
 		await expect.element(page.getByText('Kommentar:')).toBeVisible();
 		await expect.element(page.getByText(/^KataGo-Variante: E5/)).toBeVisible();
 		await back();

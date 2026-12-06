@@ -147,6 +147,47 @@
 	}
 
 	let gameEl: HTMLDivElement | undefined = $state();
+	// A drill question of KataGo's box is open (KataGoPanel onDrillOpen).
+	let drillOpen = $state(false);
+	// The tree box ends level with the board's lower edge (user, 06.12.2026):
+	// the height from the top of the tree box to there, measured whenever the
+	// layout changes; null when the tree is not beside the board.
+	let treeFit = $state<number | null>(null);
+	function measureTreeFit() {
+		const game = gameEl;
+		const board = game?.querySelector('.board-column > .board-side');
+		const box = game?.querySelector('.side .tree');
+		const bar = game?.querySelector('.side .tree-bar');
+		if (!game || !board || !box || !bar || media.narrow) {
+			treeFit = null;
+			return;
+		}
+		const boardRect = board.getBoundingClientRect();
+		const boxRect = box.getBoundingClientRect();
+		// Only a tree beside the board (not stacked below it).
+		const beside = boxRect.left >= boardRect.right && boxRect.top < boardRect.bottom;
+		const fit = Math.round(boardRect.bottom - boxRect.top - bar.getBoundingClientRect().height);
+		treeFit = beside && fit > 0 ? fit : null;
+	}
+	$effect(() => {
+		const game = gameEl;
+		if (!game || typeof ResizeObserver === 'undefined') return;
+		let frame = 0;
+		const later = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(measureTreeFit);
+		};
+		const observer = new ResizeObserver(later);
+		observer.observe(game);
+		for (const part of game.querySelectorAll('.board-column, .side > *')) observer.observe(part);
+		window.addEventListener('resize', later);
+		later();
+		return () => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+			window.removeEventListener('resize', later);
+		};
+	});
 	let gameWidth = $state(0);
 	let windowHeight = $state(0);
 	let preferredBoardWidth = $state(untrack(() => (compact ? null : loadBoardWidth())));
@@ -1043,7 +1084,13 @@
 		const game = tree;
 		const size = game.computedState[currentNode]?.board.length ?? 19;
 		const shownNext = game.currentLine[game.currentLine.indexOf(currentNode) + 1];
-		return getContinuations(game, currentNode).map((continuation) => {
+		const all = getContinuations(game, currentNode);
+		// KataGo blocked (a game still being played): no laid KataGo line
+		// either (Codex, 06.12.2026, Fair Play).
+		const shown = kataGoBlocked
+			? all.filter((continuation) => !continuation.comment?.startsWith('KataGo'))
+			: all;
+		return shown.map((continuation) => {
 			const move = getNodeMove(game, continuation.nodeId);
 			const point = move ? formatPoint(move.x, move.y, size) : t('replay.pass');
 			// KataGo's lines carry a comment starting with "KataGo" in both languages.
@@ -1138,7 +1185,7 @@
 			</button>
 		</div>
 	{/if}
-	{#if continuations.length && !training.running}
+	{#if continuations.length && !training.running && !drillOpen}
 		<div class="continuations">
 			<span class="muted">{t('replay.view.continueWith')}</span>
 			{#each continuations as continuation (continuation.nodeId)}
@@ -1213,6 +1260,8 @@
 				onPreview={(move: KataGoMove | null) => (listPreview = move)}
 				mistakes={mistakeNodes}
 				bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+				fitHeight={treeFit}
+				hideKataGoLines={kataGoBlocked}
 			/>
 		</details>
 	{/if}
@@ -1480,6 +1529,7 @@
 					concealed={training.running && !training.answer}
 					hideGraph={training.running}
 					onEnabled={(on: boolean) => (kataGoOn = on)}
+					onDrillOpen={(open: boolean) => (drillOpen = open)}
 					onCompare={(view: { nodeId: number; points: Array<Point> } | null) => (comparison = view)}
 					reviewKey={progressKey}
 					reviewUrl={progressUrl}

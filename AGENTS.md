@@ -1595,10 +1595,21 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   auch bei ausgeschaltetem KataGo und gesperrter Analyse), die Kurve bleibt unter dem Brett. Statt
   „Variante legen“ je Zeile ist „1 K6“ (Ziffer + Punkt) ein Knopf, der die Folge legt („Variante zu K6
   legen“); der Rest der Zeile zeigt nur die Folge (Codex: Lesen legt nie aus Versehen). Im Training
-  steht der Baum unter dem Trainingsfeld und fehlt, solange eine Frage offen ist. Der Griff unter dem
-  Baum vergrößert die Steine stufenlos (nach unten ziehen, Pfeiltasten ×1,1; Nutzer: „der Schieber
-  neben dem Brett macht das Brett größer, dieser den Baum“), die Höchsthöhe des Kastens wächst mit;
-  − / + in Stufen; `gotv.treeZoom` 0,8-3.
+  steht der Baum unter dem Trainingsfeld und fehlt, solange eine Frage offen ist (ebenso im Fehler-Drill,
+  dort auch „Weiter mit“: `onDrillOpen`).
+  Griff und Höhe (Video des Nutzers 06.12.2026, Codex-Analyse): Höhe und Steingröße sind zwei Regler.
+  Der Griff ↕ unter dem Baum stellt die Höhe; Vorgabe „bündig“: der Baumkasten endet auf der Unterkante
+  des Brettkastens (`SgfReplayView` misst `.board-side` und `.tree`/`.tree-bar` per ResizeObserver →
+  `GameTreeView fitHeight`), in 12 px Nähe rastet er dort wieder ein; Pfeile ±26 px, Pos1 = 60 px, Ende =
+  bündig; gespeichert `gotv.treeBox` ('auto' oder px; das alte `gotv.treeHeight` wird nicht mehr
+  gelesen). Steingröße: eigener Schieber 80-300 % ohne Stufen, dazu − / + und Strg+Mausrad
+  (`gotv.treeZoom`). Griffe sichtbar: Kapsel ↕ am Baum, Kapsel ↔ an der Trennkante neben dem Brett
+  (`Splitter.svelte`, auch im Partiefenster), Hover/Fokus in Akzentfarbe, Classic erhaben/eingedrückt,
+  Hinweis beim Darüberfahren. Werkzeuge (Klick aufs Brett, Einstellungen, Gesamtauswertung) stehen
+  links unter der Liste. Bei gesperrtem KataGo (Partie läuft doch) blendet der Baum gelegte KataGo-Äste
+  aus und „Weiter mit“ nennt keine (`hideKataGoLines`, Fair Play). „1 K6“ zeigt die Folge auch bei
+  Tastaturfokus. Offen aus Codex' Prüfung: Tablet-Tab-Reihenfolge, Baum nach Layoutwechsel neu
+  zentrieren.
 - Live-Beispiel (EM-Finale) „mit KataGo analysieren“: dieselbe Ansicht in voller Fensterbreite
   (`app.wideViews`, die Live-Seite ist sonst auf 1440 px begrenzt), ohne eigenen Rahmen um das
   Nachspielen, beginnt immer im Reiter „Analyse“ (eingebettet wird `gotv.replayMode` nicht gelesen),
