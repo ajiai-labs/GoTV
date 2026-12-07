@@ -700,6 +700,9 @@ describe('SgfReplayView', () => {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
 		});
 		await page.getByRole('tab', { name: 'Züge finden' }).click();
+		// Folded (07.12.2026): what counts as a hit, the game's move by default.
+		await expect.element(page.getByRole('button', { name: 'KataGos Zug' })).not.toBeInTheDocument();
+		await page.getByText(/^Treffer zählt bei:/).click();
 		await page.getByRole('button', { name: 'KataGos Zug' }).click();
 		await page.getByRole('button', { name: 'Von vorn üben' }).click();
 		clickPoint(container, 4, 4);
@@ -908,10 +911,8 @@ describe('SgfReplayView', () => {
 		const view = await render(SgfReplayView, { initialTree: tree, replayKey: 'key-test' });
 		await page.getByRole('tab', { name: 'Züge finden' }).click();
 		await page.getByRole('button', { name: 'Schlüsselzüge' }).click();
-		await page.getByRole('button', { name: 'Eröffnung' }).click();
 		await page.getByRole('button', { name: 'Aufgaben suchen' }).click();
 		expect(search.mock.calls[0][1]).toMatchObject({
-			phase: 'opening',
 			side: 'black',
 			target: 'game'
 		});

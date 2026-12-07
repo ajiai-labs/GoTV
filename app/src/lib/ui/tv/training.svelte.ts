@@ -1,7 +1,8 @@
 // "Züge finden" (user, 05.12.2026): one training tool in the replay. Guess
 // every move of the game (the other side plays by itself) or only its key
 // moves (found by KataGo in the background); for one side or both, in the
-// whole game or one phase. A hit is the game's move, KataGo's best, or
+// whole game (a part of the game to choose was dropped 07.12.2026 - user: not
+// overload the tool; "Ab hier üben" starts anywhere). A hit is the game's move, KataGo's best, or
 // either. Every answer is rated by KataGo - your move shaded on the board
 // with its value, the game's move and KataGo's best beside it - and the
 // position stays until "Weiter": nothing moves on while a question is open,
@@ -15,7 +16,6 @@ import {
 	type KataGoMove
 } from '#lib/model/KataGoEngine.ts';
 import { getMainLine, getNodeMove } from '#lib/model/ReplayVariation.ts';
-import type { GamePhase } from '#lib/model/myGames.ts';
 import {
 	guessesSide,
 	loadDoneMoves,
@@ -35,7 +35,6 @@ export type TrainSettings = {
 	source: TrainSource;
 	target: TrainTarget;
 	side: TrainSide;
-	phase: GamePhase | null;
 };
 
 const SETTINGS_KEY = 'gotv.training';
@@ -45,8 +44,7 @@ export const STEP_MS = 700;
 export const DEFAULT_SETTINGS: TrainSettings = {
 	source: 'every',
 	target: 'game',
-	side: 'black',
-	phase: null
+	side: 'black'
 };
 
 export function loadTrainSettings(): TrainSettings {
@@ -55,11 +53,7 @@ export function loadTrainSettings(): TrainSettings {
 		return {
 			source: saved.source === 'key' ? 'key' : 'every',
 			target: saved.target === 'kataGo' || saved.target === 'either' ? saved.target : 'game',
-			side: saved.side === 'white' || saved.side === 'both' ? saved.side : 'black',
-			phase:
-				saved.phase === 'opening' || saved.phase === 'middle' || saved.phase === 'endgame'
-					? saved.phase
-					: null
+			side: saved.side === 'white' || saved.side === 'both' ? saved.side : 'black'
 		};
 	} catch {
 		return { ...DEFAULT_SETTINGS };
@@ -119,7 +113,7 @@ export class Training {
 	waiting = $state(false);
 	// your own game began: the round ended
 	paused = $state(false);
-	// the chosen phase has no moves in this game
+	// the game has no moves
 	empty = $state(false);
 	// key moves
 	search = $state<'idle' | 'searching' | 'done'>('idle');
@@ -158,35 +152,19 @@ export class Training {
 		saveTrainSettings(this.settings);
 	}
 
-	// A part of the game chosen for "Jeden Zug": the board goes there (user
-	// video, 07.12.2026: choosing "Endspiel" changed nothing on the board),
-	// unless the shown position is already in it.
-	choosePhase(phase: GamePhase | null) {
-		this.set({ phase });
-		const tree = this.#host.tree();
-		if (!phase || this.settings.source !== 'every' || !tree) return;
-		const range = this.#range(this.settings);
-		if (!range) return;
-		const main = getMainLine(tree);
-		const index = main.indexOf(this.#host.node());
-		if (index + 1 >= range.first && index + 1 <= range.last) return;
-		const start = main[range.first - 1];
-		if (typeof start === 'number') this.#host.jump(start);
-	}
-
-	// The moves the round covers; null: none in this phase.
-	#range(settings: TrainSettings) {
+	// The moves the round covers; null: the game has none.
+	#range() {
 		const tree = this.#host.tree();
 		if (!tree) return null;
-		return phaseMoves(getMainLine(tree).length - 1, this.#host.size(), settings.phase);
+		return phaseMoves(getMainLine(tree).length - 1, this.#host.size(), null);
 	}
 
-	// "Ab hier" is possible: on the game's line, not after the phase.
+	// "Ab hier" is possible: on the game's line, before its last move.
 	canStartHere(): boolean {
 		const tree = this.#host.tree();
 		if (!tree || this.#host.blocked()) return false;
 		const index = getMainLine(tree).indexOf(this.#host.node());
-		const range = this.#range(this.settings);
+		const range = this.#range();
 		return index >= 0 && !!range && index + 1 <= range.last;
 	}
 
@@ -195,7 +173,7 @@ export class Training {
 		this.paused = false;
 		this.empty = false;
 		const settings = { ...this.settings };
-		const range = this.#range(settings);
+		const range = this.#range();
 		if (!range) {
 			this.empty = true;
 			return null;
@@ -320,7 +298,6 @@ export class Training {
 					this.searchLeft = done >= 2 ? (seconds / done) * (total - done) : null;
 				},
 				shouldStop: stopped,
-				phase: settings.phase,
 				side: settings.side,
 				target: settings.target,
 				skip: this.#prepared
@@ -356,7 +333,7 @@ export class Training {
 			if (typeof nodeId !== 'number' || !point || !color) continue;
 			tasks.push({ nodeId, move, color, gamePoint: point, best: point, gap: 0, moves: [] });
 		}
-		this.round = { source: 'key', target: 'kataGo', side: 'both', phase: null };
+		this.round = { source: 'key', target: 'kataGo', side: 'both' };
 		this.range = { first: 1, last: Math.max(1, main.length - 1) };
 		this.search = 'done';
 		this.tasks = tasks;

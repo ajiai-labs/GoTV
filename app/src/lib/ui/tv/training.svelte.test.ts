@@ -69,39 +69,6 @@ describe('Training', () => {
 		training.stop();
 	});
 
-	it('goes to the chosen part of the game for "Jeden Zug" (user video, 07.12.2026)', () => {
-		const letters = 'abcdefghijklmnopqrs';
-		const moves = Array.from({ length: 170 }, (_, i) => {
-			const point = letters[i % 19] + letters[Math.floor(i / 19)];
-			return (i % 2 ? ';W[' : ';B[') + point + ']';
-		}).join('');
-		const tree = parseSgf('(;SZ[19]' + moves + ')');
-		const main = getMainLine(tree);
-		let node = main[20];
-		const training = new Training({
-			tree: () => tree,
-			node: () => node,
-			jump: (id: number) => (node = id),
-			blocked: () => false,
-			shownMoves: () => null,
-			size: () => 19,
-			prepared: () => [],
-			gameKey: () => null
-		});
-		training.set({ source: 'every' });
-		training.choosePhase('endgame');
-		// The position before the endgame's first move.
-		expect(node).toBe(main[150]);
-		expect(training.canStartHere()).toBe(true);
-		// Already in the chosen part: the board stays.
-		node = main[60];
-		training.choosePhase('middle');
-		expect(node).toBe(main[60]);
-		// The whole game: no jump.
-		training.choosePhase(null);
-		expect(node).toBe(main[60]);
-	});
-
 	it("asks a kept position for KataGo's move, without searching more (07.12.2026)", () => {
 		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])');
 		let node = tree.rootNode;

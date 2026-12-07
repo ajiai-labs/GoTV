@@ -11,7 +11,6 @@
 		type TrainSource,
 		type TrainTarget
 	} from '#lib/model/training.ts';
-	import type { GamePhase } from '#lib/model/myGames.ts';
 	import type { PlayerColor, Point } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import type { Training } from './training.svelte.ts';
@@ -43,7 +42,6 @@
 	const SOURCES: Array<TrainSource> = ['every', 'key'];
 	const TARGETS: Array<TrainTarget> = ['game', 'kataGo', 'either'];
 	const SIDES: Array<TrainSide> = ['black', 'white', 'both'];
-	const PHASES: Array<GamePhase | null> = [null, 'opening', 'middle', 'endgame'];
 	// Within this many points two moves count as equally good.
 	const EQUAL = 0.5;
 
@@ -66,15 +64,12 @@
 			maximumFractionDigits: 1
 		});
 	const percent = (value: number) => Math.round(value * 100);
-	const phaseKey = (phase: GamePhase | null) =>
-		phase ? (`replay.train.phase.${phase}` as const) : ('replay.train.phase.all' as const);
 	let roundInfo = $derived(
 		round
 			? [
 					t(round.source === 'every' ? 'replay.train.source.every' : 'replay.train.source.key'),
 					t(`replay.train.side.${round.side}`),
-					t(`replay.train.target.${round.target}`),
-					t(phaseKey(round.phase))
+					t(`replay.train.target.${round.target}`)
 				].join(' · ')
 			: ''
 	);
@@ -95,26 +90,27 @@
 				(o) => t(`replay.train.source.${o}`)
 			)}
 			{@render choice(
-				'replay.train.targetLabel',
-				TARGETS,
-				(o) => settings.target === o,
-				(o) => training.set({ target: o }),
-				(o) => t(`replay.train.target.${o}`)
-			)}
-			{@render choice(
 				'replay.train.sideLabel',
 				SIDES,
 				(o) => settings.side === o,
 				(o) => training.set({ side: o }),
 				(o) => t(`replay.train.side.${o}`)
 			)}
-			{@render choice(
-				'replay.train.phaseLabel',
-				PHASES,
-				(o) => settings.phase === o,
-				(o) => training.choosePhase(o),
-				(o) => t(phaseKey(o))
-			)}
+			<!-- What counts as a hit: rarely changed, folded (user 07.12.2026: do
+			     not overload the tool). Open when not the game's move. -->
+			<details class="more" open={settings.target !== 'game'}>
+				<summary>
+					{t('replay.train.targetLabel')}:
+					<span class="muted">{t(`replay.train.target.${settings.target}`)}</span>
+				</summary>
+				{@render choice(
+					'replay.train.targetLabel',
+					TARGETS,
+					(o) => settings.target === o,
+					(o) => training.set({ target: o }),
+					(o) => t(`replay.train.target.${o}`)
+				)}
+			</details>
 			<p class="row">
 				{#if settings.source === 'every'}
 					<button
@@ -268,11 +264,7 @@
 </section>
 
 {#snippet choice<T>(
-	label:
-		| 'replay.train.sourceLabel'
-		| 'replay.train.targetLabel'
-		| 'replay.train.sideLabel'
-		| 'replay.train.phaseLabel',
+	label: 'replay.train.sourceLabel' | 'replay.train.targetLabel' | 'replay.train.sideLabel',
 	options: Array<T>,
 	pressed: (option: T) => boolean,
 	pick: (option: T) => unknown,
@@ -386,6 +378,14 @@
 
 	.body p {
 		margin: 0;
+	}
+
+	.more {
+		margin: 6px 0;
+	}
+
+	.more summary {
+		cursor: pointer;
 	}
 
 	.row {

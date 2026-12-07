@@ -1710,6 +1710,13 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   Karte der Ausgangsstellung - ausprobiert), eigene Worker-Gruppen `swing-best`/`swing-game`.
   Rot = hier kostet der Partiezug Punkte, grün = hier gewinnt er (Seite am Zug; `Board swing`).
   Nicht beim Üben vor der Antwort, nicht für einen Bereich, nie bei gesperrtem KataGo.
+- „Züge finden“ entschlackt (Video des Nutzers 07.12.2026, „nicht überfrachten“): „Abschnitt“
+  (Eröffnung/Mittelspiel/Endspiel) entfernt - es sprang nicht dorthin, „Ab hier üben“ startet
+  ohnehin überall; „Treffer zählt bei“ eingeklappt (Zeile „Treffer zählt bei: Partiezug“, offen,
+  wenn nicht der Partiezug gewählt ist). Sichtbar bleiben Modus und Seite.
+- „Bereich wählen“ ging nie im echten Worker: der Bereich kam als Svelte-Proxy an `postMessage`
+  („could not be cloned“) - jetzt eine einfache Kopie; die Tests ersetzen den Worker, der
+  Test-Worker klont jetzt wie ein echter (`structuredClone`).
 - Weiterrechnen pausiert, solange GoTV im Hintergrund ist (`visibilitychange`), und rechnet
   weiter, sobald es wieder zu sehen ist. `ownershipTotals` (ungenutzt) entfernt.
 
