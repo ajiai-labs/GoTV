@@ -158,6 +158,22 @@ export class Training {
 		saveTrainSettings(this.settings);
 	}
 
+	// A part of the game chosen for "Jeden Zug": the board goes there (user
+	// video, 07.12.2026: choosing "Endspiel" changed nothing on the board),
+	// unless the shown position is already in it.
+	choosePhase(phase: GamePhase | null) {
+		this.set({ phase });
+		const tree = this.#host.tree();
+		if (!phase || this.settings.source !== 'every' || !tree) return;
+		const range = this.#range(this.settings);
+		if (!range) return;
+		const main = getMainLine(tree);
+		const index = main.indexOf(this.#host.node());
+		if (index + 1 >= range.first && index + 1 <= range.last) return;
+		const start = main[range.first - 1];
+		if (typeof start === 'number') this.#host.jump(start);
+	}
+
 	// The moves the round covers; null: none in this phase.
 	#range(settings: TrainSettings) {
 		const tree = this.#host.tree();

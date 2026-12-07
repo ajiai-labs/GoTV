@@ -434,7 +434,7 @@
 	// (a variation), rate exactly that move, or pick a region to search in.
 	let kataGoTool = $state<'play' | 'rate' | 'region'>('play');
 	let regionCorner = $state<Point | null>(null);
-	let kataGoRegion = $state<KataGoRegion | null>(null);
+	let kataGoRegion = $state.raw<KataGoRegion | null>(null);
 	let regionShown = $derived(
 		kataGoRegion ??
 			(regionCorner

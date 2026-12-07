@@ -362,6 +362,8 @@ describe('rating one move and searching one region (05.12.2026)', () => {
 		const sent: Array<Record<string, any>> = [];
 		engine._worker = {
 			postMessage: (msg: Record<string, any>) => {
+				// Like a real worker: what cannot be cloned throws.
+				structuredClone(msg);
 				sent.push(msg);
 				queueMicrotask(() =>
 					engine._onMessage({
@@ -417,6 +419,14 @@ describe('rating one move and searching one region (05.12.2026)', () => {
 		await engine.analyze(tree, getMainLine(tree)[1], 50, false, { region });
 		expect(sent[0].regionOfInterest).toEqual(region);
 		expect(sent[0].allowMoves).toBeUndefined();
+	});
+
+	it('sends a region from Svelte state (a proxy) as a plain copy (user video, 07.12.2026)', async () => {
+		const { engine, sent } = fakeEngine({ x: 1, y: 1 });
+		const tree = parseSgf('(;SZ[9];B[cc])');
+		const region = new Proxy({ xMin: 0, xMax: 3, yMin: 0, yMax: 3 }, {});
+		await engine.analyze(tree, getMainLine(tree)[1], 50, false, { region });
+		expect(sent[0].regionOfInterest).toEqual({ xMin: 0, xMax: 3, yMin: 0, yMax: 3 });
 	});
 });
 

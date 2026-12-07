@@ -112,7 +112,7 @@
 				'replay.train.phaseLabel',
 				PHASES,
 				(o) => settings.phase === o,
-				(o) => training.set({ phase: o }),
+				(o) => training.choosePhase(o),
 				(o) => t(phaseKey(o))
 			)}
 			<p class="row">

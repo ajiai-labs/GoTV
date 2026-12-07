@@ -510,7 +510,18 @@ export class KataGoEngine {
 						}
 					: {}),
 				// … or only inside this part of the board (a local fight).
-				...(options.region ? { regionOfInterest: options.region } : {}),
+				// A plain copy: a region from Svelte state is a proxy, which
+				// postMessage cannot clone (user video, 07.12.2026).
+				...(options.region
+					? {
+							regionOfInterest: {
+								xMin: options.region.xMin,
+								xMax: options.region.xMax,
+								yMin: options.region.yMin,
+								yMax: options.region.yMax
+							}
+						}
+					: {}),
 				// The worker goes on with its tree when the same position comes again.
 				...(options.reuse ? { reuseTree: true, positionId: positionKey(position) } : {})
 			});
