@@ -1271,15 +1271,28 @@
 		font-weight: 650;
 	}
 
-	.region-row .small-button {
+	/* A region is on: orange, hard to miss (user 07.12.2026). */
+	.region-row {
+		color: var(--region-ink, #9a3412);
+	}
+
+	.region-row .small-button,
+	:global([data-design='oldschool']) .region-row .small-button {
 		padding: 2px 10px;
-		border: var(--button-border);
+		border: 1.5px solid var(--region-line, #ea580c);
 		border-radius: var(--radius-pill);
-		background: var(--button-bg);
-		color: var(--ink);
+		background: var(--region-bg, #ffedd5);
+		color: var(--region-ink, #9a3412);
 		font-size: 1em;
+		font-weight: 650;
 		cursor: pointer;
 		white-space: nowrap;
+	}
+
+	.region-row .small-button:hover,
+	.region-row .small-button:focus-visible {
+		background: var(--region-line, #ea580c);
+		color: #ffffff;
 	}
 
 	.replay {

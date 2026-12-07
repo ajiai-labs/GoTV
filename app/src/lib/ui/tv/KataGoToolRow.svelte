@@ -34,7 +34,7 @@
 	{/each}
 	{#if regionText}
 		<span class="region">{regionText}</span>
-		<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
+		<button type="button" class="small-button region-clear" onclick={() => onClearRegion?.()}>
 			{t('replay.katago.regionClear')}
 		</button>
 	{/if}
@@ -60,8 +60,26 @@
 		font-weight: 650;
 	}
 
+	/* A region is on: orange, so nobody misses the way back to the whole
+	   board (user 07.12.2026, "für einen, der die App noch nicht kennt"). */
 	.tools .region {
-		font-weight: 600;
+		color: var(--region-ink, #9a3412);
+		font-weight: 650;
+	}
+
+	.small-button.region-clear,
+	:global([data-design='oldschool']) .small-button.region-clear {
+		border: 1.5px solid var(--region-line, #ea580c);
+		border-color: var(--region-line, #ea580c);
+		background: var(--region-bg, #ffedd5);
+		color: var(--region-ink, #9a3412);
+		font-weight: 650;
+	}
+
+	.small-button.region-clear:hover,
+	.small-button.region-clear:focus-visible {
+		background: var(--region-line, #ea580c);
+		color: #ffffff;
 	}
 
 	.tool-hint {
