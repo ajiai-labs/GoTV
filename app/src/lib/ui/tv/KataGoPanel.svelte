@@ -181,6 +181,9 @@
 	let status = $state<'idle' | 'running' | 'ready' | 'error'>('idle');
 	let analysis = $state.raw<KataGoAnalysis | null>(null);
 	let analysedNode = $state<number | null>(null);
+	// The region the answer shown was searched in: another region shows no
+	// old list meanwhile (Codex, 07.12.2026: O16 outside the new frame).
+	let analysedRegion = $state.raw<KataGoRegion | null>(null);
 	let error = $state<string | null>(null);
 	let visits = $state(DEFAULT_VISITS);
 	let game = $state.raw<GameState>(NO_GAME);
@@ -308,6 +311,7 @@
 		status = 'ready';
 		analysis = result;
 		analysedNode = asked;
+		analysedRegion = region;
 		noteDrillAnalysis(asked, result);
 		// The exercise: no suggestions on the board before the answer.
 		const hide = drill?.phase === 'guess' && asked === drillMistake?.beforeNodeId;
@@ -345,17 +349,33 @@
 		// they would keep the computer busy for nobody (DeepSeek, 07.12.2026).
 		// It goes on when GoTV is seen again.
 		if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-			pausedSearch = { asked, target: next };
+			pausedSearch = { asked, target: next, reason: 'hidden' };
+			return;
+		}
+		// "Wo gehen die Punkte verloren?" is comparing: it goes first - the
+		// ever longer steps would keep it waiting in the worker (user video,
+		// 07.12.2026: "vergleicht die Gebiete …" for minutes).
+		if (swingPending()) {
+			pausedSearch = { asked, target: next, reason: 'swing' };
 			return;
 		}
 		analyze(next);
 	}
 
 	// Weiterrechnen paused while GoTV was hidden: the next step, once shown.
-	let pausedSearch = $state.raw<{ asked: number; target: number } | null>(null);
+	let pausedSearch = $state.raw<{
+		asked: number;
+		target: number;
+		reason: 'hidden' | 'swing';
+	} | null>(null);
 	function onVisibility() {
+		resumeSearch();
+	}
+	// Goes on with a paused Weiterrechnen once nothing holds it any more.
+	function resumeSearch() {
 		const paused = pausedSearch;
-		if (document.visibilityState === 'hidden' || !paused) return;
+		if (!paused || document.visibilityState === 'hidden') return;
+		if (swingPending()) return;
 		pausedSearch = null;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
 			continuing = null;
@@ -736,8 +756,18 @@
 		best: string;
 		game: string;
 		count: number;
+		// a deeper search found another best move: the map shown stays until
+		// the new one is there (no blinking while Weiterrechnen goes on)
+		updating?: boolean;
 	};
 	let swing = $state.raw<SwingState | null>(null);
+	// The comparison answered last (ready or failed), by its key.
+	let swingDoneKey: string | null = null;
+	// A comparison is wanted for the shown answer and has not answered yet
+	// (read right after a new answer: swingKey is derived, so up to date).
+	function swingPending(): boolean {
+		return !!swingKey && swingKey !== swingDoneKey;
+	}
 	let swingRun = 0;
 	let swingBest = $derived(analysis?.moves.find((move) => !move.pass) ?? null);
 	let swingHidden = $derived(
@@ -775,6 +805,7 @@
 			if (!key || !best || !played) {
 				swing = null;
 				onSwing?.(asked, null);
+				resumeSearch();
 				return;
 			}
 			const color = toMove;
@@ -783,8 +814,12 @@
 				best: formatPoint(best.x, best.y, boardSize),
 				game: formatPoint(played.x, played.y, boardSize)
 			};
-			swing = { nodeId: asked, status: 'running', ...names, count: 0 };
-			onSwing?.(asked, null);
+			if (swing?.status === 'ready' && swing.nodeId === asked) {
+				swing = { ...swing, updating: true };
+			} else {
+				swing = { nodeId: asked, status: 'running', ...names, count: 0 };
+				onSwing?.(asked, null);
+			}
 			// The position after each move (KataGo's ownership of a search that
 			// may only start with one move is still the root's - tried 07.12.2026).
 			const main = getMainLine(tree);
@@ -792,6 +827,8 @@
 			const afterBest = playVariationMove(tree, asked, { x: best.x, y: best.y });
 			if (typeof gameNode !== 'number' || !afterBest) {
 				swing = { nodeId: asked, status: 'failed', ...names, count: 0 };
+				swingDoneKey = key;
+				resumeSearch();
 				return;
 			}
 			const shown = tree;
@@ -808,10 +845,14 @@
 						count: squares.length
 					};
 					onSwing?.(asked, squares);
+					swingDoneKey = key;
+					resumeSearch();
 				})
 				.catch(() => {
 					if (run !== swingRun || !mounted) return;
 					swing = { nodeId: asked, status: 'failed', ...names, count: 0 };
+					swingDoneKey = key;
+					resumeSearch();
 				});
 		});
 	});
@@ -896,9 +937,9 @@
 								<p class="error" role="alert">
 									{t('replay.katago.failed', { error: error || t('replay.katago.unknownError') })}
 								</p>
-							{:else if !analysis || analysedNode !== nodeId}
+							{:else if !analysis || analysedNode !== nodeId || !sameRegion(analysedRegion, region)}
 								<p class="muted running" role="status">
-									{t('replay.katago.running')}
+									{t(region ? 'replay.katago.regionRunning' : 'replay.katago.running')}
 								</p>
 							{:else}
 								<KataGoMoveList
@@ -906,7 +947,8 @@
 									{size}
 									{toMove}
 									continuing={!!continuing && status === 'running'}
-									continuePaused={!!pausedSearch && pausedSearch.asked === nodeId}
+									continuePaused={pausedSearch?.reason === 'hidden' &&
+										pausedSearch.asked === nodeId}
 									{compareText}
 									rated={ratedByViewer}
 									canLay={!!onLayLine}

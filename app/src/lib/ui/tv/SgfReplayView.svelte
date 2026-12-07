@@ -27,7 +27,12 @@
 		returnToGame,
 		showContinuation
 	} from '#lib/model/ReplayVariation.ts';
-	import { getGameNextMove, getPvPoints, positionKeyOf } from '#lib/model/KataGoEngine.ts';
+	import {
+		formatPoint,
+		getGameNextMove,
+		getPvPoints,
+		positionKeyOf
+	} from '#lib/model/KataGoEngine.ts';
 	import type { KataGoMove, KataGoRegion } from '#lib/model/KataGoEngine.ts';
 	import {
 		addReplayBookmark,
@@ -1088,7 +1093,21 @@
 		{#if compact}
 			{@render info(false)}
 		{/if}
-		{#if showWinRow}
+		{#if showWinRow && kataGoRegion}
+			<!-- The region KataGo searches in, and the way out, at the board
+			     (Codex, 07.12.2026: "Ganze Brett" far down was easy to miss). -->
+			<div class="region-row">
+				<span>
+					{t('replay.katago.region', {
+						from: formatPoint(kataGoRegion.xMin, kataGoRegion.yMax, position.board.length),
+						to: formatPoint(kataGoRegion.xMax, kataGoRegion.yMin, position.board.length)
+					})}
+				</span>
+				<button type="button" class="small-button" onclick={() => (kataGoRegion = null)}>
+					{t('replay.katago.regionClear')}
+				</button>
+			</div>
+		{:else if showWinRow}
 			<ReplayWinRow {winBar} />
 		{/if}
 		<Board
@@ -1242,6 +1261,27 @@
 </div>
 
 <style>
+	.region-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 24px;
+		margin-bottom: 6px;
+		font-size: 0.82em;
+		font-weight: 650;
+	}
+
+	.region-row .small-button {
+		padding: 2px 10px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 1em;
+		cursor: pointer;
+		white-space: nowrap;
+	}
+
 	.replay {
 		display: flex;
 		flex-direction: column;

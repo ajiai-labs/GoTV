@@ -98,6 +98,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.result':
 		'Rojo: aquí {game} pierde territorio frente a {best}. Verde: aquí {game} gana.',
 	'replay.swing.none': '{game} y {best} llevan casi a los mismos territorios.',
+	'replay.swing.updating': '(se actualiza con la búsqueda más profunda …)',
 	'replay.swing.same':
 		'La partida jugó la primera opción de KataGo: aquí no hay nada que comparar.',
 	'replay.katago.savedEvaluation': 'Evaluación del {date} · red: {net}',
@@ -337,7 +338,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.toolRegionHint':
 		'Haz clic en dos esquinas opuestas: KataGo busca solo dentro de esa zona.',
 	'replay.katago.region': 'Solo la zona {from}–{to}',
-	'replay.katago.regionClear': 'Tablero completo',
+	'replay.katago.regionClear': 'Quitar zona ×',
+	'replay.katago.regionRunning': 'Analizando la zona …',
 	'replay.katago.rated':
 		'Evaluada: {point} · {color} {winRate} · {points} puntos por detrás de {best}',
 	'replay.katago.continue': 'Seguir calculando',

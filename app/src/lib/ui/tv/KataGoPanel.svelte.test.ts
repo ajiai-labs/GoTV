@@ -6,7 +6,7 @@ import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameMistake, KataGoAnalysis, PositionEval } from '#lib/model/KataGoEngine.ts';
 import KataGoPanel from './KataGoPanel.svelte';
-import { kataGoBoardValues, kataGoContinue } from './kataGoBoardValues.svelte.ts';
+import { kataGoBoardValues, kataGoContinue, kataGoSwing } from './kataGoBoardValues.svelte.ts';
 import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import { loadSavedNet } from '#lib/model/kataGoNet.ts';
 import { kataGoCache } from '#lib/model/kataGoCache.ts';
@@ -266,6 +266,54 @@ describe('KataGoPanel', () => {
 		} finally {
 			visibility.mockRestore();
 			kataGoContinue.set(false);
+		}
+	});
+
+	it('shows no old list while a new region is searched (Codex, 07.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const view = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/^E5/).first()).toBeVisible();
+		engine.analyze.mockImplementation(() => new Promise(() => {}));
+		await view.rerender({
+			tree,
+			nodeId: tree.rootNode,
+			onMoves: vi.fn(),
+			region: { xMin: 5, xMax: 8, yMin: 5, yMax: 8 }
+		});
+		await expect.element(page.getByText('Bereich wird analysiert …')).toBeVisible();
+		await expect.element(page.getByText(/^E5/)).not.toBeInTheDocument();
+	});
+
+	it('lets the area comparison go first while Weiterrechnen is on (user video, 07.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		kataGoSwing.set(true);
+		let finishSwing = () => {};
+		const swingDone = new Promise<void>((resolve) => (finishSwing = resolve));
+		engine.analyze.mockImplementation(async (_tree, _node, visits, _background, options) => {
+			if (options?.group?.startsWith('swing')) {
+				await swingDone;
+				return { ...ANALYSIS, ownership: Array.from({ length: 81 }, () => 0) };
+			}
+			return { ...ANALYSIS, visits: visits ?? 100 };
+		});
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect.element(page.getByText('KataGo vergleicht die Gebiete …')).toBeVisible();
+			const steps = () =>
+				engine.analyze.mock.calls
+					.filter((call) => !call[4]?.group?.startsWith('swing'))
+					.map((call) => call[2]);
+			// Weiterrechnen waits for the comparison.
+			await new Promise((resolve) => setTimeout(resolve, 300));
+			expect(steps()).toEqual([100]);
+			finishSwing();
+			await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+		} finally {
+			kataGoContinue.set(false);
+			kataGoSwing.set(false);
 		}
 	});
 

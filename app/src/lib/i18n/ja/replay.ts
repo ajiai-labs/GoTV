@@ -93,6 +93,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.failed': '比較に失敗しました。',
 	'replay.swing.result': '赤: ここで{game}は{best}より地を損します。緑: ここで{game}が得をします。',
 	'replay.swing.none': '{game}と{best}はほぼ同じ地になります。',
+	'replay.swing.updating': '（より深い探索で更新中 …）',
 	'replay.swing.same': '対局はKataGoの第一候補を打ちました – ここでは比較するものがありません。',
 	'replay.katago.savedEvaluation': '{date}の評価 · ネット: {net}',
 	'replay.katago.evaluateAgain': '再評価',
@@ -318,7 +319,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.toolRegionHint':
 		'向かい合う二つの角をクリック: KataGo はその範囲だけを探索します。',
 	'replay.katago.region': '範囲 {from}–{to} のみ',
-	'replay.katago.regionClear': '盤全体',
+	'replay.katago.regionClear': '範囲を解除 ×',
+	'replay.katago.regionRunning': '範囲を解析中 …',
 	'replay.katago.rated': '評価: {point} · {color} {winRate} · {best} より {points} 目悪い',
 	'replay.katago.continue': '計算を続ける',
 	'replay.katago.continueHint':

@@ -17,6 +17,7 @@
 			best: string;
 			game: string;
 			count: number;
+			updating?: boolean;
 		} | null;
 		onToggle: (on: boolean) => unknown;
 	} = $props();
@@ -46,6 +47,9 @@
 				<span class="key lost" aria-hidden="true"></span>
 				<span class="key won" aria-hidden="true"></span>
 				{t('replay.swing.result', { game: state.game, best: state.best })}
+				{#if state.updating}
+					<span class="muted">{t('replay.swing.updating')}</span>
+				{/if}
 			</p>
 		{:else}
 			<p class="muted" role="status">

@@ -99,7 +99,8 @@ export const replay = {
 	'replay.katago.toolRegionHint':
 		'Klicke zwei gegenüberliegende Ecken an: KataGo sucht dann nur in diesem Bereich.',
 	'replay.katago.region': 'Nur Bereich {from}–{to}',
-	'replay.katago.regionClear': 'Ganzes Brett',
+	'replay.katago.regionClear': 'Bereich aufheben ×',
+	'replay.katago.regionRunning': 'Bereich wird analysiert …',
 	'replay.katago.rated': 'Bewertet: {point} · {color} {winRate} · {points} Punkte hinter {best}',
 	'replay.katago.continue': 'Weiterrechnen',
 	'replay.katago.continueHint':
@@ -119,6 +120,7 @@ export const replay = {
 	'replay.swing.result':
 		'Rot: hier verliert {game} gegenüber {best} Gebiet. Grün: hier gewinnt {game}.',
 	'replay.swing.none': '{game} und {best} führen zu fast denselben Gebieten.',
+	'replay.swing.updating': '(wird mit der tieferen Suche aktualisiert …)',
 	'replay.swing.same':
 		'Die Partie spielte KataGos erste Wahl – hier gibt es nichts zu vergleichen.',
 	'replay.katago.savedEvaluation': 'Auswertung vom {date} · Netz: {net}',

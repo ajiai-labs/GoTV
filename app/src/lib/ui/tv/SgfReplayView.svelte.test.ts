@@ -460,12 +460,14 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: 'Bereich wählen' }).click();
 		clickPoint(container, 0, 0);
 		clickPoint(container, 3, 2);
-		await expect.element(page.getByText('Nur Bereich A7–D9')).toBeVisible();
+		// Named at the board and in the tools, with the way out at both.
+		await expect.element(page.getByText('Nur Bereich A7–D9').first()).toBeVisible();
+		expect(container.querySelector('.region-row')?.textContent).toContain('Nur Bereich A7–D9');
 		expect(container.querySelectorAll('rect.region')).toHaveLength(1);
 		await expect
 			.poll(() => analyze.mock.calls.at(-1)?.[4])
 			.toEqual({ region: { xMin: 0, xMax: 3, yMin: 0, yMax: 2 }, reuse: false });
-		await page.getByRole('button', { name: 'Ganzes Brett' }).click();
+		await page.getByRole('button', { name: 'Bereich aufheben ×' }).first().click();
 		await expect.poll(() => container.querySelectorAll('rect.region').length).toBe(0);
 	});
 

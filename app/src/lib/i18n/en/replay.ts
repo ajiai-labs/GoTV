@@ -96,7 +96,8 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.toolRateHint': 'Click an empty point: KataGo rates exactly that move.',
 	'replay.katago.toolRegionHint': 'Click two opposite corners: KataGo then searches only inside.',
 	'replay.katago.region': 'Region {from}–{to} only',
-	'replay.katago.regionClear': 'Whole board',
+	'replay.katago.regionClear': 'Clear region ×',
+	'replay.katago.regionRunning': 'Analysing the region …',
 	'replay.katago.rated': 'Rated: {point} · {color} {winRate} · {points} points behind {best}',
 	'replay.katago.continue': 'Keep searching',
 	'replay.katago.continueHint':
@@ -115,6 +116,7 @@ export const replay: Translation<typeof de> = {
 	'replay.swing.failed': 'The comparison failed.',
 	'replay.swing.result': 'Red: here {game} loses area against {best}. Green: here {game} gains.',
 	'replay.swing.none': '{game} and {best} lead to almost the same areas.',
+	'replay.swing.updating': '(updating with the deeper search …)',
 	'replay.swing.same': 'The game played KataGo’s first choice – nothing to compare here.',
 	'replay.katago.savedEvaluation': 'Evaluation from {date} · network: {net}',
 	'replay.katago.evaluateAgain': 'Evaluate again',

@@ -93,6 +93,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.result':
 		'빨강: 여기서 {game}은 {best}보다 집을 잃습니다. 초록: 여기서 {game}이 얻습니다.',
 	'replay.swing.none': '{game}과 {best}는 거의 같은 집으로 이어집니다.',
+	'replay.swing.updating': '(더 깊은 탐색으로 갱신 중 …)',
 	'replay.swing.same': '실전은 KataGo의 첫 번째 선택을 두었습니다 – 여기서는 비교할 것이 없습니다.',
 	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',
 	'replay.katago.evaluateAgain': '다시 평가',
@@ -314,7 +315,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.toolRateHint': '빈 점을 클릭: KataGo가 바로 그 수를 평가합니다.',
 	'replay.katago.toolRegionHint': '마주 보는 두 모서리를 클릭: KataGo가 그 안에서만 탐색합니다.',
 	'replay.katago.region': '{from}–{to} 영역만',
-	'replay.katago.regionClear': '바둑판 전체',
+	'replay.katago.regionClear': '영역 해제 ×',
+	'replay.katago.regionRunning': '영역 분석 중 …',
 	'replay.katago.rated': '평가: {point} · {color} {winRate} · {best}보다 {points}집 손해',
 	'replay.katago.continue': '계속 계산',
 	'replay.katago.continueHint':

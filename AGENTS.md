@@ -1711,6 +1711,13 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   Karte der Ausgangsstellung - ausprobiert), eigene Worker-Gruppen `swing-best`/`swing-game`.
   Rot = hier kostet der Partiezug Gebiet, grün = hier gewinnt er (Seite am Zug; `Board swing`).
   Ohne eigene Punktzahl (Codex: zwei Suchen ergaben 4,9 und 6,3 - die Zahl steht im Vergleich darüber).
+  Mit „Weiterrechnen“ (Video des Nutzers 07.12.2026: „vergleicht die Gebiete …“ ohne Ende) wartet
+  die nächste Stufe, bis der Vergleich geantwortet hat (`swingPending`, `pausedSearch.reason`);
+  findet die tiefere Suche einen anderen besten Zug, bleibt die alte Karte stehen, bis die neue da
+  ist („wird mit der tieferen Suche aktualisiert …“).
+- Bereich (Codex 07.12.2026): über dem Brett statt der Prozentzeile „Nur Bereich A1–P11 ·
+  Bereich aufheben ×“ (auch in der Werkzeugzeile so benannt, vorher „Ganzes Brett“); wechselt der
+  Bereich, verschwindet die alte Liste sofort („Bereich wird analysiert …“, `analysedRegion`).
   Nicht beim Üben vor der Antwort, nicht für einen Bereich, nie bei gesperrtem KataGo.
 - „Züge finden“ entschlackt (Video des Nutzers 07.12.2026, „nicht überfrachten“): „Abschnitt“
   (Eröffnung/Mittelspiel/Endspiel) entfernt - es sprang nicht dorthin, „Ab hier üben“ startet

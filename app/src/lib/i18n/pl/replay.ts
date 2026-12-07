@@ -95,6 +95,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.result':
 		'Czerwone: tu {game} traci teren względem {best}. Zielone: tu {game} zyskuje.',
 	'replay.swing.none': '{game} i {best} prowadzą do niemal tych samych terytoriów.',
+	'replay.swing.updating': '(aktualizacja po głębszym wyszukiwaniu …)',
 	'replay.swing.same': 'W partii zagrano pierwszy wybór KataGo – nie ma tu czego porównywać.',
 	'replay.katago.savedEvaluation': 'Ocena z {date} · sieć: {net}',
 	'replay.katago.evaluateAgain': 'Oceń ponownie',
@@ -354,7 +355,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.toolRegionHint':
 		'Kliknij dwa przeciwległe rogi: KataGo szuka wtedy tylko w tym obszarze.',
 	'replay.katago.region': 'Tylko obszar {from}–{to}',
-	'replay.katago.regionClear': 'Cała plansza',
+	'replay.katago.regionClear': 'Usuń obszar ×',
+	'replay.katago.regionRunning': 'Analiza obszaru …',
 	'replay.katago.rated': 'Oceniono: {point} · {color} {winRate} · {points} pkt za {best}',
 	'replay.katago.continue': 'Licz dalej',
 	'replay.katago.continueHint':

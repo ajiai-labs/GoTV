@@ -87,6 +87,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.failed': '比较失败。',
 	'replay.swing.result': '红色：这里 {game} 比 {best} 少了地域。绿色：这里 {game} 多得。',
 	'replay.swing.none': '{game} 和 {best} 的地域几乎相同。',
+	'replay.swing.updating': '（随更深的搜索更新中 …）',
 	'replay.swing.same': '实战下了 KataGo 的首选 – 这里没有可比较的。',
 	'replay.katago.savedEvaluation': '{date} 的评估 · 网络：{net}',
 	'replay.katago.evaluateAgain': '重新评估',
@@ -300,7 +301,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.toolRateHint': '点击一个空点：KataGo 评估这一手。',
 	'replay.katago.toolRegionHint': '点击两个对角：KataGo 只在该区域内搜索。',
 	'replay.katago.region': '仅区域 {from}–{to}',
-	'replay.katago.regionClear': '整个棋盘',
+	'replay.katago.regionClear': '取消区域 ×',
+	'replay.katago.regionRunning': '正在分析区域 …',
 	'replay.katago.rated': '已评估：{point} · {color} {winRate} · 比 {best} 差 {points} 目',
 	'replay.katago.continue': '继续计算',
 	'replay.katago.continueHint':
