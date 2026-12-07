@@ -87,6 +87,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.failed': '比较失败。',
 	'replay.swing.result': '红色：这里 {game} 比 {best} 少了地域。绿色：这里 {game} 多得。',
 	'replay.swing.none': '{game} 和 {best} 的地域几乎相同。',
+	'replay.swing.optionGame': '实战 {point}',
+	'replay.swing.compareWith': '与 KataGo 最佳着法比较：',
 	'replay.swing.updating': '（随更深的搜索更新中 …）',
 	'replay.swing.same': '实战下了 KataGo 的首选 – 这里没有可比较的。',
 	'replay.katago.savedEvaluation': '{date} 的评估 · 网络：{net}',

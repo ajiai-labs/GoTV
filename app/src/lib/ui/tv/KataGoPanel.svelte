@@ -773,11 +773,53 @@
 	let swingHidden = $derived(
 		concealed || (drill?.phase === 'guess' && nodeId === drillMistake?.beforeNodeId)
 	);
+	// The move compared with KataGo's best (user video, 07.12.2026): the
+	// game's move, or a move you rated ("Zug bewerten") - a new rating
+	// becomes the compared move, the buttons in the note switch.
+	type SwingOption = { x: number; y: number; label: string; game: boolean };
+	let swingOptions = $derived.by((): Array<SwingOption> => {
+		const best = swingBest;
+		if (!best || !analysis || analysedNode !== nodeId) return [];
+		const at = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+			a.x === b.x && a.y === b.y;
+		const list: Array<SwingOption> = [];
+		if (gameMove && !at(gameMove, best)) {
+			const point = formatPoint(gameMove.x, gameMove.y, size);
+			list.push({ ...gameMove, label: t('replay.swing.optionGame', { point }), game: true });
+		}
+		for (const { move } of ratedByViewer) {
+			if (move.pass || at(move, best) || list.some((option) => at(option, move))) continue;
+			list.push({ x: move.x, y: move.y, label: formatPoint(move.x, move.y, size), game: false });
+		}
+		return list;
+	});
+	let swingChoice = $state.raw<{ nodeId: number; x: number; y: number } | null>(null);
+	let swingCompared = $derived.by((): SwingOption | null => {
+		const choice = swingChoice;
+		const chosen =
+			choice && choice.nodeId === nodeId
+				? swingOptions.find((option) => option.x === choice.x && option.y === choice.y)
+				: undefined;
+		return chosen ?? swingOptions.find((option) => option.game) ?? swingOptions.at(-1) ?? null;
+	});
+	// A move rated just now (the list of this position grew) is compared.
+	let ratedSeen = { nodeId: -1, count: 0 };
+	$effect(() => {
+		const list = rated;
+		const node = nodeId;
+		untrack(() => {
+			if (ratedSeen.nodeId === node && list.length > ratedSeen.count) {
+				const move = list[list.length - 1];
+				if (!move.pass) swingChoice = { nodeId: node, x: move.x, y: move.y };
+			}
+			ratedSeen = { nodeId: node, count: list.length };
+		});
+	});
 	// What the comparison needs, as text: a deeper search of the same
 	// position (Weiterrechnen) does not start it again.
 	let swingKey = $derived.by(() => {
 		const best = swingBest;
-		const played = gameMove;
+		const played = swingCompared;
 		if (
 			!kataGoSwing.on ||
 			!enabled ||
@@ -799,7 +841,7 @@
 		untrack(() => {
 			const asked = nodeId;
 			const best = swingBest;
-			const played = gameMove;
+			const played = swingCompared;
 			const engine = getKataGoEngine();
 			engine.cancelGroup(SWING_GROUP);
 			if (!key || !best || !played) {
@@ -814,7 +856,8 @@
 				best: formatPoint(best.x, best.y, boardSize),
 				game: formatPoint(played.x, played.y, boardSize)
 			};
-			if (swing?.status === 'ready' && swing.nodeId === asked) {
+			// The same move compared, only KataGo's best changed: the map stays.
+			if (swing?.status === 'ready' && swing.nodeId === asked && swing.game === names.game) {
 				swing = { ...swing, updating: true };
 			} else {
 				swing = { nodeId: asked, status: 'running', ...names, count: 0 };
@@ -822,19 +865,20 @@
 			}
 			// The position after each move (KataGo's ownership of a search that
 			// may only start with one move is still the root's - tried 07.12.2026).
-			const main = getMainLine(tree);
-			const gameNode = main[main.indexOf(asked) + 1];
 			const afterBest = playVariationMove(tree, asked, { x: best.x, y: best.y });
-			if (typeof gameNode !== 'number' || !afterBest) {
+			const afterPlayed = playVariationMove(tree, asked, { x: played.x, y: played.y });
+			if (!afterBest || !afterPlayed) {
 				swing = { nodeId: asked, status: 'failed', ...names, count: 0 };
 				swingDoneKey = key;
 				resumeSearch();
 				return;
 			}
-			const shown = tree;
 			const ask = (game: typeof tree, node: number, part: string) =>
 				engine.analyze(game, node, DEFAULT_VISITS, true, { group: `${SWING_GROUP}-${part}` });
-			Promise.all([ask(afterBest.tree, afterBest.nodeId, 'best'), ask(shown, gameNode, 'game')])
+			Promise.all([
+				ask(afterBest.tree, afterBest.nodeId, 'best'),
+				ask(afterPlayed.tree, afterPlayed.nodeId, 'game')
+			])
 				.then(([after, afterGame]) => {
 					if (run !== swingRun || !mounted) return;
 					const squares = swingSquares(after.ownership, afterGame.ownership, boardSize, color);
@@ -955,14 +999,15 @@
 									onLay={layLine}
 									{onPreview}
 								/>
-								{#if compareText && !region}
+								{#if (compareText || ratedByViewer.length) && !region}
 									<KataGoSwingNote
 										on={kataGoSwing.on}
-										same={!!swingBest &&
-											!!gameMove &&
-											swingBest.x === gameMove.x &&
-											swingBest.y === gameMove.y}
+										same={!swingOptions.length}
 										state={swing && swing.nodeId === nodeId ? swing : null}
+										options={swingOptions}
+										compared={swingCompared}
+										onCompare={(option: { x: number; y: number }) =>
+											(swingChoice = { nodeId, x: option.x, y: option.y })}
 										onToggle={(on: boolean) => kataGoSwing.set(on)}
 									/>
 								{/if}

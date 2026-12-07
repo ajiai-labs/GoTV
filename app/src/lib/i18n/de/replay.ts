@@ -120,6 +120,8 @@ export const replay = {
 	'replay.swing.result':
 		'Rot: hier verliert {game} gegenüber {best} Gebiet. Grün: hier gewinnt {game}.',
 	'replay.swing.none': '{game} und {best} führen zu fast denselben Gebieten.',
+	'replay.swing.optionGame': 'Partie {point}',
+	'replay.swing.compareWith': 'Vergleichen mit KataGos bestem Zug:',
 	'replay.swing.updating': '(wird mit der tieferen Suche aktualisiert …)',
 	'replay.swing.same':
 		'Die Partie spielte KataGos erste Wahl – hier gibt es nichts zu vergleichen.',

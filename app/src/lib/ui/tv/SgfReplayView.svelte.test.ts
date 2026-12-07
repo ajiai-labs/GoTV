@@ -374,6 +374,21 @@ describe('SgfReplayView', () => {
 		await expect.poll(() => container.querySelectorAll('rect.swing-lost').length).toBe(1);
 		const groups = analyze.mock.calls.map((call) => call[4]?.group).filter(Boolean);
 		expect(groups).toEqual(expect.arrayContaining(['swing-best', 'swing-game']));
+		// A move you rate is compared next (user video, 07.12.2026), the
+		// buttons switch back to the game's move.
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_t, _n, point) =>
+			Promise.resolve({ ...candidate(point.x, point.y, -2, 0.4) })
+		);
+		await page.getByRole('button', { name: 'Zug bewerten' }).click();
+		clickPoint(container, 6, 6);
+		await expect
+			.element(page.getByText('Rot: hier verliert G3 gegenüber E5 Gebiet. Grün: hier gewinnt G3.'))
+			.toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'G3', pressed: true })).toBeVisible();
+		await page.getByRole('button', { name: 'Partie A9' }).click();
+		await expect
+			.element(page.getByText('Rot: hier verliert A9 gegenüber E5 Gebiet. Grün: hier gewinnt A9.'))
+			.toBeVisible();
 		// Off again: the map goes.
 		await page.getByRole('checkbox', { name: 'Wo gehen die Punkte verloren?' }).click();
 		await expect.poll(() => container.querySelectorAll('rect.swing').length).toBe(0);

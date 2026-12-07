@@ -116,6 +116,8 @@ export const replay: Translation<typeof de> = {
 	'replay.swing.failed': 'The comparison failed.',
 	'replay.swing.result': 'Red: here {game} loses area against {best}. Green: here {game} gains.',
 	'replay.swing.none': '{game} and {best} lead to almost the same areas.',
+	'replay.swing.optionGame': 'Game {point}',
+	'replay.swing.compareWith': 'Compare with KataGo’s best move:',
 	'replay.swing.updating': '(updating with the deeper search …)',
 	'replay.swing.same': 'The game played KataGo’s first choice – nothing to compare here.',
 	'replay.katago.savedEvaluation': 'Evaluation from {date} · network: {net}',

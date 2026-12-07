@@ -1715,6 +1715,11 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   die nächste Stufe, bis der Vergleich geantwortet hat (`swingPending`, `pausedSearch.reason`);
   findet die tiefere Suche einen anderen besten Zug, bleibt die alte Karte stehen, bis die neue da
   ist („wird mit der tieferen Suche aktualisiert …“).
+  Verglichen wird auch ein Zug, den du bewertest (Video des Nutzers 07.12.2026, „Zug bewerten“):
+  ein neu bewerteter Zug wird zum Vergleichszug (`swingChoice`), Knöpfe „Vergleichen mit KataGos
+  bestem Zug: Partie N7 · C3 · L16“ schalten um (`swingOptions`); beide Stellungen werden per
+  `playVariationMove` gebaut, also auch in Varianten ohne Partiezug. Nicht gebaut (Codex-Idee):
+  „Diesen Zug vergleichen“ für einen gesetzten Variantenzug.
 - Bereich (Codex 07.12.2026): über dem Brett statt der Prozentzeile „Nur Bereich A1–P11 ·
   Bereich aufheben ×“ (auch in der Werkzeugzeile so benannt, vorher „Ganzes Brett“); wechselt der
   Bereich, verschwindet die alte Liste sofort („Bereich wird analysiert …“, `analysedRegion`).

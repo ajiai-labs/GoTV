@@ -7,6 +7,9 @@
 		on,
 		state,
 		same = false,
+		options = [],
+		compared = null,
+		onCompare,
 		onToggle
 	}: {
 		on: boolean;
@@ -19,6 +22,10 @@
 			count: number;
 			updating?: boolean;
 		} | null;
+		// the game's move and the moves you rated, to compare with KataGo's best
+		options?: Array<{ x: number; y: number; label: string }>;
+		compared?: { x: number; y: number } | null;
+		onCompare?: (option: { x: number; y: number }) => unknown;
 		onToggle: (on: boolean) => unknown;
 	} = $props();
 </script>
@@ -32,6 +39,23 @@
 		/>
 		{t('replay.swing.toggle')}
 	</label>
+	{#if on && options.length > 1}
+		<p class="options" role="group" aria-label={t('replay.swing.compareWith')}>
+			<span class="muted">{t('replay.swing.compareWith')}</span>
+			{#each options as option (option.x + '-' + option.y)}
+				{@const pressed = !!compared && compared.x === option.x && compared.y === option.y}
+				<button
+					type="button"
+					class="chip"
+					class:pressed
+					aria-pressed={pressed}
+					onclick={() => onCompare?.(option)}
+				>
+					{option.label}
+				</button>
+			{/each}
+		</p>
+	{/if}
 	{#if on && same}
 		<p class="muted">{t('replay.swing.same')}</p>
 	{:else if on && state}
@@ -73,6 +97,29 @@
 
 	p {
 		margin: 4px 0 0;
+	}
+
+	.options {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 6px;
+	}
+
+	.chip {
+		padding: 1px 9px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+
+	.chip.pressed {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
 	}
 
 	.key {

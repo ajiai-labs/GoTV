@@ -93,6 +93,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.result':
 		'빨강: 여기서 {game}은 {best}보다 집을 잃습니다. 초록: 여기서 {game}이 얻습니다.',
 	'replay.swing.none': '{game}과 {best}는 거의 같은 집으로 이어집니다.',
+	'replay.swing.optionGame': '실전 {point}',
+	'replay.swing.compareWith': 'KataGo 최선의 수와 비교:',
 	'replay.swing.updating': '(더 깊은 탐색으로 갱신 중 …)',
 	'replay.swing.same': '실전은 KataGo의 첫 번째 선택을 두었습니다 – 여기서는 비교할 것이 없습니다.',
 	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',

@@ -93,6 +93,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.failed': '比較に失敗しました。',
 	'replay.swing.result': '赤: ここで{game}は{best}より地を損します。緑: ここで{game}が得をします。',
 	'replay.swing.none': '{game}と{best}はほぼ同じ地になります。',
+	'replay.swing.optionGame': '対局 {point}',
+	'replay.swing.compareWith': 'KataGoの最善手と比較:',
 	'replay.swing.updating': '（より深い探索で更新中 …）',
 	'replay.swing.same': '対局はKataGoの第一候補を打ちました – ここでは比較するものがありません。',
 	'replay.katago.savedEvaluation': '{date}の評価 · ネット: {net}',

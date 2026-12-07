@@ -98,6 +98,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.result':
 		'Rojo: aquí {game} pierde territorio frente a {best}. Verde: aquí {game} gana.',
 	'replay.swing.none': '{game} y {best} llevan casi a los mismos territorios.',
+	'replay.swing.optionGame': 'Partida {point}',
+	'replay.swing.compareWith': 'Comparar con la mejor jugada de KataGo:',
 	'replay.swing.updating': '(se actualiza con la búsqueda más profunda …)',
 	'replay.swing.same':
 		'La partida jugó la primera opción de KataGo: aquí no hay nada que comparar.',
