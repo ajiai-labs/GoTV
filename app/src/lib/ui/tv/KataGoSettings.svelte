@@ -47,6 +47,7 @@
 					<option value={option}>{option}</option>
 				{/each}
 			</select>
+			<span class="muted explain">({t('replay.katago.visitsExplain')})</span>
 		</label>
 		<label title={t('replay.katago.continueHint')}>
 			<input
@@ -95,6 +96,10 @@
 </details>
 
 <style>
+	.explain {
+		font-size: 0.9em;
+	}
+
 	.options-fold {
 		flex-basis: 100%;
 	}

@@ -87,6 +87,11 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo доступен только после партии – эта партия ещё идёт на KGS. Варианты и закладки уже работают.',
 	'replay.katago.visits': 'Визиты',
 	'replay.katago.visitCount': 'визитов: {visits}',
+	'replay.katago.visitsExplain':
+		'глубина расчёта: сколько позиций просчитывает KataGo – больше точнее, но дольше',
+	'replay.katago.visitCountTotal': 'визитов: {visits} = глубина расчёта',
+	'replay.katago.visitsHint':
+		'Сколько раз KataGo просчитал этот ход – чем больше, тем надёжнее значения',
 	'replay.katago.network': 'Сеть: {name}',
 	'replay.katago.smallNetwork': 'маленькая (b6, встроенная)',
 	'replay.swing.toggle': 'Где теряются очки?',

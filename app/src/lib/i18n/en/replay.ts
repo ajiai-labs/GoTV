@@ -109,6 +109,11 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.useSmallNetwork': 'Use the small net',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} visits',
+	'replay.katago.visitsExplain':
+		'search depth: how many positions KataGo looks at – more is more accurate, takes longer',
+	'replay.katago.visitCountTotal': '{visits} visits = search depth',
+	'replay.katago.visitsHint':
+		'How often KataGo looked at this move – the more, the more reliable its values',
 	'replay.katago.network': 'Network: {name}',
 	'replay.katago.smallNetwork': 'small (b6, included)',
 	'replay.swing.toggle': 'Where are the points lost?',

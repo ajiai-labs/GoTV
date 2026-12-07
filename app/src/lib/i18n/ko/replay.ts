@@ -85,6 +85,10 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo는 대국이 끝난 뒤에만 쓸 수 있습니다. 이 대국은 KGS에서 아직 진행 중입니다. 변화도와 책갈피는 지금도 쓸 수 있습니다.',
 	'replay.katago.visits': '탐색 수(visits)',
 	'replay.katago.visitCount': '탐색 {visits}회',
+	'replay.katago.visitsExplain':
+		'읽기 깊이: KataGo가 살펴보는 국면 수 – 많을수록 정확하지만 오래 걸림',
+	'replay.katago.visitCountTotal': '탐색 {visits}회 = 읽기 깊이',
+	'replay.katago.visitsHint': 'KataGo가 이 수를 살펴본 횟수 – 많을수록 값이 믿을 만함',
 	'replay.katago.network': '신경망: {name}',
 	'replay.katago.smallNetwork': '작은 신경망(b6, 기본 포함)',
 	'replay.swing.toggle': '어디서 집을 잃었나?',

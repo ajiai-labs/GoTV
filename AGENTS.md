@@ -1731,6 +1731,11 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
 - „Bereich wählen“ ging nie im echten Worker: der Bereich kam als Svelte-Proxy an `postMessage`
   („could not be cloned“) - jetzt eine einfache Kopie; die Tests ersetzen den Worker, der
   Test-Worker klont jetzt wie ein echter (`structuredClone`).
+- Bereich aktiv = orange (Nutzer 07.12.2026, „damit man das nicht übersieht“): „Nur Bereich …“ und
+  „Bereich aufheben ×“ am Brett und in der Werkzeugzeile (`--region-line/-bg/-ink`, dunkle Fassung
+  in `app.css`). „Visits“ erklärt (Nutzer: „sonst weiß man nicht, worum es geht“): in den
+  Einstellungen „(Rechentiefe: so viele Stellungen rechnet KataGo durch – mehr ist genauer, dauert
+  länger)“, Kopfzeile „100 Visits = Rechentiefe“, je Vorschlag als Hinweis beim Darüberfahren.
 - Weiterrechnen pausiert, solange GoTV im Hintergrund ist (`visibilitychange`), und rechnet
   weiter, sobald es wieder zu sehen ist. `ownershipTotals` (ungenutzt) entfernt.
 

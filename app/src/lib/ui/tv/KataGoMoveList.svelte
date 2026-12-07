@@ -63,7 +63,7 @@
 			winRate: formatPercent(moverRate(analysis.winRate))
 		})} · {formatLeadText(analysis.scoreLead)}
 		<span class="muted meta">
-			({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
+			({t('replay.katago.visitCountTotal', { visits: analysis.visits })}{analysis.backend
 				? ', ' + analysis.backend.toUpperCase()
 				: ''}{continuing ? ' · ' + t('replay.katago.continuing') : ''}{continuePaused
 				? ' · ' + t('replay.katago.continuePaused')
@@ -110,7 +110,7 @@
 					<span class="m-lead">
 						{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(moverLead(move.scoreLead))}
 					</span>
-					<span class="m-visits muted">
+					<span class="m-visits muted" title={t('replay.katago.visitsHint')}>
 						{t('replay.katago.visitCount', { visits: move.visits })}
 					</span>
 					{#if move.pv.length > 1}

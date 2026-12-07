@@ -236,8 +236,21 @@ describe('KataGoPanel', () => {
 		await expect
 			.poll(() => engine.analyze.mock.calls.map((call) => call[2]))
 			.toEqual([100, 200, 400, 800, 1600, 3200, 6400, 6400, 12800, 12800, 12800]);
-		await expect.element(page.getByRole('combobox', { name: 'Visits' })).toBeDisabled();
+		await expect.element(page.getByRole('combobox', { name: /^Visits/ })).toBeDisabled();
 		kataGoContinue.set(false);
+	});
+
+	it('explains what Visits are (user, 07.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/100 Visits = Rechentiefe/)).toBeVisible();
+		await expect
+			.element(page.getByText(/\(Rechentiefe: so viele Stellungen rechnet KataGo durch/))
+			.toBeInTheDocument();
+		await expect
+			.element(page.getByTitle(/So oft hat KataGo diesen Zug durchgerechnet/).first())
+			.toBeInTheDocument();
 	});
 
 	it('pauses Weiterrechnen while GoTV is hidden and goes on when seen again (07.12.2026)', async () => {
@@ -474,7 +487,7 @@ describe('KataGoPanel', () => {
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
 		await expect.element(page.getByText(/Gewinnchance Schwarz 70 %/)).toBeVisible();
-		await page.getByRole('combobox', { name: 'Visits' }).selectOptions('400');
+		await page.getByRole('combobox', { name: /^Visits/ }).selectOptions('400');
 		await expect.poll(() => engine.analyze.mock.lastCall?.[2]).toBe(400);
 	});
 

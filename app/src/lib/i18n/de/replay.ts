@@ -112,6 +112,11 @@ export const replay = {
 	'replay.katago.useSmallNetwork': 'Kleines Netz verwenden',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
+	'replay.katago.visitsExplain':
+		'Rechentiefe: so viele Stellungen rechnet KataGo durch – mehr ist genauer, dauert länger',
+	'replay.katago.visitCountTotal': '{visits} Visits = Rechentiefe',
+	'replay.katago.visitsHint':
+		'So oft hat KataGo diesen Zug durchgerechnet – je mehr, desto verlässlicher die Werte',
 	'replay.katago.network': 'Netz: {name}',
 	'replay.katago.smallNetwork': 'klein (b6, mitgeliefert)',
 	'replay.swing.toggle': 'Wo gehen die Punkte verloren?',
