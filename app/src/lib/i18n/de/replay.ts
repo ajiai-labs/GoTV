@@ -105,6 +105,7 @@ export const replay = {
 	'replay.katago.continueHint':
 		'KataGo rechnet an der gezeigten Stellung immer weiter (bis 12.800 Visits), die Werte werden genauer. Hält den Rechner beschäftigt.',
 	'replay.katago.continuing': 'rechnet weiter …',
+	'replay.katago.continuePaused': 'pausiert, solange GoTV im Hintergrund ist',
 	'replay.katago.networkKept': '(bleibt in diesem Browser gespeichert)',
 	'replay.katago.networkNotKept': '(konnte nicht gespeichert werden – gilt bis zum Schließen)',
 	'replay.katago.useSmallNetwork': 'Kleines Netz verwenden',

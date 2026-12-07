@@ -102,6 +102,7 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.continueHint':
 		'KataGo keeps searching the shown position (up to 12,800 visits); the values get more exact. Keeps the computer busy.',
 	'replay.katago.continuing': 'searching on …',
+	'replay.katago.continuePaused': 'paused while GoTV is in the background',
 	'replay.katago.networkKept': '(kept in this browser)',
 	'replay.katago.networkNotKept': '(could not be kept - until you close the page)',
 	'replay.katago.useSmallNetwork': 'Use the small net',

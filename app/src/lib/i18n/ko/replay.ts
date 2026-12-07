@@ -316,6 +316,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.continueHint':
 		'KataGo가 표시된 국면을 계속 분석합니다 (최대 12,800 방문). 수치가 더 정확해집니다. 컴퓨터를 계속 사용합니다.',
 	'replay.katago.continuing': '계속 계산 중 …',
+	'replay.katago.continuePaused': 'GoTV가 백그라운드에 있는 동안 일시 중지',
 	'replay.katago.networkKept': '(이 브라우저에 저장됨)',
 	'replay.katago.networkNotKept': '(저장할 수 없음 – 페이지를 닫을 때까지 유효)',
 	'replay.katago.useSmallNetwork': '작은 네트워크 사용',

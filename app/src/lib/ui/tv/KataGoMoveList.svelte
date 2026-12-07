@@ -14,6 +14,7 @@
 		size,
 		toMove,
 		continuing,
+		continuePaused = false,
 		compareText,
 		rated,
 		canLay,
@@ -25,6 +26,8 @@
 		toMove: PlayerColor;
 		// "Weiterrechnen" is searching on.
 		continuing: boolean;
+		// Weiterrechnen waits while GoTV is in the background.
+		continuePaused?: boolean;
 		compareText: string | null;
 		rated: Array<{ move: KataGoMove; text: string }>;
 		// "Variante legen" possible (a pass lays nothing).
@@ -62,7 +65,9 @@
 		<span class="muted meta">
 			({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
 				? ', ' + analysis.backend.toUpperCase()
-				: ''}{continuing ? ' · ' + t('replay.katago.continuing') : ''})
+				: ''}{continuing ? ' · ' + t('replay.katago.continuing') : ''}{continuePaused
+				? ' · ' + t('replay.katago.continuePaused')
+				: ''})
 		</span>
 	</p>
 	<ol class="moves">

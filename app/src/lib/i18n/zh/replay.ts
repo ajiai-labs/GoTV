@@ -303,6 +303,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.continueHint':
 		'KataGo 持续分析当前局面（最多 12,800 次访问），数值会更准确。会占用电脑。',
 	'replay.katago.continuing': '继续计算中 …',
+	'replay.katago.continuePaused': 'GoTV 在后台时暂停',
 	'replay.katago.networkKept': '（已保存在此浏览器中）',
 	'replay.katago.networkNotKept': '（无法保存 – 关闭页面前有效）',
 	'replay.katago.useSmallNetwork': '使用小网络',

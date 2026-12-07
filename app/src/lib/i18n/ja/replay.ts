@@ -321,6 +321,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.continueHint':
 		'表示中の局面を KataGo が計算し続けます (最大 12,800 visits)。数値がより正確になります。コンピューターに負荷がかかります。',
 	'replay.katago.continuing': '計算中 …',
+	'replay.katago.continuePaused': 'GoTVがバックグラウンドの間は一時停止',
 	'replay.katago.networkKept': '(このブラウザーに保存)',
 	'replay.katago.networkNotKept': '(保存できませんでした – ページを閉じるまで有効)',
 	'replay.katago.useSmallNetwork': '小さいネットを使う',

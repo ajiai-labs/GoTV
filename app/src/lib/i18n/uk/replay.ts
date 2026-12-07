@@ -354,6 +354,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.continueHint':
 		'KataGo далі аналізує показану позицію (до 12 800 візитів); значення стають точнішими. Навантажує комп’ютер.',
 	'replay.katago.continuing': 'рахує далі …',
+	'replay.katago.continuePaused': 'на паузі, поки GoTV у фоні',
 	'replay.katago.networkKept': '(збережено в цьому браузері)',
 	'replay.katago.networkNotKept': '(не вдалося зберегти – до закриття сторінки)',
 	'replay.katago.useSmallNetwork': 'Використати малу мережу',

@@ -207,6 +207,7 @@
 	function schedule() {
 		if (timer) clearTimeout(timer);
 		continuing = null;
+		pausedSearch = null;
 		lastReached = 0;
 		onMoves(nodeId, null);
 		onOwnership?.(nodeId, null);
@@ -323,10 +324,31 @@
 			!growing
 		) {
 			continuing = null;
+			pausedSearch = null;
 			return;
 		}
 		continuing = next;
+		// GoTV in the background (another tab, minimised): no more steps -
+		// they would keep the computer busy for nobody (DeepSeek, 07.12.2026).
+		// It goes on when GoTV is seen again.
+		if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+			pausedSearch = { asked, target: next };
+			return;
+		}
 		analyze(next);
+	}
+
+	// Weiterrechnen paused while GoTV was hidden: the next step, once shown.
+	let pausedSearch = $state.raw<{ asked: number; target: number } | null>(null);
+	function onVisibility() {
+		const paused = pausedSearch;
+		if (document.visibilityState === 'hidden' || !paused) return;
+		pausedSearch = null;
+		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
+			continuing = null;
+			return;
+		}
+		analyze(paused.target);
 	}
 
 	// Another net: the whole-game report (curve, mistakes, moments) was made
@@ -656,6 +678,8 @@
 	);
 </script>
 
+<svelte:document onvisibilitychange={onVisibility} />
+
 {#snippet graph()}
 	{#if enabled && game.status === 'ready' && onJump && !hideGraph}
 		<div class:panel={!!layout} class:graph-panel={!!layout}>
@@ -743,6 +767,7 @@
 									{size}
 									{toMove}
 									continuing={!!continuing && status === 'running'}
+									continuePaused={!!pausedSearch && pausedSearch.asked === nodeId}
 									{compareText}
 									rated={ratedByViewer}
 									canLay={!!onLayLine}

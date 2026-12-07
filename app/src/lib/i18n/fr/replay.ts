@@ -338,6 +338,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.continueHint':
 		'KataGo continue d’analyser la position affichée (jusqu’à 12 800 visites) ; les valeurs deviennent plus précises. Occupe l’ordinateur.',
 	'replay.katago.continuing': 'calcule encore …',
+	'replay.katago.continuePaused': 'en pause tant que GoTV est en arrière-plan',
 	'replay.katago.networkKept': '(conservé dans ce navigateur)',
 	'replay.katago.networkNotKept': '(impossible à conserver – valable jusqu’à la fermeture)',
 	'replay.katago.useSmallNetwork': 'Utiliser le petit réseau',

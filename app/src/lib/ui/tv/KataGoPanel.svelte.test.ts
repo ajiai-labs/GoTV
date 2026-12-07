@@ -240,6 +240,35 @@ describe('KataGoPanel', () => {
 		kataGoContinue.set(false);
 	});
 
+	it('pauses Weiterrechnen while GoTV is hidden and goes on when seen again (07.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		let hidden = true;
+		const visibility = vi
+			.spyOn(document, 'visibilityState', 'get')
+			.mockImplementation(() => (hidden ? 'hidden' : 'visible'));
+		engine.analyze.mockImplementation((_tree, _node, visits) =>
+			Promise.resolve({ ...ANALYSIS, visits: visits ?? 100 })
+		);
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect
+				.element(page.getByText(/pausiert, solange GoTV im Hintergrund ist/))
+				.toBeVisible();
+			expect(engine.analyze.mock.calls.map((call) => call[2])).toEqual([100]);
+			hidden = false;
+			document.dispatchEvent(new Event('visibilitychange'));
+			await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+			expect(engine.analyze.mock.calls.map((call) => call[2])).toEqual([
+				100, 200, 400, 800, 1600, 3200, 6400, 12800
+			]);
+		} finally {
+			visibility.mockRestore();
+			kataGoContinue.set(false);
+		}
+	});
+
 	it('lists a pass KataGo suggests and measures the others against it (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		kataGoBoardValues.set(true);
