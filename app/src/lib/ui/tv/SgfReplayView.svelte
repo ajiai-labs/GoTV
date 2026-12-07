@@ -1,24 +1,10 @@
-<script module lang="ts">
-	// OGS writes chat lines it cannot serialise as "name: [object Object]" into
-	// its SGF export; those lines carry no text and are left out.
-	const BROKEN_CHAT_LINE_RE = /\[object Object\]\s*$/;
-
-	export function getReadableComment(text: unknown): string | null {
-		if (typeof text !== 'string') return null;
-		const lines = text
-			.split(/\r?\n/)
-			.filter((line) => line.trim() && !BROKEN_CHAT_LINE_RE.test(line));
-		return lines.length ? lines.join('\n') : null;
-	}
-</script>
-
 <script lang="ts">
 	// Replays a game: from an address, a file, pasted SGF text or a game
 	// already in memory (a KGS game watched to the end). Own moves become side
 	// branches, KataGo helps on request, the place, bookmarks and variations
 	// are remembered per game. `compact`: board and navigation only (Live).
 	// "Link kopieren" shares a game from an address at the current move.
-	import { onDestroy, tick, untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import Board from '#lib/ui/Board.svelte';
 	import BoardNav from '#lib/ui/BoardNav.svelte';
@@ -30,10 +16,8 @@
 		applyVariationEntries,
 		getBranchPoint,
 		getColorToPlay,
-		getContinuations,
 		getMainLine,
 		getMoveError,
-		getNodeMove,
 		getVariationEntries,
 		playVariationLine,
 		followLine,
@@ -42,13 +26,7 @@
 		returnToGame,
 		showContinuation
 	} from '#lib/model/ReplayVariation.ts';
-	import {
-		formatPoint,
-		getGameNextMove,
-		getKataGoEngine,
-		getPvPoints,
-		positionKeyOf
-	} from '#lib/model/KataGoEngine.ts';
+	import { getGameNextMove, getPvPoints, positionKeyOf } from '#lib/model/KataGoEngine.ts';
 	import type { KataGoMove, KataGoRegion } from '#lib/model/KataGoEngine.ts';
 	import {
 		addReplayBookmark,
@@ -63,20 +41,37 @@
 	import { getReplayShareLink } from '#lib/model/ReplayLink.ts';
 	import type { GameTree, PlayerColor, Point, SgfProp } from '#lib/model/types.ts';
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import {
-		formatLead,
-		kataGoLabels,
-		moveTone,
-		pointsBehind,
-		type MoveLabel
-	} from '#lib/model/kataGoLabels.ts';
+	import { kataGoLabels, type MoveLabel } from '#lib/model/kataGoLabels.ts';
 	import { kataGoLineComment } from './kataGoLine.ts';
+	import {
+		BOARD_MIN_WIDTH,
+		getChatLog,
+		getContinuationLabels,
+		getNodeComment,
+		getTrainingLabels,
+		getTreeSuggestions,
+		getWinBar,
+		loadBoardWidth,
+		loadFlag,
+		resolveSgfUrl,
+		saveBoardWidth,
+		saveFlag
+	} from './replayView.ts';
+	import ReplayInfo from './ReplayInfo.svelte';
+	import ReplayNavigation from './ReplayNavigation.svelte';
+	import ReplayComments from './ReplayComments.svelte';
+	import ReplayToolbar from './ReplayToolbar.svelte';
+	import ReplayProgress from './ReplayProgress.svelte';
+	import ReplaySources from './ReplaySources.svelte';
+	import ReplayWinRow from './ReplayWinRow.svelte';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
-	import GameTreeView from './GameTreeView.svelte';
+	import ReplayTreeBox from './ReplayTreeBox.svelte';
+	import ReplayModeTabs from './ReplayModeTabs.svelte';
 	import TrainingPanel from './TrainingPanel.svelte';
 	import { Training } from './training.svelte.ts';
+	import { RatedMoves } from './ratedMoves.svelte.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { isMomentKept } from '#lib/model/learningMoments.ts';
 	import { preparedTasks } from '#lib/model/trainingPresets.ts';
@@ -131,20 +126,9 @@
 
 	// How long "Link kopiert" stays.
 	const COPIED_MS = 3000;
-	const BOARD_WIDTH_KEY = 'gotv.replayBoardWidth';
-	const BOARD_MIN_WIDTH = 320;
 	const BOARD_WIDTH_STEP = 24;
 	const SIDE_MIN_WIDTH = 300;
 	const SPLITTER_WIDTH = 24;
-
-	function loadBoardWidth(): number | null {
-		try {
-			const width = Number(window.localStorage.getItem(BOARD_WIDTH_KEY));
-			return Number.isFinite(width) && width >= BOARD_MIN_WIDTH ? width : null;
-		} catch {
-			return null;
-		}
-	}
 
 	let gameEl: HTMLDivElement | undefined = $state();
 	// A drill question of KataGo's box is open (KataGoPanel onDrillOpen).
@@ -200,11 +184,7 @@
 
 	function setBoardWidth(width: number) {
 		preferredBoardWidth = Math.max(BOARD_MIN_WIDTH, Math.min(boardMaxWidth, Math.round(width)));
-		try {
-			window.localStorage.setItem(BOARD_WIDTH_KEY, String(preferredBoardWidth));
-		} catch {
-			// not remembered without storage
-		}
+		saveBoardWidth(preferredBoardWidth);
 	}
 
 	function onSplitterPointer(clientX: number) {
@@ -244,7 +224,8 @@
 	let source = $state<'url' | 'text' | 'game' | null>(null);
 	// "Link kopieren": copied, or shown in a field to copy by hand.
 	let shareState = $state<'idle' | 'copied' | 'manual'>('idle');
-	let shareField: HTMLInputElement | undefined = $state();
+	// Counts up when the link is shown to copy by hand (focus it).
+	let shareFocus = $state(0);
 	// KataGo on for the first game shown (prop kataGo), not for later ones.
 	let kataGoStart = $state(false);
 
@@ -275,16 +256,6 @@
 			prevUrl = nextUrl;
 		});
 	});
-
-	// Root-relative addresses of bundled files ("/tv/demo.sgf") live under
-	// the base path of the app (GitHub Pages: /GoTV).
-	function resolveSgfUrl(url: string): string {
-		const base = config.basePath;
-		if (!base || !url.startsWith('/') || url.startsWith('//') || url.startsWith(base + '/')) {
-			return url;
-		}
-		return base + url;
-	}
 
 	function getTitle(game: GameTree): string {
 		const names = getSgfPlayerNames(game);
@@ -356,7 +327,7 @@
 		kataGoMoves = null;
 		// Another game: no ratings or guessing round of the one before
 		// (Codex review, 05.12.2026).
-		ratedMoves = {};
+		ratedMoves.clear();
 		training.stop();
 		moveNotice = null;
 		source = url ? 'url' : fromGame ? 'game' : 'text';
@@ -374,7 +345,7 @@
 		const count = ++loadCount;
 		status = 'empty';
 		error = null;
-		fetch(resolveSgfUrl(url))
+		fetch(resolveSgfUrl(url, config.basePath))
 			.then((res) => {
 				if (!res.ok) throw new Error('HTTP ' + String(res.status));
 				return res.text();
@@ -474,20 +445,8 @@
 	}
 
 	function rateMove(loc: Point) {
-		const game = tree;
-		if (!game || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
-		const nodeId = currentNode;
-		const key = positionKeyOf(game, nodeId);
-		const engine = getKataGoEngine();
-		const model = engine.getModelEpoch();
-		engine
-			.evaluateMove(game, nodeId, loc)
-			.then((move) => {
-				if (move) addRated(key, move, model);
-			})
-			.catch(() => {
-				// not rated (canceled, illegal point): nothing to show
-			});
+		if (!tree || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
+		ratedMoves.rate(tree, currentNode, loc);
 	}
 
 	function pickRegion(loc: Point) {
@@ -622,38 +581,7 @@
 		const question = training.question;
 		const answer = training.answer;
 		if (!question || !answer || currentNode !== question.nodeId) return [];
-		const same = (a: Point | null, b: Point | null) => !!a && !!b && a.x === b.x && a.y === b.y;
-		const black = question.color === 'black';
-		const value = (move: KataGoMove) => ({
-			text: String(Math.round((black ? move.winRate : 1 - move.winRate) * 100)),
-			sub: formatLead(black ? move.scoreLead : -move.scoreLead, locale())
-		});
-		const own = (label: MoveLabel): MoveLabel =>
-			same(label, answer.guess) ? { ...label, own: question.color } : label;
-		const rating = answer.rating;
-		const out: Array<MoveLabel> = [];
-		if (rating) {
-			const { best, game, own: mine } = rating.moves;
-			out.push({
-				...rating.best,
-				...value(best),
-				tone: 'best',
-				ring: same(rating.best, question.gamePoint)
-			});
-			if (game && question.gamePoint && !same(rating.best, question.gamePoint)) {
-				const behind = pointsBehind(best, game, question.color);
-				out.push({ ...question.gamePoint, ...value(game), tone: moveTone(1, behind), ring: true });
-			}
-			if (!same(rating.point, rating.best) && !same(rating.point, question.gamePoint)) {
-				out.push({ ...rating.point, ...value(mine), tone: moveTone(1, rating.behindBest) });
-			}
-		} else {
-			if (question.gamePoint) out.push({ ...question.gamePoint, text: '•', ring: true });
-			if (answer.guess && !same(answer.guess, question.gamePoint)) {
-				out.push({ ...answer.guess, text: answer.ratingStatus === 'pending' ? '…' : '' });
-			}
-		}
-		return out.map(own);
+		return getTrainingLabels(question, answer);
 	});
 
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
@@ -739,36 +667,7 @@
 		if (!tree || !computed || kataGoMoves?.nodeId !== currentNode || !kataGoMoves.moves.length) {
 			return [];
 		}
-		const first = getColorToPlay(tree, currentNode);
-		const best = kataGoMoves.moves[0];
-		const size = computed.board.length;
-		// A pass has no stones to show as a branch (it stays in the list).
-		// Rank and values as in KataGo's list, for the side to move (user,
-		// 06.12.2026: which branch is which suggestion).
-		const mover = (value: number, black: number) => (first === 'black' ? black : value);
-		const label = (move: KataGoMove) => {
-			const rate = mover(1 - move.winRate, move.winRate);
-			const lead = mover(-move.scoreLead, move.scoreLead);
-			return [
-				formatPoint(move.x, move.y, size),
-				t('replay.katago.percent', { value: Math.round(rate * 100) }),
-				(lead >= 0 ? '+' : '−') +
-					Math.abs(lead).toLocaleString(locale(), {
-						minimumFractionDigits: 1,
-						maximumFractionDigits: 1
-					})
-			].join(' · ');
-		};
-		return kataGoMoves.moves
-			.map((move, index) => ({
-				move,
-				rank: index + 1,
-				label: label(move),
-				tone: moveTone(index, pointsBehind(best, move, first)),
-				points: getPvPoints(move, size),
-				first
-			}))
-			.filter((suggestion) => !suggestion.move.pass && suggestion.points.length > 0);
+		return getTreeSuggestions(tree, currentNode, kataGoMoves.moves, computed.board.length);
 	});
 	function laySuggestion(move: KataGoMove, moves: number) {
 		if (!tree || !computed) return;
@@ -796,59 +695,24 @@
 			: null;
 	}
 
-	// Moves KataGo rated on request at a position: the game's move when it
-	// was no suggestion, and points the viewer asked about (Zug bewerten).
-	// Keyed by the position (stones, side to move, rules, history), not the
-	// node: a deleted variation's node id comes back for another position
-	// (Codex review, 05.12.2026).
-	let ratedMoves = $state.raw<Record<string, Array<KataGoMove>>>({});
+	// Moves KataGo rated on request (the game's move, Zug bewerten).
+	const ratedMoves = new RatedMoves();
 	let shownKey = $derived.by(() =>
 		tree && tree.computedState[currentNode] ? positionKeyOf(tree, currentNode) : ''
 	);
 	// Mistakes KataGo confirmed in the whole-game check, marked in the tree.
 	let mistakeNodes = $state.raw<Array<number>>([]);
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
-	// Ratings belong to the net that made them: a net change forgets them, a
-	// late answer of the old net is thrown away (05.12.2026).
-	function addRated(key: string, move: KataGoMove, model: number) {
-		if (getKataGoEngine().getModelEpoch() !== model) return;
-		const list = (ratedMoves[key] ?? []).filter((m) => m.x !== move.x || m.y !== move.y);
-		ratedMoves = { ...ratedMoves, [key]: [...list, move] };
-	}
-	// The game's move not among the suggestions: rate it, once per position.
-	let ratingGameMove: string | null = null;
-	let ratedNet: number | undefined;
 	$effect(() => {
-		const net = kataGoNet.revision;
-		if (ratedNet !== undefined && net !== ratedNet) {
-			ratedMoves = {};
-			ratingGameMove = null;
-		}
-		ratedNet = net;
+		ratedMoves.noteNet(kataGoNet.revision);
 	});
+	// The game's move not among the suggestions: rated once per position.
 	$effect(() => {
 		const shown = kataGoMoves;
 		const played = gameMove;
 		const game = tree;
 		if (!shown || !played || !game || shown.nodeId !== currentNode) return;
-		if (shown.moves.some((m) => m.x === played.x && m.y === played.y)) return;
-		const nodeId = currentNode;
-		const ratedKey = positionKeyOf(game, nodeId);
-		if (ratedMoves[ratedKey]?.some((m) => m.x === played.x && m.y === played.y)) return;
-		// By position: another game at the same node id is another question.
-		const key = `${ratedKey}:${played.x},${played.y}`;
-		if (ratingGameMove === key) return;
-		ratingGameMove = key;
-		const engine = getKataGoEngine();
-		const model = engine.getModelEpoch();
-		engine
-			.evaluateMove(game, nodeId, played)
-			.then((move) => {
-				if (move) addRated(ratedKey, move, model);
-			})
-			.catch(() => {
-				// not rated (canceled, worker gone): the panel says "not listed"
-			});
+		ratedMoves.rateGameMove(game, currentNode, played, shown.moves);
 	});
 
 	// KataGo's ownership of the shown position (Gebietskarte).
@@ -887,8 +751,7 @@
 		if (progressKey) bookmarks = removeReplayBookmark(progressKey, move);
 	}
 
-	function onSaveBookmark(event: SubmitEvent) {
-		event.preventDefault();
+	function onSaveBookmark() {
 		if (!tree || !progressKey) return;
 		const mainLine = getMainLine(tree);
 		const branch = getBranchPoint(tree, currentNode);
@@ -913,23 +776,8 @@
 			}, COPIED_MS);
 		} catch {
 			shareState = 'manual';
-			await tick();
-			shareField?.focus();
-			shareField?.select();
+			shareFocus++;
 		}
-	}
-
-	function onFileChange(event: Event) {
-		const field = event.currentTarget as HTMLInputElement;
-		const file = field.files?.[0];
-		if (!file) return;
-		const reader = new FileReader();
-		reader.onload = () => {
-			loadSgf(typeof reader.result === 'string' ? reader.result : '');
-		};
-		reader.readAsText(file);
-		// Reset so selecting the same file again triggers onchange again
-		field.value = '';
 	}
 
 	let line = $derived(tree ? tree.currentLine : []);
@@ -957,53 +805,22 @@
 	});
 	let mainLine = $derived(tree ? getMainLine(tree) : []);
 	let branchPoint = $derived(tree ? getBranchPoint(tree, currentNode) : null);
-	let comment = $derived.by(() => {
-		const prop = tree?.nodes[currentNode]?.props.find((p) => p.name === 'COMMENT');
-		return prop ? getReadableComment(prop.text) : null;
-	});
-	// The whole game chat along the game's line (user, 06.12.2026: a local
-	// copy showed only the comment at the shown move) - click jumps there.
-	let chatLog = $derived.by(() => {
-		if (!tree) return [];
-		const game = tree;
-		return mainLine.flatMap((nodeId, move) => {
-			const prop = game.nodes[nodeId]?.props.find((p) => p.name === 'COMMENT');
-			const text = prop ? getReadableComment(prop.text) : null;
-			return text ? [{ nodeId, move, text }] : [];
-		});
-	});
+	let comment = $derived(getNodeComment(tree, currentNode));
+	// The whole game chat along the game's line - click jumps there.
+	let chatLog = $derived(tree ? getChatLog(tree, mainLine) : []);
 	// Who is ahead, in percent for both colours (user, 06.12.2026): KataGo's
 	// best move of the shown position, black's view. Not while practising
 	// (it would give answers away) and not for a picked region.
 	let winBar = $derived.by(() => {
 		if (!kataGoMoves || kataGoMoves.nodeId !== currentNode || kataGoRegion) return null;
 		if (training.running && !training.answer) return null;
-		// The position's value (as the KataGo headline), else its best move.
-		const best =
-			kataGoMoves.root ?? kataGoMoves.moves.find((move) => !move.pass) ?? kataGoMoves.moves[0];
-		if (!best) return null;
-		const black = Math.round(best.winRate * 100);
-		return { black, white: 100 - black, lead: best.scoreLead };
+		return getWinBar(kataGoMoves.moves, kataGoMoves.root);
 	});
 	// Codex, 06.12.2026: one switch at the board between the analysis and the
 	// training; KataGo's branches in the tree (switch, on by default); the other game's
 	// loader behind a button in the head.
 	const MODE_KEY = 'gotv.replayMode';
 	const TREE_KATAGO_KEY = 'gotv.treeKataGo';
-	function loadFlag(key: string, on: string): boolean {
-		try {
-			return localStorage.getItem(key) === on;
-		} catch {
-			return false;
-		}
-	}
-	function saveFlag(key: string, value: string) {
-		try {
-			localStorage.setItem(key, value);
-		} catch {
-			// not remembered without storage
-		}
-	}
 	let sideMode = $state<'analysis' | 'training'>(
 		// Embedded (the example under Live, "mit KataGo analysieren"): always
 		// the analysis first (Codex, 06.12.2026).
@@ -1045,7 +862,7 @@
 			values: kataGoBoardValues.on,
 			toMove: getColorToPlay(tree, currentNode),
 			locale: locale(),
-			rated: ratedMoves[shownKey],
+			rated: ratedMoves.at(shownKey),
 			gameMove
 		});
 	});
@@ -1059,7 +876,7 @@
 		const point = hoverPoint;
 		if (!point || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return null;
 		const at = (m: KataGoMove) => m.x === point.x && m.y === point.y;
-		return kataGoMoves.moves.find(at) ?? ratedMoves[shownKey]?.find(at) ?? null;
+		return kataGoMoves.moves.find(at) ?? ratedMoves.at(shownKey)?.find(at) ?? null;
 	});
 	// Lernmomente: the game's line or KataGo's line at the position before a
 	// mistake, side by side (KataGoPanel onCompare) - shown while that
@@ -1097,29 +914,7 @@
 			? ownershipSquares(kataGoOwnership.values, computed.board)
 			: []
 	);
-	let continuations = $derived.by(() => {
-		if (!tree) return [];
-		const game = tree;
-		const size = game.computedState[currentNode]?.board.length ?? 19;
-		const shownNext = game.currentLine[game.currentLine.indexOf(currentNode) + 1];
-		const all = getContinuations(game, currentNode);
-		// KataGo blocked (a game still being played): no laid KataGo line
-		// either (Codex, 06.12.2026, Fair Play).
-		const shown = kataGoBlocked
-			? all.filter((continuation) => !continuation.comment?.startsWith('KataGo'))
-			: all;
-		return shown.map((continuation) => {
-			const move = getNodeMove(game, continuation.nodeId);
-			const point = move ? formatPoint(move.x, move.y, size) : t('replay.pass');
-			// KataGo's lines carry a comment starting with "KataGo" in both languages.
-			const label = continuation.isGame
-				? t('replay.view.continuationGame', { point })
-				: continuation.comment?.startsWith('KataGo')
-					? t('replay.view.continuationKataGo', { point })
-					: t('replay.view.continuationVariation', { point });
-			return { nodeId: continuation.nodeId, label, shown: continuation.nodeId === shownNext };
-		});
-	});
+	let continuations = $derived(tree ? getContinuationLabels(tree, currentNode, kataGoBlocked) : []);
 	// The move of the main line shown (inside a variation: where it left the
 	// game) - a shared link opens the game there.
 	let linkMove = $derived(
@@ -1149,26 +944,14 @@
 
 <svelte:window bind:innerHeight={windowHeight} onstorage={onStorage} />
 
-{#snippet info()}
-	<p class="info">
-		{#if playerNames.black && playerNames.white}
-			<span class="player">
-				<span class="stone black" aria-hidden="true"></span>{playerNames.black}
-				<span class="muted">{t('replay.view.colorInParens', { color: t('replay.black') })}</span>
-			</span>
-			<span>{t('replay.view.versus')}</span>
-			<span class="player">
-				<span class="stone white" aria-hidden="true"></span>{playerNames.white}
-				<span class="muted">{t('replay.view.colorInParens', { color: t('replay.white') })}</span>
-			</span>
-		{/if}
-		<span class="game-meta">
-			{#if showResult}
-				<span class="result">· {result}</span>
-			{/if}
-			<span class="muted">· {boardSize}×{boardSize}</span>
-		</span>
-	</p>
+{#snippet info(large: boolean)}
+	<ReplayInfo
+		black={playerNames.black}
+		white={playerNames.white}
+		result={showResult ? result : null}
+		{boardSize}
+		{large}
+	/>
 {/snippet}
 
 {#snippet captures()}
@@ -1184,67 +967,31 @@
 {/snippet}
 
 {#snippet navigation()}
-	{#if moveNotice}
-		<p class="move-notice" role="status">{t(moveNotice)}</p>
-	{/if}
-	{#if tree && typeof branchPoint === 'number'}
-		<div class="variation">
-			<span>
-				{t('replay.view.variation', {
+	<ReplayNavigation
+		notice={moveNotice}
+		variation={tree && typeof branchPoint === 'number'
+			? {
 					move: mainLine.indexOf(branchPoint),
 					color: t(COLOR_LABEL[getColorToPlay(tree, currentNode)])
-				})}
-			</span>
-			<button type="button" class="small-button" onclick={onReturnToGame}>
-				{t('replay.view.backToGame')}
-			</button>
-			<button type="button" class="link" onclick={onRemoveVariation}>
-				{t('replay.view.removeVariation')}
-			</button>
-		</div>
-	{/if}
-	{#if continuations.length && !training.running && !drillOpen}
-		<div class="continuations">
-			<span class="muted">{t('replay.view.continueWith')}</span>
-			{#each continuations as continuation (continuation.nodeId)}
-				<button
-					type="button"
-					class="chip"
-					class:shown={continuation.shown}
-					aria-pressed={continuation.shown}
-					onclick={() => onShowContinuation(continuation.nodeId)}
-				>
-					{continuation.label}
-				</button>
-			{/each}
-		</div>
-	{/if}
+				}
+			: null}
+		continuations={!training.running && !drillOpen ? continuations : []}
+		{onReturnToGame}
+		{onRemoveVariation}
+		{onShowContinuation}
+	/>
 {/snippet}
 
 {#snippet commentBox()}
 	<!-- A training round: comments of the game could tell the answer
 	     (Codex, 06.12.2026) - the shown one after the answer, the chat never. -->
-	{#if comment && !(training.running && !training.answer)}
-		<div class="comment">
-			<div class="comment-title">{t('replay.view.comment')}</div>
-			<div class="comment-text">{comment}</div>
-		</div>
-	{/if}
-	{#if showChatLog}
-		<details class="chat-log">
-			<summary>{t('replay.view.chatLog', { count: chatLog.length })}</summary>
-			<ol>
-				{#each chatLog as entry (entry.nodeId)}
-					<li class:current={entry.nodeId === currentNode}>
-						<button type="button" class="link" onclick={() => userJump(entry.nodeId)}>
-							{t('replay.view.chatMove', { move: entry.move })}
-						</button>
-						<span class="chat-text">{entry.text}</span>
-					</li>
-				{/each}
-			</ol>
-		</details>
-	{/if}
+	<ReplayComments
+		comment={training.running && !training.answer ? null : comment}
+		{chatLog}
+		{showChatLog}
+		{currentNode}
+		onJump={userJump}
+	/>
 {/snippet}
 
 {#snippet treeBox()}
@@ -1253,231 +1000,74 @@
 	     In "Züge finden" it follows the training, hidden while a question is
 	     open (Codex: it shows the game's mistakes and moves). -->
 	{#if tree && !(training.running && !training.answer)}
-		<details
-			class="fold fold-tree"
+		<ReplayTreeBox
+			{tree}
+			{currentNode}
 			open={!media.narrow || treeOpen}
-			ontoggle={(event) => {
-				if (media.narrow) setTreeOpen(event.currentTarget.open);
+			onToggle={(open: boolean) => {
+				if (media.narrow) setTreeOpen(open);
 			}}
-		>
-			<summary>{t('replay.tablet.tree')}</summary>
-			<label class="tree-katago">
-				<input
-					type="checkbox"
-					checked={treeKataGo}
-					onchange={(event) => setTreeKataGo(event.currentTarget.checked)}
-				/>
-				{t('replay.tree.kataGo')}
-			</label>
-			<GameTreeView
-				{tree}
-				{currentNode}
-				onJump={userJump}
-				suggestions={treeKataGo && !(training.running && !training.answer) ? treeSuggestions : []}
-				onLaySuggestion={laySuggestion}
-				onPreview={(move: KataGoMove | null) => (listPreview = move)}
-				mistakes={mistakeNodes}
-				bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
-				fitHeight={treeFit}
-				hideKataGoLines={kataGoBlocked}
-			/>
-		</details>
+			kataGo={treeKataGo}
+			onKataGo={setTreeKataGo}
+			onJump={userJump}
+			suggestions={treeKataGo && !(training.running && !training.answer) ? treeSuggestions : []}
+			onLaySuggestion={laySuggestion}
+			onPreview={(move: KataGoMove | null) => (listPreview = move)}
+			mistakes={mistakeNodes}
+			bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
+			fitHeight={treeFit}
+			hideKataGoLines={kataGoBlocked}
+		/>
 	{/if}
 {/snippet}
 
 {#snippet toolbar()}
-	<div class="progress-actions toolbar">
-		<button type="button" class="small-button" onclick={() => (estimateShowing = true)}>
-			{t('game.estimate.title')}
-		</button>
-		<!-- A copy of a game still running on KGS: no file or link that could
-			     be opened elsewhere with KataGo (no help during a game). -->
-		<button
-			type="button"
-			class="small-button"
-			disabled={kataGoBlocked}
-			title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
-			onclick={onExportSgf}
-		>
-			{t('replay.view.exportSgf')}
-		</button>
-		<button
-			type="button"
-			class="small-button"
-			disabled={!shareLink || kataGoBlocked}
-			title={kataGoBlocked ? t('replay.view.exportBlocked') : undefined}
-			aria-describedby={shareReason ? `${uid}-share-reason` : undefined}
-			onclick={onCopyLink}
-		>
-			{t('replay.view.copyLink')}
-		</button>
-		{#if progressKey && bookmarkDraft === null}
-			<button
-				type="button"
-				class="small-button"
-				disabled={moveNum < 1}
-				onclick={() => (bookmarkDraft = '')}
-			>
-				{t('replay.view.addBookmark', { move: moveNum })}
-			</button>
-		{/if}
-		{#if !embedded}
-			<button
-				type="button"
-				class="small-button"
-				aria-expanded={sourcesOpen}
-				onclick={() => (sourcesOpen = !sourcesOpen)}
-			>
-				{t('replay.view.otherGame')}
-			</button>
-		{/if}
-	</div>
+	<ReplayToolbar
+		blocked={kataGoBlocked}
+		canShare={!!shareLink}
+		shareReasonId={shareReason ? `${uid}-share-reason` : undefined}
+		bookmarkMove={progressKey && bookmarkDraft === null ? moveNum : null}
+		showOtherGame={!embedded}
+		{sourcesOpen}
+		onEstimate={() => (estimateShowing = true)}
+		onExport={onExportSgf}
+		{onCopyLink}
+		onBookmark={() => (bookmarkDraft = '')}
+		onToggleSources={() => (sourcesOpen = !sourcesOpen)}
+	/>
 {/snippet}
 
 {#snippet progress()}
-	<div class="progress">
-		{#if resumedFrom}
-			<p class="resumed muted">
-				{t('replay.view.resumed', { move: resumedFrom })}
-				<button type="button" class="link" onclick={onRestart}>{t('replay.view.restart')}</button>
-			</p>
-		{/if}
-		{#if bookmarks.length}
-			<ul class="bookmarks" aria-label={t('replay.view.bookmarks')}>
-				{#each bookmarks as bookmark (bookmark.move)}
-					<li class="bookmark">
-						<button
-							type="button"
-							class="bookmark-jump"
-							onclick={() => onJumpToBookmark(bookmark.move)}
-						>
-							{bookmark.note
-								? t('replay.view.bookmarkNote', { move: bookmark.move, note: bookmark.note })
-								: t('replay.move', { move: bookmark.move })}
-						</button>
-						<button
-							type="button"
-							class="bookmark-remove"
-							aria-label={t('replay.view.removeBookmark', { move: bookmark.move })}
-							onclick={() => onRemoveBookmark(bookmark.move)}
-						>
-							×
-						</button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-		{#if shareReason}
-			<p id="{uid}-share-reason" class="share-note muted">{t(shareReason)}</p>
-		{/if}
-		{#if shareState === 'copied'}
-			<p class="share-note share-copied" role="status">{t('replay.view.linkCopied')}</p>
-		{/if}
-		{#if shareState === 'manual' && shareLink}
-			<div class="share-manual">
-				<input
-					bind:this={shareField}
-					type="text"
-					class="share-field"
-					readonly
-					value={shareLink}
-					aria-label={t('replay.view.linkField', { move: linkMove })}
-					onfocus={(e) => e.currentTarget.select()}
-				/>
-				<p class="muted">{t('replay.view.linkSelect')}</p>
-			</div>
-		{/if}
-		{#if bookmarkDraft !== null}
-			<form class="bookmark-form" onsubmit={onSaveBookmark}>
-				<input
-					type="text"
-					class="bookmark-input"
-					value={bookmarkDraft}
-					maxlength={200}
-					placeholder={t('replay.view.notePlaceholder')}
-					aria-label={t('replay.view.noteLabel', { move: moveNum })}
-					oninput={(e) => (bookmarkDraft = e.currentTarget.value)}
-				/>
-				<button type="submit" class="small-button">{t('replay.view.save')}</button>
-				<button type="button" class="link" onclick={() => (bookmarkDraft = null)}>
-					{t('replay.cancel')}
-				</button>
-			</form>
-		{/if}
-	</div>
+	<ReplayProgress
+		{resumedFrom}
+		{bookmarks}
+		{shareReason}
+		shareReasonId="{uid}-share-reason"
+		{shareState}
+		{shareLink}
+		{linkMove}
+		{bookmarkDraft}
+		{moveNum}
+		focusShare={shareFocus}
+		{onRestart}
+		{onJumpToBookmark}
+		{onRemoveBookmark}
+		onDraft={(draft: string | null) => (bookmarkDraft = draft)}
+		{onSaveBookmark}
+	/>
 {/snippet}
 
 {#snippet sources()}
-	<section class="sources panel" aria-labelledby="{uid}-sources">
-		<h2 id="{uid}-sources" class="panel-title">
-			{status === 'ready' ? t('replay.view.loadOther') : t('replay.view.load')}
-		</h2>
-		<div class="sources-body">
-			<label class="source">
-				<span class="source-label">{t('replay.view.sgfFile')}</span>
-				<input
-					type="file"
-					accept=".sgf,.SGF,text/plain,application/x-go-sgf"
-					onchange={onFileChange}
-				/>
-			</label>
-			<div class="source">
-				<label class="source-label" for="{uid}-paste">{t('replay.view.pasteSgf')}</label>
-				<textarea id="{uid}-paste" bind:value={input} placeholder="(;GM[1]SZ[19]...)" rows="3"
-				></textarea>
-				<div>
-					<button
-						type="button"
-						class="small-button"
-						disabled={!input.trim()}
-						onclick={() => loadSgf(input)}
-					>
-						{t('replay.view.loadButton')}
-					</button>
-				</div>
-			</div>
-		</div>
-	</section>
+	<ReplaySources ready={status === 'ready'} bind:input onLoad={(text: string) => loadSgf(text)} />
 {/snippet}
 
 {#snippet board(position: NonNullable<typeof computed>)}
 	<div class="board-side" class:panel={!compact}>
 		{#if compact}
-			{@render info()}
+			{@render info(false)}
 		{/if}
-		<!-- Who is ahead (06.12.2026): the numbers outside the coloured parts,
-		     the lead beside them; the row stays while KataGo is on, so the
-		     board does not jump (Codex, 06.12.2026). -->
 		{#if showWinRow}
-			<div class="winrow">
-				{#if winBar}
-					{@const lead = Math.abs(winBar.lead).toLocaleString(locale(), {
-						minimumFractionDigits: 1,
-						maximumFractionDigits: 1
-					})}
-					{@const leader = winBar.lead >= 0 ? t('replay.winBar.black') : t('replay.winBar.white')}
-					<span class="winrow-label">{t('replay.winBar.black')} {winBar.black} %</span>
-					<div
-						class="winbar"
-						role="img"
-						aria-label={t('replay.winBar.label', {
-							black: winBar.black,
-							white: winBar.white,
-							leader,
-							points: lead
-						})}
-					>
-						<div class="winbar-black" style:width="{winBar.black}%"></div>
-					</div>
-					<span class="winrow-label">{winBar.white} % {t('replay.winBar.white')}</span>
-					<span class="winrow-lead">{t('replay.winBar.lead', { leader, points: lead })}</span>
-				{:else}
-					<span class="winrow-label muted">{t('replay.winBar.black')} – %</span>
-					<div class="winbar winbar-waiting"></div>
-					<span class="winrow-label muted">– % {t('replay.winBar.white')}</span>
-					<span class="winrow-lead muted">…</span>
-				{/if}
-			</div>
+			<ReplayWinRow {winBar} />
 		{/if}
 		<Board
 			board={position.board}
@@ -1535,7 +1125,7 @@
 					blocked={kataGoBlocked}
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
-					rated={ratedMoves[shownKey] ?? []}
+					rated={ratedMoves.at(shownKey) ?? []}
 					onPreview={(move: KataGoMove | null) => (listPreview = move)}
 					tool={kataGoTool}
 					onTool={onKataGoTool}
@@ -1582,32 +1172,14 @@
 							</div>
 							<div class="side">
 								<header class="head">
-									{@render info()}
+									{@render info(true)}
 									{@render captures()}
 									{@render toolbar()}
 								</header>
 								{#if !embedded && sourcesOpen}
 									{@render sources()}
 								{/if}
-								<div class="mode-tabs" role="tablist" aria-label={t('replay.mode.label')}>
-									<button
-										type="button"
-										role="tab"
-										aria-selected={mode === 'analysis'}
-										disabled={training.running}
-										onclick={() => setMode('analysis')}
-									>
-										{t('replay.mode.analysis')}
-									</button>
-									<button
-										type="button"
-										role="tab"
-										aria-selected={mode === 'training'}
-										onclick={() => setMode('training')}
-									>
-										{t('replay.mode.training')}
-									</button>
-								</div>
+								<ReplayModeTabs {mode} running={training.running} onMode={setMode} />
 								{@render navigation()}
 								{#if mode === 'analysis'}
 									{@render controls()}
@@ -1701,48 +1273,6 @@
 		margin: 0;
 	}
 
-	.info {
-		margin: 0;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 2px 8px;
-	}
-
-	.side .info {
-		font-size: clamp(1.1rem, 1.8vw, 1.45rem);
-		font-weight: 650;
-		line-height: 1.2;
-	}
-
-	.side .info .muted {
-		font-weight: 400;
-	}
-
-	.player,
-	.game-meta {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		white-space: nowrap;
-	}
-
-	.stone {
-		display: inline-block;
-		width: 0.8em;
-		height: 0.8em;
-		border-radius: 50%;
-	}
-
-	.stone.black {
-		background: radial-gradient(circle at 35% 30%, #4a524e, #0c0e0d 70%);
-	}
-
-	.stone.white {
-		background: radial-gradient(circle at 35% 30%, #ffffff, #d5dbd4 80%);
-		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
-	}
-
 	.captures {
 		margin: 4px 0 0;
 		font-size: 0.9em;
@@ -1761,400 +1291,16 @@
 		color: var(--danger-ink, #5c1512);
 	}
 
-	.move-notice {
-		margin: 0;
-		padding: 8px 12px;
-		border-left: 4px solid #c4302b;
-		border-radius: var(--radius-s);
-		background: var(--danger-bg, #fdf0ef);
-		color: var(--danger-ink, #5c1512);
-	}
-
-	.variation {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 12px;
-		padding: 8px 12px;
-		border-left: 4px solid var(--accent);
-		border-radius: var(--radius-s);
-		background: var(--accent-soft);
-	}
-
-	.continuations {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-	}
-
-	.chip {
-		padding: 4px 12px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-pill);
-		background: var(--surface);
-		cursor: pointer;
-	}
-
-	.chip.shown {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		font-weight: 650;
-	}
-
-	.small-button {
-		display: inline-flex;
-		align-items: center;
-		padding: 5px 12px;
-		border: var(--button-border);
-		border-radius: var(--radius-pill);
-		background: var(--button-bg);
-		color: var(--ink);
-		font-size: 0.92em;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	.small-button:disabled {
-		opacity: 0.45;
-		cursor: default;
-	}
-
-	.link {
-		padding: 0;
-		border: none;
-		background: none;
-		color: var(--accent);
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	.progress {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-	}
-
-	.resumed {
-		margin: 0;
-	}
-
-	.bookmarks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.bookmark {
-		display: inline-flex;
-		align-items: center;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-pill);
-		background: var(--surface);
-	}
-
-	.bookmark-jump,
-	.bookmark-remove {
-		padding: 4px 10px;
-		border: none;
-		background: none;
-		cursor: pointer;
-		text-align: left;
-	}
-
-	.bookmark-remove {
-		padding: 4px 10px 4px 2px;
-		color: var(--ink-soft);
-	}
-
-	.progress-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-
-	.share-note,
-	.share-manual p {
-		margin: 0;
-		font-size: 0.9em;
-	}
-
-	.share-copied {
-		color: var(--accent);
-		font-weight: 650;
-	}
-
-	.share-manual {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.share-field {
-		width: 100%;
-		min-width: 0;
-		padding: 6px 8px;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-s);
-		background: var(--surface);
-		color: var(--ink);
-		font: inherit;
-		font-size: max(16px, 0.9em);
-	}
-
-	.bookmark-form {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px;
-	}
-
-	.bookmark-input {
-		flex: 1 1 220px;
-		min-width: 0;
-		padding: 6px 8px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-s);
-		background: var(--surface);
-		color: var(--ink);
-		font: inherit;
-	}
-
-	.comment {
-		padding: 10px 12px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-s);
-		background: var(--surface);
-	}
-
-	.winrow {
-		display: grid;
-		grid-template-columns: auto minmax(60px, 1fr) auto auto;
-		align-items: center;
-		gap: 8px;
-		height: 24px;
-		margin-bottom: 6px;
-		font-size: 0.82em;
-		font-weight: 650;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.winrow-label {
-		white-space: nowrap;
-	}
-
-	.winrow-lead {
-		padding: 1px 8px;
-		border-radius: var(--radius-pill);
-		background: var(--accent-soft, #dfe9e3);
-		color: var(--ink);
-		white-space: nowrap;
-	}
-
-	.winbar {
-		height: 10px;
-		overflow: hidden;
-		border: 1px solid #1d2421;
-		border-radius: var(--radius-pill);
-		background: #f6f3ec;
-	}
-
-	.winbar-black {
-		height: 100%;
-		background: #1d2421;
-		transition: width 0.4s ease;
-	}
-
-	.winbar-waiting {
-		border-color: var(--rule);
-		background: repeating-linear-gradient(90deg, var(--rule) 0 6px, transparent 6px 12px);
-	}
-
-	:global([data-design='oldschool']) .winbar,
-	:global([data-design='oldschool']) .winrow-lead {
-		border-radius: 0;
-	}
-
-	.mode-tabs {
-		display: flex;
-		gap: 0;
-		border-bottom: 2px solid var(--rule);
-	}
-
-	.mode-tabs button {
-		padding: 8px 16px;
-		border: none;
-		border-bottom: 3px solid transparent;
-		margin-bottom: -2px;
-		background: none;
-		color: var(--muted);
-		font: inherit;
-		font-weight: 650;
-		cursor: pointer;
-	}
-
-	.mode-tabs button[aria-selected='true'] {
-		border-bottom-color: var(--accent);
-		color: var(--ink);
-	}
-
-	.mode-tabs button:disabled {
-		cursor: default;
-		opacity: 0.6;
-	}
-
-	:global([data-design='oldschool']) .mode-tabs button[aria-selected='true'] {
-		background: var(--bevel-face, #ece9e2);
-	}
-
-	.head .toolbar {
-		margin-top: 6px;
-	}
-
-	.tree-katago {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		padding: 4px 8px;
-		font-size: 0.85em;
-	}
-
-	.chat-log {
-		padding: 8px 12px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-s);
-		background: var(--surface);
-	}
-
-	.chat-log summary {
-		cursor: pointer;
-		font-weight: 650;
-	}
-
-	.chat-log ol {
-		margin: 8px 0 0;
-		padding: 0;
-		list-style: none;
-		max-height: 18em;
-		overflow-y: auto;
-	}
-
-	.chat-log li {
-		display: flex;
-		gap: 8px;
-		padding: 2px 0;
-	}
-
-	.chat-log li.current {
-		font-weight: 650;
-	}
-
-	.chat-log .chat-text {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-	}
-
-	.comment-title {
-		font-weight: 650;
-		margin-bottom: 4px;
-	}
-
-	.comment-text {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		max-height: 16em;
-		overflow-y: auto;
-	}
-
-	.sources-body {
-		display: flex;
-		flex-direction: column;
-		gap: 12px;
-		padding: 8px 16px 16px;
-	}
-
-	.source {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.source-label {
-		font-weight: 650;
-	}
-
-	.source input[type='file'] {
-		max-width: 100%;
-	}
-
-	textarea {
-		width: 100%;
-		min-height: 4.5em;
-		padding: 6px 8px;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-s);
-		background: var(--surface);
-		color: var(--ink);
-		font-family: ui-monospace, monospace;
-		font-size: 0.9em;
-		resize: vertical;
-	}
-
 	:global([data-design='oldschool']) .board-side.panel {
 		padding: 4px;
-	}
-
-	:global([data-design='oldschool']) .side .info {
-		font-size: 16px;
 	}
 
 	:global([data-design='oldschool']) .side {
 		gap: 8px;
 	}
 
-	:global([data-design='oldschool']) .variation,
-	:global([data-design='oldschool']) .move-notice,
 	:global([data-design='oldschool']) .error {
 		border-radius: 0;
-	}
-
-	:global([data-design='oldschool']) .comment {
-		border: 2px inset var(--bevel-face, #ece9e2);
-		border-radius: 0;
-		background: var(--paper, #ffffff);
-	}
-
-	:global([data-design='oldschool']) .chip,
-	:global([data-design='oldschool']) .bookmark {
-		border-radius: 2px;
-	}
-
-	:global([data-design='oldschool']) .chip.shown {
-		border: 1px solid var(--accent);
-	}
-
-	:global([data-design='oldschool']) .small-button {
-		padding: 2px 8px;
-	}
-
-	:global([data-design='oldschool']) .sources-body {
-		padding: 6px;
-	}
-
-	:global([data-design='oldschool']) textarea,
-	:global([data-design='oldschool']) .bookmark-input,
-	:global([data-design='oldschool']) .share-field {
-		border: 2px inset var(--bevel-face, #ece9e2);
-		border-radius: 0;
-		background: var(--paper, #ffffff);
-	}
-
-	/* The tree's fold header shows only on narrow screens. */
-	.fold > summary {
-		display: none;
 	}
 
 	.tap-hint {
@@ -2201,11 +1347,18 @@
 			order: 2;
 		}
 
-		.side > .mode-tabs {
+		.side > :global(.mode-tabs) {
 			order: 3;
 		}
 
 		.side > * {
+			order: 4;
+		}
+
+		/* The notes and "Weiter mit" under the switch (ReplayNavigation). */
+		.side > :global(.move-notice),
+		.side > :global(.variation),
+		.side > :global(.continuations) {
 			order: 4;
 		}
 
@@ -2220,24 +1373,17 @@
 			order: 2;
 		}
 
-		.side > .fold-tree {
+		.side > :global(.fold-tree) {
 			order: 7;
 		}
 
-		.side > .progress {
+		.side > :global(.progress) {
 			order: 8;
 		}
 
 		.side > :global(.comment),
 		.side > :global(.chat-log) {
 			order: 9;
-		}
-
-		.fold > summary {
-			display: list-item;
-			padding: 8px 4px;
-			font-weight: 650;
-			cursor: pointer;
 		}
 	}
 </style>

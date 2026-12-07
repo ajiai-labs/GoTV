@@ -10,12 +10,7 @@ import { media } from '#lib/ui/media.svelte.ts';
 import { getMainLine, getVariationEntries, playVariationLine } from '#lib/model/ReplayVariation.ts';
 import { saveReplayVariations } from '#lib/model/ReplayProgress.ts';
 import SgfReplayView from './SgfReplayView.svelte';
-import * as replayModule from './SgfReplayView.svelte';
-
-// The helper lives in the component's module script (as in the old app).
-const { getReadableComment } = replayModule as unknown as {
-	getReadableComment: (text: unknown) => string | null;
-};
+import { getReadableComment } from './replayView.ts';
 
 const GAME = '(;SZ[9]PB[a]PW[b]RE[B+R];B[aa];W[bb])';
 

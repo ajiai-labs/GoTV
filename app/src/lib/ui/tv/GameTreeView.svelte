@@ -4,23 +4,12 @@
 	// position; the shown line is solid, everything else faded; the shown
 	// position has a red frame and stays in view.
 	import { layoutTree, type TreeCell } from '#lib/model/treeLayout.ts';
-	import type { GameTree, PlayerColor } from '#lib/model/types.ts';
+	import type { GameTree } from '#lib/model/types.ts';
 	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
-	import type { MoveTone } from '#lib/model/kataGoLabels.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { isKataGoLineStart } from './kataGoLine.ts';
-
-	// KataGo's suggestions at the shown position, as on the board (05.12.2026).
-	export type TreeSuggestion = {
-		move: KataGoMove;
-		// its number in KataGo's list and "R16 · 51 % · +0,9" (user, 06.12.2026)
-		rank: number;
-		label: string;
-		tone: MoveTone;
-		// the expected line, its first move by `first`
-		points: Array<{ x: number; y: number }>;
-		first: PlayerColor;
-	};
+	// KataGo's suggestions at the shown position, as on the board.
+	import type { TreeSuggestion } from './replayView.ts';
 
 	let {
 		tree,

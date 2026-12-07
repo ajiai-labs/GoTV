@@ -4,7 +4,6 @@
 	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import {
-		compareGameMove,
 		DEFAULT_VISITS,
 		formatPoint,
 		findMistakes,
@@ -12,34 +11,20 @@
 		getKataGoEngine,
 		positionKeyOf,
 		getPvPoints,
-		MAX_PV_MOVES,
 		VERIFY_CANDIDATES
 	} from '#lib/model/KataGoEngine.ts';
 	import type {
 		GameMistake,
 		KataGoAnalysis,
 		KataGoMove,
-		PositionEval
+		KataGoRegion
 	} from '#lib/model/KataGoEngine.ts';
 	import { getBranchPoint, getColorToPlay, getMainLine } from '#lib/model/ReplayVariation.ts';
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
-	import { locale, t } from '#lib/i18n/index.svelte.ts';
-	import {
-		kataGoBoardValues,
-		kataGoContinue,
-		kataGoOwnershipMap
-	} from './kataGoBoardValues.svelte.ts';
-	import {
-		chooseKataGoNet,
-		kataGoNet,
-		restoreKataGoNet,
-		useSmallKataGoNet
-	} from './kataGoNet.svelte.ts';
-	import { moveTone, pointsBehind, type MoveTone } from '#lib/model/kataGoLabels.ts';
-	import type { KataGoRegion } from '#lib/model/KataGoEngine.ts';
-
-	type KataGoTool = 'play' | 'rate' | 'region';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import { kataGoContinue } from './kataGoBoardValues.svelte.ts';
+	import { kataGoNet, restoreKataGoNet } from './kataGoNet.svelte.ts';
 	import { kataGoLineComment } from './kataGoLine.ts';
 	import { loadFold, saveFold } from '#lib/ui/media.svelte.ts';
 	import { isMomentKept, pickMoments, type MomentSide } from '#lib/model/learningMoments.ts';
@@ -47,7 +32,29 @@
 	import { analysisKey, kataGoCache } from '#lib/model/kataGoCache.ts';
 	import GameGraph from './GameGraph.svelte';
 	import Splitter from '#lib/ui/Splitter.svelte';
-	import { judgeDrillMove, nodeMove, type DrillResult } from '#lib/model/mistakeDrill.ts';
+	import { judgeDrillMove, nodeMove } from '#lib/model/mistakeDrill.ts';
+	import {
+		clampShare,
+		gameLinePoints,
+		getBoardSize,
+		getCompareText,
+		getRatedTexts,
+		LIST_SHARE_MAX,
+		LIST_SHARE_MIN,
+		LIST_SHARE_STEP,
+		loadShare,
+		NO_GAME,
+		saveShare,
+		type Drill,
+		type GameState
+	} from './kataGoPanel.ts';
+	import KataGoMoveList from './KataGoMoveList.svelte';
+	import KataGoDrill from './KataGoDrill.svelte';
+	import KataGoToolRow from './KataGoToolRow.svelte';
+	import KataGoSettings from './KataGoSettings.svelte';
+	import KataGoGameReport from './KataGoGameReport.svelte';
+
+	type KataGoTool = 'play' | 'rate' | 'region';
 
 	let {
 		tree,
@@ -136,76 +143,18 @@
 		layout?: Snippet<[controls: Snippet, graph: Snippet]>;
 	} = $props();
 
-	type GameStatus = 'idle' | 'running' | 'ready' | 'error';
-	type GameState = {
-		status: GameStatus;
-		// running: "curve" (network) or "check" (search on the candidates)
-		step: 'curve' | 'check';
-		done: number;
-		total: number;
-		evals: Array<PositionEval>;
-		mistakes: Array<GameMistake>;
-		// every mistake the search confirmed (the list shows the first few)
-		confirmed: Array<GameMistake>;
-		// how many suspicious moves the search checked (up to VERIFY_CANDIDATES)
-		checked: number;
-		error: string | null;
-	};
-
-	const NO_GAME: GameState = {
-		status: 'idle',
-		step: 'curve',
-		done: 0,
-		total: 0,
-		evals: [],
-		mistakes: [],
-		confirmed: [],
-		checked: 0,
-		error: null
-	};
-
-	// How many moves of the expected line the list spells out.
-	const PV_SHOWN = 6;
 	const ENABLED_KEY = 'gotv.katago';
 	// The mistake list: losses from this size, at most this many.
 	const MIN_MISTAKE_POINTS = 2;
 	const SHOWN_MISTAKES = 5;
-	const VISIT_OPTIONS = [50, 100, 400, 1000];
 	// "Weiterrechnen": the visits double step by step up to this many (on the
 	// small net in WASM a few minutes); the worker keeps its search tree.
 	const CONTINUE_MAX_VISITS = 12800;
 	// Wait for the viewer to stop clicking through moves before analysing.
 	const DEBOUNCE_MS = 250;
 
-	function formatPercent(value: number): string {
-		return t('replay.katago.percent', { value: Math.round(value * 100) });
-	}
-
-	function formatPoints(value: number): string {
-		return Math.abs(value).toLocaleString(locale(), {
-			minimumFractionDigits: 1,
-			maximumFractionDigits: 1
-		});
-	}
-
-	// Win rate and lead for the player to move (user, 05.12.2026: with white
-	// to move, "Schwarz 41 %" for white's best move read like a bad move).
+	// Win rate and lead for the player to move (KataGoMoveList).
 	let toMove = $derived(getColorToPlay(tree, nodeId));
-	let toMoveName = $derived(t(toMove === 'black' ? 'replay.black' : 'replay.white'));
-	function moverRate(winRate: number): number {
-		return toMove === 'black' ? winRate : 1 - winRate;
-	}
-	function moverLead(lead: number): number {
-		return toMove === 'black' ? lead : -lead;
-	}
-
-	function formatLead(lead: number): string {
-		if (Math.abs(lead) < 0.05) return t('replay.katago.even');
-		return t('replay.katago.lead', {
-			color: t(lead > 0 ? 'replay.black' : 'replay.white'),
-			points: formatPoints(lead)
-		});
-	}
 
 	function loadEnabled(): boolean {
 		try {
@@ -213,10 +162,6 @@
 		} catch {
 			return false;
 		}
-	}
-
-	function getBoardSize(game: GameTree, id: number): number {
-		return game.computedState[id]?.board.length ?? 19;
 	}
 
 	let enabled = $state(!untrack(() => blocked) && (untrack(() => startEnabled) || loadEnabled()));
@@ -227,49 +172,15 @@
 	let visits = $state(DEFAULT_VISITS);
 	let game = $state.raw<GameState>(NO_GAME);
 
-	// Fehler-Drill (model/mistakeDrill.ts): the decisive mistakes as
-	// exercises - the position before one without KataGo's suggestions, a
-	// move placed on the board, then KataGo's verdict.
-	type Drill = {
-		// the exercises: all decisive mistakes, or the Lernmomente
-		list: Array<GameMistake>;
-		moments: boolean;
-		// Lernmomente: which line the board shows after the answer
-		view: 'game' | 'katago' | null;
-		index: number;
-		phase: 'guess' | 'checking' | 'done';
-		before: KataGoAnalysis | null;
-		after: KataGoAnalysis | null;
-		moveNode: number | null;
-		result: DrillResult | null;
-	};
+	// Fehler-Drill (model/mistakeDrill.ts, the type in kataGoPanel.ts).
 	let drill = $state.raw<Drill | null>(null);
 	// Share of the box for the list next to the tree (user, 06.12.2026: drag
 	// the line between them), remembered in this browser.
-	const SPLIT_KEY = 'gotv.katagoSplit';
-	const LIST_SHARE_MIN = 0.3;
-	const LIST_SHARE_MAX = 0.75;
-	const LIST_SHARE_STEP = 0.05;
-	function clampShare(value: number): number {
-		return Math.round(Math.max(LIST_SHARE_MIN, Math.min(LIST_SHARE_MAX, value)) * 1000) / 1000;
-	}
-	function loadShare(): number {
-		try {
-			const saved = Number(localStorage.getItem(SPLIT_KEY));
-			return saved ? clampShare(saved) : 0.5;
-		} catch {
-			return 0.5;
-		}
-	}
 	let listShare = $state(loadShare());
 	let boxGrid: HTMLDivElement | undefined = $state();
 	function setShare(value: number) {
 		listShare = clampShare(value);
-		try {
-			localStorage.setItem(SPLIT_KEY, String(listShare));
-		} catch {
-			// not remembered without storage
-		}
+		saveShare(listShare);
 	}
 	function onSplitPointer(clientX: number) {
 		const rect = boxGrid?.getBoundingClientRect();
@@ -511,18 +422,6 @@
 		});
 	});
 
-	function onChangeVisits(event: Event) {
-		visits = Number((event.currentTarget as HTMLSelectElement).value) || DEFAULT_VISITS;
-	}
-
-	// A stronger KataGo net from disk (e.g. the b18 net of KaTrain). It stays
-	// in this browser tab; nothing is uploaded anywhere.
-	// Kept in this browser for the next start (kataGoNet.svelte.ts).
-	function onChooseModel(event: Event) {
-		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		if (file) void chooseKataGoNet(file);
-	}
-
 	function layLine(move: KataGoMove) {
 		if (!onLayLine) return;
 		const size = getBoardSize(tree, nodeId);
@@ -606,7 +505,6 @@
 
 	// Drei Lernmomente (05.12.2026): the drill over the costliest confirmed
 	// mistakes of one side, then both lines side by side, then keep it.
-	const MOMENT_SIDES: Array<MomentSide> = ['black', 'white', 'both'];
 	let momentCounts = $derived({
 		black: pickMoments(game.confirmed, 'black').length,
 		white: pickMoments(game.confirmed, 'white').length,
@@ -617,23 +515,12 @@
 		if (list.length) startDrill(0, list, true);
 	}
 
-	// The game's moves after a position, as far as KataGo's lines go.
-	function gameLinePoints(before: number): Array<{ x: number; y: number }> {
-		const main = getMainLine(tree);
-		const points = [];
-		for (const id of main.slice(main.indexOf(before) + 1).slice(0, MAX_PV_MOVES)) {
-			const move = nodeMove(tree, id);
-			if (!move) break;
-			points.push({ x: move.x, y: move.y });
-		}
-		return points;
-	}
 	let comparisonLines = $derived.by(() => {
 		if (!drill?.moments || drill.phase !== 'done' || !drillMistake) return null;
 		const before = drillMistake.beforeNodeId;
 		const size = getBoardSize(tree, before);
 		const best = drill.before?.moves[0];
-		const game = gameLinePoints(before);
+		const game = gameLinePoints(tree, before);
 		const kataGo = best && !best.pass ? getPvPoints(best, size) : [];
 		const text = (points: Array<{ x: number; y: number }>) =>
 			points.map((point) => formatPoint(point.x, point.y, size)).join(' ');
@@ -739,30 +626,6 @@
 		});
 	});
 
-	let drillText = $derived.by(() => {
-		if (!drill || !drillMistake) return '';
-		const lost = formatPoints(drillMistake.pointsLost);
-		const result = drill.result;
-		if (!result) return '';
-		const points = formatPoints(result.pointsLost);
-		return t(`replay.drill.verdict.${result.verdict}`, { points, lost });
-	});
-	let drillReveal = $derived.by(() => {
-		if (!drill || !drillMistake) return '';
-		const played = getGameNextMove(tree, drillMistake.beforeNodeId);
-		const best = drill.before?.moves[0];
-		// The size of the exercise position (a placed variation may not be
-		// computed yet).
-		const boardSize = getBoardSize(tree, drillMistake.beforeNodeId);
-		const playedText = played ? formatPoint(played.x, played.y, boardSize) : '?';
-		return best
-			? t('replay.drill.reveal', {
-					played: playedText,
-					best: formatPoint(best.x, best.y, boardSize)
-				})
-			: t('replay.drill.revealPlayed', { played: playedText });
-	});
-
 	let currentMove = $derived.by(() => {
 		const branch = getBranchPoint(tree, nodeId);
 		return Math.max(0, getMainLine(tree).indexOf(typeof branch === 'number' ? branch : nodeId));
@@ -772,31 +635,13 @@
 	let gameMove = $derived(
 		analysis && analysedNode === nodeId ? getGameNextMove(tree, nodeId) : null
 	);
-	let comparison = $derived(analysis && gameMove ? compareGameMove(analysis, gameMove) : null);
-	// The quality colour of a suggestion, as on the board (kataGoLabels.ts).
-	function toneOf(move: KataGoMove, index: number): MoveTone {
-		const best = analysis?.moves[0];
-		return moveTone(index, best ? pointsBehind(best, move, toMove) : 0);
-	}
-
 	// Moves the viewer rated by clicking (not the game's move, which the
-	// comparison above names), with how far they are behind the best one.
-	let ratedByViewer = $derived.by(() => {
-		if (!analysis || analysedNode !== nodeId || !analysis.moves.length) return [];
-		const best = analysis.moves[0];
-		return rated
-			.filter((move) => !gameMove || move.x !== gameMove.x || move.y !== gameMove.y)
-			.map((move) => ({
-				move,
-				text: t('replay.katago.rated', {
-					point: formatPoint(move.x, move.y, size),
-					color: toMoveName,
-					winRate: formatPercent(moverRate(move.winRate)),
-					points: formatPoints(pointsBehind(best, move, toMove)),
-					best: formatPoint(best.x, best.y, size)
-				})
-			}));
-	});
+	// comparison names), with how far they are behind the best one.
+	let ratedByViewer = $derived(
+		analysis && analysedNode === nodeId && analysis.moves.length
+			? getRatedTexts(analysis.moves[0], rated, gameMove, size, toMove)
+			: []
+	);
 	let regionText = $derived(
 		region
 			? t('replay.katago.region', {
@@ -806,31 +651,9 @@
 			: null
 	);
 
-	let compareText = $derived.by(() => {
-		if (!analysis || !gameMove) return null;
-		const played = formatPoint(gameMove.x, gameMove.y, size);
-		if (!comparison) return t('replay.katago.compareSame', { played });
-		const best = formatPoint(comparison.best.x, comparison.best.y, size);
-		// The game's move rated on its own when KataGo did not suggest it.
-		const playedMove =
-			comparison.played ??
-			rated.find((move) => move.x === gameMove.x && move.y === gameMove.y) ??
-			null;
-		if (playedMove) {
-			// Against the best move named, for the side to move (not KataGo's
-			// pointsLost, which measures against the position's value).
-			return t('replay.katago.compareWorse', {
-				played,
-				points: formatPoints(pointsBehind(comparison.best, playedMove, toMove)),
-				best
-			});
-		}
-		return t('replay.katago.compareNotListed', {
-			played,
-			count: analysis.moves.length,
-			best
-		});
-	});
+	let compareText = $derived(
+		analysis && gameMove ? getCompareText(analysis, gameMove, rated, size, toMove) : null
+	);
 </script>
 
 {#snippet graph()}
@@ -847,92 +670,6 @@
 			/>
 		</div>
 	{/if}
-{/snippet}
-
-{#snippet toolRow()}
-	{#if onTool}
-		<span class="tools" role="group" aria-label={t('replay.katago.tool')}>
-			<span class="muted">{t('replay.katago.tool')}</span>
-			{#each [['play', 'replay.katago.toolPlay'], ['rate', 'replay.katago.toolRate'], ['region', 'replay.katago.toolRegion']] as const as [id, label] (id)}
-				<button
-					type="button"
-					class="small-button"
-					class:active={tool === id}
-					aria-pressed={tool === id}
-					onclick={() => onTool?.(id)}
-				>
-					{t(label)}
-				</button>
-			{/each}
-			{#if regionText}
-				<span class="region">{regionText}</span>
-				<button type="button" class="small-button" onclick={() => onClearRegion?.()}>
-					{t('replay.katago.regionClear')}
-				</button>
-			{/if}
-		</span>
-		{#if tool !== 'play'}
-			<span class="muted hint tool-hint">
-				{tool === 'rate' ? t('replay.katago.toolRateHint') : t('replay.katago.toolRegionHint')}
-			</span>
-		{/if}
-	{/if}
-{/snippet}
-
-{#snippet optionRows()}
-	<span class="options">
-		<label>
-			{t('replay.katago.visits')}
-			<select value={visits} onchange={onChangeVisits} disabled={kataGoContinue.on}>
-				{#each VISIT_OPTIONS as option (option)}
-					<option value={option}>{option}</option>
-				{/each}
-			</select>
-		</label>
-		<label title={t('replay.katago.continueHint')}>
-			<input
-				type="checkbox"
-				checked={kataGoContinue.on}
-				onchange={(event) => kataGoContinue.set(event.currentTarget.checked)}
-			/>
-			{t('replay.katago.continue')}
-		</label>
-		<label title={t('replay.katago.boardValuesHint')}>
-			<input
-				type="checkbox"
-				checked={kataGoBoardValues.on}
-				onchange={(event) => kataGoBoardValues.set(event.currentTarget.checked)}
-			/>
-			{t('replay.katago.boardValues')}
-		</label>
-		<label title={t('replay.katago.ownershipHint')}>
-			<input
-				type="checkbox"
-				checked={kataGoOwnershipMap.on}
-				onchange={(event) => kataGoOwnershipMap.set(event.currentTarget.checked)}
-			/>
-			{t('replay.katago.ownership')}
-		</label>
-		<span class="model">
-			{t('replay.katago.network', {
-				name: kataGoNet.name || t('replay.katago.smallNetwork')
-			})}
-			{#if kataGoNet.saved}
-				<span class="muted">{t('replay.katago.networkKept')}</span>
-			{:else if kataGoNet.notSaved}
-				<span class="muted">{t('replay.katago.networkNotKept')}</span>
-			{/if}
-			<label class="small-button file-button">
-				{t('replay.katago.loadNetwork')}
-				<input type="file" accept=".gz,.bin" class="file-input" onchange={onChooseModel} />
-			</label>
-			{#if kataGoNet.name}
-				<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
-					{t('replay.katago.useSmallNetwork')}
-				</button>
-			{/if}
-		</span>
-	</span>
 {/snippet}
 
 {#snippet controls()}
@@ -970,135 +707,22 @@
 					>
 						<div class="box-main">
 							{#if drill && drillMistake}
-								<div class="drill" role="status">
-									<p class="drill-title">
-										{t(drill.moments ? 'replay.moments.title' : 'replay.drill.title', {
-											number: drill.index + 1,
-											count: drill.list.length
-										})}
-									</p>
-									{#if drill.phase === 'guess'}
-										<p>
-											{t('replay.drill.task', {
-												color: t(drillMistake.color === 'black' ? 'replay.black' : 'replay.white'),
-												move: drillMistake.move,
-												lost: formatPoints(drillMistake.pointsLost)
-											})}
-										</p>
-										{#if nodeId !== drillMistake.beforeNodeId}
-											<button
-												type="button"
-												class="small-button"
-												onclick={() => onJump?.(drillMistake.beforeNodeId)}
-											>
-												{t('replay.drill.back')}
-											</button>
-										{/if}
-										<button type="button" class="link" onclick={revealDrill}>
-											{t('replay.drill.revealButton')}
-										</button>
-									{:else if drill.phase === 'checking'}
-										<p class="muted">{t('replay.drill.checking')}</p>
-										<!-- A search cancelled by moving on would leave the check hanging:
-								     try again or show the answer (Codex, 05.12.2026). -->
-										<p class="drill-actions">
-											<button
-												type="button"
-												class="small-button"
-												onclick={() => startDrill(drill!.index)}
-											>
-												{t('replay.drill.again')}
-											</button>
-											<button type="button" class="link" onclick={revealDrill}>
-												{t('replay.drill.revealButton')}
-											</button>
-										</p>
-									{:else}
-										{#if drillText}<p><strong>{drillText}</strong></p>{/if}
-										<p>{drillReveal}</p>
-										{#if drill.moments && comparisonLines}
-											<p
-												class="compare-lines"
-												role="group"
-												aria-label={t('replay.moments.compare')}
-											>
-												<span>{t('replay.moments.compare')}</span>
-												<button
-													type="button"
-													class="small-button"
-													class:active={drill.view === 'game'}
-													aria-pressed={drill.view === 'game'}
-													disabled={!comparisonLines.game.length}
-													onclick={() => showComparison('game')}
-												>
-													{t('replay.moments.showGame')}
-												</button>
-												<button
-													type="button"
-													class="small-button"
-													class:active={drill.view === 'katago'}
-													aria-pressed={drill.view === 'katago'}
-													disabled={!comparisonLines.kataGo.length}
-													onclick={() => showComparison('katago')}
-												>
-													{t('replay.moments.showKataGo')}
-												</button>
-											</p>
-											{#if drill.view}
-												<p class="muted">
-													{drill.view === 'game'
-														? t('replay.moments.gameLine', { moves: comparisonLines.gameText })
-														: t('replay.moments.kataGoLine', { moves: comparisonLines.kataGoText })}
-												</p>
-											{/if}
-											{#if reviewKey}
-												<p>
-													<button
-														type="button"
-														class="small-button"
-														aria-pressed={momentKept}
-														onclick={toggleKeep}
-													>
-														{momentKept ? t('replay.moments.kept') : t('replay.moments.keep')}
-													</button>
-												</p>
-											{/if}
-											{#if drill.index + 1 >= drill.list.length}
-												<p>
-													<strong>
-														{t('replay.moments.done', {
-															count: drill.list.length,
-															kept: momentsKept
-														})}
-													</strong>
-												</p>
-											{/if}
-										{/if}
-									{/if}
-									<p class="drill-actions">
-										{#if drill.phase === 'done'}
-											<button
-												type="button"
-												class="small-button"
-												onclick={() => startDrill(drill!.index)}
-											>
-												{t('replay.drill.again')}
-											</button>
-											{#if drill.index + 1 < drill.list.length}
-												<button
-													type="button"
-													class="small-button"
-													onclick={() => startDrill(drill!.index + 1)}
-												>
-													{t(drill.moments ? 'replay.moments.next' : 'replay.drill.next')}
-												</button>
-											{/if}
-										{/if}
-										<button type="button" class="link" onclick={endDrill}>
-											{t(drill.moments ? 'replay.moments.end' : 'replay.drill.end')}
-										</button>
-									</p>
-								</div>
+								<KataGoDrill
+									{drill}
+									mistake={drillMistake}
+									{tree}
+									{nodeId}
+									{comparisonLines}
+									canKeep={!!reviewKey}
+									{momentKept}
+									{momentsKept}
+									onBack={() => onJump?.(drillMistake.beforeNodeId)}
+									onReveal={revealDrill}
+									onStart={(index: number) => startDrill(index)}
+									onCompare={showComparison}
+									onKeep={toggleKeep}
+									onEnd={endDrill}
+								/>
 							{/if}
 
 							{#if concealed}
@@ -1114,186 +738,44 @@
 									{t('replay.katago.running')}
 								</p>
 							{:else}
-								<div class="position">
-									<p class="summary">
-										{t('replay.katago.winRateFor', {
-											color: toMoveName,
-											winRate: formatPercent(moverRate(analysis.winRate))
-										})} · {formatLead(analysis.scoreLead)}
-										<span class="muted meta">
-											({t('replay.katago.visitCount', { visits: analysis.visits })}{analysis.backend
-												? ', ' + analysis.backend.toUpperCase()
-												: ''}{continuing && status === 'running'
-												? ' · ' + t('replay.katago.continuing')
-												: ''})
-										</span>
-									</p>
-									<ol class="moves">
-										{#each analysis.moves as move, index (move.x + '-' + move.y)}
-											<li
-												onpointerenter={() => onPreview?.(move)}
-												onpointerleave={() => onPreview?.(null)}
-											>
-												<!-- Number and point lay KataGo's line (user, 06.12.2026: "Variante
-											     legen" on every row took the room); the rest of the row only
-											     reads and previews, so reading never lays a line (Codex). -->
-												<button
-													type="button"
-													class="row-lay"
-													disabled={!onLayLine || move.pass}
-													title={t('replay.katago.layLine')}
-													aria-label={t('replay.katago.layLineAt', {
-														rank: index + 1,
-														point: formatPoint(move.x, move.y, size)
-													})}
-													onfocus={() => onPreview?.(move)}
-													onblur={() => onPreview?.(null)}
-													onclick={() => layLine(move)}
-												>
-													<!-- Coloured like its circle on the board (user, 05.12.2026). -->
-													<span
-														class="badge"
-														class:tone={kataGoBoardValues.on}
-														class:tone-best={kataGoBoardValues.on && toneOf(move, index) === 'best'}
-														class:tone-good={kataGoBoardValues.on && toneOf(move, index) === 'good'}
-														class:tone-fair={kataGoBoardValues.on && toneOf(move, index) === 'fair'}
-														class:tone-poor={kataGoBoardValues.on && toneOf(move, index) === 'poor'}
-														aria-hidden="true"
-													>
-														{index + 1}
-													</span>
-													<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
-												</button>
-												<!-- Columns: move, win chance, lead, visits (Codex, 06.12.2026);
-											     the expected line below. -->
-												<span class="move-cols">
-													<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
-													<span class="m-lead">
-														{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(
-															moverLead(move.scoreLead)
-														)}
-													</span>
-													<span class="m-visits muted">
-														{t('replay.katago.visitCount', { visits: move.visits })}
-													</span>
-													{#if move.pv.length > 1}
-														<span class="muted pv">
-															{t('replay.katago.expected', {
-																line:
-																	move.pv.slice(0, PV_SHOWN).join(' ') +
-																	(move.pv.length > PV_SHOWN ? ' …' : '')
-															})}
-														</span>
-													{/if}
-												</span>
-											</li>
-										{/each}
-									</ol>
-									{#if compareText}
-										<p class="compare">{compareText}</p>
-									{/if}
-									{#each ratedByViewer as item (item.move.x + '-' + item.move.y)}
-										<p class="rated">{item.text}</p>
-									{/each}
-								</div>
+								<KataGoMoveList
+									{analysis}
+									{size}
+									{toMove}
+									continuing={!!continuing && status === 'running'}
+									{compareText}
+									rated={ratedByViewer}
+									canLay={!!onLayLine}
+									onLay={layLine}
+									{onPreview}
+								/>
 							{/if}
-							{@render toolRow()}
+							{#if onTool}
+								<KataGoToolRow {tool} {onTool} {regionText} {onClearRegion} />
+							{/if}
 							<!-- KataGo's answer first, the settings folded (Codex, 06.12.2026). -->
-							<details
-								class="options-fold"
+							<KataGoSettings
+								{visits}
+								onVisits={(value: number) => (visits = value)}
 								open={optionsOpen}
-								ontoggle={(event) => setOptionsOpen(event.currentTarget.open)}
-							>
-								<summary>{t('replay.katago.settings')}</summary>
-								{@render optionRows()}
-							</details>
-							{#if game.status === 'running'}
-								<p class="game" role="status">
-									{t(
-										game.step === 'curve' ? 'replay.katago.evaluating' : 'replay.katago.checking',
-										{
-											done: game.done,
-											total: game.total || '?'
-										}
-									)}
-									<button type="button" class="link" onclick={() => (stopGame = true)}>
-										{t('replay.cancel')}
-									</button>
-								</p>
-							{:else if game.status !== 'ready' || !onJump}
-								<p class="game">
-									<button type="button" class="small-button" onclick={evaluateGame}>
-										{t('replay.katago.evaluateGame')}
-									</button>
-									<span class="muted">
-										{game.status === 'error'
-											? t('replay.katago.evaluationFailed', { error: game.error || '' })
-											: t('replay.katago.evaluateHint')}
-									</span>
-								</p>
-							{:else if !layout}
-								{@render graph()}
-							{/if}
-
-							{#if game.status === 'ready' && game.mistakes.length && onJump && !drill}
-								<p class="game">
-									<button
-										type="button"
-										class="small-button"
-										onclick={() => startDrill(0, game.mistakes, false)}
-									>
-										{t('replay.drill.start', { count: game.mistakes.length })}
-									</button>
-									<span class="muted">{t('replay.drill.startHint')}</span>
-								</p>
-							{/if}
-							{#if game.status === 'ready' && game.confirmed.length && onJump && !drill}
-								<p class="game moments-start">
-									<span>{t('replay.moments.start')}</span>
-									{#each MOMENT_SIDES as side (side)}
-										<button
-											type="button"
-											class="small-button"
-											disabled={!momentCounts[side]}
-											onclick={() => startMoments(side)}
-										>
-											{t(`replay.moments.side.${side}`, { count: momentCounts[side] })}
-										</button>
-									{/each}
-									<span class="muted">{t('replay.moments.startHint')}</span>
-								</p>
-							{/if}
-							{#if enabled && keptHere.length && onJump && !drill}
-								<p class="game kept-moments">
-									<span>{t('replay.moments.keptTitle')}</span>
-									{#each keptHere as moment (moment.move)}
-										<span class="kept-moment">
-											<button
-												type="button"
-												class="small-button"
-												onclick={() => jumpToKept(moment.move)}
-											>
-												{t('replay.moments.keptEntry', {
-													move: moment.move + 1,
-													color: t(moment.color === 'black' ? 'replay.black' : 'replay.white'),
-													points: formatPoints(moment.pointsLost)
-												})}
-											</button>
-											<button
-												type="button"
-												class="link"
-												aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
-												title={t('replay.moments.forget', { move: moment.move + 1 })}
-												onclick={() => {
-													if (reviewKey) keptMoments.forget(reviewKey, moment.move);
-												}}
-											>
-												×
-											</button>
-										</span>
-									{/each}
-								</p>
-							{/if}
+								onToggle={setOptionsOpen}
+							/>
+							<KataGoGameReport
+								{game}
+								canJump={!!onJump}
+								graph={layout ? null : graph}
+								drillActive={!!drill}
+								{momentCounts}
+								kept={keptHere}
+								onEvaluate={evaluateGame}
+								onStop={() => (stopGame = true)}
+								onStartDrill={() => startDrill(0, game.mistakes, false)}
+								onStartMoments={startMoments}
+								onJumpToKept={jumpToKept}
+								onForget={(move: number) => {
+									if (reviewKey) keptMoments.forget(reviewKey, move);
+								}}
+							/>
 						</div>
 						{#if treeView && !drillOpen}
 							<!-- List and tree side by side, the line between them can be
@@ -1370,77 +852,6 @@
 		min-width: 0;
 	}
 
-	.options-fold {
-		flex-basis: 100%;
-	}
-
-	.options-fold > summary {
-		padding: 4px 0;
-		cursor: pointer;
-	}
-
-	.options-fold[open] {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 12px;
-	}
-
-	.options-fold[open] > summary {
-		flex-basis: 100%;
-	}
-
-	.tools {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-		flex-basis: 100%;
-	}
-
-	.tools .active {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		font-weight: 650;
-	}
-
-	.tools .region {
-		font-weight: 600;
-	}
-
-	.tool-hint {
-		flex-basis: 100%;
-	}
-
-	.rated {
-		margin: 4px 0 0;
-	}
-
-	.drill {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-		margin: 8px 0;
-		padding: 10px 12px;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-s);
-		background: var(--accent-soft);
-	}
-
-	.drill p {
-		margin: 0;
-	}
-
-	.drill-title {
-		font-weight: 650;
-	}
-
-	.drill-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 8px 12px;
-	}
-
 	.blocked-note {
 		margin: 0;
 		color: var(--ink-soft);
@@ -1476,234 +887,19 @@
 		accent-color: var(--accent);
 	}
 
-	.options {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px 14px;
-	}
-
-	.model {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-	}
-
 	.hint {
 		font-size: 0.9em;
-	}
-
-	.compare-lines,
-	.moments-start,
-	.kept-moments {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
-	}
-
-	.compare-lines .active {
-		border-color: var(--accent);
-		background: var(--accent-soft);
-		font-weight: 650;
-	}
-
-	.kept-moment {
-		display: inline-flex;
-		align-items: center;
-		gap: 2px;
-	}
-
-	.small-button {
-		display: inline-flex;
-		align-items: center;
-		padding: 4px 12px;
-		border: var(--button-border);
-		border-radius: var(--radius-pill);
-		background: var(--button-bg);
-		color: var(--ink);
-		font-size: 0.9em;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	/* The native file field stays usable (keyboard, screen readers) but
-	   invisible inside its button. */
-	.file-button {
-		position: relative;
-		overflow: hidden;
-	}
-
-	.file-button:focus-within {
-		outline: 2px solid var(--focus);
-		outline-offset: 2px;
-	}
-
-	.file-input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		cursor: pointer;
 	}
 
 	.body p {
 		margin: 10px 0 0;
 	}
 
-	.game {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px 10px;
-	}
-
-	.link {
-		padding: 0;
-		border: none;
-		background: none;
-		color: var(--accent);
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
 	.error {
 		color: var(--danger, #b3261e);
 	}
 
-	.summary {
-		font-weight: 650;
-	}
-
-	.meta {
-		font-weight: normal;
-	}
-
-	.moves {
-		list-style: none;
-		margin: 8px 0 0;
-		padding: 0;
-	}
-
-	.moves li {
-		display: grid;
-		grid-template-columns: 5.6em minmax(0, 1fr);
-		align-items: center;
-		gap: 10px;
-		padding: 6px 0;
-		border-top: 1px solid var(--rule);
-	}
-
-	/* [1 R16]: a button that lays the line. */
-	.row-lay {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		padding: 2px 8px 2px 2px;
-		border: 1px solid var(--rule);
-		border-radius: 999px;
-		background: var(--surface);
-		color: inherit;
-		font: inherit;
-		cursor: pointer;
-	}
-
-	.row-lay:hover:not(:disabled),
-	.row-lay:focus-visible {
-		border-color: var(--accent);
-		background: var(--accent-soft, var(--surface-2, rgba(0, 0, 0, 0.05)));
-	}
-
-	.row-lay:disabled {
-		cursor: default;
-	}
-
-	.move-cols {
-		display: grid;
-		grid-template-columns: 4em 4.2em minmax(0, 1fr);
-		align-items: baseline;
-		column-gap: 8px;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.move-cols .m-win,
-	.move-cols .m-lead {
-		text-align: right;
-	}
-
-	.move-cols .m-visits {
-		font-size: 0.85em;
-	}
-
-	.move-cols .pv {
-		grid-column: 1 / -1;
-		font-size: 0.85em;
-		overflow-wrap: anywhere;
-	}
-
-	.badge {
-		width: 24px;
-		height: 24px;
-		border-radius: 50%;
-		display: grid;
-		place-items: center;
-		background: var(--accent);
-		color: var(--accent-ink);
-		font-weight: 700;
-		font-size: 0.85em;
-	}
-
-	.compare {
-		padding: 10px 12px;
-		border-radius: var(--radius-s);
-		background: var(--accent-soft);
-	}
-
 	:global([data-design='oldschool']) .katago {
 		padding: 6px;
-	}
-
-	.badge.tone {
-		color: #ffffff;
-	}
-
-	.badge.tone-best {
-		background: var(--tone-best);
-	}
-
-	.badge.tone-good {
-		background: var(--tone-good);
-	}
-
-	.badge.tone-fair {
-		background: var(--tone-fair);
-	}
-
-	.badge.tone-poor {
-		background: var(--tone-poor);
-	}
-
-	:global([data-design='oldschool']) .badge {
-		border-radius: 0;
-	}
-
-	:global([data-design='oldschool']) .row-lay {
-		border: 1px solid var(--bevel-dark, #808080);
-		border-radius: 0;
-		background: var(--bevel-face, #ece9e2);
-	}
-
-	:global([data-design='oldschool']) .moves li {
-		padding: 3px 0;
-		border-top-color: #b9b3a5;
-	}
-
-	:global([data-design='oldschool']) .compare {
-		border: 1px solid var(--bevel-dark, #808080);
-		background: var(--warn-bg, #ffffe1);
-	}
-
-	:global([data-design='oldschool']) .small-button {
-		padding: 2px 8px;
 	}
 </style>
