@@ -25,7 +25,8 @@
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { kataGoContinue } from './kataGoBoardValues.svelte.ts';
+	import { kataGoContinue, kataGoSwing } from './kataGoBoardValues.svelte.ts';
+	import { swingSquares, type SwingSquare } from '#lib/model/swing.ts';
 	import { kataGoNet, restoreKataGoNet } from './kataGoNet.svelte.ts';
 	import { kataGoLineComment } from './kataGoLine.ts';
 	import { loadFold, saveFold } from '#lib/ui/media.svelte.ts';
@@ -54,6 +55,7 @@
 	import KataGoDrill from './KataGoDrill.svelte';
 	import KataGoToolRow from './KataGoToolRow.svelte';
 	import KataGoSettings from './KataGoSettings.svelte';
+	import KataGoSwingNote from './KataGoSwingNote.svelte';
 	import KataGoGameReport from './KataGoGameReport.svelte';
 
 	type KataGoTool = 'play' | 'rate' | 'region';
@@ -63,6 +65,7 @@
 		nodeId,
 		onMoves,
 		onOwnership,
+		onSwing,
 		rated = [],
 		onPreview,
 		tool = 'play',
@@ -115,6 +118,8 @@
 		onClearRegion?: () => unknown;
 		// KataGo's ownership of the shown position (Gebietskarte), or null.
 		onOwnership?: (nodeId: number, ownership: Array<number> | null) => unknown;
+		// "Wo gehen die Punkte verloren?": the squares for the board, or null.
+		onSwing?: (nodeId: number, squares: Array<SwingSquare> | null) => unknown;
 		// Shows a position of the game (curve and mistake list).
 		onJump?: (nodeId: number) => unknown;
 		// The moves KataGo confirmed as mistakes (node ids), for the game tree.
@@ -149,6 +154,7 @@
 	// The mistake list: losses from this size, at most this many.
 	const MIN_MISTAKE_POINTS = 2;
 	const SHOWN_MISTAKES = 5;
+	const SWING_GROUP = 'swing';
 	// "Weiterrechnen": the visits double step by step up to this many (on the
 	// small net in WASM a few minutes); the worker keeps its search tree.
 	const CONTINUE_MAX_VISITS = 12800;
@@ -420,6 +426,7 @@
 
 	onDestroy(() => {
 		mounted = false;
+		getKataGoEngine().cancelGroup(SWING_GROUP);
 		stopGame = true;
 		if (timer) clearTimeout(timer);
 		getKataGoEngine().cancel();
@@ -711,6 +718,94 @@
 	let compareText = $derived(
 		analysis && gameMove ? getCompareText(analysis, gameMove, rated, size, toMove) : null
 	);
+
+	// "Wo gehen die Punkte verloren?" (Codex and DeepSeek, 07.12.2026): from
+	// the shown position, KataGo's ownership after its best move against the
+	// ownership after the game's move - where the move cost its points. Each
+	// in its own worker group (in one group the newer request cancels the
+	// older). Not while an exercise or a training question waits, not for a
+	// picked region, never when KataGo is blocked.
+	type SwingState = {
+		nodeId: number;
+		status: 'running' | 'ready' | 'failed';
+		best: string;
+		game: string;
+		points: number;
+		count: number;
+	};
+	let swing = $state.raw<SwingState | null>(null);
+	let swingRun = 0;
+	let swingBest = $derived(analysis?.moves.find((move) => !move.pass) ?? null);
+	let swingHidden = $derived(
+		concealed || (drill?.phase === 'guess' && nodeId === drillMistake?.beforeNodeId)
+	);
+	// What the comparison needs, as text: a deeper search of the same
+	// position (Weiterrechnen) does not start it again.
+	let swingKey = $derived.by(() => {
+		const best = swingBest;
+		const played = gameMove;
+		if (
+			!kataGoSwing.on ||
+			!enabled ||
+			blocked ||
+			swingHidden ||
+			region ||
+			!analysis ||
+			analysedNode !== nodeId ||
+			!best ||
+			!played ||
+			(best.x === played.x && best.y === played.y)
+		)
+			return null;
+		return [nodeId, best.x, best.y, played.x, played.y].join(',');
+	});
+	$effect(() => {
+		const key = swingKey;
+		const run = ++swingRun;
+		untrack(() => {
+			const asked = nodeId;
+			const best = swingBest;
+			const played = gameMove;
+			const engine = getKataGoEngine();
+			engine.cancelGroup(SWING_GROUP);
+			if (!key || !best || !played) {
+				swing = null;
+				onSwing?.(asked, null);
+				return;
+			}
+			const color = toMove;
+			const boardSize = size;
+			const names = {
+				best: formatPoint(best.x, best.y, boardSize),
+				game: formatPoint(played.x, played.y, boardSize)
+			};
+			swing = { nodeId: asked, status: 'running', ...names, points: 0, count: 0 };
+			onSwing?.(asked, null);
+			const ask = (point: { x: number; y: number }, part: string) =>
+				engine.analyze(tree, asked, DEFAULT_VISITS, true, {
+					onlyMoves: [point],
+					group: `${SWING_GROUP}-${part}`
+				});
+			Promise.all([ask(best, 'best'), ask(played, 'game')])
+				.then(([after, afterGame]) => {
+					if (run !== swingRun || !mounted) return;
+					const squares = swingSquares(after.ownership, afterGame.ownership, boardSize, color);
+					const sign = color === 'black' ? 1 : -1;
+					swing = {
+						nodeId: asked,
+						status: 'ready',
+						...names,
+						points: (after.scoreLead - afterGame.scoreLead) * sign,
+						count: squares.length
+					};
+					onSwing?.(asked, squares);
+				})
+				.catch(() => {
+					if (run !== swingRun || !mounted) return;
+					swing = { nodeId: asked, status: 'failed', ...names, points: 0, count: 0 };
+				});
+		});
+	});
 </script>
 
 <svelte:document onvisibilitychange={onVisibility} />
@@ -809,6 +904,13 @@
 									onLay={layLine}
 									{onPreview}
 								/>
+								{#if compareText && !region}
+									<KataGoSwingNote
+										on={kataGoSwing.on}
+										state={swing && swing.nodeId === nodeId ? swing : null}
+										onToggle={(on: boolean) => kataGoSwing.set(on)}
+									/>
+								{/if}
 							{/if}
 							{#if onTool}
 								<KataGoToolRow {tool} {onTool} {regionText} {onClearRegion} />

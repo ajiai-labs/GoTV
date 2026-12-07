@@ -77,3 +77,22 @@ class KataGoContinue {
 }
 
 export const kataGoContinue = new KataGoContinue();
+
+// "Wo gehen die Punkte verloren?" (07.12.2026): the difference of KataGo's
+// ownership after its best move and after the game's move. Off by default.
+const SWING_KEY = 'gotv.katagoSwing';
+
+class KataGoSwing {
+	on: boolean = $state(typeof localStorage === 'undefined' ? false : readFlag(SWING_KEY, false));
+
+	set(on: boolean) {
+		this.on = on;
+		try {
+			localStorage.setItem(SWING_KEY, on ? '1' : '0');
+		} catch {
+			// not remembered without storage
+		}
+	}
+}
+
+export const kataGoSwing = new KataGoSwing();

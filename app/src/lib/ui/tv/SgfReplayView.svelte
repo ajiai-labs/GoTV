@@ -67,6 +67,7 @@
 	import ReplayWinRow from './ReplayWinRow.svelte';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
+	import type { SwingSquare } from '#lib/model/swing.ts';
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ReplayTreeBox from './ReplayTreeBox.svelte';
 	import ReplayModeTabs from './ReplayModeTabs.svelte';
@@ -733,6 +734,11 @@
 
 	// KataGo's ownership of the shown position (Gebietskarte).
 	let kataGoOwnership = $state.raw<{ nodeId: number; values: Array<number> } | null>(null);
+	// "Wo gehen die Punkte verloren?" of the shown position (07.12.2026).
+	let kataGoSwingMap = $state.raw<{ nodeId: number; squares: Array<SwingSquare> } | null>(null);
+	function onKataGoSwing(nodeId: number, squares: Array<SwingSquare> | null) {
+		kataGoSwingMap = squares ? { nodeId, squares } : null;
+	}
 	function onKataGoOwnership(nodeId: number, values: Array<number> | null) {
 		kataGoOwnership = values ? { nodeId, values } : null;
 	}
@@ -1096,6 +1102,9 @@
 					? []
 					: labels}
 			ownership={training.running ? [] : ownership}
+			swing={!training.running && kataGoSwingMap?.nodeId === currentNode
+				? kataGoSwingMap.squares
+				: []}
 			preview={training.running && !training.compare ? [] : preview}
 			region={regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
@@ -1141,6 +1150,7 @@
 					blocked={kataGoBlocked}
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
+					onSwing={onKataGoSwing}
 					rated={ratedMoves.at(shownKey) ?? []}
 					onPreview={(move: KataGoMove | null) => (listPreview = move)}
 					tool={kataGoTool}

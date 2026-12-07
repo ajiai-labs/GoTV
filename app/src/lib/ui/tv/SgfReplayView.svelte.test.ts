@@ -345,6 +345,39 @@ describe('SgfReplayView', () => {
 			.toBeVisible();
 	});
 
+	it("shows where the game move loses its points against KataGo's best (07.12.2026)", async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		const own = (value: number) => Array.from({ length: 81 }, (_, i) => (i === 40 ? value : 0));
+		const analyze = vi
+			.spyOn(engine, 'analyze')
+			.mockImplementation((_tree, _node, _visits, _background, options) => {
+				const only = options?.onlyMoves?.[0];
+				// After KataGo's E5 black owns the centre, after the game's A9 white does.
+				const ownership = !only ? own(0) : only.x === 4 ? own(1) : own(-1);
+				return Promise.resolve({
+					...analysisOf([candidate(4, 4, 1, 0.6)]),
+					scoreLead: !only ? 1 : only.x === 4 ? 1 : -3,
+					ownership
+				});
+			});
+		vi.spyOn(engine, 'evaluateMove').mockResolvedValue(null);
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[cc])')
+		});
+		await page.getByRole('checkbox', { name: 'Wo gehen die Punkte verloren?' }).click();
+		await expect
+			.element(page.getByText(/Gegenüber E5 kostet A9 hier etwa 4,0 Punkte/))
+			.toBeVisible();
+		await expect.poll(() => container.querySelectorAll('rect.swing-lost').length).toBe(1);
+		const groups = analyze.mock.calls.map((call) => call[4]?.group).filter(Boolean);
+		expect(groups).toEqual(expect.arrayContaining(['swing-best', 'swing-game']));
+		// Off again: the map goes.
+		await page.getByRole('checkbox', { name: 'Wo gehen die Punkte verloren?' }).click();
+		await expect.poll(() => container.querySelectorAll('rect.swing').length).toBe(0);
+	});
+
 	it("shows KataGo's expected line while pointing at a suggestion (05.12.2026)", async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const engine = getKataGoEngine();
