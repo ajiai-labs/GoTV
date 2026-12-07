@@ -111,6 +111,15 @@ function store(cacheName: string, request: Request, response: Response): Respons
 	return response;
 }
 
+// A page asks the server again every time: GitHub Pages sends pages with
+// max-age=600, so the browser kept showing the old app for up to ten
+// minutes after an update, also after a reload (user, 07.12.2026). With
+// no-cache an unchanged page is only a short 304. (A navigation request
+// cannot be copied with other options - its address is fetched instead.)
+function fetchFresh(request: Request): Promise<Response> {
+	return fetch(request.url, { cache: 'no-cache', credentials: 'same-origin' });
+}
+
 // noTimeout: only a real network error falls back to the cache.
 async function networkFirst(
 	request: Request,
@@ -119,7 +128,8 @@ async function networkFirst(
 	noTimeout = false
 ): Promise<Response> {
 	try {
-		const response = await (noTimeout ? fetch(request) : withTimeout(fetch(request)));
+		const load = request.mode === 'navigate' ? fetchFresh(request) : fetch(request);
+		const response = await (noTimeout ? load : withTimeout(load));
 		return store(cacheName, request, response);
 	} catch {
 		const cached = await caches.match(request);

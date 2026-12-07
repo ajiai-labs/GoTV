@@ -1736,6 +1736,11 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   in `app.css`). „Visits“ erklärt (Nutzer: „sonst weiß man nicht, worum es geht“): in den
   Einstellungen „(Rechentiefe: so viele Stellungen rechnet KataGo durch – mehr ist genauer, dauert
   länger)“, Kopfzeile „100 Visits = Rechentiefe“, je Vorschlag als Hinweis beim Darüberfahren.
+- Web-Version zeigte nach einem Update bis zu 10 Min. die alte App, auch nach F5 (Video des Nutzers
+  07.12.2026): GitHub Pages schickt Seiten mit `max-age=600`, der Service Worker holte die Seite
+  über den Browser-Cache. Jetzt fragt er Seiten mit `cache: 'no-cache'` (`fetchFresh`; unverändert
+  = kurze 304). Nachgestellt mit einem lokalen Server mit denselben Kopfzeilen: alte Fassung zeigt
+  nach dem Neuladen die alte Seite, neue die neue.
 - Weiterrechnen pausiert, solange GoTV im Hintergrund ist (`visibilitychange`), und rechnet
   weiter, sobald es wieder zu sehen ist. `ownershipTotals` (ungenutzt) entfernt.
 
