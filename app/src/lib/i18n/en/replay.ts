@@ -117,6 +117,7 @@ export const replay: Translation<typeof de> = {
 	'replay.swing.lost': 'lost',
 	'replay.swing.won': 'won',
 	'replay.swing.none': '{game} and {best} lead to almost the same areas.',
+	'replay.swing.same': 'The game played KataGo’s first choice – nothing to compare here.',
 	'replay.katago.savedEvaluation': 'Evaluation from {date} · network: {net}',
 	'replay.katago.evaluateAgain': 'Evaluate again',
 	'replay.katago.loadNetwork': 'Load a stronger network …',

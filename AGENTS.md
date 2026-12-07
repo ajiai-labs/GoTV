@@ -1680,6 +1680,39 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   im Baum“ (`gotv.treeKataGo`, Vorgabe an seit 06.12.2026 - Nutzer; nur ein gespeichertes „0“ schaltet ab).
 - Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
 
+## Fehler wiederholen, gemerkte Auswertung, Punkteverlust (07.12.2026)
+
+Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im Worktree
+`shinkgs-lernen2` (`feature/fehler-wiederholen`):
+- **Aufgeteilt** (reine Umstellung, Stile vorher/nachher per Playwright verglichen):
+  `SgfReplayView` 2243 → ~1400 Zeilen (`ReplayInfo`, `ReplayNavigation`, `ReplayComments`,
+  `ReplayToolbar`, `ReplayProgress`, `ReplaySources`, `ReplayWinRow`, `ReplayModeTabs`,
+  `ReplayTreeBox`, Helfer `replayView.ts`), `KataGoPanel` 1709 → ~1000 (`KataGoMoveList`,
+  `KataGoDrill`, `KataGoToolRow`, `KataGoSettings`, `KataGoGameReport`, `kataGoPanel.ts`,
+  `kataGoText.ts`, `ratedMoves.svelte.ts`). Tablet-`order` für ausgelagerte Teile per
+  `.side > :global(...)`.
+- **Meine Fehler wiederholen:** „Zum Wiederholen merken“ speichert die Stellung selbst
+  (`model/positionSgf.ts`: Partielinie bis zum Partiezug danach, ohne Kommentare/Varianten,
+  ~2 KB) - auch KGS-Partien ohne Adresse öffnen wieder. Unter Nachspielen „Heute üben“
+  (`?wiederholen=1`, `ui/tv/repeatSession.svelte.ts`, `RepeatHeader.svelte`): die fälligen
+  Stellungen, drei nacheinander, als Frage im Trainingsfeld (`Training.practise`, gesucht ist
+  KataGos Zug, keine Suche nach weiteren Aufgaben, nichts gespeichert außer dem Ergebnis), danach
+  „Nochmal“ (in 10 Min. wieder) oder „Sitzt“ (Kasten hoch: 1, 3, 7, 21, 60 Tage;
+  `repeatMoment` in `learningMoments.ts`). Ein Klick auf eine Stellung ohne Adresse übt nur sie.
+  Alte Einträge ohne beides bleiben gesperrt.
+- **Letzte Auswertung merken** (`model/savedEvaluations.ts`, `gotv.gameEvaluations`, 20 Partien):
+  „Ganze Partie auswerten“ wird je Partie (Fortschritts-Schlüssel) nach Zugnummern gespeichert,
+  mit der Partielinie als Kennung (anderer Inhalt unter demselben Schlüssel zählt nicht); beim
+  Öffnen sofort da mit „Auswertung vom … · Netz: …“ und „Neu auswerten“. Nie bei gesperrtem KataGo.
+- **Wo gehen die Punkte verloren?** (`model/swing.ts`, Haken unter KataGos Vergleich mit dem
+  Partiezug, `gotv.katagoSwing`, Vorgabe aus): KataGos Gebietskarte nach seinem besten Zug gegen
+  die nach dem Partiezug, je die Stellung DANACH gerechnet (mit `allowMoves` liefert der Worker die
+  Karte der Ausgangsstellung - ausprobiert), eigene Worker-Gruppen `swing-best`/`swing-game`.
+  Rot = hier kostet der Partiezug Punkte, grün = hier gewinnt er (Seite am Zug; `Board swing`).
+  Nicht beim Üben vor der Antwort, nicht für einen Bereich, nie bei gesperrtem KataGo.
+- Weiterrechnen pausiert, solange GoTV im Hintergrund ist (`visibilitychange`), und rechnet
+  weiter, sobald es wieder zu sehen ist. `ownershipTotals` (ungenutzt) entfernt.
+
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
 - **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests

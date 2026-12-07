@@ -21,7 +21,12 @@
 		KataGoMove,
 		KataGoRegion
 	} from '#lib/model/KataGoEngine.ts';
-	import { getBranchPoint, getColorToPlay, getMainLine } from '#lib/model/ReplayVariation.ts';
+	import {
+		getBranchPoint,
+		getColorToPlay,
+		getMainLine,
+		playVariationMove
+	} from '#lib/model/ReplayVariation.ts';
 	import { errorMessage } from '#lib/util/error.ts';
 	import type { GameTree } from '#lib/model/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
@@ -781,12 +786,19 @@
 			};
 			swing = { nodeId: asked, status: 'running', ...names, points: 0, count: 0 };
 			onSwing?.(asked, null);
-			const ask = (point: { x: number; y: number }, part: string) =>
-				engine.analyze(tree, asked, DEFAULT_VISITS, true, {
-					onlyMoves: [point],
-					group: `${SWING_GROUP}-${part}`
-				});
-			Promise.all([ask(best, 'best'), ask(played, 'game')])
+			// The position after each move (KataGo's ownership of a search that
+			// may only start with one move is still the root's - tried 07.12.2026).
+			const main = getMainLine(tree);
+			const gameNode = main[main.indexOf(asked) + 1];
+			const afterBest = playVariationMove(tree, asked, { x: best.x, y: best.y });
+			if (typeof gameNode !== 'number' || !afterBest) {
+				swing = { nodeId: asked, status: 'failed', ...names, points: 0, count: 0 };
+				return;
+			}
+			const shown = tree;
+			const ask = (game: typeof tree, node: number, part: string) =>
+				engine.analyze(game, node, DEFAULT_VISITS, true, { group: `${SWING_GROUP}-${part}` });
+			Promise.all([ask(afterBest.tree, afterBest.nodeId, 'best'), ask(shown, gameNode, 'game')])
 				.then(([after, afterGame]) => {
 					if (run !== swingRun || !mounted) return;
 					const squares = swingSquares(after.ownership, afterGame.ownership, boardSize, color);
@@ -907,6 +919,10 @@
 								{#if compareText && !region}
 									<KataGoSwingNote
 										on={kataGoSwing.on}
+										same={!!swingBest &&
+											!!gameMove &&
+											swingBest.x === gameMove.x &&
+											swingBest.y === gameMove.y}
 										state={swing && swing.nodeId === nodeId ? swing : null}
 										onToggle={(on: boolean) => kataGoSwing.set(on)}
 									/>

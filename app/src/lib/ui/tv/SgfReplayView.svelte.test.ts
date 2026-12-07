@@ -352,12 +352,13 @@ describe('SgfReplayView', () => {
 		const analyze = vi
 			.spyOn(engine, 'analyze')
 			.mockImplementation((_tree, _node, _visits, _background, options) => {
-				const only = options?.onlyMoves?.[0];
+				const group = options?.group;
 				// After KataGo's E5 black owns the centre, after the game's A9 white does.
-				const ownership = !only ? own(0) : only.x === 4 ? own(1) : own(-1);
+				const ownership =
+					group === 'swing-best' ? own(1) : group === 'swing-game' ? own(-1) : own(0);
 				return Promise.resolve({
 					...analysisOf([candidate(4, 4, 1, 0.6)]),
-					scoreLead: !only ? 1 : only.x === 4 ? 1 : -3,
+					scoreLead: group === 'swing-game' ? -3 : 1,
 					ownership
 				});
 			});

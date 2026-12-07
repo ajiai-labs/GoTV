@@ -99,6 +99,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.lost': 'perdido',
 	'replay.swing.won': 'ganado',
 	'replay.swing.none': '{game} y {best} llevan casi a los mismos territorios.',
+	'replay.swing.same':
+		'La partida jugó la primera opción de KataGo: aquí no hay nada que comparar.',
 	'replay.katago.savedEvaluation': 'Evaluación del {date} · red: {net}',
 	'replay.katago.evaluateAgain': 'Evaluar de nuevo',
 	'replay.katago.loadNetwork': 'Cargar una red más fuerte …',

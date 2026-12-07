@@ -89,6 +89,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.lost': '损失',
 	'replay.swing.won': '获得',
 	'replay.swing.none': '{game} 和 {best} 的地域几乎相同。',
+	'replay.swing.same': '实战下了 KataGo 的首选 – 这里没有可比较的。',
 	'replay.katago.savedEvaluation': '{date} 的评估 · 网络：{net}',
 	'replay.katago.evaluateAgain': '重新评估',
 	'replay.katago.loadNetwork': '加载更强的网络……',

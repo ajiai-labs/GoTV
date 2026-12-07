@@ -7,9 +7,12 @@
 	let {
 		on,
 		state,
+		same = false,
 		onToggle
 	}: {
 		on: boolean;
+		// the game played KataGo's first choice: nothing to compare
+		same?: boolean;
 		state: {
 			status: 'running' | 'ready' | 'failed';
 			best: string;
@@ -30,7 +33,9 @@
 		/>
 		{t('replay.swing.toggle')}
 	</label>
-	{#if on && state}
+	{#if on && same}
+		<p class="muted">{t('replay.swing.same')}</p>
+	{:else if on && state}
 		{#if state.status === 'running'}
 			<p class="muted" role="status">{t('replay.swing.running')}</p>
 		{:else if state.status === 'failed'}

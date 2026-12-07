@@ -184,6 +184,7 @@
 		gameWindow ||
 			(page.route.id === '/nachspielen' &&
 				(!!page.url.searchParams.get('sgf') ||
+					page.url.searchParams.get('wiederholen') === '1' ||
 					!!app.localCopy ||
 					(appState.tvReplayGameId != null && !!appState.gamesById[appState.tvReplayGameId]))) ||
 			(wideBoard && page.route.id !== '/nachspielen')

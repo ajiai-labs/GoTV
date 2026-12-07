@@ -94,6 +94,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.lost': '잃음',
 	'replay.swing.won': '얻음',
 	'replay.swing.none': '{game}과 {best}는 거의 같은 집으로 이어집니다.',
+	'replay.swing.same': '실전은 KataGo의 첫 번째 선택을 두었습니다 – 여기서는 비교할 것이 없습니다.',
 	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',
 	'replay.katago.evaluateAgain': '다시 평가',
 	'replay.katago.loadNetwork': '더 강한 신경망 불러오기 …',

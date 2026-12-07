@@ -96,6 +96,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.lost': 'втрачено',
 	'replay.swing.won': 'виграно',
 	'replay.swing.none': '{game} і {best} ведуть майже до однакових територій.',
+	'replay.swing.same': 'У партії зіграли перший вибір KataGo – тут нема чого порівнювати.',
 	'replay.katago.savedEvaluation': 'Оцінка від {date} · мережа: {net}',
 	'replay.katago.evaluateAgain': 'Оцінити знову',
 	'replay.katago.loadNetwork': 'Завантажити сильнішу мережу …',

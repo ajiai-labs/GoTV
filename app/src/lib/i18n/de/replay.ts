@@ -120,6 +120,8 @@ export const replay = {
 	'replay.swing.lost': 'verloren',
 	'replay.swing.won': 'gewonnen',
 	'replay.swing.none': '{game} und {best} führen zu fast denselben Gebieten.',
+	'replay.swing.same':
+		'Die Partie spielte KataGos erste Wahl – hier gibt es nichts zu vergleichen.',
 	'replay.katago.savedEvaluation': 'Auswertung vom {date} · Netz: {net}',
 	'replay.katago.evaluateAgain': 'Neu auswerten',
 	'replay.katago.loadNetwork': 'Stärkeres Netz laden …',
