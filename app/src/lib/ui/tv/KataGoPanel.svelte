@@ -1,6 +1,7 @@
 <script lang="ts">
 	// KataGo on request while replaying: off by default, so no evaluation
 	// shows unless the viewer asks ("ohne ständig eingeblendete Bewertung").
+	import { loadEvaluation, saveEvaluation } from '#lib/model/savedEvaluations.ts';
 	import { positionSgf } from '#lib/model/positionSgf.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
@@ -366,6 +367,30 @@
 		});
 	});
 
+	// The evaluation kept from an earlier visit of this game: shown at once
+	// (Codex, 07.12.2026). Also after a net change, which empties the report:
+	// the kept one says with which net it was made. Never for a game still
+	// being played.
+	$effect(() => {
+		void kataGoNet.revision;
+		const key = reviewKey;
+		const shown = tree;
+		if (!key || blocked || game.status !== 'idle') return;
+		untrack(() => {
+			const saved = loadEvaluation(key, shown);
+			if (!saved) return;
+			game = {
+				...NO_GAME,
+				status: 'ready',
+				evals: saved.evals,
+				confirmed: saved.confirmed,
+				mistakes: saved.confirmed.slice(0, SHOWN_MISTAKES),
+				checked: saved.checked,
+				saved: { at: saved.savedAt, net: saved.net }
+			};
+		});
+	});
+
 	// The confirmed mistakes to the game tree (red rings), none while off.
 	$effect(() => {
 		const ids = enabled ? game.confirmed.map((mistake) => mistake.nodeId) : [];
@@ -492,6 +517,14 @@
 				// only what really got its search
 				checked: verified.length
 			};
+			// Kept for the next visit of this game (07.12.2026).
+			if (reviewKey && mounted && !blocked) {
+				saveEvaluation(reviewKey, evaluated, kataGoNet.name, {
+					evals,
+					confirmed,
+					checked: verified.length
+				});
+			}
 		} catch (err) {
 			if (mounted) game = { ...NO_GAME, status: 'error', error: errorMessage(err) };
 		}

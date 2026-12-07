@@ -87,6 +87,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': '탐색 {visits}회',
 	'replay.katago.network': '신경망: {name}',
 	'replay.katago.smallNetwork': '작은 신경망(b6, 기본 포함)',
+	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',
+	'replay.katago.evaluateAgain': '다시 평가',
 	'replay.katago.loadNetwork': '더 강한 신경망 불러오기 …',
 	'replay.katago.offHint':
 		'브라우저에서 실행되며 아무것도 전송하지 않습니다. 켰을 때만 형세와 더 좋은 수를 보여 줍니다',

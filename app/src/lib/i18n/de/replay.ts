@@ -113,6 +113,8 @@ export const replay = {
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.network': 'Netz: {name}',
 	'replay.katago.smallNetwork': 'klein (b6, mitgeliefert)',
+	'replay.katago.savedEvaluation': 'Auswertung vom {date} · Netz: {net}',
+	'replay.katago.evaluateAgain': 'Neu auswerten',
 	'replay.katago.loadNetwork': 'Stärkeres Netz laden …',
 	'replay.katago.offHint':
 		'rechnet im Browser, nichts wird verschickt; zeigt Bewertung und bessere Züge erst nach dem Einschalten',

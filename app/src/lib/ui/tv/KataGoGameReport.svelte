@@ -4,7 +4,7 @@
 	// mistakes (Fehler-Drill, Drei Lernmomente) and the kept positions.
 	import type { Snippet } from 'svelte';
 	import type { KeptMoment, MomentSide } from '#lib/model/learningMoments.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import { formatPoints } from './kataGoText.ts';
 	import type { GameState } from './kataGoPanel.ts';
 
@@ -41,6 +41,20 @@
 	} = $props();
 
 	const MOMENT_SIDES: Array<MomentSide> = ['black', 'white', 'both'];
+
+	// "Auswertung vom 07.12.2026, 14:03 · Netz: klein"
+	let savedText = $derived.by(() => {
+		const saved = game.saved;
+		if (!saved) return null;
+		const date = new Date(saved.at).toLocaleString(locale(), {
+			dateStyle: 'medium',
+			timeStyle: 'short'
+		});
+		return t('replay.katago.savedEvaluation', {
+			date,
+			net: saved.net || t('replay.katago.smallNetwork')
+		});
+	});
 </script>
 
 {#if game.status === 'running'}
@@ -66,6 +80,14 @@
 	</p>
 {:else if graph}
 	{@render graph()}
+{/if}
+{#if game.status === 'ready' && savedText && canJump}
+	<p class="game saved">
+		<span class="muted">{savedText}</span>
+		<button type="button" class="small-button" onclick={onEvaluate}>
+			{t('replay.katago.evaluateAgain')}
+		</button>
+	</p>
 {/if}
 
 {#if game.status === 'ready' && game.mistakes.length && canJump && !drillActive}

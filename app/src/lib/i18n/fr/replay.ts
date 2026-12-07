@@ -91,6 +91,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': '{visits} visites',
 	'replay.katago.network': 'Réseau : {name}',
 	'replay.katago.smallNetwork': 'petit (b6, inclus)',
+	'replay.katago.savedEvaluation': 'Analyse du {date} · réseau : {net}',
+	'replay.katago.evaluateAgain': 'Analyser à nouveau',
 	'replay.katago.loadNetwork': 'Charger un réseau plus fort …',
 	'replay.katago.offHint':
 		'tourne dans le navigateur, rien n’est envoyé ; n’affiche l’évaluation et les meilleurs coups qu’une fois activé',

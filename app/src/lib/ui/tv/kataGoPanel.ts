@@ -31,6 +31,9 @@ export type GameState = {
 	// how many suspicious moves the search checked (up to VERIFY_CANDIDATES)
 	checked: number;
 	error: string | null;
+	// Kept from an earlier visit (savedEvaluations.ts): when and with which
+	// net (null: the small one).
+	saved?: { at: number; net: string | null } | null;
 };
 
 export const NO_GAME: GameState = {

@@ -1,0 +1,124 @@
+// "Letzte Auswertung öffnen" (Codex idea, 07.12.2026): a whole-game
+// evaluation (curve, confirmed mistakes) is kept per game, with its date and
+// net, so opening the game again shows it at once - "Neu auswerten" for
+// another net or a deeper search. Stored by move numbers: node ids of a
+// game read again can differ. Only in this browser (gotv.gameEvaluations).
+import type { GameMistake, PositionEval } from './KataGoEngine.ts';
+import { getMainLine, getNodeMove } from './ReplayVariation.ts';
+import type { GameTree, PlayerColor } from './types.ts';
+
+const STORE_KEY = 'gotv.gameEvaluations';
+const MAX_GAMES = 20;
+
+export type SavedEvaluation = {
+	// the replay's progress key of the game
+	game: string;
+	// the moves of the game's line, so another game under the same key
+	// (or a changed file) is not taken for this one
+	line: string;
+	savedAt: number;
+	// the net's file name; null: the small bundled net
+	net: string | null;
+	evals: Array<{ move: number; winRate: number; scoreLead: number }>;
+	confirmed: Array<{
+		move: number;
+		color: PlayerColor;
+		pointsLost: number;
+		winRateLost: number;
+	}>;
+	checked: number;
+};
+
+// The game's line as text ("dd.pp.-" ; "-" a pass).
+export function lineOf(tree: GameTree): string {
+	return getMainLine(tree)
+		.slice(1)
+		.map((nodeId) => {
+			const point = getNodeMove(tree, nodeId);
+			return point ? `${point.x},${point.y}` : '-';
+		})
+		.join('.');
+}
+
+function isSaved(value: unknown): value is SavedEvaluation {
+	const saved = value as SavedEvaluation | null;
+	return (
+		!!saved &&
+		typeof saved.game === 'string' &&
+		typeof saved.line === 'string' &&
+		typeof saved.savedAt === 'number' &&
+		(saved.net === null || typeof saved.net === 'string') &&
+		Array.isArray(saved.evals) &&
+		Array.isArray(saved.confirmed) &&
+		typeof saved.checked === 'number'
+	);
+}
+
+function loadAll(): Array<SavedEvaluation> {
+	try {
+		const raw: unknown = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+		return Array.isArray(raw) ? raw.filter(isSaved) : [];
+	} catch {
+		return [];
+	}
+}
+
+export function saveEvaluation(
+	game: string,
+	tree: GameTree,
+	net: string | null,
+	result: { evals: Array<PositionEval>; confirmed: Array<GameMistake>; checked: number },
+	now: number = Date.now()
+) {
+	const entry: SavedEvaluation = {
+		game,
+		line: lineOf(tree),
+		savedAt: now,
+		net,
+		evals: result.evals.map(({ move, winRate, scoreLead }) => ({ move, winRate, scoreLead })),
+		confirmed: result.confirmed.map(({ move, color, pointsLost, winRateLost }) => ({
+			move,
+			color,
+			pointsLost,
+			winRateLost
+		})),
+		checked: result.checked
+	};
+	const list = [entry, ...loadAll().filter((saved) => saved.game !== game)].slice(0, MAX_GAMES);
+	try {
+		localStorage.setItem(STORE_KEY, JSON.stringify(list));
+	} catch {
+		// not kept without storage (or when it is full)
+	}
+}
+
+// The kept evaluation of this game, with the node ids of this tree; null
+// when there is none or the game's line is not the same any more.
+export function loadEvaluation(
+	game: string,
+	tree: GameTree
+): {
+	savedAt: number;
+	net: string | null;
+	evals: Array<PositionEval>;
+	confirmed: Array<GameMistake>;
+	checked: number;
+} | null {
+	const saved = loadAll().find((entry) => entry.game === game);
+	if (!saved || saved.line !== lineOf(tree)) return null;
+	const main = getMainLine(tree);
+	const evals: Array<PositionEval> = [];
+	for (const item of saved.evals) {
+		const nodeId = main[item.move];
+		if (typeof nodeId !== 'number') return null;
+		evals.push({ nodeId, move: item.move, winRate: item.winRate, scoreLead: item.scoreLead });
+	}
+	const confirmed: Array<GameMistake> = [];
+	for (const item of saved.confirmed) {
+		const nodeId = main[item.move];
+		const beforeNodeId = main[item.move - 1];
+		if (typeof nodeId !== 'number' || typeof beforeNodeId !== 'number') return null;
+		confirmed.push({ ...item, nodeId, beforeNodeId });
+	}
+	return { savedAt: saved.savedAt, net: saved.net, evals, confirmed, checked: saved.checked };
+}

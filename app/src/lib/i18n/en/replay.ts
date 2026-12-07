@@ -110,6 +110,8 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.network': 'Network: {name}',
 	'replay.katago.smallNetwork': 'small (b6, included)',
+	'replay.katago.savedEvaluation': 'Evaluation from {date} · network: {net}',
+	'replay.katago.evaluateAgain': 'Evaluate again',
 	'replay.katago.loadNetwork': 'Load a stronger network …',
 	'replay.katago.offHint':
 		'runs in the browser, nothing is sent; shows the evaluation and better moves only once switched on',

@@ -88,6 +88,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': '探索数 {visits}',
 	'replay.katago.network': 'ネットワーク: {name}',
 	'replay.katago.smallNetwork': '小（b6、同梱）',
+	'replay.katago.savedEvaluation': '{date}の評価 · ネット: {net}',
+	'replay.katago.evaluateAgain': '再評価',
 	'replay.katago.loadNetwork': 'より強いネットワークを読み込む …',
 	'replay.katago.offHint':
 		'ブラウザ内で動作し、何も送信されません。オンにしたときだけ評価とより良い手を表示します',

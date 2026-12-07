@@ -82,6 +82,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': '{visits} 次访问',
 	'replay.katago.network': '网络：{name}',
 	'replay.katago.smallNetwork': '小型（b6，内置）',
+	'replay.katago.savedEvaluation': '{date} 的评估 · 网络：{net}',
+	'replay.katago.evaluateAgain': '重新评估',
 	'replay.katago.loadNetwork': '加载更强的网络……',
 	'replay.katago.offHint': '在浏览器中运行，不发送任何数据；开启后才显示形势评估和更好的着手',
 	'replay.katago.evaluating': '正在分析对局……第 {done} 手，共 {total} 手',

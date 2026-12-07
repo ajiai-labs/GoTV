@@ -430,6 +430,35 @@ describe('KataGoPanel', () => {
 		await expect.poll(() => engine.analyze.mock.lastCall?.[2]).toBe(400);
 	});
 
+	it('keeps the whole-game evaluation for the next visit of the game (07.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const line = getMainLine(tree);
+		const props = { tree, nodeId: line[0], onMoves: vi.fn(), onJump: vi.fn(), reviewKey: 'url:x' };
+		const first = await render(KataGoPanel, props);
+		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
+		await expect
+			.element(page.getByRole('slider', { name: 'Gewinnchance Schwarz über die ganze Partie' }))
+			.toBeVisible();
+		await first.unmount();
+		engine.evaluateGame.mockClear();
+		// Opened again (the game read anew): the report is there at once.
+		const again = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		await render(KataGoPanel, { ...props, tree: again, nodeId: getMainLine(again)[0] });
+		await expect
+			.element(page.getByRole('slider', { name: 'Gewinnchance Schwarz über die ganze Partie' }))
+			.toBeVisible();
+		await expect.element(page.getByText(/Auswertung vom .* · Netz: klein/)).toBeVisible();
+		await expect
+			.element(
+				page.getByRole('button', { name: 'Zug 2 · Weiß G3: −25 % · −4,2 Punkte', exact: true })
+			)
+			.toBeVisible();
+		expect(engine.evaluateGame).not.toHaveBeenCalled();
+		await page.getByRole('button', { name: 'Neu auswerten' }).click();
+		expect(engine.evaluateGame).toHaveBeenCalled();
+	});
+
 	it('evaluates the whole game: curve and biggest mistakes', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
