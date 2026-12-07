@@ -313,9 +313,29 @@ export const replay: Translation<typeof de> = {
 	'replay.moments.keptTitle': 'Kept to repeat:',
 	'replay.moments.keptEntry': 'Move {move} · {color} · −{points}',
 	'replay.moments.forget': 'Stop keeping move {move}',
+	'replay.repeat.title': 'Practise today',
+	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
+	'replay.repeat.ask':
+		'Task {number} of {total}: move {move}, {color} to play – can you find a better move than the game?',
+	'replay.repeat.how': 'How did it go?',
+	'replay.repeat.again': 'Again',
+	'replay.repeat.known': 'Got it',
+	'replay.repeat.start': {
+		one: 'Practise {count} task',
+		other: 'Practise {count} tasks'
+	},
+	'replay.repeat.due': {
+		one: '{count} due',
+		other: '{count} due'
+	},
+	'replay.repeat.noneDue': 'Nothing is due today.',
+	'replay.repeat.progress': 'Task {number} of {total}',
+	'replay.repeat.finished': 'Done.',
+	'replay.repeat.summary': 'Got it: {known} · comes again: {again}',
+	'replay.repeat.end': 'Back to the list',
 	'replay.moments.listTitle': 'Kept to repeat',
 	'replay.moments.noAddress':
-		'This game has no address – it opens only when you load it yourself again; the position is then listed in its KataGo panel.',
+		'This older entry has neither an address nor a saved position – it opens only when you load the game yourself again.',
 	'replay.moments.next': 'Next learning moment',
 	'replay.moments.end': 'End the review',
 	'replay.train.title': 'Find the moves',

@@ -386,6 +386,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': '복습용으로 저장:',
 	'replay.moments.keptEntry': '{move}수 · {color} · −{points}',
 	'replay.moments.forget': '{move}수 저장 해제',
+	'replay.repeat.title': '오늘의 연습',
+	'replay.repeat.info': '저장한 내 실수 · KataGo의 수를 찾기',
+	'replay.repeat.ask':
+		'문제 {number}/{total}: {move}수, {color} 차례 – 실전보다 좋은 수를 찾을 수 있나요?',
+	'replay.repeat.how': '어땠나요?',
+	'replay.repeat.again': '다시',
+	'replay.repeat.known': '익혔음',
+	'replay.repeat.start': {
+		one: '{count}문제 연습',
+		other: '{count}문제 연습'
+	},
+	'replay.repeat.due': {
+		one: '{count}개 복습 예정',
+		other: '{count}개 복습 예정'
+	},
+	'replay.repeat.noneDue': '오늘은 복습할 것이 없습니다.',
+	'replay.repeat.progress': '문제 {number}/{total}',
+	'replay.repeat.finished': '완료.',
+	'replay.repeat.summary': '익혔음: {known} · 다시: {again}',
+	'replay.repeat.end': '목록으로 돌아가기',
 	'replay.moments.listTitle': '복습용으로 저장',
 	'replay.moments.noAddress':
 		'이 대국에는 주소가 없어 직접 다시 불러올 때만 열리며, 그 국면은 KataGo 창에 표시됩니다.',

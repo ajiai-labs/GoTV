@@ -36,7 +36,7 @@ describe('KeptMomentsList', () => {
 		);
 		keptMoments.reload();
 		const onOpen = vi.fn();
-		await render(KeptMomentsList, { onOpen });
+		await render(KeptMomentsList, { onOpen, onPractise: vi.fn() });
 		await page.getByRole('button', { name: /Kravets – Jabarin/ }).click();
 		expect(onOpen).toHaveBeenCalledWith('/tv/em.sgf', 126);
 		// Without an address it cannot open.
@@ -46,5 +46,44 @@ describe('KeptMomentsList', () => {
 			.element(page.getByRole('button', { name: /Kravets – Jabarin/ }))
 			.not.toBeInTheDocument();
 		expect(JSON.parse(localStorage.getItem('gotv.reviewMoments') || '[]')).toHaveLength(1);
+	});
+
+	it('opens a position kept with its own SGF as a question and offers the due ones (07.12.2026)', async () => {
+		const now = Date.now();
+		localStorage.setItem(
+			'gotv.reviewMoments',
+			JSON.stringify([
+				{
+					game: 'game:kgs-12',
+					url: null,
+					title: 'Ich – Du',
+					move: 40,
+					color: 'white',
+					pointsLost: 6,
+					savedAt: now - 1000,
+					sgf: '(;SZ[19];B[pd];W[dp])'
+				},
+				{
+					game: 'game:kgs-13',
+					url: null,
+					title: 'Später',
+					move: 8,
+					color: 'black',
+					pointsLost: 3,
+					savedAt: now - 1000,
+					sgf: '(;SZ[19];B[pd])',
+					box: 2,
+					due: now + 3 * 24 * 60 * 60 * 1000
+				}
+			])
+		);
+		keptMoments.reload();
+		const onPractise = vi.fn();
+		await render(KeptMomentsList, { onOpen: vi.fn(), onPractise });
+		await expect.element(page.getByText('1 fällig')).toBeVisible();
+		await page.getByRole('button', { name: '1 Aufgabe üben' }).click();
+		expect(onPractise).toHaveBeenCalledWith(null);
+		await page.getByRole('button', { name: /Ich – Du/ }).click();
+		expect(onPractise).toHaveBeenLastCalledWith(expect.objectContaining({ game: 'game:kgs-12' }));
 	});
 });

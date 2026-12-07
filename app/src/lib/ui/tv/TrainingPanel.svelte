@@ -15,6 +15,7 @@
 	import type { PlayerColor, Point } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import type { Training } from './training.svelte.ts';
+	import type { RepeatTask } from './repeatSession.svelte.ts';
 
 	let {
 		training,
@@ -22,7 +23,8 @@
 		blocked,
 		ownGame,
 		kept,
-		onKeep
+		onKeep,
+		repeat = null
 	}: {
 		training: Training;
 		size: number;
@@ -33,6 +35,8 @@
 		// the shown question is kept to repeat
 		kept: boolean;
 		onKeep: (() => unknown) | null;
+		// "Meine Fehler wiederholen": a kept position, "Nochmal" / "Sitzt".
+		repeat?: RepeatTask | null;
 	} = $props();
 
 	const uid = $props.id();
@@ -148,7 +152,7 @@
 				<p class="muted" role="status">{t('replay.train.empty')}</p>
 			{/if}
 		{:else}
-			<p class="muted small">{roundInfo}</p>
+			<p class="muted small">{repeat ? t('replay.repeat.info') : roundInfo}</p>
 			{#if round.source === 'key' && training.search === 'searching'}
 				<p class="muted small" role="status">
 					{t('replay.train.searching', {
@@ -165,13 +169,20 @@
 			{#if question && !answer}
 				<p>
 					<strong>
-						{training.taskIndex !== null
-							? t('replay.train.askTask', {
-									number: training.taskIndex + 1,
+						{repeat
+							? t('replay.repeat.ask', {
+									number: repeat.number,
+									total: repeat.total,
 									move: question.move,
 									color: colorName(question.color)
 								})
-							: t('replay.train.ask', { move: question.move, color: colorName(question.color) })}
+							: training.taskIndex !== null
+								? t('replay.train.askTask', {
+										number: training.taskIndex + 1,
+										move: question.move,
+										color: colorName(question.color)
+									})
+								: t('replay.train.ask', { move: question.move, color: colorName(question.color) })}
 					</strong>
 				</p>
 				<p class="row">
@@ -182,16 +193,32 @@
 			{:else if question && answer}
 				{@render verdict()}
 				{@render ratingText()}
-				<p class="row">
-					<button type="button" class="small-button primary" onclick={() => training.next()}>
-						{t(round.source === 'every' ? 'replay.train.next' : 'replay.train.nextTask')}
-					</button>
-					{#if onKeep}
-						<button type="button" class="small-button" aria-pressed={kept} onclick={onKeep}>
-							{t(kept ? 'replay.moments.kept' : 'replay.moments.keep')}
+				{#if repeat}
+					<p class="row" role="group" aria-label={t('replay.repeat.how')}>
+						<span class="choice">{t('replay.repeat.how')}</span>
+						<button type="button" class="small-button" onclick={() => repeat.onResult('again')}>
+							{t('replay.repeat.again')}
 						</button>
-					{/if}
-				</p>
+						<button
+							type="button"
+							class="small-button primary"
+							onclick={() => repeat.onResult('known')}
+						>
+							{t('replay.repeat.known')}
+						</button>
+					</p>
+				{:else}
+					<p class="row">
+						<button type="button" class="small-button primary" onclick={() => training.next()}>
+							{t(round.source === 'every' ? 'replay.train.next' : 'replay.train.nextTask')}
+						</button>
+						{#if onKeep}
+							<button type="button" class="small-button" aria-pressed={kept} onclick={onKeep}>
+								{t(kept ? 'replay.moments.kept' : 'replay.moments.keep')}
+							</button>
+						{/if}
+					</p>
+				{/if}
 			{:else if training.waiting}
 				<p class="muted" role="status">{t('replay.train.waiting')}</p>
 			{:else if training.finished}
@@ -218,22 +245,24 @@
 					{/if}
 				</p>
 			{/if}
-			<p class="row">
-				{#if training.finished}
-					<button
-						type="button"
-						class="small-button"
-						{disabled}
-						onclick={() =>
-							round.source === 'every' ? training.startEvery(true) : training.searchKeys()}
-					>
-						{t('replay.train.again')}
+			{#if !repeat}
+				<p class="row">
+					{#if training.finished}
+						<button
+							type="button"
+							class="small-button"
+							{disabled}
+							onclick={() =>
+								round.source === 'every' ? training.startEvery(true) : training.searchKeys()}
+						>
+							{t('replay.train.again')}
+						</button>
+					{/if}
+					<button type="button" class="link" onclick={() => training.stop()}>
+						{t('replay.train.stop')}
 					</button>
-				{/if}
-				<button type="button" class="link" onclick={() => training.stop()}>
-					{t('replay.train.stop')}
-				</button>
-			</p>
+				</p>
+			{/if}
 		{/if}
 	</div>
 </section>

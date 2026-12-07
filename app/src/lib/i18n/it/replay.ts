@@ -405,6 +405,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Conservate da ripetere:',
 	'replay.moments.keptEntry': 'Mossa {move} · {color} · −{points}',
 	'replay.moments.forget': 'Non conservare più la mossa {move}',
+	'replay.repeat.title': 'Esercitati oggi',
+	'replay.repeat.info': 'I tuoi errori salvati · trova la mossa di KataGo',
+	'replay.repeat.ask':
+		'Esercizio {number} di {total}: mossa {move}, tocca al {color} – trovi di meglio della partita?',
+	'replay.repeat.how': 'Com’è andata?',
+	'replay.repeat.again': 'Ancora',
+	'replay.repeat.known': 'Fatto',
+	'replay.repeat.start': {
+		one: 'Esercitati su {count} esercizio',
+		other: 'Esercitati su {count} esercizi'
+	},
+	'replay.repeat.due': {
+		one: '{count} da ripassare',
+		other: '{count} da ripassare'
+	},
+	'replay.repeat.noneDue': 'Oggi non c’è niente da ripassare.',
+	'replay.repeat.progress': 'Esercizio {number} di {total}',
+	'replay.repeat.finished': 'Fatto.',
+	'replay.repeat.summary': 'Fatto: {known} · torna: {again}',
+	'replay.repeat.end': 'Torna alla lista',
 	'replay.moments.listTitle': 'Conservate da ripetere',
 	'replay.moments.noAddress':
 		'Questa partita non ha un indirizzo: si apre solo se la ricarichi tu; la posizione compare poi nel suo pannello KataGo.',

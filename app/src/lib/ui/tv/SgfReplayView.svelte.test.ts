@@ -890,11 +890,46 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByText(/Dein Zug C7 ist KataGos bester Zug/)).toBeVisible();
 		await page.getByRole('button', { name: 'Zum Wiederholen merken' }).click();
 		await expect.element(page.getByRole('button', { name: /Gemerkt/ })).toBeVisible();
+		// The position itself comes along: it opens again without an address.
+		const kept = JSON.parse(localStorage.getItem('gotv.reviewMoments') || '[]') as Array<{
+			sgf?: string;
+			move: number;
+		}>;
+		expect(kept[0].move).toBe(2);
+		expect(getMainLine(parseSgf(kept[0].sgf ?? ''))).toHaveLength(4);
 		// The own game begins: the training ends at once, KataGo stops for it.
 		await view.rerender({ initialTree: tree, replayKey: 'key-test', ownGameRunning: true });
 		await expect.element(page.getByText(/Deine Partie hat begonnen/)).toBeVisible();
 		expect(cancel).toHaveBeenCalledWith('training-search');
 		window.localStorage.removeItem('gotv.reviewMoments');
+	});
+
+	it('Heute üben: a kept position as a question, then "Nochmal" or "Sitzt" (07.12.2026)', async () => {
+		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		const findStrong = vi.spyOn(engine, 'findStrongMoves');
+		const onResult = vi.fn();
+		const view = await render(SgfReplayView, {
+			initialTree: tree,
+			repeat: { move: 2, number: 1, total: 3, onResult }
+		});
+		await expect
+			.element(page.getByText(/Aufgabe 1 von 3: Zug 3, Schwarz ist am Zug/))
+			.toBeVisible();
+		// No search for more tasks, no "merken" here.
+		expect(findStrong).not.toHaveBeenCalled();
+		clickPoint(view.container, 2, 2);
+		await expect.element(page.getByText(/Dein Zug C7 ist KataGos bester Zug/)).toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: 'Zum Wiederholen merken' }))
+			.not.toBeInTheDocument();
+		await page.getByRole('button', { name: 'Sitzt' }).click();
+		expect(onResult).toHaveBeenCalledWith('known');
+		await page.getByRole('button', { name: 'Nochmal' }).click();
+		expect(onResult).toHaveBeenLastCalledWith('again');
 	});
 
 	it('shows the territory map when switched on (05.12.2026)', async () => {

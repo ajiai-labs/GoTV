@@ -1,0 +1,70 @@
+<script lang="ts">
+	// "Heute üben" (07.12.2026): which kept position of the round is shown,
+	// at the end what sits and what comes again (repeatSession.svelte.ts).
+	import { resolve } from '$app/paths';
+	import { dueMoments, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import { keptMoments } from './keptMoments.svelte.ts';
+	import { repeatSession } from './repeatSession.svelte.ts';
+
+	let {
+		onPractise
+	}: {
+		onPractise: (only: KeptMoment | null) => unknown;
+	} = $props();
+
+	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
+	let again = $derived(repeatSession.results.length - known);
+	// Due after this round (a "Nochmal" comes back in a few minutes).
+	let due = $derived(repeatSession.finished ? dueMoments(keptMoments.list, Date.now()).length : 0);
+</script>
+
+<section class="repeat panel" aria-live="polite">
+	<h2 class="title">{t('replay.repeat.title')}</h2>
+	{#if repeatSession.current}
+		<p class="muted">
+			{t('replay.repeat.progress', {
+				number: repeatSession.index + 1,
+				total: repeatSession.queue.length
+			})}
+		</p>
+	{:else if !repeatSession.queue.length}
+		<p role="status">{t('replay.repeat.noneDue')}</p>
+	{:else}
+		<p role="status">
+			<strong>{t('replay.repeat.finished')}</strong>
+			{t('replay.repeat.summary', { known, again })}
+		</p>
+		{#if due}
+			<button type="button" class="button button-primary" onclick={() => onPractise(null)}>
+				{t('replay.repeat.start', { count: Math.min(due, 3) })}
+			</button>
+		{/if}
+	{/if}
+	<a class="button" href={resolve('/nachspielen')}>{t('replay.repeat.end')}</a>
+</section>
+
+<style>
+	.repeat {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		margin-bottom: var(--gap);
+		padding: 10px 16px;
+	}
+
+	.title {
+		margin: 0;
+		font-size: 1.05em;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	a.button {
+		margin-left: auto;
+		text-decoration: none;
+	}
+</style>

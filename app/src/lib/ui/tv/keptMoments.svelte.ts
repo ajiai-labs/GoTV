@@ -4,6 +4,7 @@ import {
 	forgetMoment,
 	keepMoment,
 	loadKeptMoments,
+	updateMoment,
 	type KeptMoment
 } from '#lib/model/learningMoments.ts';
 
@@ -18,6 +19,10 @@ class KeptMoments {
 
 	forget(game: string, move: number) {
 		this.list = forgetMoment(game, move);
+	}
+
+	update(moment: KeptMoment) {
+		this.list = updateMoment(moment);
 	}
 
 	// Tests: read the storage again.

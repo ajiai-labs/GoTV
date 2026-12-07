@@ -410,6 +410,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Gardé pour revoir :',
 	'replay.moments.keptEntry': 'Coup {move} · {color} · −{points}',
 	'replay.moments.forget': 'Ne plus garder le coup {move}',
+	'replay.repeat.title': 'Réviser aujourd’hui',
+	'replay.repeat.info': 'Tes erreurs gardées · trouve le coup de KataGo',
+	'replay.repeat.ask':
+		'Exercice {number} sur {total} : coup {move}, {color} joue – trouves-tu mieux que la partie ?',
+	'replay.repeat.how': 'Comment ça s’est passé ?',
+	'replay.repeat.again': 'Encore',
+	'replay.repeat.known': 'Acquis',
+	'replay.repeat.start': {
+		one: 'Réviser {count} exercice',
+		other: 'Réviser {count} exercices'
+	},
+	'replay.repeat.due': {
+		one: '{count} à revoir',
+		other: '{count} à revoir'
+	},
+	'replay.repeat.noneDue': 'Rien à revoir aujourd’hui.',
+	'replay.repeat.progress': 'Exercice {number} sur {total}',
+	'replay.repeat.finished': 'Terminé.',
+	'replay.repeat.summary': 'Acquis : {known} · à revoir : {again}',
+	'replay.repeat.end': 'Retour à la liste',
 	'replay.moments.listTitle': 'Gardé pour revoir',
 	'replay.moments.noAddress':
 		'Cette partie n’a pas d’adresse – elle ne s’ouvre que si vous la rechargez ; la position figure alors dans son panneau KataGo.',

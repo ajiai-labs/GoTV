@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { keptMoments } from './keptMoments.svelte.ts';
+import { repeatSession } from './repeatSession.svelte.ts';
+import type { KeptMoment } from '#lib/model/learningMoments.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
+const moment = (move: number, due: number): KeptMoment => ({
+	game: 'game:kgs-1',
+	url: null,
+	title: 'A – B',
+	move,
+	color: 'black',
+	pointsLost: 4,
+	savedAt: 0,
+	sgf: '(;SZ[19];B[pd])',
+	box: 0,
+	due
+});
+
+describe('repeatSession', () => {
+	afterEach(() => {
+		repeatSession.end();
+		localStorage.clear();
+		keptMoments.reload();
+	});
+
+	it('takes three due positions, the longest waiting first, and stores each answer', () => {
+		const now = 100 * DAY;
+		for (const [move, due] of [
+			[1, now - 5],
+			[2, now - 50],
+			[3, now + DAY],
+			[4, now - 1],
+			[5, now - 9]
+		])
+			keptMoments.keep(moment(move, due));
+		repeatSession.start(null, now);
+		expect(repeatSession.queue.map((m) => m.move)).toEqual([2, 5, 1]);
+		repeatSession.answer('known', now);
+		repeatSession.answer('again', now);
+		expect(repeatSession.current?.move).toBe(1);
+		repeatSession.answer('known', now);
+		expect(repeatSession.finished).toBe(true);
+		expect(repeatSession.results).toEqual(['known', 'again', 'known']);
+		const stored = (move: number) => keptMoments.list.find((m) => m.move === move);
+		expect(stored(2)).toMatchObject({ box: 1, due: now + DAY });
+		expect(stored(5)).toMatchObject({ box: 0, due: now + 10 * 60 * 1000 });
+		expect(stored(3)).toMatchObject({ due: now + DAY });
+	});
+
+	it('practises one picked position, also when nothing is due', () => {
+		const picked = moment(7, Date.now() + DAY);
+		keptMoments.keep(picked);
+		repeatSession.start(picked);
+		expect(repeatSession.current?.move).toBe(7);
+		repeatSession.answer('known');
+		expect(repeatSession.finished).toBe(true);
+	});
+});

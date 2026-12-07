@@ -1,6 +1,7 @@
 <script lang="ts">
 	// KataGo on request while replaying: off by default, so no evaluation
 	// shows unless the viewer asks ("ohne ständig eingeblendete Bewertung").
+	import { positionSgf } from '#lib/model/positionSgf.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import {
@@ -574,7 +575,8 @@
 				move: momentMove,
 				color: drillMistake.color,
 				pointsLost: drillMistake.pointsLost,
-				savedAt: Date.now()
+				savedAt: Date.now(),
+				sgf: positionSgf(tree, momentMove)
 			});
 	}
 	function jumpToKept(move: number) {

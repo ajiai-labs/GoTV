@@ -442,6 +442,30 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Do powtórki:',
 	'replay.moments.keptEntry': 'Ruch {move} · {color} · −{points}',
 	'replay.moments.forget': 'Usuń ruch {move} z powtórek',
+	'replay.repeat.title': 'Ćwicz dziś',
+	'replay.repeat.info': 'Twoje zapisane błędy · znajdź ruch KataGo',
+	'replay.repeat.ask':
+		'Zadanie {number} z {total}: ruch {move}, gra {color} – znajdziesz lepszy ruch niż w partii?',
+	'replay.repeat.how': 'Jak poszło?',
+	'replay.repeat.again': 'Jeszcze raz',
+	'replay.repeat.known': 'Umiem',
+	'replay.repeat.start': {
+		one: 'Ćwicz {count} zadanie',
+		few: 'Ćwicz {count} zadania',
+		many: 'Ćwicz {count} zadań',
+		other: 'Ćwicz {count} zadania'
+	},
+	'replay.repeat.due': {
+		one: '{count} do powtórki',
+		few: '{count} do powtórki',
+		many: '{count} do powtórki',
+		other: '{count} do powtórki'
+	},
+	'replay.repeat.noneDue': 'Na dziś nic do powtórki.',
+	'replay.repeat.progress': 'Zadanie {number} z {total}',
+	'replay.repeat.finished': 'Gotowe.',
+	'replay.repeat.summary': 'Umiem: {known} · wróci: {again}',
+	'replay.repeat.end': 'Wróć do listy',
 	'replay.moments.listTitle': 'Do powtórki',
 	'replay.moments.noAddress':
 		'Ta partia nie ma adresu – otworzy się tylko, gdy wczytasz ją ponownie; pozycja będzie wtedy w jej panelu KataGo.',

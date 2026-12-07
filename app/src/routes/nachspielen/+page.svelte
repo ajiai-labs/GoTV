@@ -8,7 +8,7 @@
 	// that game is over (no help during a running game).
 	import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { onDestroy, onMount, tick } from 'svelte';
+	import { onDestroy, onMount, tick, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -22,16 +22,49 @@
 	import RecentlyReplayed from '#lib/ui/tv/RecentlyReplayed.svelte';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
+	import RepeatHeader from '#lib/ui/tv/RepeatHeader.svelte';
+	import { repeatSession, type RepeatResult } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import type { KeptMoment } from '#lib/model/learningMoments.ts';
+	import { parseSgf } from '#lib/model/sgf.ts';
 	import ClassicGames from '#lib/ui/tv/ClassicGames.svelte';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 
 	// Calendar data and "now" are refreshed like the old TV screen did.
 	const REFRESH_MS = 60000;
 
-	let sgfUrl = $derived(page.url.searchParams.get('sgf') || null);
+	// "Heute üben" (?wiederholen=1, 07.12.2026): kept mistakes as questions.
+	let repeating = $derived(page.url.searchParams.get('wiederholen') === '1');
+	$effect(() => {
+		if (repeating && !repeatSession.active) untrack(() => repeatSession.start());
+		if (!repeating && repeatSession.active) untrack(() => repeatSession.end());
+	});
+	let repeatMoment = $derived(repeating ? repeatSession.current : null);
+	let repeatTree = $derived.by(() => {
+		const sgf = repeatMoment?.sgf;
+		if (!sgf) return null;
+		try {
+			return parseSgf(sgf);
+		} catch {
+			return null;
+		}
+	});
+	function practise(only: KeptMoment | null) {
+		repeatSession.start(only);
+		const target = new URL(resolve('/nachspielen'), window.location.href);
+		target.searchParams.set('wiederholen', '1');
+		// The path comes from resolve(); only the query is added.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		goto(target.pathname + target.search).catch(() => {});
+	}
+	function onRepeatResult(result: RepeatResult) {
+		repeatSession.answer(result);
+		scrollToReplay();
+	}
+
+	let sgfUrl = $derived(repeating ? null : page.url.searchParams.get('sgf') || null);
 	let linkedMove = $derived(sgfUrl ? parseMoveParam(page.url.searchParams.get('zug')) : null);
 	// "Lokal betrachten" of a watched game (app.openLocalCopy).
-	let localCopy = $derived(sgfUrl ? null : app.localCopy);
+	let localCopy = $derived(sgfUrl || repeating ? null : app.localCopy);
 	let replayGameId = $derived(localCopy ? null : (app.state.tvReplayGameId ?? null));
 	let replayGame = $derived(
 		!sgfUrl && replayGameId ? (app.state.gamesById[replayGameId] ?? null) : null
@@ -46,18 +79,20 @@
 		!!replayTree && !!replayGame?.over && page.url.searchParams.get('katago') === '1'
 	);
 	let viewKey = $derived(
-		sgfUrl
-			? 'url:' + sgfUrl + (linkedMove === null ? '' : '@' + String(linkedMove))
-			: localCopy
-				? 'local-' + String(localCopy.serial)
-				: replayTree
-					? 'game-' + String(replayGameId)
-					: 'manual'
+		repeating
+			? 'repeat-' + String(repeatSession.serial) + '-' + String(repeatSession.index)
+			: sgfUrl
+				? 'url:' + sgfUrl + (linkedMove === null ? '' : '@' + String(linkedMove))
+				: localCopy
+					? 'local-' + String(localCopy.serial)
+					: replayTree
+						? 'game-' + String(replayGameId)
+						: 'manual'
 	);
 
 	// A game is open: the layout hides the top bar, this page shows the
 	// small logo and "Zurück" instead.
-	let boardOpen = $derived(!!sgfUrl || !!replayTree || !!localCopy);
+	let boardOpen = $derived(!!sgfUrl || !!replayTree || !!localCopy || repeating);
 	// "Zurück" returns to where the game was opened from (calendar, game,
 	// list); opened directly from a link, it goes to the Nachspielen lists.
 	let cameFromApp = false;
@@ -158,7 +193,23 @@
 	{/if}
 	<div class="replay" bind:this={replayElement}>
 		{#key viewKey}
-			{#if localCopy}
+			{#if repeating}
+				<RepeatHeader onPractise={practise} />
+				{#if repeatMoment}
+					<SgfReplayView
+						initialTree={repeatTree}
+						initialUrl={repeatTree ? null : repeatMoment.url}
+						initialMove={repeatTree ? null : repeatMoment.move}
+						ownGameRunning={hasOwnRunningGame(app.state)}
+						repeat={{
+							move: repeatMoment.move,
+							number: repeatSession.index + 1,
+							total: repeatSession.queue.length,
+							onResult: onRepeatResult
+						}}
+					/>
+				{/if}
+			{:else if localCopy}
 				<SgfReplayView
 					initialTree={localCopy.tree}
 					replayKey={'kgs-' + String(localCopy.gameId)}
@@ -185,13 +236,16 @@
 	     (user, 06.12.2026), then what you replayed or kept. Not under a KGS
 	     game being analysed (an own game after its end, "Lokal betrachten"):
 	     there only the analysis counts (user, 06.12.2026). -->
-	{#if !localCopy && !replayTree}
+	{#if !localCopy && !replayTree && !repeating}
 		<div class="lists">
 			<RecentReplays {events} {now} onOpenReplay={openReplay} />
 			<ClassicGames group="alphago" onOpen={openClassic} />
 			<ClassicGames group="history" onOpen={openClassic} />
 			<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
-			<KeptMomentsList onOpen={(url: string, move: number) => app.openReplay(url, move)} />
+			<KeptMomentsList
+				onOpen={(url: string, move: number) => app.openReplay(url, move)}
+				onPractise={practise}
+			/>
 		</div>
 	{/if}
 </div>

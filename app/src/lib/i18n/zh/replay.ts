@@ -372,6 +372,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': '保存以便复习：',
 	'replay.moments.keptEntry': '第 {move} 手 · {color} · −{points}',
 	'replay.moments.forget': '取消保存第 {move} 手',
+	'replay.repeat.title': '今日练习',
+	'replay.repeat.info': '你保存的失误 · 找出 KataGo 的着法',
+	'replay.repeat.ask':
+		'第 {number}/{total} 题：第 {move} 手，{color}走 – 你能找到比实战更好的着法吗？',
+	'replay.repeat.how': '感觉如何？',
+	'replay.repeat.again': '再来一次',
+	'replay.repeat.known': '记住了',
+	'replay.repeat.start': {
+		one: '练习 {count} 题',
+		other: '练习 {count} 题'
+	},
+	'replay.repeat.due': {
+		one: '{count} 题待复习',
+		other: '{count} 题待复习'
+	},
+	'replay.repeat.noneDue': '今天没有待复习的题目。',
+	'replay.repeat.progress': '第 {number}/{total} 题',
+	'replay.repeat.finished': '完成。',
+	'replay.repeat.summary': '记住了：{known} · 再来：{again}',
+	'replay.repeat.end': '返回列表',
 	'replay.moments.listTitle': '保存以便复习',
 	'replay.moments.noAddress':
 		'此对局没有地址 – 只有你重新载入时才会打开；该局面会出现在它的 KataGo 面板中。',

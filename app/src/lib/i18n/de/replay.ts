@@ -322,9 +322,29 @@ export const replay = {
 	'replay.moments.keptTitle': 'Zum Wiederholen gemerkt:',
 	'replay.moments.keptEntry': 'Zug {move} · {color} · −{points}',
 	'replay.moments.forget': 'Zug {move} nicht mehr merken',
+	'replay.repeat.title': 'Heute üben',
+	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
+	'replay.repeat.ask':
+		'Aufgabe {number} von {total}: Zug {move}, {color} ist am Zug – findest du einen besseren Zug als in der Partie?',
+	'replay.repeat.how': 'Wie war es?',
+	'replay.repeat.again': 'Nochmal',
+	'replay.repeat.known': 'Sitzt',
+	'replay.repeat.start': {
+		one: '{count} Aufgabe üben',
+		other: '{count} Aufgaben üben'
+	},
+	'replay.repeat.due': {
+		one: '{count} fällig',
+		other: '{count} fällig'
+	},
+	'replay.repeat.noneDue': 'Heute ist nichts fällig.',
+	'replay.repeat.progress': 'Aufgabe {number} von {total}',
+	'replay.repeat.finished': 'Geschafft.',
+	'replay.repeat.summary': 'Sitzt: {known} · kommt nochmal: {again}',
+	'replay.repeat.end': 'Zurück zur Liste',
 	'replay.moments.listTitle': 'Zum Wiederholen gemerkt',
 	'replay.moments.noAddress':
-		'Diese Partie hat keine Adresse – sie öffnet sich nur, wenn du sie selbst wieder lädst; dort steht die Stellung im KataGo-Feld.',
+		'Diese ältere Stellung hat weder Adresse noch gespeicherte Stellung – sie öffnet sich nur, wenn du die Partie selbst wieder lädst.',
 	'replay.moments.next': 'Nächster Lernmoment',
 	'replay.moments.end': 'Nachbesprechung beenden',
 	'replay.train.title': 'Züge finden',

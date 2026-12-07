@@ -411,6 +411,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Guardado para repetir:',
 	'replay.moments.keptEntry': 'Jugada {move} · {color} · −{points}',
 	'replay.moments.forget': 'Dejar de guardar la jugada {move}',
+	'replay.repeat.title': 'Practicar hoy',
+	'replay.repeat.info': 'Tus errores guardados · busca la jugada de KataGo',
+	'replay.repeat.ask':
+		'Ejercicio {number} de {total}: jugada {move}, juega {color} – ¿encuentras algo mejor que la partida?',
+	'replay.repeat.how': '¿Qué tal?',
+	'replay.repeat.again': 'Otra vez',
+	'replay.repeat.known': 'Lo sé',
+	'replay.repeat.start': {
+		one: 'Practicar {count} ejercicio',
+		other: 'Practicar {count} ejercicios'
+	},
+	'replay.repeat.due': {
+		one: '{count} pendiente',
+		other: '{count} pendientes'
+	},
+	'replay.repeat.noneDue': 'Hoy no hay nada pendiente.',
+	'replay.repeat.progress': 'Ejercicio {number} de {total}',
+	'replay.repeat.finished': 'Hecho.',
+	'replay.repeat.summary': 'Lo sé: {known} · vuelve: {again}',
+	'replay.repeat.end': 'Volver a la lista',
 	'replay.moments.listTitle': 'Guardado para repetir',
 	'replay.moments.noAddress':
 		'Esta partida no tiene dirección: solo se abre si la vuelves a cargar; la posición aparece entonces en su panel de KataGo.',

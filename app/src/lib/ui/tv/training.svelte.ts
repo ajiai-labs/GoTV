@@ -317,6 +317,37 @@ export class Training {
 			});
 	}
 
+	// "Meine Fehler wiederholen" (07.12.2026): the positions of kept mistakes
+	// (move numbers of the move to find). Found is KataGo's move - the game's
+	// move there was the mistake; no search for more, the settings stay.
+	practise(moves: Array<number>) {
+		const tree = this.#host.tree();
+		if (!tree || this.#host.blocked()) return;
+		this.stop();
+		this.paused = false;
+		this.empty = false;
+		const main = getMainLine(tree);
+		const tasks: Array<TrainTask> = [];
+		for (const move of moves) {
+			const nodeId = main[move - 1];
+			const gameNode = main[move];
+			const point = typeof gameNode === 'number' ? getNodeMove(tree, gameNode) : null;
+			const prop =
+				typeof gameNode === 'number'
+					? tree.nodes[gameNode].props.find((p) => p.name === 'MOVE')
+					: null;
+			const color = prop?.color === 'black' || prop?.color === 'white' ? prop.color : null;
+			if (typeof nodeId !== 'number' || !point || !color) continue;
+			tasks.push({ nodeId, move, color, gamePoint: point, best: point, gap: 0, moves: [] });
+		}
+		this.round = { source: 'key', target: 'kataGo', side: 'both', phase: null };
+		this.range = { first: 1, last: Math.max(1, main.length - 1) };
+		this.search = 'done';
+		this.tasks = tasks;
+		if (tasks.length) this.#present(0);
+		else this.finished = true;
+	}
+
 	#present(index: number) {
 		const task = this.tasks[index];
 		if (!task) return;

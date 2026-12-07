@@ -1,20 +1,26 @@
 <script lang="ts">
 	// "Zum Wiederholen" (Lernmomente, 05.12.2026): positions kept in a review,
-	// across games. Games with an address open at the position; others are
-	// found again in their own KataGo panel.
+	// across games. Games with an address open at the position; a position
+	// kept with its own SGF (07.12.2026) opens as a question. "Heute üben":
+	// the due ones, three at a time (repeatSession.svelte.ts).
+	import { canRepeat, dueMoments, type KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
 	let {
-		onOpen
+		onOpen,
+		onPractise
 	}: {
 		onOpen: (url: string, move: number) => unknown;
+		// "Heute üben" (null) or one position as a question
+		onPractise: (only: KeptMoment | null) => unknown;
 	} = $props();
 
 	const MAX_SHOWN = 8;
 	const uid = $props.id();
 
 	let shown = $derived(keptMoments.list.slice(0, MAX_SHOWN));
+	let due = $derived(dueMoments(keptMoments.list, Date.now()).length);
 
 	function points(value: number): string {
 		return value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -24,16 +30,27 @@
 {#if shown.length}
 	<section class="kept panel" aria-labelledby="{uid}-title">
 		<h2 id="{uid}-title" class="panel-title">{t('replay.moments.listTitle')}</h2>
+		<div class="practise">
+			{#if due}
+				<button type="button" class="button button-primary" onclick={() => onPractise(null)}>
+					{t('replay.repeat.start', { count: Math.min(due, 3) })}
+				</button>
+				<span class="muted">{t('replay.repeat.due', { count: due })}</span>
+			{:else}
+				<span class="muted">{t('replay.repeat.noneDue')}</span>
+			{/if}
+		</div>
 		<ul>
 			{#each shown as moment (moment.game + ':' + moment.move)}
 				<li>
 					<button
 						type="button"
 						class="item"
-						disabled={!moment.url}
-						title={moment.url ? undefined : t('replay.moments.noAddress')}
+						disabled={!canRepeat(moment)}
+						title={canRepeat(moment) ? undefined : t('replay.moments.noAddress')}
 						onclick={() => {
 							if (moment.url) onOpen(moment.url, moment.move);
+							else if (moment.sgf) onPractise(moment);
 						}}
 					>
 						<span class="name">{moment.title}</span>
@@ -61,6 +78,14 @@
 {/if}
 
 <style>
+	.practise {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px 12px;
+		padding: 10px 16px 4px;
+	}
+
 	ul {
 		margin: 0;
 		padding: 4px 0 6px;

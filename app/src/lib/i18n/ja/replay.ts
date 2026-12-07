@@ -391,6 +391,26 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': '復習用に保存:',
 	'replay.moments.keptEntry': '{move} 手目 · {color} · −{points}',
 	'replay.moments.forget': '{move} 手目の保存をやめる',
+	'replay.repeat.title': '今日の復習',
+	'replay.repeat.info': '保存した自分のミス · KataGoの手を探す',
+	'replay.repeat.ask':
+		'問題 {number}/{total}: {move}手目、{color}の番 – 対局より良い手を見つけられますか？',
+	'replay.repeat.how': 'どうでしたか？',
+	'replay.repeat.again': 'もう一度',
+	'replay.repeat.known': '覚えた',
+	'replay.repeat.start': {
+		one: '{count}問を解く',
+		other: '{count}問を解く'
+	},
+	'replay.repeat.due': {
+		one: '{count}件が復習対象',
+		other: '{count}件が復習対象'
+	},
+	'replay.repeat.noneDue': '今日の復習はありません。',
+	'replay.repeat.progress': '問題 {number}/{total}',
+	'replay.repeat.finished': '完了。',
+	'replay.repeat.summary': '覚えた: {known} · もう一度: {again}',
+	'replay.repeat.end': 'リストに戻る',
 	'replay.moments.listTitle': '復習用に保存',
 	'replay.moments.noAddress':
 		'この対局にはアドレスがありません。自分で読み込み直したときだけ開き、その局面は KataGo 欄に表示されます。',

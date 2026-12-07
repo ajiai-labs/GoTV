@@ -438,6 +438,30 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Збережено для повторення:',
 	'replay.moments.keptEntry': 'Хід {move} · {color} · −{points}',
 	'replay.moments.forget': 'Прибрати хід {move} з повторення',
+	'replay.repeat.title': 'Тренування на сьогодні',
+	'replay.repeat.info': 'Твої збережені помилки · знайди хід KataGo',
+	'replay.repeat.ask':
+		'Задача {number} з {total}: хід {move}, ходять {color} – знайдеш хід кращий, ніж у партії?',
+	'replay.repeat.how': 'Як пройшло?',
+	'replay.repeat.again': 'Ще раз',
+	'replay.repeat.known': 'Запам’ятав',
+	'replay.repeat.start': {
+		one: 'Розв’язати {count} задачу',
+		few: 'Розв’язати {count} задачі',
+		many: 'Розв’язати {count} задач',
+		other: 'Розв’язати {count} задачі'
+	},
+	'replay.repeat.due': {
+		one: '{count} до повторення',
+		few: '{count} до повторення',
+		many: '{count} до повторення',
+		other: '{count} до повторення'
+	},
+	'replay.repeat.noneDue': 'Сьогодні повторювати нічого.',
+	'replay.repeat.progress': 'Задача {number} з {total}',
+	'replay.repeat.finished': 'Готово.',
+	'replay.repeat.summary': 'Запам’ятав: {known} · повторити: {again}',
+	'replay.repeat.end': 'Назад до списку',
 	'replay.moments.listTitle': 'Збережено для повторення',
 	'replay.moments.noAddress':
 		'Ця партія не має адреси – вона відкриється, лише якщо завантажити її знову; позиція буде в її панелі KataGo.',

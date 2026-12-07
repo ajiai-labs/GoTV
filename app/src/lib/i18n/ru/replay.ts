@@ -440,6 +440,30 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Сохранено для повторения:',
 	'replay.moments.keptEntry': 'Ход {move} · {color} · −{points}',
 	'replay.moments.forget': 'Убрать ход {move} из повторения',
+	'replay.repeat.title': 'Тренировка на сегодня',
+	'replay.repeat.info': 'Твои сохранённые ошибки · найди ход KataGo',
+	'replay.repeat.ask':
+		'Задача {number} из {total}: ход {move}, ходят {color} – найдёшь ход лучше, чем в партии?',
+	'replay.repeat.how': 'Как прошло?',
+	'replay.repeat.again': 'Ещё раз',
+	'replay.repeat.known': 'Запомнил',
+	'replay.repeat.start': {
+		one: 'Решить {count} задачу',
+		few: 'Решить {count} задачи',
+		many: 'Решить {count} задач',
+		other: 'Решить {count} задачи'
+	},
+	'replay.repeat.due': {
+		one: '{count} к повторению',
+		few: '{count} к повторению',
+		many: '{count} к повторению',
+		other: '{count} к повторению'
+	},
+	'replay.repeat.noneDue': 'Сегодня повторять нечего.',
+	'replay.repeat.progress': 'Задача {number} из {total}',
+	'replay.repeat.finished': 'Готово.',
+	'replay.repeat.summary': 'Запомнил: {known} · повторить: {again}',
+	'replay.repeat.end': 'Назад к списку',
 	'replay.moments.listTitle': 'Сохранено для повторения',
 	'replay.moments.noAddress':
 		'У этой партии нет адреса – она откроется, только если загрузить её снова; позиция будет в её панели KataGo.',

@@ -4,6 +4,7 @@
 	// branches, KataGo helps on request, the place, bookmarks and variations
 	// are remembered per game. `compact`: board and navigation only (Live).
 	// "Link kopieren" shares a game from an address at the current move.
+	import { positionSgf } from '#lib/model/positionSgf.ts';
 	import { onDestroy, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import Board from '#lib/ui/Board.svelte';
@@ -69,6 +70,7 @@
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ReplayTreeBox from './ReplayTreeBox.svelte';
 	import ReplayModeTabs from './ReplayModeTabs.svelte';
+	import type { RepeatTask } from './repeatSession.svelte.ts';
 	import TrainingPanel from './TrainingPanel.svelte';
 	import { Training } from './training.svelte.ts';
 	import { RatedMoves } from './ratedMoves.svelte.ts';
@@ -90,7 +92,8 @@
 		embedded = false,
 		onmove,
 		ownGameRunning = false,
-		trainOnOpen = false
+		trainOnOpen = false,
+		repeat = null
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
@@ -114,6 +117,9 @@
 		ownGameRunning?: boolean;
 		// Open with "Finde den Profizug" searching (waiting for an opponent).
 		trainOnOpen?: boolean;
+		// "Meine Fehler wiederholen" (07.12.2026): a kept position (its move on
+		// the game's line) as a question; "Nochmal" / "Sitzt" after the answer.
+		repeat?: RepeatTask | null;
 	} = $props();
 
 	const MOVE_NOTICE: Record<string, MessageKey | null> = {
@@ -540,6 +546,15 @@
 		});
 	});
 
+	// A kept mistake to repeat: its position as the only question, once.
+	let repeatStarted = false;
+	$effect(() => {
+		if (!repeat || repeatStarted || status !== 'ready' || !tree) return;
+		repeatStarted = true;
+		const move = repeat.move + 1;
+		untrack(() => training.practise([move]));
+	});
+
 	// KataGo blocked while open (the game turned out to be still running):
 	// the training ends too (Codex, 06.12.2026).
 	$effect(() => {
@@ -571,7 +586,8 @@
 				move,
 				color: question.color,
 				pointsLost: training.answer?.rating?.behindBest ?? 0,
-				savedAt: Date.now()
+				savedAt: Date.now(),
+				sgf: positionSgf(tree, move)
 			});
 	}
 
@@ -1192,7 +1208,8 @@
 										blocked={kataGoBlocked}
 										ownGame={ownGameRunning}
 										kept={trainingKept}
-										onKeep={progressKey ? keepTraining : null}
+										onKeep={progressKey && !repeat ? keepTraining : null}
+										{repeat}
 									/>
 									{@render treeBox()}
 								{/if}
