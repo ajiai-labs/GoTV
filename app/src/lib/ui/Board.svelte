@@ -42,6 +42,7 @@
 		lastMove = null,
 		labels = [],
 		ownership = [],
+		swing = [],
 		preview = [],
 		region = null,
 		onhover,
@@ -64,6 +65,10 @@
 			strength: number;
 			dead: boolean;
 		}>;
+		// "Wo gehen die Punkte verloren?" (07.12.2026, model/swing.ts): points
+		// the game's move loses against KataGo's best (red) or wins (green),
+		// for the side to move; -1 .. 1.
+		swing?: Array<{ x: number; y: number; value: number }>;
 		// KataGo's expected line, shown while pointing at a suggestion:
 		// see-through stones numbered in order (05.12.2026).
 		preview?: Array<{ x: number; y: number; color: 'black' | 'white'; n: number }>;
@@ -316,6 +321,20 @@
 			y={sq.y - side / 2}
 			width={side}
 			height={side}
+		/>
+	{/each}
+
+	{#each swing as sq (sq.x + '-' + sq.y)}
+		{@const side = 0.35 + 0.5 * Math.abs(sq.value)}
+		<rect
+			class="swing"
+			class:swing-lost={sq.value > 0}
+			class:swing-won={sq.value < 0}
+			x={sq.x - side / 2}
+			y={sq.y - side / 2}
+			width={side}
+			height={side}
+			rx="0.08"
 		/>
 	{/each}
 
@@ -717,6 +736,21 @@
 	}
 
 	/* Gebietskarte (05.12.2026) */
+	.swing {
+		stroke-width: 0.04;
+		pointer-events: none;
+	}
+
+	.swing-lost {
+		fill: rgba(214, 48, 49, 0.55);
+		stroke: rgba(150, 20, 20, 0.8);
+	}
+
+	.swing-won {
+		fill: rgba(46, 160, 67, 0.45);
+		stroke: rgba(20, 110, 40, 0.75);
+	}
+
 	.owner {
 		opacity: 0.55;
 		pointer-events: none;

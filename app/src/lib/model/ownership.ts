@@ -42,18 +42,3 @@ export function ownershipSquares(
 	}
 	return squares;
 }
-
-// Points per side by ownership, as KataGo sees the end (rounded).
-export function ownershipTotals(
-	ownership: ArrayLike<number> | null | undefined
-): { black: number; white: number } | null {
-	if (!ownership || !ownership.length) return null;
-	let black = 0;
-	let white = 0;
-	for (let i = 0; i < ownership.length; i++) {
-		const value = ownership[i];
-		if (value > 0) black += value;
-		else white -= value;
-	}
-	return { black: Math.round(black), white: Math.round(white) };
-}

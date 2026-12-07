@@ -1,6 +1,6 @@
 // Gebietskarte: squares from KataGo's ownership.
 import { describe, expect, it } from 'vitest';
-import { ownershipSquares, ownershipTotals } from './ownership';
+import { ownershipSquares } from './ownership';
 import type { BoardState } from './types';
 
 const board = [
@@ -35,9 +35,5 @@ describe('ownership', () => {
 	it('shows nothing without a fitting ownership', () => {
 		expect(ownershipSquares(null, board)).toEqual([]);
 		expect(ownershipSquares([1, 1], board)).toEqual([]);
-	});
-
-	it('adds up the points per side', () => {
-		expect(ownershipTotals([0.9, 0.6, -1, -0.5, 0])).toEqual({ black: 2, white: 2 });
 	});
 });

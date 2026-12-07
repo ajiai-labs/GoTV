@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+	AGAIN_MS,
+	canRepeat,
+	dueMoments,
 	forgetMoment,
 	isMomentKept,
+	repeatMoment,
+	updateMoment,
 	keepMoment,
 	loadKeptMoments,
 	pickMoments,
@@ -63,5 +68,57 @@ describe('learning moments', () => {
 		expect(loadKeptMoments()).toEqual([]);
 		localStorage.setItem('gotv.reviewMoments', '{kaputt');
 		expect(loadKeptMoments()).toEqual([]);
+	});
+
+	describe('repeating kept positions', () => {
+		const DAY = 24 * 60 * 60 * 1000;
+		const kept = (move: number, extra: Partial<KeptMoment> = {}): KeptMoment => ({
+			game: 'url:a.sgf',
+			url: null,
+			title: 'A - B',
+			move,
+			color: 'black',
+			pointsLost: 5,
+			savedAt: 1000 + move,
+			sgf: '(;SZ[19];B[pd])',
+			...extra
+		});
+
+		it('opens a position with its own SGF or an address, not without both', () => {
+			expect(canRepeat(kept(1))).toBe(true);
+			expect(canRepeat(kept(1, { sgf: null, url: 'https://x/a.sgf' }))).toBe(true);
+			expect(canRepeat(kept(1, { sgf: undefined }))).toBe(false);
+		});
+
+		it('lists the due positions, the longest waiting first, old entries due at once', () => {
+			const list = [
+				kept(3, { due: 5000 }),
+				kept(1),
+				kept(2, { due: 9 * DAY }),
+				kept(4, { sgf: null })
+			];
+			expect(dueMoments(list, 6000).map((m) => m.move)).toEqual([1, 3]);
+		});
+
+		it('"Sitzt" waits longer each time, "Nochmal" comes again today', () => {
+			const now = 10 * DAY;
+			const first = repeatMoment(kept(1), 'known', now);
+			expect(first).toMatchObject({ box: 1, due: now + DAY });
+			const second = repeatMoment(first, 'known', now);
+			expect(second).toMatchObject({ box: 2, due: now + 3 * DAY });
+			const again = repeatMoment(second, 'again', now);
+			expect(again).toMatchObject({ box: 0, due: now + AGAIN_MS });
+			let last = second;
+			for (let i = 0; i < 10; i++) last = repeatMoment(last, 'known', now);
+			expect(last).toMatchObject({ box: 5, due: now + 60 * DAY });
+		});
+
+		it('stores the new state in its place', () => {
+			keepMoment(kept(1));
+			keepMoment(kept(2));
+			const list = updateMoment({ ...kept(1), box: 2, due: 77 });
+			expect(list.map((m) => m.move)).toEqual([2, 1]);
+			expect(loadKeptMoments()[1]).toMatchObject({ box: 2, due: 77, sgf: '(;SZ[19];B[pd])' });
+		});
 	});
 });
