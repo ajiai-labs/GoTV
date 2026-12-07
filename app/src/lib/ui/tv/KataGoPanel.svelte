@@ -735,7 +735,6 @@
 		status: 'running' | 'ready' | 'failed';
 		best: string;
 		game: string;
-		points: number;
 		count: number;
 	};
 	let swing = $state.raw<SwingState | null>(null);
@@ -784,7 +783,7 @@
 				best: formatPoint(best.x, best.y, boardSize),
 				game: formatPoint(played.x, played.y, boardSize)
 			};
-			swing = { nodeId: asked, status: 'running', ...names, points: 0, count: 0 };
+			swing = { nodeId: asked, status: 'running', ...names, count: 0 };
 			onSwing?.(asked, null);
 			// The position after each move (KataGo's ownership of a search that
 			// may only start with one move is still the root's - tried 07.12.2026).
@@ -792,7 +791,7 @@
 			const gameNode = main[main.indexOf(asked) + 1];
 			const afterBest = playVariationMove(tree, asked, { x: best.x, y: best.y });
 			if (typeof gameNode !== 'number' || !afterBest) {
-				swing = { nodeId: asked, status: 'failed', ...names, points: 0, count: 0 };
+				swing = { nodeId: asked, status: 'failed', ...names, count: 0 };
 				return;
 			}
 			const shown = tree;
@@ -802,19 +801,17 @@
 				.then(([after, afterGame]) => {
 					if (run !== swingRun || !mounted) return;
 					const squares = swingSquares(after.ownership, afterGame.ownership, boardSize, color);
-					const sign = color === 'black' ? 1 : -1;
 					swing = {
 						nodeId: asked,
 						status: 'ready',
 						...names,
-						points: (after.scoreLead - afterGame.scoreLead) * sign,
 						count: squares.length
 					};
 					onSwing?.(asked, squares);
 				})
 				.catch(() => {
 					if (run !== swingRun || !mounted) return;
-					swing = { nodeId: asked, status: 'failed', ...names, points: 0, count: 0 };
+					swing = { nodeId: asked, status: 'failed', ...names, count: 0 };
 				});
 		});
 	});

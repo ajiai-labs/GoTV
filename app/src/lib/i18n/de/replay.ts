@@ -116,9 +116,8 @@ export const replay = {
 	'replay.swing.toggle': 'Wo gehen die Punkte verloren?',
 	'replay.swing.running': 'KataGo vergleicht die Gebiete …',
 	'replay.swing.failed': 'Der Vergleich ist nicht gelungen.',
-	'replay.swing.result': 'Gegenüber {best} kostet {game} hier etwa {points} Punkte.',
-	'replay.swing.lost': 'verloren',
-	'replay.swing.won': 'gewonnen',
+	'replay.swing.result':
+		'Rot: hier verliert {game} gegenüber {best} Gebiet. Grün: hier gewinnt {game}.',
 	'replay.swing.none': '{game} und {best} führen zu fast denselben Gebieten.',
 	'replay.swing.same':
 		'Die Partie spielte KataGos erste Wahl – hier gibt es nichts zu vergleichen.',

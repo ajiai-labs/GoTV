@@ -94,9 +94,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.toggle': 'Dove si perdono i punti?',
 	'replay.swing.running': 'KataGo confronta i territori …',
 	'replay.swing.failed': 'Il confronto non è riuscito.',
-	'replay.swing.result': 'Rispetto a {best}, {game} costa qui circa {points} punti.',
-	'replay.swing.lost': 'perso',
-	'replay.swing.won': 'guadagnato',
+	'replay.swing.result':
+		'Rosso: qui {game} perde territorio rispetto a {best}. Verde: qui {game} guadagna.',
 	'replay.swing.none': '{game} e {best} portano quasi agli stessi territori.',
 	'replay.swing.same':
 		'La partita ha giocato la prima scelta di KataGo: qui non c’è niente da confrontare.',

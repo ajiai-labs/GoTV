@@ -90,9 +90,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.toggle': '어디서 집을 잃었나?',
 	'replay.swing.running': 'KataGo가 집을 비교하는 중 …',
 	'replay.swing.failed': '비교에 실패했습니다.',
-	'replay.swing.result': '{best}에 비해 {game}은 여기서 약 {points}집 손해입니다.',
-	'replay.swing.lost': '잃음',
-	'replay.swing.won': '얻음',
+	'replay.swing.result':
+		'빨강: 여기서 {game}은 {best}보다 집을 잃습니다. 초록: 여기서 {game}이 얻습니다.',
 	'replay.swing.none': '{game}과 {best}는 거의 같은 집으로 이어집니다.',
 	'replay.swing.same': '실전은 KataGo의 첫 번째 선택을 두었습니다 – 여기서는 비교할 것이 없습니다.',
 	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',

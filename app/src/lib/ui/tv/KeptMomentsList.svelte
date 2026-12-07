@@ -1,17 +1,15 @@
 <script lang="ts">
 	// "Zum Wiederholen" (Lernmomente, 05.12.2026): positions kept in a review,
-	// across games. Games with an address open at the position; a position
-	// kept with its own SGF (07.12.2026) opens as a question. "Heute üben":
+	// across games. A click opens the position as a question (07.12.2026,
+	// with its own SGF or the game's address). "Heute üben":
 	// the due ones, three at a time (repeatSession.svelte.ts).
 	import { canRepeat, dueMoments, type KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
 	let {
-		onOpen,
 		onPractise
 	}: {
-		onOpen: (url: string, move: number) => unknown;
 		// "Heute üben" (null) or one position as a question
 		onPractise: (only: KeptMoment | null) => unknown;
 	} = $props();
@@ -49,8 +47,9 @@
 						disabled={!canRepeat(moment)}
 						title={canRepeat(moment) ? undefined : t('replay.moments.noAddress')}
 						onclick={() => {
-							if (moment.url) onOpen(moment.url, moment.move);
-							else if (moment.sgf) onPractise(moment);
+							// Always straight to the question (Codex, 07.12.2026: the same
+							// button once opened the game, once the exercise).
+							if (canRepeat(moment)) onPractise(moment);
 						}}
 					>
 						<span class="name">{moment.title}</span>

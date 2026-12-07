@@ -10,7 +10,7 @@ describe('KeptMomentsList', () => {
 		keptMoments.reload();
 	});
 
-	it('opens a kept position at its move and forgets it (05.12.2026)', async () => {
+	it('practises a kept position and forgets it (05.12.2026)', async () => {
 		localStorage.setItem(
 			'gotv.reviewMoments',
 			JSON.stringify([
@@ -35,10 +35,11 @@ describe('KeptMomentsList', () => {
 			])
 		);
 		keptMoments.reload();
-		const onOpen = vi.fn();
-		await render(KeptMomentsList, { onOpen, onPractise: vi.fn() });
+		const onPractise = vi.fn();
+		await render(KeptMomentsList, { onPractise });
+		// Always straight to the question, also for a game with an address.
 		await page.getByRole('button', { name: /Kravets – Jabarin/ }).click();
-		expect(onOpen).toHaveBeenCalledWith('/tv/em.sgf', 126);
+		expect(onPractise).toHaveBeenCalledWith(expect.objectContaining({ move: 126 }));
 		// Without an address it cannot open.
 		await expect.element(page.getByRole('button', { name: /Eingefügt/ })).toBeDisabled();
 		await page.getByRole('button', { name: 'Zug 127 nicht mehr merken' }).click();
@@ -79,7 +80,7 @@ describe('KeptMomentsList', () => {
 		);
 		keptMoments.reload();
 		const onPractise = vi.fn();
-		await render(KeptMomentsList, { onOpen: vi.fn(), onPractise });
+		await render(KeptMomentsList, { onPractise });
 		await expect.element(page.getByText('1 fällig')).toBeVisible();
 		await page.getByRole('button', { name: '1 Aufgabe üben' }).click();
 		expect(onPractise).toHaveBeenCalledWith(null);

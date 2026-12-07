@@ -92,9 +92,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.toggle': 'Де втрачаються очки?',
 	'replay.swing.running': 'KataGo порівнює території …',
 	'replay.swing.failed': 'Порівняння не вдалося.',
-	'replay.swing.result': 'Порівняно з {best} хід {game} коштує тут близько {points} оч.',
-	'replay.swing.lost': 'втрачено',
-	'replay.swing.won': 'виграно',
+	'replay.swing.result':
+		'Червоне: тут {game} втрачає територію порівняно з {best}. Зелене: тут {game} виграє.',
 	'replay.swing.none': '{game} і {best} ведуть майже до однакових територій.',
 	'replay.swing.same': 'У партії зіграли перший вибір KataGo – тут нема чого порівнювати.',
 	'replay.katago.savedEvaluation': 'Оцінка від {date} · мережа: {net}',

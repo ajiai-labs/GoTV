@@ -369,7 +369,7 @@ describe('SgfReplayView', () => {
 		});
 		await page.getByRole('checkbox', { name: 'Wo gehen die Punkte verloren?' }).click();
 		await expect
-			.element(page.getByText(/Gegenüber E5 kostet A9 hier etwa 4,0 Punkte/))
+			.element(page.getByText('Rot: hier verliert A9 gegenüber E5 Gebiet. Grün: hier gewinnt A9.'))
 			.toBeVisible();
 		await expect.poll(() => container.querySelectorAll('rect.swing-lost').length).toBe(1);
 		const groups = analyze.mock.calls.map((call) => call[4]?.group).filter(Boolean);

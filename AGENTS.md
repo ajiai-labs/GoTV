@@ -1699,7 +1699,8 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   KataGos Zug, keine Suche nach weiteren Aufgaben, nichts gespeichert außer dem Ergebnis), danach
   „Nochmal“ (in 10 Min. wieder) oder „Sitzt“ (Kasten hoch: 1, 3, 7, 21, 60 Tage;
   `repeatMoment` in `learningMoments.ts`). Ein Klick auf eine Stellung ohne Adresse übt nur sie.
-  Alte Einträge ohne beides bleiben gesperrt.
+  Alte Einträge ohne beides bleiben gesperrt. Ein Klick auf eine gemerkte Stellung übt sie immer
+  (Codex: derselbe Knopf öffnete mal die Partie, mal die Übung).
 - **Letzte Auswertung merken** (`model/savedEvaluations.ts`, `gotv.gameEvaluations`, 20 Partien):
   „Ganze Partie auswerten“ wird je Partie (Fortschritts-Schlüssel) nach Zugnummern gespeichert,
   mit der Partielinie als Kennung (anderer Inhalt unter demselben Schlüssel zählt nicht); beim
@@ -1708,7 +1709,8 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
   Partiezug, `gotv.katagoSwing`, Vorgabe aus): KataGos Gebietskarte nach seinem besten Zug gegen
   die nach dem Partiezug, je die Stellung DANACH gerechnet (mit `allowMoves` liefert der Worker die
   Karte der Ausgangsstellung - ausprobiert), eigene Worker-Gruppen `swing-best`/`swing-game`.
-  Rot = hier kostet der Partiezug Punkte, grün = hier gewinnt er (Seite am Zug; `Board swing`).
+  Rot = hier kostet der Partiezug Gebiet, grün = hier gewinnt er (Seite am Zug; `Board swing`).
+  Ohne eigene Punktzahl (Codex: zwei Suchen ergaben 4,9 und 6,3 - die Zahl steht im Vergleich darüber).
   Nicht beim Üben vor der Antwort, nicht für einen Bereich, nie bei gesperrtem KataGo.
 - „Züge finden“ entschlackt (Video des Nutzers 07.12.2026, „nicht überfrachten“): „Abschnitt“
   (Eröffnung/Mittelspiel/Endspiel) entfernt - es sprang nicht dorthin, „Ab hier üben“ startet

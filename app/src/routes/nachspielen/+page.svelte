@@ -242,10 +242,7 @@
 			<ClassicGames group="alphago" onOpen={openClassic} />
 			<ClassicGames group="history" onOpen={openClassic} />
 			<RecentlyReplayed onOpenReplay={openReplay} refreshKey={sgfUrl} />
-			<KeptMomentsList
-				onOpen={(url: string, move: number) => app.openReplay(url, move)}
-				onPractise={practise}
-			/>
+			<KeptMomentsList onPractise={practise} />
 		</div>
 	{/if}
 </div>
