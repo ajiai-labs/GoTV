@@ -55,19 +55,18 @@ describe('Board', () => {
 	});
 
 	describe('zoom on touch screens (08.12.2026)', () => {
-		// A finger at (clientX, clientY) on the board.
-		function touch(target: Element, id: number, clientX: number, clientY: number) {
-			return new Touch({ identifier: id, target, clientX, clientY });
+		// A finger at (clientX, clientY). WebKit cannot construct Touch or
+		// TouchEvent in tests: a plain event with a `touches` list, which is
+		// all the board reads.
+		type Finger = { identifier: number; clientX: number; clientY: number };
+		function touch(_target: Element, id: number, clientX: number, clientY: number): Finger {
+			return { identifier: id, clientX, clientY };
 		}
-		function fire(target: Element, type: string, touches: Array<Touch>) {
-			target.dispatchEvent(
-				new TouchEvent(type, {
-					touches: type === 'touchend' ? [] : touches,
-					changedTouches: touches,
-					bubbles: true,
-					cancelable: true
-				})
-			);
+		function fire(target: Element, type: string, touches: Array<Finger>) {
+			const event = new Event(type, { bubbles: true, cancelable: true });
+			Object.defineProperty(event, 'touches', { value: type === 'touchend' ? [] : touches });
+			Object.defineProperty(event, 'changedTouches', { value: touches });
+			target.dispatchEvent(event);
 		}
 
 		it('zooms with two fingers, moves with one, and plays nothing meanwhile', async () => {

@@ -12,13 +12,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { BoardMarkup, BoardPointMark, BoardState, Point } from '#lib/model/types.ts';
 	import { design, isClassic } from './design.svelte.ts';
-	import {
-		fullView,
-		panView,
-		pinchView,
-		viewBoxOf,
-		type ZoomView
-	} from '#lib/model/boardZoom.ts';
+	import { fullView, panView, pinchView, viewBoxOf, type ZoomView } from '#lib/model/boardZoom.ts';
 	import {
 		SHELL_VARIANTS,
 		STONE_RADIUS,
