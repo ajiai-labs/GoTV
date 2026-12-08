@@ -197,6 +197,7 @@ describe('auto relogin', () => {
 				type: 'GAME_JOIN',
 				channelId: 726,
 				gameType: 'ranked',
+				adjourned: true,
 				actions: [],
 				gameSummary: {
 					timestamp: '2026-11-29T12:32:46.000Z',

@@ -180,9 +180,28 @@ describe('GameScreen', () => {
 		expect(actions.onPlayMove).toHaveBeenCalledTimes(1);
 	});
 
+	it('says nothing of adjourning while the opponent is to move (08.12.2026)', async () => {
+		mockActions();
+		// A new game, the opponent begins: KGS sends us no action - and every
+		// new game header says UNFINISHED.
+		const game = fixtureGame({
+			actions: [],
+			summary: {
+				timestamp: '2026-12-08T20:00:00.000Z',
+				type: 'ranked',
+				players: { white: anna, black: me },
+				score: 'UNFINISHED'
+			} as GameChannel['summary']
+		});
+		await render(GameScreen, { game, playing: true });
+		await expect.element(page.getByRole('img', { name: /Zug 2/ })).toBeVisible();
+		await expect.element(page.getByText(/Partie vertagt/)).not.toBeInTheDocument();
+	});
+
 	it('offers to resume our game when KGS adjourned it (06.12.2026)', async () => {
 		const actions = mockActions();
 		const game = fixtureGame({
+			adjourned: true,
 			actions: [],
 			summary: {
 				timestamp: '2026-12-06T16:00:55.000Z',

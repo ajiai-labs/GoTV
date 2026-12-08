@@ -1368,6 +1368,9 @@ MOVE in `actions`) - CGoban konnte weiterspielen, es lädt die Partie. Gebaut:
 4. Dienst-Protokoll: antwortet KGS mit einem Fehler (ab 500, beim Abruf jede Nicht-200), schreibt
    `server.log` „KGS answered 502 to GET: <Text der Fehlerseite>“ (`upstream_excerpt`).
 Ungeprüft an echtem KGS (ein Abbruch lässt sich nicht auslösen; das Übungs-KGS kann nicht vertagen).
+Korrektur 08.12.2026 (Bild des Nutzers: jede neue Partie, in der der Gegner beginnt, zeigte „Partie
+vertagt“): KGS schickt einem Spieler keine Aktion, solange der Gegner am Zug ist - „keine Aktion“ hieß
+also nicht „vertagt“. `isAdjournedGame` nimmt jetzt nur noch KGS' Flag `adjourned`.
 
 ## Meine Mannschaft (01.12.2026)
 

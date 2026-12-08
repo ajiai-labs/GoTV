@@ -64,12 +64,15 @@ describe('fair play: is the game still being played?', () => {
 		expect(isRunningMatch({ type: 'ranked', over: false, summary })).toBe(true);
 	});
 
-	it('knows an adjourned game by KGS flag or by no action for anyone (06.12.2026)', () => {
+	it('knows an adjourned game only by KGS flag (06.12.2026, 08.12.2026)', () => {
 		const move = [{ action: 'MOVE', user: { name: 'anna' } }] as GameChannel['actions'];
 		expect(isAdjournedGame({ over: false, actions: move })).toBe(false); // running
 		expect(isAdjournedGame({ over: false })).toBe(false); // nothing known yet
-		expect(isAdjournedGame({ over: false, actions: [] })).toBe(true);
-		expect(isAdjournedGame({ over: false, adjourned: true, actions: move })).toBe(true);
-		expect(isAdjournedGame({ over: true, actions: [] })).toBe(false);
+		// The opponent to move: KGS sends us no action - not adjourned (user, 08.12.2026).
+		expect(
+			isAdjournedGame({ over: false, actions: [] } as Parameters<typeof isAdjournedGame>[0])
+		).toBe(false);
+		expect(isAdjournedGame({ over: false, adjourned: true })).toBe(true);
+		expect(isAdjournedGame({ over: true, adjourned: true })).toBe(false);
 	});
 });

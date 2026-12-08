@@ -43,11 +43,9 @@ export function isRunningMatch(
 
 // KGS adjourned this game (a broken connection): it shows, but nobody may
 // move until it is loaded again. Not the header's UNFINISHED - KGS sends that
-// for every running game (06.12.2026) - but KGS's flag, or no action at all
-// for anyone in a game that is not over.
-export function isAdjournedGame(
-	game: Pick<GameChannel, 'over' | 'adjourned' | 'actions'>
-): boolean {
-	if (game.over) return false;
-	return game.adjourned === true || (Array.isArray(game.actions) && game.actions.length === 0);
+// for every running game (06.12.2026) - and not "no action": KGS sends a
+// player no action while the opponent is to move, so every new game where the
+// opponent began looked adjourned (user, 08.12.2026). Only KGS's flag.
+export function isAdjournedGame(game: Pick<GameChannel, 'over' | 'adjourned'>): boolean {
+	return !game.over && game.adjourned === true;
 }
