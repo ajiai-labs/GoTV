@@ -1,6 +1,7 @@
 // Fair Play (AGENTS.md, "Regeln"): KataGo never for a game that is still
 // being played. "Lokal betrachten" asks this before it allows KataGo.
 import type { GameChannel, GameScore } from '../types.ts';
+import { getGameLine } from './tree.ts';
 
 const OPEN_SCORES: Array<GameScore> = ['UNKNOWN', 'UNFINISHED'];
 
@@ -43,9 +44,22 @@ export function isRunningMatch(
 
 // KGS adjourned this game (a broken connection): it shows, but nobody may
 // move until it is loaded again. Not the header's UNFINISHED - KGS sends that
-// for every running game (06.12.2026) - and not "no action": KGS sends a
-// player no action while the opponent is to move, so every new game where the
-// opponent began looked adjourned (user, 08.12.2026). Only KGS's flag.
-export function isAdjournedGame(game: Pick<GameChannel, 'over' | 'adjourned'>): boolean {
-	return !game.over && game.adjourned === true;
+// for every running game (06.12.2026). KGS's flag; otherwise a game with
+// moves where nobody may act and no clock runs - "no action" alone was wrong:
+// KGS sends a player no action while the opponent is to move, and every new
+// game where the opponent began looked adjourned (user, 08.12.2026). In a
+// running game the clock of the side to move runs.
+export function isAdjournedGame(
+	game: Pick<GameChannel, 'over' | 'adjourned'> &
+		Partial<Pick<GameChannel, 'actions' | 'clocks' | 'tree' | 'moveNum'>>
+): boolean {
+	if (game.over) return false;
+	if (game.adjourned === true) return true;
+	const clocks = Object.values(game.clocks ?? {}).filter((clock) => !!clock);
+	if (!clocks.length || clocks.some((clock) => clock.running || clock.paused)) return false;
+	if (!Array.isArray(game.actions) || game.actions.length > 0) return false;
+	const moves = game.tree
+		? getGameLine(game.tree, game.tree.activeNode).length - 1
+		: (game.moveNum ?? 0);
+	return moves >= 1;
 }

@@ -85,6 +85,19 @@ class GameChannelNamesTest(unittest.TestCase):
             with open(path, encoding="utf-8") as fh:
                 return fh.read().splitlines()
 
+    def test_game_state_says_whether_the_game_can_go_on(self):
+        body = json.dumps({"messages": [
+            {"type": "GAME_JOIN", "channelId": 726, "actions": [],
+             "clocks": {"white": {"time": 300}, "black": {"time": 280}}},
+            {"type": "GAME_STATE", "channelId": 726, "adjourned": True,
+             "actions": [{"action": "MOVE", "user": {"name": "andy1975"}}],
+             "clocks": {"white": {"time": 300, "running": True}}},
+        ]}).encode()
+        self.assertEqual(summarize_response(body), [
+            "GAME_JOIN@726 actions=[] running=-",
+            "GAME_STATE@726 adjourned actions=[MOVE:andy1975] running=white",
+        ])
+
     def test_names_in_a_joined_game_but_not_in_rooms(self):
         lines = self.lines(
             [{"type": "GAME_JOIN", "channelId": 726, "gameSummary": {}},

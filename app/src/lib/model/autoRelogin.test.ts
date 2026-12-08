@@ -217,6 +217,40 @@ describe('auto relogin', () => {
 		]);
 	});
 
+	it('does not load my rejoined game while a clock runs - the opponent is to move (08.12.2026)', async () => {
+		const { store, actions, sent } = setup();
+		actions.onClientStateChange(lost(true));
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onClientStateChange({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+		store.replaceState({
+			...store.getState(),
+			roomsById: { 13: { id: 13, name: 'English Game Room' } },
+			conversationsById: { 13: { id: 13, messages: [], status: 'created' } }
+		} as unknown as AppState);
+		actions.onReceiveServerMessages([
+			{
+				type: 'GAME_JOIN',
+				channelId: 726,
+				gameType: 'ranked',
+				actions: [],
+				gameSummary: {
+					timestamp: '2026-11-29T12:32:46.000Z',
+					gameType: 'ranked',
+					score: 'UNFINISHED',
+					players: { white: ME, black: { name: 'bert' } }
+				}
+			},
+			{
+				type: 'GAME_STATE',
+				channelId: 726,
+				actions: [],
+				clocks: { white: { time: 300 }, black: { time: 280, running: true } }
+			}
+		]);
+		expect(sent('ROOM_LOAD_GAME')).toEqual([]);
+	});
+
 	it('only joins my game again when it still runs', async () => {
 		const { actions, sent } = setup();
 		actions.onClientStateChange(lost(true));

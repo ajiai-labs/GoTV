@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasFinalScore, isAdjournedGame, isRunningMatch } from './fairPlay.ts';
+import { parseSgf } from '../sgf.ts';
+import { getMainLine } from '../ReplayVariation.ts';
 import type { GameChannel } from '../types.ts';
 
 describe('fair play: is the game still being played?', () => {
@@ -64,15 +66,28 @@ describe('fair play: is the game still being played?', () => {
 		expect(isRunningMatch({ type: 'ranked', over: false, summary })).toBe(true);
 	});
 
-	it('knows an adjourned game only by KGS flag (06.12.2026, 08.12.2026)', () => {
+	it('knows an adjourned game by KGS flag, or by moves with no action and no clock running (08.12.2026)', () => {
 		const move = [{ action: 'MOVE', user: { name: 'anna' } }] as GameChannel['actions'];
+		const tree = parseSgf('(;SZ[9];B[ee];W[cc])');
+		const played = { ...tree, activeNode: getMainLine(tree)[2] };
+		const stopped = { white: { time: 300 }, black: { time: 280 } };
 		expect(isAdjournedGame({ over: false, actions: move })).toBe(false); // running
 		expect(isAdjournedGame({ over: false })).toBe(false); // nothing known yet
-		// The opponent to move: KGS sends us no action - not adjourned (user, 08.12.2026).
-		expect(
-			isAdjournedGame({ over: false, actions: [] } as Parameters<typeof isAdjournedGame>[0])
-		).toBe(false);
 		expect(isAdjournedGame({ over: false, adjourned: true })).toBe(true);
 		expect(isAdjournedGame({ over: true, adjourned: true })).toBe(false);
+		// Moves played, nobody may act, no clock runs: adjourned.
+		expect(isAdjournedGame({ over: false, actions: [], clocks: stopped, tree: played })).toBe(true);
+		// The opponent to move: no action for us, but the opponent's clock runs.
+		const running = { ...stopped, black: { time: 280, running: true } };
+		expect(isAdjournedGame({ over: false, actions: [], clocks: running, tree: played })).toBe(
+			false
+		);
+		// A new game before its first move (user, 08.12.2026): never.
+		const fresh = parseSgf('(;SZ[9])');
+		expect(isAdjournedGame({ over: false, actions: [], clocks: stopped, tree: fresh })).toBe(false);
+		// A paused game is no adjourned one; clocks not known yet: wait.
+		const paused = { ...stopped, white: { time: 300, paused: true } };
+		expect(isAdjournedGame({ over: false, actions: [], clocks: paused, tree: played })).toBe(false);
+		expect(isAdjournedGame({ over: false, actions: [], tree: played })).toBe(false);
 	});
 });

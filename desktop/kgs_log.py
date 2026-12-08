@@ -78,6 +78,8 @@ def summarize_response(body, game_channels=None):
             entry += " [%s]" % message["text"][:300]
         if kind == "GAME_JOIN":
             entry += _game_result(message)
+        if kind in ("GAME_JOIN", "GAME_STATE"):
+            entry += _game_state(message)
         if game_channels is not None:
             _track_games(message, kind, game_channels)
             user = message.get("user")
@@ -103,6 +105,33 @@ def _game_result(message):
             parts.append("summary.score=%s" % summary_score)
         else:
             parts.append("summary ohne score")
+    return (" " + " ".join(parts)) if parts else ""
+
+
+def _game_state(message):
+    """Whether a game can go on (08.12.2026: after a broken connection the
+    rejoined game took no move - was it adjourned?): KGS's flag, who may
+    act, which clock runs. User names are no private data on KGS."""
+    parts = []
+    if message.get("adjourned") is True:
+        parts.append("adjourned")
+    actions = message.get("actions")
+    if isinstance(actions, list):
+        names = []
+        for item in actions[:6]:
+            if isinstance(item, dict):
+                user = item.get("user") if isinstance(item.get("user"), dict) else {}
+                name = user.get("name") if isinstance(user.get("name"), str) else "?"
+                names.append("%s:%s" % (str(item.get("action", "?"))[:12], name[:20]))
+        parts.append("actions=[%s]" % ",".join(names))
+    clocks = message.get("clocks")
+    if isinstance(clocks, dict):
+        running = sorted(
+            str(role)[:10]
+            for role, clock in clocks.items()
+            if isinstance(clock, dict) and clock.get("running") is True
+        )
+        parts.append("running=%s" % (",".join(running) or "-"))
     return (" " + " ".join(parts)) if parts else ""
 
 

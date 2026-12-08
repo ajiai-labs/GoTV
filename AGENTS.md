@@ -1370,7 +1370,14 @@ MOVE in `actions`) - CGoban konnte weiterspielen, es lädt die Partie. Gebaut:
 Ungeprüft an echtem KGS (ein Abbruch lässt sich nicht auslösen; das Übungs-KGS kann nicht vertagen).
 Korrektur 08.12.2026 (Bild des Nutzers: jede neue Partie, in der der Gegner beginnt, zeigte „Partie
 vertagt“): KGS schickt einem Spieler keine Aktion, solange der Gegner am Zug ist - „keine Aktion“ hieß
-also nicht „vertagt“. `isAdjournedGame` nimmt jetzt nur noch KGS' Flag `adjourned`.
+also nicht „vertagt“. `isAdjournedGame`: KGS' Flag `adjourned`, sonst eine Partie mit Zügen, in der
+niemand eine Aktion hat und keine Uhr läuft (in einer laufenden Partie läuft die Uhr dessen, der am Zug
+ist; vor dem ersten Zug nie). Nach einer Neuanmeldung entscheidet GoTV erst mit dem Partiestand
+(`_rejoinedChannels`, auch `GAME_STATE`), nicht schon beim bloßen Beitritt. Abend 08.12.2026: wieder ein
+Abbruch (21:24:51 KGS 502 „try again in 30 seconds“, 21:25:09 204, 21:25:34 neu angemeldet, Partie
+beigetreten, danach nichts) - ob KGS die Partie als vertagt markiert, stand nicht im Protokoll; seitdem
+schreibt `kgs-protocol.log` bei `GAME_JOIN`/`GAME_STATE` `adjourned`, `actions=[MOVE:name]` und
+`running=white|black|-` (`_game_state` in `desktop/kgs_log.py`).
 
 ## Meine Mannschaft (01.12.2026)
 

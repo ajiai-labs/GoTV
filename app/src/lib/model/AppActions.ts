@@ -335,7 +335,7 @@ export class AppActions {
 			} else if (msg.type === 'GAME_TIME_EXPIRED' && msg.channelId) {
 				this.onGameTimeExpired(msg.channelId);
 			} else if (
-				msg.type === 'GAME_JOIN' &&
+				(msg.type === 'GAME_JOIN' || msg.type === 'GAME_STATE') &&
 				typeof msg.channelId === 'number' &&
 				this._isRejoinedAdjourned(msg)
 			) {
@@ -1711,15 +1711,30 @@ export class AppActions {
 	};
 	// Not the header's UNFINISHED - KGS sends that for every running game
 	// (06.12.2026) - but the game as KGS gave it back (isAdjournedGame).
+	// Decided on the game's state, not on the bare join: whether a clock runs
+	// may come only with the GAME_STATE after it (08.12.2026).
+	_rejoinedChannels = new Map<number, number>();
 	_isRejoinedAdjourned = (msg: KgsMessage): boolean => {
-		const summary = msg.gameSummary as { timestamp?: unknown } | undefined;
-		const stamp = summary?.timestamp;
-		if (typeof stamp !== 'string') return false;
-		const at = this._rejoinedGames.get(stamp);
+		const channel = msg.channelId as number;
+		if (msg.type === 'GAME_JOIN') {
+			const summary = msg.gameSummary as { timestamp?: unknown } | undefined;
+			const stamp = summary?.timestamp;
+			const at = typeof stamp === 'string' ? this._rejoinedGames.get(stamp) : undefined;
+			if (at === undefined || typeof stamp !== 'string') return false;
+			this._rejoinedGames.delete(stamp);
+			this._rejoinedChannels.set(channel, at);
+		}
+		const at = this._rejoinedChannels.get(channel);
 		if (at === undefined) return false;
-		this._rejoinedGames.delete(stamp);
-		const game = this._store.getState().gamesById[msg.channelId as number];
-		return Date.now() - at < LOAD_JOIN_GRACE_MS && !!game && isAdjournedGame(game);
+		if (Date.now() - at >= LOAD_JOIN_GRACE_MS) {
+			this._rejoinedChannels.delete(channel);
+			return false;
+		}
+		const game = this._store.getState().gamesById[channel];
+		// Not known yet (no clocks): wait for the next state.
+		if (!game || (!game.adjourned && !Object.keys(game.clocks ?? {}).length)) return false;
+		this._rejoinedChannels.delete(channel);
+		return isAdjournedGame(game);
 	};
 	onLoadedGameJoined = (gameId: number) => {
 		const state = this._store.getState();
