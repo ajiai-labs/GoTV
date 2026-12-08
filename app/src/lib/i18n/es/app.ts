@@ -222,6 +222,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': 'Invitado',
 	'app.user.unknown': 'desconocido',
 	'app.board.label': 'Tablero de Go',
+	'app.board.zoomReset': 'Mostrar todo el tablero',
+	'app.board.tapAgain': 'Toca de nuevo el mismo punto para jugar la piedra.',
 	'app.boardNav.moves': 'Jugadas',
 	'app.boardNav.first': 'Al principio',
 	'app.boardNav.back': 'Una jugada atrás',

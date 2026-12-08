@@ -200,6 +200,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': '游客',
 	'app.user.unknown': '未知',
 	'app.board.label': '围棋棋盘',
+	'app.board.zoomReset': '显示整个棋盘',
+	'app.board.tapAgain': '再点一次同一点即可落子。',
 	'app.boardNav.moves': '手数',
 	'app.boardNav.first': '到开局',
 	'app.boardNav.back': '后退一手',

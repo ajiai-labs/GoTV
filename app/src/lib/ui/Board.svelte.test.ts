@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Board from './Board.svelte';
 import type { BoardState } from '#lib/model/types.ts';
@@ -52,5 +52,72 @@ describe('Board', () => {
 			new MouseEvent('click', { bubbles: true })
 		);
 		expect(clicked).toEqual({ x: 4, y: 4 });
+	});
+
+	describe('zoom on touch screens (08.12.2026)', () => {
+		// A finger at (clientX, clientY) on the board.
+		function touch(target: Element, id: number, clientX: number, clientY: number) {
+			return new Touch({ identifier: id, target, clientX, clientY });
+		}
+		function fire(target: Element, type: string, touches: Array<Touch>) {
+			target.dispatchEvent(
+				new TouchEvent(type, {
+					touches: type === 'touchend' ? [] : touches,
+					changedTouches: touches,
+					bubbles: true,
+					cancelable: true
+				})
+			);
+		}
+
+		it('zooms with two fingers, moves with one, and plays nothing meanwhile', async () => {
+			const onpoint = vi.fn();
+			const screen = await render(Board, { board: emptyBoard(19), zoomable: true, onpoint });
+			const svg = screen.container.querySelector('svg')!;
+			const box = svg.getBoundingClientRect();
+			const full = svg.getAttribute('viewBox');
+			const cx = box.left + box.width / 2;
+			const cy = box.top + box.height / 2;
+			// Two fingers spread apart around the centre.
+			fire(svg, 'touchstart', [touch(svg, 1, cx - 20, cy), touch(svg, 2, cx + 20, cy)]);
+			fire(svg, 'touchmove', [touch(svg, 1, cx - 60, cy), touch(svg, 2, cx + 60, cy)]);
+			fire(svg, 'touchend', [touch(svg, 1, cx - 60, cy), touch(svg, 2, cx + 60, cy)]);
+			await expect.poll(() => svg.getAttribute('viewBox')).not.toBe(full);
+			const size = Number(svg.getAttribute('viewBox')!.split(' ')[2]);
+			expect(size).toBeCloseTo(20.3 / 3, 1);
+			// The click a gesture leaves behind plays nothing.
+			(svg.querySelectorAll('rect.hit')[9 * 19 + 9] as SVGElement).dispatchEvent(
+				new MouseEvent('click', { bubbles: true })
+			);
+			expect(onpoint).not.toHaveBeenCalled();
+			// One finger moves the enlarged board.
+			const before = svg.getAttribute('viewBox');
+			fire(svg, 'touchstart', [touch(svg, 1, cx, cy)]);
+			fire(svg, 'touchmove', [touch(svg, 1, cx + 50, cy)]);
+			fire(svg, 'touchend', [touch(svg, 1, cx + 50, cy)]);
+			await expect.poll(() => svg.getAttribute('viewBox')).not.toBe(before);
+			// "1×" shows the whole board again.
+			svg.querySelector('.zoom-reset')!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+			await expect.poll(() => svg.getAttribute('viewBox')).toBe(full);
+			expect(svg.querySelector('.zoom-reset')).toBeNull();
+		});
+
+		it('leaves a plain tap alone and does not zoom without the switch', async () => {
+			const onpoint = vi.fn();
+			const screen = await render(Board, { board: emptyBoard(9), onpoint });
+			const svg = screen.container.querySelector('svg')!;
+			const box = svg.getBoundingClientRect();
+			const full = svg.getAttribute('viewBox');
+			const cx = box.left + box.width / 2;
+			const cy = box.top + box.height / 2;
+			fire(svg, 'touchstart', [touch(svg, 1, cx - 20, cy), touch(svg, 2, cx + 20, cy)]);
+			fire(svg, 'touchmove', [touch(svg, 1, cx - 60, cy), touch(svg, 2, cx + 60, cy)]);
+			fire(svg, 'touchend', [touch(svg, 1, cx - 60, cy), touch(svg, 2, cx + 60, cy)]);
+			expect(svg.getAttribute('viewBox')).toBe(full);
+			(svg.querySelectorAll('rect.hit')[40] as SVGElement).dispatchEvent(
+				new MouseEvent('click', { bubbles: true })
+			);
+			expect(onpoint).toHaveBeenCalledWith({ x: 4, y: 4 }, null, null);
+		});
 	});
 });

@@ -225,6 +225,8 @@ export const app: Translation<typeof de> = {
 	'app.user.guest': 'Guest',
 	'app.user.unknown': 'unknown',
 	'app.board.label': 'Go board',
+	'app.board.zoomReset': 'Show the whole board',
+	'app.board.tapAgain': 'Tap the same point again to play the stone.',
 	'app.boardNav.moves': 'Moves',
 	'app.boardNav.first': 'To the start',
 	'app.boardNav.back': 'One move back',

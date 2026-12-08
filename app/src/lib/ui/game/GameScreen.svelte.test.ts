@@ -8,6 +8,7 @@ import { getInitialState, handleMessage } from '#lib/model/index.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameChannel, GameTree, User } from '#lib/model/types.ts';
 import GameScreen from './GameScreen.svelte';
+import { media } from '#lib/ui/media.svelte.ts';
 
 const me: User = { name: 'gotvfan', rank: '3k', flags: { connected: true } };
 const anna: User = { name: 'anna', rank: '2d', flags: { connected: true } };
@@ -145,6 +146,27 @@ describe('GameScreen', () => {
 		// An occupied point (C3 = x 2, y 6) does nothing.
 		clickPoint(2, 6);
 		expect(actions.onPlayMove).toHaveBeenCalledTimes(1);
+	});
+
+	it('on a touch screen the first tap shows the stone, the second plays it (08.12.2026)', async () => {
+		const actions = mockActions();
+		const game = fixtureGame();
+		media.coarse = true;
+		try {
+			await render(GameScreen, { game, playing: true });
+			await expect.element(page.getByRole('img', { name: /Zug 2/ })).toBeVisible();
+			clickPoint(4, 4);
+			expect(actions.onPlayMove).not.toHaveBeenCalled();
+			await expect.element(page.getByText(/Nochmal auf denselben Punkt tippen/)).toBeVisible();
+			expect(document.querySelector('.ghost-fixed')).not.toBeNull();
+			// Another point moves the stone shown, nothing is played.
+			clickPoint(5, 5);
+			expect(actions.onPlayMove).not.toHaveBeenCalled();
+			clickPoint(5, 5);
+			expect(actions.onPlayMove).toHaveBeenCalledWith(game, { x: 5, y: 5 }, 'black');
+		} finally {
+			media.coarse = false;
+		}
 	});
 
 	it('sends one move at a time - a second quick click waits for KGS (06.12.2026)', async () => {

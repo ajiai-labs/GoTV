@@ -1128,6 +1128,7 @@
 			region={regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
+			zoomable
 			onpoint={onClickPoint}
 		/>
 		<BoardNav

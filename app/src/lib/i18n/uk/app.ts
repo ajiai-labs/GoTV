@@ -222,6 +222,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': 'Гість',
 	'app.user.unknown': 'невідомо',
 	'app.board.label': 'Дошка для ґо',
+	'app.board.zoomReset': 'Показати всю дошку',
+	'app.board.tapAgain': 'Торкніться тієї ж точки ще раз, щоб поставити камінь.',
 	'app.boardNav.moves': 'Ходи',
 	'app.boardNav.first': 'На початок',
 	'app.boardNav.back': 'На хід назад',

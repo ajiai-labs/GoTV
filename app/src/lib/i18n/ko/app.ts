@@ -215,6 +215,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': '손님',
 	'app.user.unknown': '알 수 없음',
 	'app.board.label': '바둑판',
+	'app.board.zoomReset': '바둑판 전체 보기',
+	'app.board.tapAgain': '같은 점을 한 번 더 누르면 돌을 놓습니다.',
 	'app.boardNav.moves': '수',
 	'app.boardNav.first': '처음으로',
 	'app.boardNav.back': '한 수 뒤로',

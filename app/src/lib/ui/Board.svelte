@@ -13,6 +13,13 @@
 	import type { BoardMarkup, BoardPointMark, BoardState, Point } from '#lib/model/types.ts';
 	import { design, isClassic } from './design.svelte.ts';
 	import {
+		fullView,
+		panView,
+		pinchView,
+		viewBoxOf,
+		type ZoomView
+	} from '#lib/model/boardZoom.ts';
+	import {
 		SHELL_VARIANTS,
 		STONE_RADIUS,
 		WHITE_RADIUS,
@@ -49,6 +56,8 @@
 		coordinates = true,
 		label,
 		ghost = null,
+		ghostPoint = null,
+		zoomable = false,
 		territoryStones = false,
 		onpoint
 	}: {
@@ -79,6 +88,11 @@
 		coordinates?: boolean;
 		label?: string;
 		ghost?: 'black' | 'white' | null;
+		// A see-through stone of `ghost`'s colour fixed on this point: the
+		// first tap of a move on a touch screen, the second one plays it.
+		ghostPoint?: Point | null;
+		// Two fingers zoom the board (phones, tablets; 08.12.2026).
+		zoomable?: boolean;
 		// Territory as small stones, dead stones with the owner's small stone
 		// on them (as CGoban's "Geschätztes Ergebnis").
 		territoryStones?: boolean;
@@ -101,7 +115,131 @@
 
 	let size = $derived(board.length);
 	let margin = $derived(coordinates ? 1.15 : 0.62);
-	let view = $derived(`${-margin} ${-margin} ${size - 1 + 2 * margin} ${size - 1 + 2 * margin}`);
+	let span = $derived(size - 1 + 2 * margin);
+
+	// Board zoom (model/boardZoom.ts): only the viewBox changes, so stones,
+	// KataGo's circles and the maps zoom together. Kept while stepping through
+	// the moves; another board size shows the whole board again.
+	let zoom = $state<ZoomView | null>(null);
+	let zoomed = $derived(!!zoom && zoom.scale > 1);
+	let view = $derived(
+		zoom ? viewBoxOf(zoom, -margin, span) : `${-margin} ${-margin} ${span} ${span}`
+	);
+	let zoomBox = $derived(view.split(' ').map(Number));
+	$effect(() => {
+		void size;
+		void margin;
+		zoom = null;
+	});
+	function resetZoom(event: Event) {
+		event.stopPropagation();
+		zoom = null;
+	}
+
+	// Gestures (touch only): two fingers zoom around the point between them,
+	// one finger moves an enlarged board. A gesture never plays: the click
+	// that follows it is swallowed (Codex, 08.12.2026).
+	let svgElement: SVGSVGElement | undefined = $state();
+	let swallowClickUntil = 0;
+	const MOVE_SLOP_PX = 8;
+	type Gesture =
+		| { kind: 'pinch'; base: ZoomView; distance: number; focus: { x: number; y: number } }
+		| { kind: 'pan'; base: ZoomView; x: number; y: number; moved: boolean };
+	let gesture: Gesture | null = null;
+
+	function boardPointAt(clientX: number, clientY: number): { x: number; y: number } | null {
+		const matrix = svgElement?.getScreenCTM();
+		if (!matrix) return null;
+		const p = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+		return { x: p.x, y: p.y };
+	}
+	const middle = (a: Touch, b: Touch) => ({
+		x: (a.clientX + b.clientX) / 2,
+		y: (a.clientY + b.clientY) / 2
+	});
+	const distance = (a: Touch, b: Touch) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+	const current = (): ZoomView => zoom ?? fullView(-margin, span);
+
+	function onTouchStart(event: TouchEvent) {
+		if (event.touches.length === 2) {
+			const [a, b] = [event.touches[0], event.touches[1]];
+			const mid = middle(a, b);
+			const focus = boardPointAt(mid.x, mid.y);
+			if (!focus) return;
+			event.preventDefault();
+			gesture = { kind: 'pinch', base: current(), distance: distance(a, b) || 1, focus };
+		} else if (event.touches.length === 1 && zoomed) {
+			const touch = event.touches[0];
+			gesture = { kind: 'pan', base: current(), x: touch.clientX, y: touch.clientY, moved: false };
+		}
+	}
+
+	function onTouchMove(event: TouchEvent) {
+		const rect = svgElement?.getBoundingClientRect();
+		if (!gesture || !rect || rect.width === 0) return;
+		if (gesture.kind === 'pinch' && event.touches.length >= 2) {
+			event.preventDefault();
+			const [a, b] = [event.touches[0], event.touches[1]];
+			const mid = middle(a, b);
+			zoom = pinchView(
+				gesture.base,
+				-margin,
+				span,
+				gesture.focus,
+				{ fx: (mid.x - rect.left) / rect.width, fy: (mid.y - rect.top) / rect.height },
+				distance(a, b) / gesture.distance
+			);
+		} else if (gesture.kind === 'pan' && event.touches.length === 1) {
+			const touch = event.touches[0];
+			const dx = touch.clientX - gesture.x;
+			const dy = touch.clientY - gesture.y;
+			if (!gesture.moved && Math.hypot(dx, dy) < MOVE_SLOP_PX) return;
+			event.preventDefault();
+			gesture.moved = true;
+			zoom = panView(gesture.base, -margin, span, dx / rect.width, dy / rect.height);
+		}
+	}
+
+	function onTouchEnd(event: TouchEvent) {
+		if (!gesture) return;
+		if (gesture.kind === 'pinch' || gesture.moved) swallowClickUntil = Date.now() + 500;
+		if (event.touches.length === 0) {
+			gesture = null;
+			// Back near the whole board: exactly the whole board.
+			if (zoom && zoom.scale < 1.05) zoom = null;
+		} else if (gesture.kind === 'pinch' && event.touches.length === 1 && zoomed) {
+			// One finger left after zooming: it goes on moving the board.
+			const touch = event.touches[0];
+			gesture = { kind: 'pan', base: current(), x: touch.clientX, y: touch.clientY, moved: true };
+		}
+	}
+
+	// Touch listeners that may hold back the page's own scrolling (Svelte's
+	// touch handlers are passive).
+	$effect(() => {
+		const element = svgElement;
+		if (!element || !zoomable) return;
+		const options = { passive: false };
+		element.addEventListener('touchstart', onTouchStart, options);
+		element.addEventListener('touchmove', onTouchMove, options);
+		element.addEventListener('touchend', onTouchEnd);
+		element.addEventListener('touchcancel', onTouchEnd);
+		return () => {
+			element.removeEventListener('touchstart', onTouchStart);
+			element.removeEventListener('touchmove', onTouchMove);
+			element.removeEventListener('touchend', onTouchEnd);
+			element.removeEventListener('touchcancel', onTouchEnd);
+		};
+	});
+
+	function swallowGestureClick(event: MouseEvent) {
+		// "1×" always works, also right after moving the board.
+		if ((event.target as Element | null)?.closest?.('.zoom-reset')) return;
+		if (Date.now() < swallowClickUntil) {
+			event.stopPropagation();
+			event.preventDefault();
+		}
+	}
 	// Star points: every crossing of the star lines; on 9x9 only the four
 	// corners and the centre.
 	let stars = $derived.by(() => {
@@ -171,10 +309,14 @@
 </script>
 
 <svg
+	bind:this={svgElement}
 	class="board"
 	class:oldschool
 	class:clickable={!!onpoint}
+	class:zoomable
+	class:zoomed
 	viewBox={view}
+	onclickcapture={zoomable ? swallowGestureClick : undefined}
 	role="img"
 	aria-label={label ?? t('app.board.label')}
 	onpointermove={ghost || onhover ? trackHover : undefined}
@@ -475,6 +617,17 @@
 		</g>
 	{/each}
 
+	{#if ghostPoint && ghost && !colorAt(ghostPoint.x, ghostPoint.y)}
+		<circle
+			class="ghost ghost-fixed"
+			cx={ghostPoint.x}
+			cy={ghostPoint.y}
+			r={radius(ghost)}
+			fill="url(#{uid}-{ghost})"
+		/>
+		<circle class="ghost-ring" cx={ghostPoint.x} cy={ghostPoint.y} r={STONE_RADIUS + 0.08} />
+	{/if}
+
 	{#if showGhost && hover && ghost}
 		<circle class="ghost" cx={hover.x} cy={hover.y} r={radius(ghost)} fill="url(#{uid}-{ghost})" />
 	{/if}
@@ -494,6 +647,37 @@
 			/>
 		{/each}
 	{/if}
+
+	{#if zoomed}
+		<!-- "1×": the whole board again, at the upper right of the shown part,
+		     always the same size on screen. -->
+		{@const unit = zoomBox[2] / 12}
+		<g
+			class="zoom-reset"
+			role="button"
+			tabindex="0"
+			aria-label={t('app.board.zoomReset')}
+			onclick={resetZoom}
+			onkeydown={(event) => {
+				if (event.key === 'Enter' || event.key === ' ') resetZoom(event);
+			}}
+		>
+			<rect
+				x={zoomBox[0] + zoomBox[2] - unit * 1.9}
+				y={zoomBox[1] + unit * 0.25}
+				width={unit * 1.6}
+				height={unit * 0.95}
+				rx={unit * 0.3}
+			/>
+			<text
+				x={zoomBox[0] + zoomBox[2] - unit * 1.1}
+				y={zoomBox[1] + unit * 0.92}
+				font-size={unit * 0.55}
+			>
+				1×
+			</text>
+		</g>
+	{/if}
 </svg>
 
 <style>
@@ -505,6 +689,50 @@
 		user-select: none;
 		-webkit-user-select: none;
 		touch-action: manipulation;
+	}
+
+	/* Zoomable: two fingers zoom the board, not the page; one finger still
+	   scrolls the page - until the board is enlarged, then it moves the board. */
+	.board.zoomable {
+		touch-action: pan-x pan-y;
+	}
+
+	.board.zoomed {
+		touch-action: none;
+	}
+
+	.zoom-reset {
+		cursor: pointer;
+	}
+
+	.zoom-reset rect {
+		fill: rgba(255, 255, 255, 0.9);
+		stroke: rgba(0, 0, 0, 0.45);
+		stroke-width: 0.03;
+	}
+
+	.zoom-reset text {
+		fill: #1d2421;
+		font-family: var(--font-ui);
+		font-weight: 700;
+		text-anchor: middle;
+	}
+
+	.zoom-reset:focus-visible rect {
+		stroke: var(--focus, #2563eb);
+		stroke-width: 0.08;
+	}
+
+	.ghost-fixed {
+		opacity: 0.6;
+		pointer-events: none;
+	}
+
+	.ghost-ring {
+		fill: none;
+		stroke: var(--accent, #1f7a5c);
+		stroke-width: 0.09;
+		pointer-events: none;
 	}
 
 	.wood {

@@ -229,6 +229,8 @@ export const app = {
 	'app.user.guest': 'Gast',
 	'app.user.unknown': 'unbekannt',
 	'app.board.label': 'Go-Brett',
+	'app.board.zoomReset': 'Ganzes Brett zeigen',
+	'app.board.tapAgain': 'Nochmal auf denselben Punkt tippen, um den Stein zu setzen.',
 	'app.boardNav.moves': 'Züge',
 	'app.boardNav.first': 'Zum Anfang',
 	'app.boardNav.back': 'Ein Zug zurück',

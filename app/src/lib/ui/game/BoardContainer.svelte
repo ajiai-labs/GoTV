@@ -15,12 +15,15 @@
 		playing = false,
 		embedded = false,
 		ghost = null,
+		ghostPoint = null,
 		onClickPoint
 	}: {
 		game: GameChannel;
 		playing?: boolean;
 		embedded?: boolean;
 		ghost?: PlayerColor | null;
+		// The first tap of a move on a touch screen (GameScreen).
+		ghostPoint?: Point | null;
 		onClickPoint?: (
 			game: GameChannel,
 			loc: Point,
@@ -69,6 +72,8 @@
 				markup={nodeState.markup}
 				{label}
 				ghost={onClickPoint ? ghost : null}
+				ghostPoint={onClickPoint ? ghostPoint : null}
+				zoomable
 				onpoint={onClickPoint ? onPoint : undefined}
 			/>
 		</div>

@@ -1744,6 +1744,27 @@ Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im W
 - Weiterrechnen pausiert, solange GoTV im Hintergrund ist (`visibilitychange`), und rechnet
   weiter, sobald es wieder zu sehen ist. `ownershipTotals` (ungenutzt) entfernt.
 
+## Brett-Zoom auf Handy und Tablet (08.12.2026)
+
+Wunsch des Nutzers (Punkte auf dem 19×19-Brett am Handy treffen, KataGos Zahlen lesen), Bedienung nach
+Codex' Vorschlag, gebaut im Worktree `shinkgs-zoom` (`feature/brett-zoom`):
+- `Board zoomable` (BoardContainer: eigene Partie, Beobachten, TV-Bretter; Nachspielen): zwei Finger
+  vergrößern nur das Brett um den Punkt zwischen den Fingern (bis 4×, `model/boardZoom.ts`, nur die
+  `viewBox` ändert sich - Steine, KataGo-Kreise, Gebietskarte zoomen mit), ein Finger verschiebt das
+  vergrößerte Brett, Knopf „1×“ oben rechts im Ausschnitt zeigt wieder alles. Der Ausschnitt bleibt
+  beim Blättern; eine andere Brettgröße zeigt das ganze Brett. Eine Geste setzt nie einen Zug und gibt
+  keine Trainingsantwort (der Klick danach wird 500 ms geschluckt, „1×“ ausgenommen). Touch-Ereignisse
+  mit `passive: false`; `touch-action: pan-x pan-y` (eine Hand scrollt die Seite weiter), vergrößert
+  `none`. Desktop unverändert. KataGo-Vorschläge wie bisher: erster Tipp Folge, zweiter Variante.
+- Eigene laufende KGS-Partie auf Touch (`media.coarse`): erster Tipp zeigt einen Vorschau-Stein mit
+  Ring (`Board ghostPoint`), Hinweis „Nochmal auf denselben Punkt tippen …“ unten am Brett, der zweite
+  Tipp auf denselben Punkt spielt; ein anderer Punkt verschiebt die Vorschau (`GameScreen tapPoint`,
+  gilt nur für die Stellung, an der getippt wurde). Beim Nachspielen setzt ein Tipp direkt (eine
+  Variante lässt sich löschen).
+- Geprüft: Tests (`Board.svelte.test.ts` mit TouchEvents, `GameScreen.svelte.test.ts`,
+  `boardZoom.test.ts`) und Playwright mit echten Touch-Ereignissen (CDP, 390×844): Seite zoomt und
+  scrollt dabei nicht. Auf einem echten Handy/Tablet noch nicht geprüft.
+
 ## Tablet, Codex-Gegenprüfung vor 0.4.5 (05.12.2026)
 
 - **Tablet** (`ui/media.svelte.ts`: `narrow` = bis 900 px, `coarse` = Touch; in Tests aus, Tests

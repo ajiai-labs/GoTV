@@ -16,6 +16,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { loadGameWindows } from '#lib/gameWindows.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { media } from '#lib/ui/media.svelte.ts';
 	import {
 		getGameChatSections,
 		getGameLine,
@@ -343,6 +344,14 @@
 			app.actions.onMarkLife(clicked, loc, alive);
 		} else if (!locColor) {
 			if (moveUnderWay(clicked)) return;
+			// Touch screen, own game (08.12.2026): the first tap shows the stone,
+			// a second tap on the same point plays it - a slip of the finger on
+			// a small board must not reach the opponent.
+			if (media.coarse && !sameTap(loc)) {
+				tapPoint = { node: clicked.tree?.activeNode ?? null, x: loc.x, y: loc.y };
+				return;
+			}
+			tapPoint = null;
 			movePending = { node: clicked.tree?.activeNode ?? null, at: Date.now() };
 			const role = getGamePlayerRole(currentUser.name, clicked.players);
 			app.actions.onPlayMove(clicked, loc, role ? getGameRoleColor(role) : null);
@@ -363,6 +372,25 @@
 			pending.node === (clicked.tree?.activeNode ?? null) && Date.now() - pending.at < MOVE_WAIT_MS
 		);
 	}
+
+	// The first tap of a move (touch screens), at the position it was made.
+	let tapPoint = $state<{ node: number | null; x: number; y: number } | null>(null);
+	function sameTap(loc: Point): boolean {
+		const tap = tapPoint;
+		return (
+			!!tap && tap.x === loc.x && tap.y === loc.y && tap.node === (game.tree?.activeNode ?? null)
+		);
+	}
+	// Shown only on the position it was made on, while it is your move.
+	let shownTap = $derived(
+		tapPoint &&
+			isOurMove &&
+			!scoring &&
+			!editing &&
+			tapPoint.node === (game.tree?.activeNode ?? null)
+			? { x: tapPoint.x, y: tapPoint.y }
+			: null
+	);
 
 	function onAcceptUndo() {
 		if (game.undoRequest) app.actions.onAcceptUndo(game);
@@ -483,6 +511,7 @@
 							: isOurMove && !scoring
 								? playerColor
 								: null}
+						ghostPoint={shownTap}
 						onClickPoint={editing
 							? onClickReviewPoint
 							: isOurMove || scoring
@@ -492,6 +521,9 @@
 				</div>
 				{#if accessNotice}
 					<p class="GameScreen-access-denied" role="alert">{accessNotice}</p>
+				{/if}
+				{#if shownTap}
+					<p class="GameScreen-tap-again" role="status">{t('app.board.tapAgain')}</p>
 				{/if}
 				{#if reviewNotice}
 					<p class="GameScreen-move-failed" role="alert">
@@ -781,6 +813,22 @@
 		background: var(--warn-bg, #fff3cd);
 		color: var(--warn-ink, #5c4400);
 		font-weight: 600;
+	}
+
+	/* Over the board's lower edge, so the board does not move. */
+	.GameScreen-tap-again {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 4;
+		margin: 0;
+		padding: 8px 16px;
+		background: var(--surface);
+		border-top: 1px solid var(--rule);
+		font-size: 0.92em;
+		text-align: center;
+		pointer-events: none;
 	}
 
 	.GameScreen-move-failed {

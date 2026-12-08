@@ -223,6 +223,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': 'Invité',
 	'app.user.unknown': 'inconnu',
 	'app.board.label': 'Goban',
+	'app.board.zoomReset': 'Afficher tout le goban',
+	'app.board.tapAgain': 'Touchez à nouveau le même point pour jouer la pierre.',
 	'app.boardNav.moves': 'Coups',
 	'app.boardNav.first': 'Au début',
 	'app.boardNav.back': 'Un coup en arrière',

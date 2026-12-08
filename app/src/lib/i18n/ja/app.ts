@@ -219,6 +219,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': 'ゲスト',
 	'app.user.unknown': '不明',
 	'app.board.label': '碁盤',
+	'app.board.zoomReset': '盤全体を表示',
+	'app.board.tapAgain': '同じ点をもう一度タップすると石を置きます。',
 	'app.boardNav.moves': '手',
 	'app.boardNav.first': '最初へ',
 	'app.boardNav.back': '1手戻る',

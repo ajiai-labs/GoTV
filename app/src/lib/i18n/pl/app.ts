@@ -225,6 +225,8 @@ export const app: PartialTranslation<typeof de> = {
 	'app.user.guest': 'Gość',
 	'app.user.unknown': 'nieznany',
 	'app.board.label': 'Plansza do go',
+	'app.board.zoomReset': 'Pokaż całą planszę',
+	'app.board.tapAgain': 'Dotknij tego samego punktu ponownie, aby postawić kamień.',
 	'app.boardNav.moves': 'Ruchy',
 	'app.boardNav.first': 'Na początek',
 	'app.boardNav.back': 'Jeden ruch wstecz',
