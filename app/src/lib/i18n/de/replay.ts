@@ -68,6 +68,7 @@ export const replay = {
 	'replay.view.sgfFile': 'SGF-Datei:',
 	'replay.view.pasteSgf': 'SGF einfügen:',
 	'replay.view.loadButton': 'Laden',
+	'replay.view.loading': 'Partie wird geladen …',
 	'replay.view.loadingExample': 'Finalpartie wird geladen …',
 	'replay.view.unknownError': 'Unbekannter Fehler',
 
@@ -215,7 +216,7 @@ export const replay = {
 		'Deine letzten beendeten Partien – ein Klick öffnet sie zum Analysieren mit KataGo.',
 	'replay.myKgs.against': 'gegen {name}',
 	'replay.myKgs.colorBlack': 'mit Schwarz',
-	'replay.myKgs.all': 'Alle Partien',
+	'replay.myKgs.all': 'Alle Partien ({count})',
 	'replay.myKgs.colorWhite': 'mit Weiß',
 	'replay.recently.title': 'Zuletzt nachgespielt',
 	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',

@@ -31,8 +31,7 @@ describe('MyKgsGames (09.12.2026)', () => {
 			summary('2026-12-09T21:00:00.000Z', 'andy1975', 'bert', { score: 'UNFINISHED' }),
 			summary('2026-12-07T10:00:00.000Z', 'andy1975', 'carla', { private: true })
 		];
-		const onShowAll = vi.fn();
-		await render(MyKgsGames, { games, me: 'andy1975', onOpen, onShowAll });
+		await render(MyKgsGames, { games, me: 'andy1975', onOpen });
 		await expect
 			.element(page.getByRole('heading', { name: 'Meine Partien auf KGS' }))
 			.toBeVisible();
@@ -47,21 +46,31 @@ describe('MyKgsGames (09.12.2026)', () => {
 		expect(items.elements()).toHaveLength(2);
 		await page.getByRole('button', { name: /gegen littlet/ }).click();
 		expect(onOpen).toHaveBeenCalledWith('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf');
-		await page.getByRole('button', { name: 'Alle Partien' }).click();
-		expect(onShowAll).toHaveBeenCalled();
+		// Two games: nothing more to open.
+		await expect
+			.element(page.getByRole('button', { name: /^Alle Partien/ }))
+			.not.toBeInTheDocument();
 	});
 
-	it('shows the five latest', async () => {
-		const games = Array.from({ length: 7 }, (_, i) =>
-			summary(`2026-12-0${i + 1}T10:00:00.000Z`, 'andy1975', `gegner${i + 1}`)
+	it('shows the ten latest and opens all the others right there (user, 09.12.2026)', async () => {
+		const onOpen = vi.fn();
+		const games = Array.from({ length: 13 }, (_, i) =>
+			summary(`2026-11-${String(i + 10)}T10:00:00.000Z`, 'andy1975', `gegner${i + 1}`)
 		);
-		await render(MyKgsGames, { games, me: 'andy1975', onOpen: vi.fn() });
-		await expect
-			.element(page.getByRole('button', { name: 'Alle Partien' }))
-			.not.toBeInTheDocument();
-		const items = page.getByRole('button', { name: /^gegen / });
-		expect(items.elements()).toHaveLength(5);
-		expect(items.elements()[0].textContent).toContain('gegner7');
+		await render(MyKgsGames, { games, me: 'andy1975', onOpen });
+		const items = () => page.getByRole('button', { name: /^gegen / }).elements();
+		expect(items()).toHaveLength(10);
+		expect(items()[0].textContent).toContain('gegner13');
+		const all = page.getByRole('button', { name: 'Alle Partien (13)' });
+		await expect.element(all).toHaveAttribute('aria-expanded', 'false');
+		await all.click();
+		await expect.element(all).toHaveAttribute('aria-expanded', 'true');
+		expect(items()).toHaveLength(13);
+		expect(items()[12].textContent).toContain('gegner1 ');
+		await page.getByRole('button', { name: /gegen gegner1 / }).click();
+		expect(onOpen).toHaveBeenCalledWith('/kgs-sgf/games/2026/11/10/gegner1-andy1975.sgf');
+		await all.click();
+		expect(items()).toHaveLength(10);
 	});
 
 	it('shows nothing without finished games', async () => {

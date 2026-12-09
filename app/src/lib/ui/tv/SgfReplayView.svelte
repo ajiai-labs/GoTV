@@ -100,7 +100,8 @@
 		ownGameRunning = false,
 		trainOnOpen = false,
 		repeat = null,
-		noChat = false
+		noChat = false,
+		loading = $bindable(false)
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
@@ -131,6 +132,8 @@
 		// comments on the game's moves are the players' chat - not here, the
 		// chat belongs to the review on KGS. Comments of variations still show.
 		noChat?: boolean;
+		// A game from an address is being fetched (the page hides its lists).
+		loading?: boolean;
 	} = $props();
 
 	const MOVE_NOTICE: Record<string, MessageKey | null> = {
@@ -255,6 +258,7 @@
 	let copiedTimer: ReturnType<typeof setTimeout> | null = null;
 
 	onDestroy(() => {
+		loading = false;
 		training.stop();
 		if (copiedTimer) clearTimeout(copiedTimer);
 	});
@@ -286,6 +290,7 @@
 	// regardless of where the live view's currentNode happened to be.
 	function applyTree(game: GameTree) {
 		loadCount++;
+		loading = false;
 		showTree(game, replayKey ? 'game:' + replayKey : null, null, true);
 	}
 
@@ -362,17 +367,21 @@
 		const count = ++loadCount;
 		status = 'empty';
 		error = null;
+		loading = true;
 		fetch(resolveSgfUrl(url, config.basePath))
 			.then((res) => {
 				if (!res.ok) throw new Error('HTTP ' + String(res.status));
 				return res.text();
 			})
 			.then((text) => {
-				if (count === loadCount) loadSgf(text, url);
+				if (count !== loadCount) return;
+				loading = false;
+				loadSgf(text, url);
 			})
 			.catch((err: unknown) => {
 				console.warn('[tv] Failed to load SGF from ' + url + ':', err);
 				if (count !== loadCount) return;
+				loading = false;
 				status = 'error';
 				error = compact ? () => t('replay.view.exampleError') : () => t('replay.view.corsError');
 			});
@@ -1257,6 +1266,13 @@
 				</KataGoPanel>
 			{/key}
 		{/if}
+	{:else if loading && !compact && !embedded}
+		<!-- Between the click and the board (user, 09.12.2026): no loader, no
+		     lists - the analysis is on its way. -->
+		<p class="loading panel panel-katago" role="status">
+			<span class="katago-stones" aria-hidden="true"></span>
+			{t('replay.view.loading')}
+		</p>
 	{:else if !compact && !embedded}
 		{@render sources()}
 	{/if}
@@ -1364,6 +1380,37 @@
 	.captures {
 		margin: 4px 0 0;
 		font-size: 0.9em;
+	}
+
+	.loading {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0;
+		padding: 14px 16px;
+		background: color-mix(in srgb, var(--katago) 18%, var(--surface));
+		font-weight: 600;
+	}
+
+	.loading .katago-stones {
+		width: 28px;
+		height: 20px;
+		animation: katago-pulse 1.2s ease-in-out infinite alternate;
+	}
+
+	@keyframes katago-pulse {
+		from {
+			opacity: 0.45;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.loading .katago-stones {
+			animation: none;
+		}
 	}
 
 	.notice,

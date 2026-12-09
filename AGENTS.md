@@ -1710,6 +1710,13 @@ die 5 jüngsten beendeten, öffentlichen eigenen Partien aus dem schon geladenen
 Profil; nur Desktop und angemeldet) - dort **ohne Chat**: `SgfReplayView noChat` blendet bei
 `/kgs-sgf/`-Adressen die Kommentare der Partielinie (= Chat der Spieler) und „Partiechat (N)“ aus,
 Kommentare eigener Varianten bleiben. **Profil → Partie → „Auf KGS besprechen“** = Besprechung mit Chat.
+Nachgebessert am selben Abend (Video des Nutzers 23:42): KataGo hat eine eigene Farbe - Bernstein mit
+zwei kleinen Go-Steinen (`--katago*`-Tokens, `.button-katago`, `.panel-katago`, `.katago-stones` in
+`app.css`) an allen drei Knöpfen „Mit KataGo analysieren/auswerten“ und am Panel „Meine Partien auf
+KGS“ (in Classic sah der Navy-Knopf wie eine Titelleiste aus). Das Panel zeigt die 10 jüngsten Partien,
+„Alle Partien (N)“ klappt die übrigen dort auf (scrollbar, kein Umweg übers Profil). Zwischen Klick und
+Brett blitzten Lader und Listen von Nachspielen auf: jetzt nur „Partie wird geladen …“ mit den Steinen
+(`SgfReplayView bind:loading`, die Seite blendet die Listen solange aus).
 
 ## Fehler wiederholen, gemerkte Auswertung, Punkteverlust (07.12.2026)
 

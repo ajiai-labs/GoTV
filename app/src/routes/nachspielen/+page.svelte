@@ -77,6 +77,9 @@
 	// A KGS game record through the local server (own games, the profile's
 	// "Mit KataGo analysieren"): only the analysis, the chat is on KGS.
 	let isKgsGameRecord = $derived(!!sgfUrl && sgfUrl.startsWith('/kgs-sgf/'));
+	// While a game from an address loads, the lists stay away (user,
+	// 09.12.2026: they flashed up between the click and the board).
+	let urlLoading = $state(false);
 	let linkedMove = $derived(sgfUrl ? parseMoveParam(page.url.searchParams.get('zug')) : null);
 	// "Lokal betrachten" of a watched game (app.openLocalCopy).
 	let localCopy = $derived(sgfUrl || repeating ? null : app.localCopy);
@@ -243,6 +246,7 @@
 					ownGameRunning={hasOwnRunningGame(app.state)}
 					trainOnOpen={page.url.searchParams.get('training') === 'zuege'}
 					noChat={isKgsGameRecord}
+					bind:loading={urlLoading}
 				/>
 			{/if}
 		{/key}
@@ -253,15 +257,10 @@
 	     (user, 06.12.2026), then what you replayed or kept. Not under a KGS
 	     game being analysed (an own game after its end, "Lokal betrachten"):
 	     there only the analysis counts (user, 06.12.2026). -->
-	{#if !localCopy && !replayTree && !repeating}
+	{#if !localCopy && !replayTree && !repeating && !(sgfUrl && urlLoading)}
 		<div class="lists">
 			{#if me}
-				<MyKgsGames
-					games={myGames}
-					{me}
-					onOpen={openReplay}
-					onShowAll={() => app.actions.onUserDetail(me ?? '')}
-				/>
+				<MyKgsGames games={myGames} {me} onOpen={openReplay} />
 			{/if}
 			<RecentReplays {events} {now} onOpenReplay={openReplay} />
 			<ClassicGames group="alphago" onOpen={openClassic} />

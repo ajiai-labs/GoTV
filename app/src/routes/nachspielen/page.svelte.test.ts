@@ -68,6 +68,31 @@ describe('Nachspielen', () => {
 		await expect.element(page.getByRole('heading', { name: 'Andere Partie laden' })).toBeVisible();
 	});
 
+	it('shows only "Partie wird geladen" between the click and the board (user, 09.12.2026)', async () => {
+		mocked.url = new URL(
+			'http://localhost/nachspielen?sgf=' +
+				encodeURIComponent('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf')
+		);
+		let answer: (response: Response) => void = () => {};
+		vi.spyOn(globalThis, 'fetch').mockReturnValue(
+			new Promise<Response>((resolve) => (answer = resolve))
+		);
+		await render(Page);
+		await expect.element(page.getByRole('status').getByText('Partie wird geladen …')).toBeVisible();
+		// Neither the loader nor the lists flash up meanwhile.
+		expect(page.getByRole('heading', { name: 'Partie laden' }).query()).toBeNull();
+		expect(
+			page.getByRole('heading', { name: 'Turnierpartien der letzten 3 Monate' }).query()
+		).toBeNull();
+		answer(new Response('(;SZ[9]PB[andy1975]PW[littlet];B[aa])'));
+		await expect.element(page.getByRole('img', { name: /andy1975 gegen littlet/ })).toBeVisible();
+		expect(document.body.textContent).not.toContain('Partie wird geladen');
+		// Below the open game the lists are back.
+		await expect
+			.element(page.getByRole('heading', { name: 'Turnierpartien der letzten 3 Monate' }))
+			.toBeVisible();
+	});
+
 	it('opens the KGS game handed over after it ended', async () => {
 		const game = { id: 77, type: 'free', tree: parseSgf('(;SZ[9]PB[kim]PW[lee];B[aa])') };
 		app.state = {

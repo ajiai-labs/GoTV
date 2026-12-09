@@ -66,6 +66,7 @@ export const replay: Translation<typeof de> = {
 	'replay.view.sgfFile': 'SGF file:',
 	'replay.view.pasteSgf': 'Paste SGF:',
 	'replay.view.loadButton': 'Load',
+	'replay.view.loading': 'Loading the game …',
 	'replay.view.loadingExample': 'Loading the final game …',
 	'replay.view.unknownError': 'Unknown error',
 
@@ -210,7 +211,7 @@ export const replay: Translation<typeof de> = {
 	'replay.myKgs.note': 'Your latest finished games – a click opens one to analyse with KataGo.',
 	'replay.myKgs.against': 'vs. {name}',
 	'replay.myKgs.colorBlack': 'as Black',
-	'replay.myKgs.all': 'All games',
+	'replay.myKgs.all': 'All games ({count})',
 	'replay.myKgs.colorWhite': 'as White',
 	'replay.recently.title': 'Recently replayed',
 	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
