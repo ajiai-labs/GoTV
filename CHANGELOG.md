@@ -1,5 +1,17 @@
 # Change Log
 
+## Desktop 0.4.11 (09.12.2026)
+
+Änderungen seit `desktop-v0.4.10`:
+
+- **KataGo fällt auf:** „Mit KataGo analysieren/auswerten“ ist jetzt ein bernsteinfarbener Knopf mit
+  zwei kleinen Go-Steinen (Archiv-Dialog, Partiefenster, nach der eigenen Partie). In Classic sah der
+  blaue Knopf wie eine Titelleiste aus.
+- **Meine Partien auf KGS:** im selben Look, zeigt die 10 jüngsten Partien; „Alle Partien (N)“
+  klappt die übrigen direkt dort auf statt das Profil zu öffnen.
+- **Behoben:** Zwischen Klick und Brett blitzte kurz die Seite Nachspielen mit Lader und Listen auf -
+  jetzt nur „Partie wird geladen …“.
+
 ## Desktop 0.4.10 (09.12.2026)
 
 Wichtigste Änderungen seit `desktop-v0.4.9`:
