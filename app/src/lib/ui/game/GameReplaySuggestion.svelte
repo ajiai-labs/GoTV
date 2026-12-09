@@ -26,7 +26,7 @@
 			{t('game.replay.replay')}
 		</button>
 		{#if onReview}
-			<button type="button" class="button" onclick={() => onReview()}>
+			<button type="button" class="button button-katago" onclick={() => onReview()}>
 				{t('game.replay.review')}
 			</button>
 		{/if}

@@ -235,7 +235,7 @@
 	{/if}
 	{#if canAnalyze && !showSpinner && (analyzeUrl || targetRoom)}
 		<div class="replay">
-			<button class="button button-primary" type="button" onclick={analyze}>
+			<button class="button button-katago" type="button" onclick={analyze}>
 				{t('chat.summary.analyze')}
 			</button>
 			<p class="muted">{t('chat.summary.analyzeHint')}</p>
@@ -369,6 +369,7 @@
 		margin-bottom: 2px;
 		border-bottom: 1px solid var(--rule);
 		align-self: stretch;
+		align-items: flex-start;
 	}
 
 	select {

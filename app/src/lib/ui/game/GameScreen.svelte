@@ -627,7 +627,11 @@
 					/>
 					{#if canAnalyze}
 						<p class="GameScreen-analyze">
-							<button type="button" class="button" onclick={() => app.openLocalCopy(game)}>
+							<button
+								type="button"
+								class="button button-katago"
+								onclick={() => app.openLocalCopy(game)}
+							>
 								{t('game.screen.analyze')}
 							</button>
 						</p>
