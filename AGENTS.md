@@ -29,7 +29,13 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (05.12.2026)
+## Letzter Stand (09.12.2026)
+
+**Erledigt (09.12.):** KataGo-Sperre bei „Lokal betrachten“ einer beendeten Archivpartie behoben, neue
+Liste „Meine Partien auf KGS“ unter Nachspielen (Analyse ohne Chat) - Abschnitt „Eigene Partien
+analysieren“. Desktop-Release **0.4.10** getaggt (Tag `desktop-v0.4.10` auf `0899eb1`, enthält
+außerdem Brett-Zoom auf Handy/Tablet und die Korrekturen zu „Partie vertagt“). Wie immer: erst
+geprüft, wenn jemand die Windows-App an echtem KGS angemeldet hat; macOS ungeprüft.
 
 **Erledigt (05.12.):** KataGo-Analyse stark ausgebaut (Werte auf dem Brett, Gebietskarte, erwartete
 Folge, Partiezug, Zug bewerten, Bereich, Netz merken, Weiterrechnen, Bilanz, Fehler-Sprung,

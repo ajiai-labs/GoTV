@@ -1,5 +1,19 @@
 # Change Log
 
+## Desktop 0.4.10 (09.12.2026)
+
+Wichtigste Änderungen seit `desktop-v0.4.9`:
+
+- **Eigene Partien analysieren:** Nachspielen zeigt nach der Anmeldung „Meine Partien auf KGS“ -
+  die fünf jüngsten beendeten eigenen Partien; ein Klick öffnet sie direkt mit KataGo (ohne den
+  Chat der Partie, der gehört zur KGS-Besprechung). „Alle Partien“ öffnet das eigene Profil.
+- **Behoben:** Eine beendete Archivpartie, die als KGS-Besprechung geladen und dann „Lokal
+  betrachtet“ wurde, galt als laufend - KataGo und „Züge finden“ waren gesperrt. Laufende,
+  vertagte und fortsetzbare Partien bleiben weiter ohne KataGo (Fair Play).
+- **Behoben:** Jede neue Partie, in der der Gegner beginnt, zeigte „Partie vertagt“.
+- **Neu:** Brett mit zwei Fingern vergrößern (Handy, Tablet); in der eigenen Partie setzt ein
+  erster Tipp einen Vorschaustein, der zweite spielt ihn.
+
 ## Desktop 0.4.2 (vorbereitet, noch nicht veröffentlicht)
 
 Änderungen seit `desktop-v0.4.1`; die Web-Version hat sie schon (außer KGS-Funktionen).

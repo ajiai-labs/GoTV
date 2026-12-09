@@ -160,6 +160,10 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   automatically after login.
 - **After your own game:** "Mit KataGo auswerten" opens it in Nachspielen with
   KataGo on - only once the game is over, never during a game.
+- **Your own KGS games in Nachspielen (desktop apps):** after login, "Meine
+  Partien auf KGS" lists your five latest finished games; a click opens one
+  straight in the analysis with KataGo - without the players' chat, which
+  stays with the KGS review ("Auf KGS besprechen" in the profile).
 - **Share a game:** "Link kopieren" in Nachspielen gives a link that opens the
   same game at the same move in the browser version.
 - **Languages:** German and English, plus machine translations (not yet proofread)
