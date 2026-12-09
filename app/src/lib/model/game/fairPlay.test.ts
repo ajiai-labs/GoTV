@@ -42,7 +42,7 @@ describe('fair play: is the game still being played?', () => {
 		expect(isRunningMatch({ type: 'ranked', over: false }, 'W+RESIGN')).toBe(true);
 	});
 
-	it('never frees an unfinished or adjourned game, whatever the archive says (Codex, 06.12.2026)', () => {
+	it('never frees an unfinished or adjourned game (Codex, 06.12.2026)', () => {
 		const summary = {
 			timestamp: 't',
 			type: 'ranked' as const,
@@ -50,8 +50,31 @@ describe('fair play: is the game still being played?', () => {
 			players: {},
 			score: 'UNFINISHED' as const
 		};
-		expect(isRunningMatch({ type: 'review', over: false, summary }, 'W+RESIGN')).toBe(true);
+		expect(isRunningMatch({ type: 'review', over: false, summary })).toBe(true);
+		expect(isRunningMatch({ type: 'review', over: false, summary }, 'UNFINISHED')).toBe(true);
+		expect(isRunningMatch({ type: 'review', over: false, score: 'UNFINISHED' }, 'W+RESIGN')).toBe(
+			true
+		);
 		expect(isRunningMatch({ type: 'ranked', over: true, adjourned: true })).toBe(true);
+		expect(
+			isRunningMatch({ type: 'review', over: false, adjourned: true, summary }, 'W+RESIGN')
+		).toBe(true);
+	});
+
+	it("frees a finished archive game loaded as a review, though KGS's summary says UNFINISHED (09.12.2026)", () => {
+		// kgs-protocol.log 09.12.2026 21:58:30: archive "S+Aufgabe", the loaded
+		// review came with summary.score=UNFINISHED - "Lokal betrachten" said
+		// "läuft noch".
+		const summary = {
+			timestamp: 't',
+			type: 'ranked' as const,
+			rules: { size: 19 },
+			players: {},
+			score: 'UNFINISHED' as const
+		};
+		expect(isRunningMatch({ type: 'review', over: false, summary }, 'B+RESIGN')).toBe(false);
+		// Only for a review: a played game is never freed by an archive result.
+		expect(isRunningMatch({ type: 'ranked', over: false, summary }, 'B+RESIGN')).toBe(true);
 	});
 
 	it('frees my own game once it is over, though its header still says UNFINISHED (06.12.2026)', () => {

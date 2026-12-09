@@ -7,6 +7,7 @@ import { AppStore } from './AppStore';
 import { getInitialState, handleMessage } from './index';
 import type { KgsClient } from './KgsClient';
 import type { AppState } from './types';
+import { isRunningMatch } from './game/fairPlay';
 
 const ME = { name: 'andy1975', rank: '1d', flags: {} };
 const ANNA = { name: 'anna', rank: '2d', flags: {} };
@@ -176,6 +177,25 @@ describe('copying a watched game into a room', () => {
 		actions.onArchiveReviewOpened(913, stamp, { white: 'andy1975', black: 'anna' });
 		actions.onReceiveServerMessages([{ type: 'CLOSE', channelId: 913 }]);
 		expect(store.getState().archiveResults?.[913]).toBeUndefined();
+	});
+
+	it("frees a finished archive game for KataGo, though KGS's review says UNFINISHED (09.12.2026)", () => {
+		// kgs-protocol.log 09.12.2026 21:58:30: archive "S+Aufgabe", the review
+		// came with summary.score=UNFINISHED; "Lokal betrachten" said "läuft noch".
+		const { store, actions } = setup();
+		const stamp = '2026-12-09T20:25:00.000Z';
+		actions.onLoadGame(stamp, 5, true, 'B+RESIGN');
+		const players = { owner: ME, white: ANNA, black: ME };
+		actions.onReceiveServerMessages([
+			{
+				...gameJoin(917, 'review', players),
+				gameSummary: { gameType: 'ranked', timestamp: stamp, players, score: 'UNFINISHED' }
+			}
+		]);
+		const game = () => store.getState().gamesById[917];
+		expect(isRunningMatch(game(), store.getState().archiveResults?.[917])).toBe(true);
+		actions.onArchiveReviewOpened(917, stamp, { white: 'anna', black: 'andy1975' });
+		expect(isRunningMatch(game(), store.getState().archiveResults?.[917])).toBe(false);
 	});
 
 	it('gives no result to another review joined meanwhile, e.g. a clone of a running game', () => {

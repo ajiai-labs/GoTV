@@ -28,9 +28,15 @@ export function isRunningMatch(
 	// sends that for every game that starts (user's video, 06.12.2026: no
 	// KataGo after his own game had ended).
 	if (game.over) return false;
-	// Unfinished, e.g. an archive game loaded as a review: it can go on.
-	if (game.score === 'UNFINISHED' || game.summary?.score === 'UNFINISHED') return true;
-	if (['review', 'rengo_review', 'demonstration'].includes(game.type)) {
+	const review = ['review', 'rengo_review', 'demonstration'].includes(game.type);
+	// Unfinished, e.g. an archive game loaded as a review: it can go on. But
+	// KGS sends summary.score UNFINISHED also for a FINISHED archive game
+	// loaded as a review (kgs-protocol.log 09.12.2026: archive "S+Aufgabe",
+	// review "UNFINISHED") - there the archive's final result counts.
+	const summaryOpen =
+		game.summary?.score === 'UNFINISHED' && !(review && hasFinalScore(archiveScore));
+	if (game.score === 'UNFINISHED' || summaryOpen) return true;
+	if (review) {
 		// A game loaded from the archive has its result in the game summary
 		// (Codex follow-up, 05.12.2026).
 		return (
