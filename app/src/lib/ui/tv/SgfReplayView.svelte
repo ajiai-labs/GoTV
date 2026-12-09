@@ -99,7 +99,8 @@
 		onmove,
 		ownGameRunning = false,
 		trainOnOpen = false,
-		repeat = null
+		repeat = null,
+		noChat = false
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
@@ -126,6 +127,10 @@
 		// "Meine Fehler wiederholen" (07.12.2026): a kept position (its move on
 		// the game's line) as a question; "Nochmal" / "Sitzt" after the answer.
 		repeat?: RepeatTask | null;
+		// An own KGS game opened to analyse (/kgs-sgf/, user 09.12.2026): the
+		// comments on the game's moves are the players' chat - not here, the
+		// chat belongs to the review on KGS. Comments of variations still show.
+		noChat?: boolean;
 	} = $props();
 
 	const MOVE_NOTICE: Record<string, MessageKey | null> = {
@@ -832,9 +837,11 @@
 	});
 	let mainLine = $derived(tree ? getMainLine(tree) : []);
 	let branchPoint = $derived(tree ? getBranchPoint(tree, currentNode) : null);
-	let comment = $derived(getNodeComment(tree, currentNode));
+	let comment = $derived(
+		noChat && mainLine.includes(currentNode) ? null : getNodeComment(tree, currentNode)
+	);
 	// The whole game chat along the game's line - click jumps there.
-	let chatLog = $derived(tree ? getChatLog(tree, mainLine) : []);
+	let chatLog = $derived(tree && !noChat ? getChatLog(tree, mainLine) : []);
 	// Who is ahead, in percent for both colours (user, 06.12.2026): KataGo's
 	// best move of the shown position, black's view. Not while practising
 	// (it would give answers away) and not for a picked region.

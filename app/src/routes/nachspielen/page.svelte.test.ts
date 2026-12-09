@@ -5,7 +5,8 @@ import { app } from '#lib/app.svelte.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import type { GameChannel } from '#lib/model/types.ts';
+import type { GameChannel, GameSummary } from '#lib/model/types.ts';
+import { config } from '#lib/config.ts';
 import type { TvEvent } from '#lib/model/tv.ts';
 
 const mocked = vi.hoisted(() => ({
@@ -225,5 +226,45 @@ describe('Nachspielen', () => {
 		await render(Page);
 		await page.getByRole('button', { name: 'SGF nachspielen' }).click();
 		expect(open).toHaveBeenCalledWith('https://example.org/finale.sgf');
+	});
+
+	it('lists my finished KGS games on the desktop and opens one for the analysis (09.12.2026)', async () => {
+		const apiUrl = config.apiUrl;
+		config.apiUrl = '/json/access';
+		try {
+			const finished = {
+				timestamp: '2026-12-09T20:25:00.000Z',
+				type: 'ranked',
+				rules: { size: 19 },
+				players: {
+					white: { name: 'littlet', rank: '2d' },
+					black: { name: 'andy1975', rank: '1d' }
+				},
+				score: 'B+RESIGN'
+			} as GameSummary;
+			const loggedIn = getInitialState({ status: 'loggedIn', network: 'online', retryTimes: 0 });
+			app.state = {
+				...loggedIn,
+				currentUser: { name: 'andy1975', rank: '1d', flags: {} },
+				gameSummariesByUser: { andy1975: [finished] }
+			};
+			const open = vi.spyOn(app, 'openReplay').mockImplementation(() => {});
+			await render(Page);
+			await expect
+				.element(page.getByRole('heading', { name: 'Meine Partien auf KGS' }))
+				.toBeVisible();
+			await page.getByRole('button', { name: /gegen littlet/ }).click();
+			expect(open).toHaveBeenCalledWith('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf');
+		} finally {
+			config.apiUrl = apiUrl;
+		}
+	});
+
+	it('has no list of own games when logged out', async () => {
+		await render(Page);
+		await expect
+			.element(page.getByRole('heading', { name: 'Turnierpartien der letzten 3 Monate' }))
+			.toBeVisible();
+		expect(document.body.textContent).not.toContain('Meine Partien auf KGS');
 	});
 });

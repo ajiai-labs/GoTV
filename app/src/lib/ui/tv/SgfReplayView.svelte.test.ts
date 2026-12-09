@@ -872,6 +872,25 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: 'Training beenden' }).click();
 	});
 
+	it('shows no players chat for an own KGS game opened to analyse (user, 09.12.2026)', async () => {
+		// A KGS game record keeps the chat as comments of the game's moves;
+		// the chat belongs to the review on KGS, not to the analysis.
+		await render(SgfReplayView, {
+			initialTree: parseSgf(
+				'(;SZ[9]PB[a]PW[b];B[aa]C[a: hi](;W[bb];B[cc]C[b: thx])(;W[ee]C[meine Idee]))'
+			),
+			noChat: true
+		});
+		await next();
+		await expect.element(page.getByRole('button', { name: 'Ein Zug zurück' })).toBeEnabled();
+		expect(page.getByText('Kommentar:').query()).toBeNull();
+		expect(page.getByText(/Partiechat/).query()).toBeNull();
+		expect(document.body.textContent).not.toContain('a: hi');
+		// A comment of a variation (an own note, KataGo's line) still shows.
+		await page.getByRole('button', { name: /Variante E5/ }).click();
+		await expect.element(page.getByText('meine Idee')).toBeVisible();
+	});
+
 	it('lists the whole game chat and jumps to a line (06.12.2026)', async () => {
 		await render(SgfReplayView, {
 			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa]C[a: hi];W[bb];B[cc]C[b: thx])')

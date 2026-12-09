@@ -206,6 +206,12 @@ export const replay: Translation<typeof de> = {
 	'replay.recent.empty': 'No tournament games from the last few months.',
 
 	// RecentlyReplayed
+	'replay.myKgs.title': 'My games on KGS',
+	'replay.myKgs.note': 'Your latest finished games – a click opens one to analyse with KataGo.',
+	'replay.myKgs.against': 'vs. {name}',
+	'replay.myKgs.colorBlack': 'as Black',
+	'replay.myKgs.all': 'All games',
+	'replay.myKgs.colorWhite': 'as White',
 	'replay.recently.title': 'Recently replayed',
 	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
 	'replay.classics.historyTitle': 'Classics of the Edo period',

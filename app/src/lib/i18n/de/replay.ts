@@ -210,6 +210,13 @@ export const replay = {
 	'replay.recent.empty': 'Keine Turnierpartien aus den letzten Monaten.',
 
 	// RecentlyReplayed
+	'replay.myKgs.title': 'Meine Partien auf KGS',
+	'replay.myKgs.note':
+		'Deine letzten beendeten Partien – ein Klick öffnet sie zum Analysieren mit KataGo.',
+	'replay.myKgs.against': 'gegen {name}',
+	'replay.myKgs.colorBlack': 'mit Schwarz',
+	'replay.myKgs.all': 'Alle Partien',
+	'replay.myKgs.colorWhite': 'mit Weiß',
 	'replay.recently.title': 'Zuletzt nachgespielt',
 	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
 	'replay.classics.historyTitle': 'Klassiker der Edo-Zeit',

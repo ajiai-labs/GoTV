@@ -27,7 +27,19 @@
 	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { parseSgf } from '#lib/model/sgf.ts';
 	import ClassicGames from '#lib/ui/tv/ClassicGames.svelte';
+	import MyKgsGames from '#lib/ui/tv/MyKgsGames.svelte';
+	import { isDesktop } from '#lib/config.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
+
+	// "Meine Partien auf KGS" (user, 09.12.2026): the own finished games from
+	// the archive GoTV joins after the login - no extra request; the record
+	// comes from KGS's SGF archive through the local server (desktop only).
+	let me = $derived(
+		isDesktop() && app.state.clientState?.status === 'loggedIn'
+			? (app.state.currentUser?.name ?? null)
+			: null
+	);
+	let myGames = $derived(me ? (app.state.gameSummariesByUser[me] ?? []) : []);
 
 	// Calendar data and "now" are refreshed like the old TV screen did.
 	const REFRESH_MS = 60000;
@@ -62,6 +74,9 @@
 	}
 
 	let sgfUrl = $derived(repeating ? null : page.url.searchParams.get('sgf') || null);
+	// A KGS game record through the local server (own games, the profile's
+	// "Mit KataGo analysieren"): only the analysis, the chat is on KGS.
+	let isKgsGameRecord = $derived(!!sgfUrl && sgfUrl.startsWith('/kgs-sgf/'));
 	let linkedMove = $derived(sgfUrl ? parseMoveParam(page.url.searchParams.get('zug')) : null);
 	// "Lokal betrachten" of a watched game (app.openLocalCopy).
 	let localCopy = $derived(sgfUrl || repeating ? null : app.localCopy);
@@ -227,17 +242,27 @@
 					kataGoBlocked={replayRunning}
 					ownGameRunning={hasOwnRunningGame(app.state)}
 					trainOnOpen={page.url.searchParams.get('training') === 'zuege'}
+					noChat={isKgsGameRecord}
 				/>
 			{/if}
 		{/key}
 	</div>
 
-	<!-- First the tournaments of the calendar, then AlphaGo and the classics
+	<!-- First your own finished KGS games (09.12.2026), then the tournaments
+	     of the calendar, then AlphaGo and the classics
 	     (user, 06.12.2026), then what you replayed or kept. Not under a KGS
 	     game being analysed (an own game after its end, "Lokal betrachten"):
 	     there only the analysis counts (user, 06.12.2026). -->
 	{#if !localCopy && !replayTree && !repeating}
 		<div class="lists">
+			{#if me}
+				<MyKgsGames
+					games={myGames}
+					{me}
+					onOpen={openReplay}
+					onShowAll={() => app.actions.onUserDetail(me ?? '')}
+				/>
+			{/if}
 			<RecentReplays {events} {now} onOpenReplay={openReplay} />
 			<ClassicGames group="alphago" onOpen={openClassic} />
 			<ClassicGames group="history" onOpen={openClassic} />

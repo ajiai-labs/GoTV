@@ -1690,6 +1690,21 @@ Oberfläche nach Codex' Vorschlägen (Bilder geprüft, Modern/Classic/Tablet):
   im Baum“ (`gotv.treeKataGo`, Vorgabe an seit 06.12.2026 - Nutzer; nur ein gespeichertes „0“ schaltet ab).
 - Kopfleiste: Ergebnis schätzen, SGF, Link, Lesezeichen, **„Andere Partie …“** (klappt den Lader auf).
 
+## Eigene Partien analysieren (09.12.2026)
+
+Video des Nutzers: eigene beendete Partie („S+Aufgabe“) über „Auf KGS besprechen“ → „Lokal betrachten“
+→ KataGo gesperrt („läuft noch“). Ursache (`kgs-protocol.log` 21:58:30): KGS schickt für die geladene
+Besprechung einer BEENDETEN Archivpartie `summary.score=UNFINISHED`; `isRunningMatch` prüfte das vor dem
+Archivergebnis. Jetzt gilt bei einer Besprechung das endgültige Archivergebnis (`archiveResults`, nur
+für die vom Archiv-Dialog geladene Besprechung derselben Partie) vor diesem `UNFINISHED`. Weiter
+gesperrt: `UNFINISHED` im Kanal selbst, vertagte Partien, Archivergebnis „Nicht beendet“, Kopien.
+Zwei getrennte Wege (Nutzer): **Nachspielen → „Meine Partien auf KGS“** (`ui/tv/MyKgsGames.svelte`,
+die 5 jüngsten beendeten, öffentlichen eigenen Partien aus dem schon geladenen eigenen Archiv,
+`recentOwnGames`; Klick öffnet `/kgs-sgf/…` im Analysewerkzeug; „Alle Partien“ öffnet das eigene
+Profil; nur Desktop und angemeldet) - dort **ohne Chat**: `SgfReplayView noChat` blendet bei
+`/kgs-sgf/`-Adressen die Kommentare der Partielinie (= Chat der Spieler) und „Partiechat (N)“ aus,
+Kommentare eigener Varianten bleiben. **Profil → Partie → „Auf KGS besprechen“** = Besprechung mit Chat.
+
 ## Fehler wiederholen, gemerkte Auswertung, Punkteverlust (07.12.2026)
 
 Aus zwei Prüfberichten (DeepSeek, Codex), vom Nutzer so beauftragt, gebaut im Worktree
