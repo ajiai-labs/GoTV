@@ -216,6 +216,117 @@
       "notes": "EGF Grand Prix Circuit · Level C · Velika Gorica, Croatia"
     },
     {
+      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
+      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
+      "date_start": "2026-11-29",
+      "start": "2026-11-29T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Valerii K"
+      ],
+      "ogs_game_ids": [
+        92926202,
+        92927021,
+        92928032,
+        92928733
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
+      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
+      "date_start": "2026-12-01",
+      "start": "2026-12-01T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Lukan",
+        "ben0"
+      ],
+      "ogs_game_ids": [
+        92981749,
+        92983181,
+        92984292,
+        92985185,
+        92986018
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-06-frejlak-debarre",
+      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
+      "date_start": "2026-12-06",
+      "start": "2026-12-06T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Siasio"
+      ],
+      "ogs_game_ids": [
+        93123915,
+        93125192,
+        93125931
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-13-kravets-woo",
+      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "AndriiKravets"
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-20-dai-komin",
+      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
+      "date_start": "2026-12-20",
+      "start": "2026-12-20T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo"
+    },
+    {
       "id": "twitch-egf-2f93eadc-9d9b-485b-9019-39af40543f2f",
       "name": "Review party with Ali Jabarin 3p | Pandanet Go European Team Championship",
       "date_start": "2026-10-13",
@@ -424,10 +535,62 @@
       "source": "twitch-egf"
     },
     {
+      "id": "twitch-egf-19728a0d-c3ab-4447-8cf9-9da63afad319",
+      "name": "Velika Gorica Tournament R2 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-12",
+      "start": "2026-12-12T15:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-5359ba00-71b7-47a6-8341-5aaa3431e6d8",
+      "name": "Velika Gorica Tournament R3 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-12",
+      "start": "2026-12-12T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-12b5d9d8-0836-4251-a4a8-896f3fac998b",
+      "name": "Velika Gorica Tournament R4 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T10:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
       "id": "twitch-egf-46956edb-881b-4e34-8f89-359644cc013c",
       "name": "Speed Go Championship powered by Factorio | Andrii Kravets 4p vs Damen Woo 7d | Live with Ali Jabarin 3p",
       "date_start": "2026-12-13",
       "start": "2026-12-13T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-d5ab37e4-38d8-424a-8b90-c23965967d25",
+      "name": "Velika Gorica Tournament R5 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T13:30:00+01:00",
       "platform": "twitch",
       "stream_url": "https://www.twitch.tv/europeangofederation",
       "channel": {
@@ -448,117 +611,6 @@
         "id": "europeangofederation"
       },
       "source": "twitch-egf"
-    },
-    {
-      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
-      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
-      "date_start": "2026-11-29",
-      "start": "2026-11-29T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Valerii K"
-      ],
-      "ogs_game_ids": [
-        92926202,
-        92927021,
-        92928032,
-        92928733
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
-      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
-      "date_start": "2026-12-01",
-      "start": "2026-12-01T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Lukan",
-        "ben0"
-      ],
-      "ogs_game_ids": [
-        92981749,
-        92983181,
-        92984292,
-        92985185,
-        92986018
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-06-frejlak-debarre",
-      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
-      "date_start": "2026-12-06",
-      "start": "2026-12-06T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Siasio"
-      ],
-      "ogs_game_ids": [
-        93123915,
-        93125192,
-        93125931
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-13-kravets-woo",
-      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "AndriiKravets"
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-20-dai-komin",
-      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
-      "date_start": "2026-12-20",
-      "start": "2026-12-20T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo"
     }
   ],
   "channels": [
@@ -650,6 +702,24 @@
   "videos": [
     {
       "channel": "jupptube-youtube",
+      "video_id": "zEr6MaTgo1o",
+      "title": "Bescheidenheit ist keine Gier!",
+      "published": "2026-12-11T16:00:38Z"
+    },
+    {
+      "channel": "baduk-tv",
+      "video_id": "EqmvKJYBvIU",
+      "title": "Dragon Fruit Jelly #food #cooking #recipe",
+      "published": "2026-12-10T22:21:32Z"
+    },
+    {
+      "channel": "aga-youtube",
+      "video_id": "jhNhTf3gf6c",
+      "title": "2027 U.S. Go Congress | See You in Seattle",
+      "published": "2026-12-10T20:46:24Z"
+    },
+    {
+      "channel": "jupptube-youtube",
       "video_id": "trZMxA4GR40",
       "title": "Es gibt sonne und soche: Fake 8 Dans?!",
       "published": "2026-12-09T16:30:39Z"
@@ -731,12 +801,6 @@
       "video_id": "piP3BY_0MZw",
       "title": "Viel gelernt?",
       "published": "2026-11-29T09:30:38Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "K-6PgI0qkAQ",
-      "title": "Zwei 3-3 und ein 4-5... und noch ein Joseki von früher",
-      "published": "2026-11-24T11:00:38Z"
     },
     {
       "channel": "egf-youtube",
