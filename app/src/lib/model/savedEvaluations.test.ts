@@ -94,4 +94,20 @@ describe('saved evaluations', () => {
 			['c', 2]
 		]);
 	});
+
+	it('a backup never pushes out an own evaluation (Codex review, 12.12.2026)', () => {
+		const many = (name: string, savedAt: number) =>
+			Array.from({ length: 50 }, (_, i) => ({
+				game: name + String(i),
+				line: '',
+				savedAt,
+				net: null,
+				evals: [],
+				confirmed: [],
+				checked: 0
+			}));
+		const merged = mergeEvaluations(many('own', 1), many('file', 9));
+		expect(merged).toHaveLength(50);
+		expect(merged.every((saved) => saved.game.startsWith('own'))).toBe(true);
+	});
 });

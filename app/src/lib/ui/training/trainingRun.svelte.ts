@@ -14,9 +14,9 @@ import { loadKeptMoments, MOMENT_COUNT, pickMoments } from '#lib/model/learningM
 import { ownMistakeCandidates } from '#lib/model/myGames.ts';
 import { positionSgf } from '#lib/model/positionSgf.ts';
 import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
-import { isFinalSgfResult } from '#lib/model/game/fairPlay.ts';
+import { isFinishedRecord } from '#lib/model/game/fairPlay.ts';
 import { getNodeMove } from '#lib/model/ReplayVariation.ts';
-import { getSgfRootProp, parseSgf } from '#lib/model/sgf.ts';
+import { parseSgf } from '#lib/model/sgf.ts';
 import {
 	loadTrainedGames,
 	savePace,
@@ -163,7 +163,7 @@ class TrainingRun {
 			return true;
 		}
 		// The list said finished; only the record decides (fair play).
-		if (!isFinalSgfResult(getSgfRootProp(tree, 'RE'))) {
+		if (!isFinishedRecord(tree)) {
 			this.failed = [...this.failed, entry.url];
 			return true;
 		}
@@ -202,8 +202,6 @@ class TrainingRun {
 		const mine = confirmed.filter((mistake) => mistake.color === entry.color);
 		const key = 'url:' + entry.url;
 		const now = Date.now();
-		// The same evaluation opens with the game on Nachspielen.
-		saveEvaluation(key, tree, net.name, { evals, confirmed, checked: verified.length });
 		const players = entry.summary.players;
 		const before = keptMoments.list.length;
 		keptMoments.addMade(
@@ -220,19 +218,21 @@ class TrainingRun {
 				color: mistake.color,
 				pointsLost: mistake.pointsLost,
 				savedAt: now,
-				sgf: positionSgf(tree, mistake.move - 1)
+				sgf: positionSgf(tree, mistake.move - 1),
+				finished: true
 			}))
 		);
 		const added = Math.max(0, keptMoments.list.length - before);
-		this.games = saveTrainedGame(trainedGame(entry, me, net, mine, now));
-		// "Ausgewertet" only with everything stored: read back what is there.
-		const stored = loadTrainedGames().some(
-			(game) => game.url === entry.url && game.evaluatedAt === now
-		);
-		const tasks = JSON.stringify(loadKeptMoments()) === JSON.stringify(keptMoments.list);
-		if (!stored || !tasks) {
+		// "Ausgewertet" comes last, when exercises and curve are stored - the
+		// browser's storage can be full (Codex review, 12.12.2026).
+		const stored =
+			JSON.stringify(loadKeptMoments()) === JSON.stringify(keptMoments.list) &&
+			// The same evaluation opens with the game on Nachspielen.
+			saveEvaluation(key, tree, net.name, { evals, confirmed, checked: verified.length });
+		if (stored) saveTrainedGame(trainedGame(entry, me, net, mine, now));
+		this.games = loadTrainedGames();
+		if (!this.games.some((game) => game.url === entry.url && game.evaluatedAt === now)) {
 			this.full = true;
-			this.games = loadTrainedGames();
 			keptMoments.reload();
 			return false;
 		}

@@ -47,7 +47,13 @@
 		{
 			id: 'gotv',
 			groups: [
-				['app.nav.live', 'app.nav.calendar', 'app.nav.channels', 'app.nav.replay'],
+				[
+					'app.nav.live',
+					'app.nav.calendar',
+					'app.nav.channels',
+					'app.nav.replay',
+					'app.nav.training'
+				],
 				['app.nav.watch', 'app.nav.play', 'app.nav.chat', 'app.nav.search']
 			]
 		},
@@ -55,7 +61,13 @@
 			id: 'kgs',
 			groups: [
 				['app.nav.watch', 'app.nav.play', 'app.nav.chat', 'app.nav.search'],
-				['app.nav.live', 'app.nav.calendar', 'app.nav.channels', 'app.nav.replay']
+				[
+					'app.nav.live',
+					'app.nav.calendar',
+					'app.nav.channels',
+					'app.nav.replay',
+					'app.nav.training'
+				]
 			]
 		}
 	];

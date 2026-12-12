@@ -49,6 +49,8 @@ export type KeptMoment = {
 	due?: number;
 	// Made by KataGo-Training from an own game, not kept by hand (12.12.2026).
 	made?: boolean;
+	// The game is known to be over, by its own record (RepeatBoard.svelte).
+	finished?: boolean;
 };
 
 // Days until a position comes again after "Sitzt", by its box.
@@ -71,7 +73,8 @@ function isKept(value: unknown): value is KeptMoment {
 		(moment.sgf === undefined || moment.sgf === null || typeof moment.sgf === 'string') &&
 		(moment.box === undefined || Number.isInteger(moment.box)) &&
 		(moment.due === undefined || typeof moment.due === 'number') &&
-		(moment.made === undefined || typeof moment.made === 'boolean')
+		(moment.made === undefined || typeof moment.made === 'boolean') &&
+		(moment.finished === undefined || typeof moment.finished === 'boolean')
 	);
 }
 
@@ -132,9 +135,20 @@ export function mergeMoments(
 // The same game under another key (moveGameData.ts).
 export function renameMoments(from: string, to: string, url: string) {
 	const list = loadKeptMoments();
+	// The same position under both: the one kept by hand, else the one further
+	// in the repetition.
+	const weight = (item: KeptMoment) => (item.made ? 0 : 100) + (item.box ?? 0);
+	const loses = (item: KeptMoment) =>
+		list.some(
+			(other) =>
+				other !== item &&
+				other.move === item.move &&
+				((item.game === from && other.game === to && weight(other) >= weight(item)) ||
+					(item.game === to && other.game === from && weight(other) > weight(item)))
+		);
 	saveKept(
 		list
-			.filter((item) => item.game !== from || !isMomentKept(list, to, item.move))
+			.filter((item) => !loses(item))
 			.map((item) => (item.game === from ? { ...item, game: to, url } : item))
 	);
 }

@@ -15,37 +15,46 @@ import tempfile
 # Then new games are no longer kept. Nothing in the folder is ever deleted: the
 # user can open it and keep own files there (Codex review, 12.12.2026).
 MAX_FILES = 5000
-FINAL_RESULT_RE = re.compile(rb"\s*(?:[BWbw]\+.*|0|[Dd]raw|[Jj]igo)\s*", re.DOTALL)
+FINAL_RESULT_RE = re.compile(rb"\s*(?:[BW]\+.*|0|draw|jigo)\s*", re.DOTALL | re.IGNORECASE)
 
 
-def root_result(data):
-    """The value of RE in the game's first node, or None. Read property by
-    property: a comment can contain "RE[B+3" as text."""
-    at, size, name, nodes = 0, len(data), b"", 0
+def root_results(data):
+    """Every value of RE in the game's first node. Read property by property: a
+    comment can contain "RE[B+3" as text. None for a record cut off there."""
+    at, size, name, nodes, results = 0, len(data), b"", 0, []
+    new_name = True
     while at < size:
         char = data[at : at + 1]
         if char == b";":
             nodes += 1
             if nodes > 1:
-                return None
-            name = b""
+                return results
+            new_name = True
         elif char == b"[":
             start = at + 1
             at = start
             while at < size and data[at : at + 1] != b"]":
                 at += 2 if data[at : at + 1] == b"\\" else 1
+            if at >= size:
+                return None
             if nodes == 1 and name == b"RE":
-                return data[start:at]
-        elif char.isalpha():
-            # A new name after a value ("]RE[")
-            name = (b"" if data[at - 1 : at] in (b"]", b"\n", b"\r", b" ", b"\t") else name) + char
+                results.append(data[start:at])
+            new_name = True
+        elif char.isalpha() and char.isascii():
+            name = char if new_name else name + char
+            new_name = False
+        else:
+            new_name = True
         at += 1
-    return None
+    return results
 
 
 def is_finished(data):
-    result = root_result(data)
-    return result is not None and FINAL_RESULT_RE.fullmatch(result) is not None
+    """Whole record (it ends with its bracket), exactly one result, a final one."""
+    if not data.rstrip().endswith(b")"):
+        return False
+    results = root_results(data)
+    return bool(results) and len(results) == 1 and FINAL_RESULT_RE.fullmatch(results[0]) is not None
 
 
 def default_folder():
@@ -66,9 +75,11 @@ class SgfStore:
     def read(self, parts):
         try:
             with open(self.path(*parts), "rb") as fh:
-                return fh.read()
+                data = fh.read()
         except OSError:
             return None
+        # Cut off or changed by hand: asked for again, the file stays as it is.
+        return data if is_finished(data) else None
 
     def keep(self, parts, data):
         """Stores a finished game; a full or read-only disk is no error."""
@@ -83,13 +94,25 @@ class SgfStore:
             try:
                 with os.fdopen(handle, "wb") as fh:
                     fh.write(data)
-                os.replace(temp, self.path(*parts))
-            except OSError:
+                self._publish(temp, self.path(*parts))
+            finally:
                 os.unlink(temp)
-                raise
             return True
         except OSError:
             return False
+
+    @staticmethod
+    def _publish(temp, target):
+        """Under its name, but never over a file that is there meanwhile - the
+        user may keep an own one under that name (Codex review)."""
+        try:
+            os.link(temp, target)
+        except FileExistsError:
+            pass
+        except OSError:
+            # A file system without hard links: only as a new file.
+            with open(temp, "rb") as source, open(target, "xb") as fh:
+                fh.write(source.read())
 
     def open_folder(self):
         """Shows the folder in the file manager. Only ever this one folder."""

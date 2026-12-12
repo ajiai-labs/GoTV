@@ -381,6 +381,27 @@ describe('ending the evaluation of many games (Codex review, 12.12.2026)', () =>
 	});
 });
 
+describe('a stopped evaluation and the next one (Codex review, 12.12.2026)', () => {
+	it('ends the worker that still computes a batch nobody waits for', async () => {
+		const engine = new KataGoEngine();
+		const terminate = vi.fn();
+		engine._worker = { postMessage: () => {}, terminate } as unknown as Worker;
+		const tree = parseSgf('(;SZ[9];B[cc])');
+		const run = engine.evaluateGame(
+			tree,
+			() => {},
+			() => true,
+			'own-games'
+		);
+		expect(await run).toBeNull(); // nothing asked: stopped before the first batch
+		const asked = engine._evalBatch([], 'japanese', 'own-games');
+		engine.cancelGroup('own-games');
+		await expect(asked).rejects.toThrow('canceled');
+		expect(terminate).toHaveBeenCalledOnce();
+		expect(engine._worker).toBeNull();
+	});
+});
+
 describe('rating one move and searching one region (05.12.2026)', () => {
 	// A worker that keeps what it was sent and answers with one move.
 	function fakeEngine(answerMove: { x: number; y: number }) {

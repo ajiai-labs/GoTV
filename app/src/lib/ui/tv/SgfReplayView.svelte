@@ -76,7 +76,7 @@
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ReplayTreeBox from './ReplayTreeBox.svelte';
 	import ReplayModeTabs from './ReplayModeTabs.svelte';
-	import { isFinalSgfResult } from '#lib/model/game/fairPlay.ts';
+	import { isFinishedRecord, isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
 	import { moveGameData } from './moveGameData.ts';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
 	import TrainingPanel from './TrainingPanel.svelte';
@@ -330,8 +330,7 @@
 	// Opens a parsed game, at the move of a shared link or where the viewer
 	// stopped last time.
 	function showTree(parsed: GameTree, key: string | null, url: string | null, fromGame = false) {
-		unfinishedRecord =
-			!!url?.startsWith('/kgs-sgf/') && !isFinalSgfResult(getSgfRootProp(parsed, 'RE'));
+		unfinishedRecord = isKgsRecordUrl(url) && !isFinishedRecord(parsed);
 		const progress = key && !compact ? loadReplayProgress(key) : null;
 		let opened = parsed;
 		if (progress?.variations?.length) {
@@ -991,7 +990,7 @@
 	);
 	let shareReason = $derived.by((): MessageKey | null => {
 		if (shareLink) return null;
-		if (source === 'game' || progressUrl?.startsWith('/kgs-sgf/')) return 'replay.view.linkNoKgs';
+		if (source === 'game' || isKgsRecordUrl(progressUrl)) return 'replay.view.linkNoKgs';
 		if (source === 'url') return 'replay.view.linkNotPublic';
 		return 'replay.view.linkNoFile';
 	});

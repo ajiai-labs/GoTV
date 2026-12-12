@@ -8,7 +8,7 @@
 import { mergeMoments, readKeptMoments } from './learningMoments.ts';
 import { mergeEvaluations, readEvaluations } from './savedEvaluations.ts';
 import { mergeTrainedGames, readTrainedGames } from './trainingGames.ts';
-import { MAX_REMEMBERED_GAMES } from './ReplayProgress';
+import { mergeReplayStores } from './ReplayProgress.ts';
 import { mergeFollowed } from './FollowedPlayers';
 import { mergeFavoriteRooms } from './FavoriteRooms';
 import { t } from '#lib/i18n/index.svelte.ts';
@@ -212,35 +212,10 @@ function mergeFavorites(own: any, incoming: any): any {
 	};
 }
 
-// Per game the newer state wins; only the most recent games are kept, as
-// ReplayProgress does itself.
-function mergeReplays(own: any, incoming: any): any {
-	const merged = { ...(isPlainObject(own) ? own : {}) };
-
-	for (const key of Object.keys(isPlainObject(incoming) ? incoming : {})) {
-		const theirs = incoming[key];
-		const mine = merged[key];
-		const mineTime = mine && typeof mine.updatedAt === 'number' ? mine.updatedAt : -1;
-		const theirTime = theirs && typeof theirs.updatedAt === 'number' ? theirs.updatedAt : 0;
-
-		if (!mine || theirTime > mineTime) {
-			merged[key] = theirs;
-		}
-	}
-
-	const kept: Record<string, any> = {};
-	Object.keys(merged)
-		.sort((a, b) => (merged[b].updatedAt || 0) - (merged[a].updatedAt || 0))
-		.slice(0, MAX_REMEMBERED_GAMES)
-		.forEach((key) => {
-			kept[key] = merged[key];
-		});
-	return kept;
-}
-
 const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 	'gotv.favorites': mergeFavorites,
-	'gotv.replays': mergeReplays,
+	// Every collection is read through its own check, also without own data.
+	'gotv.replays': mergeReplayStores,
 	// Followed KGS players: both lists together.
 	'gotv.followedPlayers': mergeFollowed,
 	// Favourite KGS rooms: both lists together.
@@ -282,7 +257,7 @@ export function restoreBackup(storage: Storage, backup: Backup): number {
 			}
 
 			const mine = parseJson(current);
-			value = JSON.stringify(mine === null ? theirs : merge(mine, theirs));
+			value = JSON.stringify(merge(mine, theirs));
 		}
 
 		if (value !== current) {

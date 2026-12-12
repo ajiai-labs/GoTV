@@ -21,7 +21,9 @@ Claude und ChatGPT umsetzen; kein Spielmodus gegen KataGo (gespielt wird auf KGS
    Zug neben KataGos Empfehlung.
 2. Handy/Tablet: „Voriger/Nächster Fehler“ direkt unter dem Brett (ChatGPT).
 3. Steuerung der Rechenaufträge aus `KataGoPanel` lösen (`kataGoSession.svelte.ts`; ChatGPT, DeepSeek).
-4. KataGo-Training später: ähnliche Stellung aus einer anderen Partie, wiederkehrende Motive.
+4. Zweite Instanz der Release-App (Codex): Sie landet auf einem anderen Port und damit in leerem
+   Speicher. Besser an die laufende übergeben oder es sagen.
+5. KataGo-Training später: ähnliche Stellung aus einer anderen Partie, wiederkehrende Motive.
 
 ## KataGo-Training (Wunsch des Nutzers, 12.12.2026; Vorschlag ChatGPT und Claude)
 

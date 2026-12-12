@@ -65,17 +65,21 @@ export function readEvaluations(value: unknown): Array<SavedEvaluation> {
 	return Array.isArray(value) ? value.filter(isSaved) : [];
 }
 
-// A backup and what is here: per game the later evaluation, the newest games.
+// A backup into what is here: of the same game the later evaluation; games only
+// in the file fill the free places, nothing own is pushed out.
 export function mergeEvaluations(
 	own: Array<SavedEvaluation>,
 	incoming: Array<SavedEvaluation>
 ): Array<SavedEvaluation> {
-	const byGame = new Map<string, SavedEvaluation>();
-	for (const saved of [...own, ...incoming]) {
-		const other = byGame.get(saved.game);
-		if (!other || saved.savedAt > other.savedAt) byGame.set(saved.game, saved);
-	}
-	return [...byGame.values()].sort((a, b) => b.savedAt - a.savedAt).slice(0, MAX_GAMES);
+	const theirs = new Map(incoming.map((saved) => [saved.game, saved]));
+	const here = new Set(own.map((saved) => saved.game));
+	return [
+		...own.map((saved) => {
+			const other = theirs.get(saved.game);
+			return other && other.savedAt > saved.savedAt ? other : saved;
+		}),
+		...incoming.filter((saved) => !here.has(saved.game)).slice(0, MAX_GAMES - own.length)
+	].sort((a, b) => b.savedAt - a.savedAt);
 }
 
 // The same game under another key (moveGameData.ts).
@@ -85,13 +89,15 @@ export function renameEvaluation(from: string, to: string) {
 	store(list.map((saved) => (saved.game === from ? { ...saved, game: to } : saved)));
 }
 
-function store(list: Array<SavedEvaluation>) {
+// False: not kept (no storage, or it is full).
+function store(list: Array<SavedEvaluation>): boolean {
 	try {
 		localStorage.setItem(STORE_KEY, JSON.stringify(list));
-		window.dispatchEvent(new Event(EVALUATIONS_CHANGED));
 	} catch {
-		// not kept without storage (or when it is full)
+		return false;
 	}
+	globalThis.window?.dispatchEvent(new Event(EVALUATIONS_CHANGED));
+	return true;
 }
 
 function loadAll(): Array<SavedEvaluation> {
@@ -126,7 +132,7 @@ export function saveEvaluation(
 	net: string | null,
 	result: { evals: Array<PositionEval>; confirmed: Array<GameMistake>; checked: number },
 	now: number = Date.now()
-) {
+): boolean {
 	const entry: SavedEvaluation = {
 		game,
 		line: lineOf(tree),
@@ -146,7 +152,7 @@ export function saveEvaluation(
 		checked: result.checked
 	};
 	const list = [entry, ...loadAll().filter((saved) => saved.game !== game)].slice(0, MAX_GAMES);
-	store(list);
+	return store(list);
 }
 
 // The kept evaluation of this game, with the node ids of this tree; null

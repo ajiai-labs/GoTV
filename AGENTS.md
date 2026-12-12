@@ -19,6 +19,8 @@ Ursprüngliche drei Bausteine:
 2. **Kalender:** Turniere mit Übertragung (YouTube/Twitch), Stream direkt in der App.
 3. **Nachspielen:** SGF einer Profipartie laden und Zug für Zug durchgehen.
 
+**Überblick über Aufbau, Dienste, KataGo und Speicherorte: `docs/architektur.md`.**
+
 Referenz-Logik (Rust, funktioniert bereits): `~/Projekte/aktiv/Tiger-s-Mouth`
 Nur LOGIK und Datenschemata übernehmen, portiert nach TypeScript (früher JavaScript/Flow).
 Kein Rust-Code, keine Rust-Abhängigkeiten.
@@ -1446,7 +1448,7 @@ Nachspielen) = Lernen über viele eigene Partien:
   Partien auf 19×19 mit demselben Netz. Ersetzt „Meine letzten 10 Partien mit KataGo“ im Profil (dort Link).
 - **Partien auf der Platte:** beide lokalen Dienste behalten geholte SGFs mit endgültigem `RE`
   (`desktop/sgf_store.py`, Rust `sgf_store.rs`; Linux `~/.local/share/gotv/partien`, Windows
-  `%LOCALAPPDATA%\GoTV\partien`, macOS `~/Library/Application Support/GoTV/partien`; max. 2000). „Ordner
+  `%LOCALAPPDATA%\GoTV\partien`, macOS `~/Library/Application Support/GoTV/partien`; ohne Löschen). „Ordner
   öffnen“ = `POST /desktop/open-sgf-folder` (nur mit lokalem Origin, nur dieser Ordner).
 - **Ein Schlüssel je KGS-Partie** (`model/game/recordKey.ts`): aus Partiefenster, Besprechung und Archiv
   dieselben Lesezeichen, Varianten, Auswertung, Aufgaben (`url:/kgs-sgf/…`, gefunden über den Zeitstempel).
@@ -1472,6 +1474,21 @@ Nachspielen) = Lernen über viele eigene Partien:
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst
   „Bleib beim kleinen Netz“. Release-Apps: gleicher Code; Windows (WebView2) und macOS hängen von der WebView
   des Systems ab, Linux-Release (WebKitGTK) hat kein WebGPU - alles ungeprüft.
+- **Codex-Abnahme (12.12.2026, „Nicht abnehmen“, behoben in `b2ab012`):** Für `/kgs-sgf/`-Partien entscheidet
+  das Ergebnis IM SGF-Wurzelknoten (`isFinalSgfResult`, `unfinishedRecord` in `SgfReplayView`, im Trainingslauf
+  und in beiden Diensten eigenschaftsweise gelesen - ein `RE[` im Kommentar zählt nicht); die Dienste löschen im
+  Ordner `partien` nie etwas (ab 5000 Dateien wird nichts Neues behalten); „Meine Daten“ führt Auswertungen
+  und Aufgaben zusammen, Eigenes zuerst; „Anhalten“ gibt auch einen laufenden Netz-Stapel sofort auf;
+  voller Speicher oder ein ungeprüfter Zug gilt nicht als „ausgewertet“; keine Aufgaben aus Passzügen,
+  unspielbare Aufgaben lassen sich überspringen; Gemerktes unter `game:kgs-<id>` zieht zur Archivpartie um
+  (`moveGameData.ts`). Bewusst offen: zweite Instanz der Release-App auf anderem Port.
+- **Codex, zweite Runde (12.12.2026):** eine Stelle für „ist eine KGS-Archivpartie“ und „ist beendet“
+  (`isKgsRecordUrl` erkennt auch die absolute Adresse, `isFinishedRecord`: genau EIN endgültiges `RE`; beide Dienste
+  prüfen gleich und verlangen eine vollständige Datei, auch beim Lesen aus dem Ordner). Die Dienste schreiben nie
+  über eine vorhandene Datei (harter Link statt Umbenennen). Aufgaben tragen `finished`; ältere ohne prüft „Heute
+  üben“ am Original. „Meine Daten“ verdrängt nie eigene Auswertungen oder Varianten (`mergeEvaluations`,
+  `mergeProgress`). „Ausgewertet“ wird zuletzt gespeichert. „Anhalten“ beendet den Worker, wenn sonst nichts
+  läuft. „Nächste Aufgabe ›“ steht immer im Kopf der Runde.
 - Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
   Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
 

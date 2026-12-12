@@ -30,7 +30,10 @@ impl SgfStore {
     /// The kept record; `path` comes from `routing::kgs_sgf_path` only
     /// ("/games/2026/12/9/littlet-andy1975.sgf").
     pub fn read(&self, path: &str) -> Option<Vec<u8>> {
-        fs::read(self.folder.join(file_name(path)?)).ok()
+        // Cut off or changed by hand: asked for again, the file stays as it is.
+        fs::read(self.folder.join(file_name(path)?))
+            .ok()
+            .filter(|data| has_final_result(data))
     }
 
     /// Stores a finished game; a full or read-only disk is no error.
@@ -53,11 +56,9 @@ impl SgfStore {
         let temp = self
             .folder
             .join(format!("{}-{number}.tmp", std::process::id()));
-        let stored =
-            fs::write(&temp, data).and_then(|()| fs::rename(&temp, self.folder.join(name)));
-        if stored.is_err() {
-            let _ = fs::remove_file(&temp);
-        }
+        let target = self.folder.join(name);
+        let stored = fs::write(&temp, data).and_then(|()| publish(&temp, &target));
+        let _ = fs::remove_file(&temp);
         stored
     }
 
@@ -95,8 +96,29 @@ fn file_name(path: &str) -> Option<String> {
     Some(format!("{year}-{month:0>2}-{day:0>2} {name}"))
 }
 
+/// Under its name, but never over a file that is there meanwhile - the user
+/// may keep an own one under that name (Codex review, 12.12.2026).
+fn publish(temp: &Path, target: &Path) -> io::Result<()> {
+    match fs::hard_link(temp, target) {
+        Ok(()) => Ok(()),
+        Err(_) if target.exists() => Ok(()),
+        // A file system without hard links: only as a new file.
+        Err(_) => {
+            let mut file = fs::File::create_new(target)?;
+            io::copy(&mut fs::File::open(temp)?, &mut file).map(|_| ())
+        }
+    }
+}
+
+/// Whole record (it ends with its bracket), exactly one result, a final one.
 fn has_final_result(data: &[u8]) -> bool {
-    let Some(result) = root_result(data) else {
+    if !data.trim_ascii_end().ends_with(b")") {
+        return false;
+    }
+    let Some(results) = root_results(data) else {
+        return false;
+    };
+    let [result] = results.as_slice() else {
         return false;
     };
     let value = String::from_utf8_lossy(result).trim().to_ascii_lowercase();
@@ -105,10 +127,11 @@ fn has_final_result(data: &[u8]) -> bool {
         || matches!(value.as_str(), "0" | "draw" | "jigo")
 }
 
-/// The value of RE in the game's first node. Read property by property: a
-/// comment can contain "RE[B+3" as text.
-fn root_result(data: &[u8]) -> Option<&[u8]> {
+/// Every value of RE in the game's first node. Read property by property: a
+/// comment can contain "RE[B+3" as text. None for a record cut off there.
+fn root_results(data: &[u8]) -> Option<Vec<&[u8]>> {
     let (mut at, mut nodes) = (0, 0);
+    let mut results = Vec::new();
     let mut name: Vec<u8> = Vec::new();
     let mut new_name = true;
     while at < data.len() {
@@ -116,7 +139,7 @@ fn root_result(data: &[u8]) -> Option<&[u8]> {
             b';' => {
                 nodes += 1;
                 if nodes > 1 {
-                    return None;
+                    return Some(results);
                 }
                 new_name = true;
             }
@@ -126,8 +149,11 @@ fn root_result(data: &[u8]) -> Option<&[u8]> {
                 while at < data.len() && data[at] != b']' {
                     at += if data[at] == b'\\' { 2 } else { 1 };
                 }
+                if at >= data.len() {
+                    return None;
+                }
                 if nodes == 1 && name == b"RE" {
-                    return data.get(start..at);
+                    results.push(&data[start..at]);
                 }
                 new_name = true;
             }
@@ -142,7 +168,7 @@ fn root_result(data: &[u8]) -> Option<&[u8]> {
         }
         at += 1;
     }
-    None
+    Some(results)
 }
 
 #[cfg(test)]
@@ -195,6 +221,22 @@ mod tests {
     }
 
     #[test]
+    fn never_writes_over_a_file_that_is_there() {
+        let store = store("no-overwrite");
+        let path = "/games/2026/12/9/littlet-andy1975.sgf";
+        fs::create_dir_all(&store.folder).unwrap();
+        let file = store.folder.join(file_name(path).unwrap());
+        let own = b"(;GM[1]C[meine Notizen];B[pd])";
+        fs::write(&file, own).unwrap();
+        store.keep(path, FINISHED);
+        assert_eq!(fs::read(&file).unwrap(), own);
+        assert_eq!(fs::read_dir(&store.folder).unwrap().count(), 1);
+        // Not a finished record: the page gets the one from KGS.
+        assert_eq!(store.read(path), None);
+        fs::remove_dir_all(&store.folder).unwrap();
+    }
+
+    #[test]
     fn only_the_result_of_the_game_itself_counts() {
         for (data, finished) in [
             (&b"(;GM[1]RE[B+3.5]PB[a];B[pd])"[..], true),
@@ -203,7 +245,13 @@ mod tests {
             (b"(;GM[1]C[RE[W+Resign]PB[a];B[pd])", false),
             (b"(;GM[1]PB[a];B[pd]RE[W+Resign])", false),
             (b"(;GM[1]PRE[W+1];B[pd])", false),
+            (b"(;GM[1]RE[draw];B[pd])", true),
+            (b"(;GM[1]RE[DRAW];B[pd])", true),
+            // Cut off, or two results: asked for again instead of kept.
+            (b"(;GM[1]RE[B+3.5", false),
+            (b"(;GM[1]RE[B+3.5]PB[a];B[p", false),
             (b"(;GM[1]RE[B+3\\", false),
+            (b"(;GM[1]RE[B+3.5]RE[?];B[pd])", false),
             (b"", false),
         ] {
             assert_eq!(

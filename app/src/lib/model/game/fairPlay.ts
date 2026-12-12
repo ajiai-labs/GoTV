@@ -1,6 +1,6 @@
 // Fair Play (AGENTS.md, "Regeln"): KataGo never for a game that is still
 // being played. "Lokal betrachten" asks this before it allows KataGo.
-import type { GameChannel, GameScore } from '../types.ts';
+import type { GameChannel, GameScore, GameTree } from '../types.ts';
 import { getGameLine } from './tree.ts';
 
 const OPEN_SCORES: Array<GameScore> = ['UNKNOWN', 'UNFINISHED'];
@@ -70,10 +70,25 @@ export function isAdjournedGame(
 	return moves >= 1;
 }
 
-// The result written in a game record: did the game end? For records GoTV
-// itself fetches from KGS (/kgs-sgf/): the list said "finished", but only the
-// record shown decides (Codex review, 12.12.2026). KGS leaves RE out of a game
-// that can go on.
-export function isFinalSgfResult(result: string | null | undefined): boolean {
-	return /^\s*(?:[BW]\+.*|0|Draw|Jigo)\s*$/is.test(result ?? '');
+// The address of a record GoTV fetches from KGS's archive, in any spelling -
+// also the absolute one of the same local server (Codex review, 12.12.2026).
+export function isKgsRecordUrl(url: string | null | undefined): boolean {
+	if (!url) return false;
+	try {
+		return new URL(url.trim(), 'http://127.0.0.1').pathname.includes('/kgs-sgf/');
+	} catch {
+		return false;
+	}
+}
+
+function isFinalSgfResult(result: string): boolean {
+	return /^\s*(?:[BW]\+.*|0|Draw|Jigo)\s*$/is.test(result);
+}
+
+// Did this game end, by its own record? For records from KGS's archive: the
+// list said "finished", but only the record shown decides. Exactly one result,
+// as the local servers want it (sgf_store.py, sgf_store.rs).
+export function isFinishedRecord(tree: GameTree): boolean {
+	const results = tree.nodes[tree.rootNode].props.filter((prop) => prop.name === 'RE');
+	return results.length === 1 && isFinalSgfResult(results[0].text ?? '');
 }

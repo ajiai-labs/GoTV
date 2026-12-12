@@ -52,12 +52,15 @@ reloading a sub-page works on GitHub Pages.
 
 ## Structure
 
+The whole picture, with the local servers, KataGo and what is stored where:
+[`../docs/architektur.md`](../docs/architektur.md) (German).
+
 - `src/lib/model/`, `src/lib/util/` - the logic (taken over from the old React app,
   in TypeScript, with its tests).
 - `src/lib/app.svelte.ts` - the running app: store, KGS connection, actions, navigation.
 - `src/lib/config.ts` - build settings (`VITE_API_URL`, `VITE_GUEST_ONLY`, base path).
-- `src/lib/ui/` - components: `game/`, `chat/`, `user/`, `tv/`, the board and shared parts.
-- `src/routes/` - one page per area: Live (`/`), Kalender, Kanäle, Nachspielen,
+- `src/lib/ui/` - components: `game/`, `chat/`, `user/`, `tv/`, `training/`, the board and shared parts.
+- `src/routes/` - one page per area: Live (`/`), Kalender, Kanäle, Nachspielen, KataGo-Training,
   Beobachten, Spielen, Chat, Suche, Konto, Einstellungen.
 - `src/service-worker.ts` - offline support of the web version.
 

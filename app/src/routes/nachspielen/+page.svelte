@@ -6,7 +6,7 @@
 	// &zug=<n> (a shared link) opens ?sgf= at move n of the main line;
 	// ?katago=1 switches KataGo on for the handed-over KGS game - only once
 	// that game is over (no help during a running game).
-	import { isRunningMatch } from '#lib/model/game/fairPlay.ts';
+	import { isKgsRecordUrl, isRunningMatch } from '#lib/model/game/fairPlay.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { page } from '$app/state';
@@ -55,7 +55,7 @@
 	let sgfUrl = $derived(page.url.searchParams.get('sgf') || null);
 	// A KGS game record through the local server (own games, the profile's
 	// "Mit KataGo analysieren"): only the analysis, the chat is on KGS.
-	let isKgsGameRecord = $derived(!!sgfUrl && sgfUrl.startsWith('/kgs-sgf/'));
+	let isKgsGameRecord = $derived(isKgsRecordUrl(sgfUrl));
 	// While a game from an address loads, the lists stay away (user,
 	// 09.12.2026: they flashed up between the click and the board).
 	let urlLoading = $state(false);

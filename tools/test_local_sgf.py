@@ -276,6 +276,28 @@ class StoredSgfTest(LocalServerTest):
             sorted(os.listdir(self.folder)), ["2026-12-01 a-b.sgf", "Meine Analyse.sgf"]
         )
 
+    def test_never_writes_over_a_file_that_is_there(self):
+        # Codex review, 12.12.2026: put there while the record was on its way.
+        parts = ("2026", "12", "9", "littlet-andy1975")
+        os.makedirs(self.folder)
+        own = b"(;GM[1]C[meine Notizen];B[pd])"
+        for link in (os.link, mock.Mock(side_effect=OSError("no links"))):
+            with open(self.store.path(*parts), "wb") as fh:
+                fh.write(own)
+            with mock.patch.object(sgf_store.os, "link", link):
+                self.store.keep(parts, FINISHED)
+            with open(self.store.path(*parts), "rb") as fh:
+                self.assertEqual(fh.read(), own)
+            self.assertEqual(len(os.listdir(self.folder)), 1)
+        # Not a finished record: the page gets the one from KGS.
+        self.assertIsNone(self.store.read(parts))
+
+    def test_keeps_also_without_hard_links(self):
+        parts = ("2026", "12", "9", "littlet-andy1975")
+        with mock.patch.object(sgf_store.os, "link", side_effect=OSError("no links")):
+            self.assertTrue(self.store.keep(parts, FINISHED))
+        self.assertEqual(self.store.read(parts), FINISHED)
+
     def test_only_the_result_of_the_game_itself_counts(self):
         # Codex review, 12.12.2026: a result written in a comment is none.
         for data, finished in (
@@ -285,6 +307,13 @@ class StoredSgfTest(LocalServerTest):
             (b"(;GM[1]C[RE[W+Resign]PB[a];B[pd])", False),
             (b"(;GM[1]PB[a];B[pd]RE[W+Resign])", False),
             (b"(;GM[1]PRE[W+1];B[pd])", False),
+            (b"(;GM[1]RE[draw];B[pd])", True),
+            (b"(;GM[1]RE[DRAW];B[pd])", True),
+            # Cut off, or two results: asked for again instead of kept.
+            (b"(;GM[1]RE[B+3.5", False),
+            (b"(;GM[1]RE[B+3.5]PB[a];B[p", False),
+            (b"(;GM[1]RE[B+3\\", False),
+            (b"(;GM[1]RE[B+3.5]RE[?];B[pd])", False),
             (b"", False),
         ):
             self.assertEqual(sgf_store.is_finished(data), finished, data)

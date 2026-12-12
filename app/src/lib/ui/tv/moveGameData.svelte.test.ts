@@ -48,11 +48,17 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 		expect(loadReplayProgress(OLD)).toBeNull();
 	});
 
-	it('never overwrites what the record has already', () => {
+	it('puts both states together when the record was opened before', () => {
 		saveReplayMove(NEW, 1, 'a – b', RECORD);
+		addReplayBookmark(NEW, 1, 'neu');
 		keepAll();
+		// The same position made by the training: the one kept by hand stays.
+		keptMoments.addMade([{ ...keptMoments.list[0], game: NEW, url: RECORD, pointsLost: 9 }]);
 		moveGameData(OLD, NEW, RECORD);
-		expect(loadReplayProgress(NEW)?.move).toBe(1);
-		expect(loadReplayProgress(OLD)?.bookmarks).toHaveLength(1);
+		expect(loadReplayProgress(NEW)?.bookmarks.map((item) => item.note)).toEqual(['neu', 'hier']);
+		expect(loadReplayProgress(OLD)).toBeNull();
+		expect(keptMoments.list).toHaveLength(1);
+		expect(keptMoments.list[0]).toMatchObject({ game: NEW, pointsLost: 4 });
+		expect(keptMoments.list[0].made).toBeUndefined();
 	});
 });

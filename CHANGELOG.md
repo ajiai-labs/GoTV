@@ -17,6 +17,9 @@
 - **Neu:** Hinweis auf das starke Netz b18, wenn die Grafikkarte rechnet.
 - **Aufgeräumt:** Ergebnis schätzen, SGF und Link liegen beim Nachspielen unter „Mehr“.
 - **Behoben:** „Link kopieren“ gab für eigene KGS-Partien einen Link, den niemand öffnen konnte.
+- „Meine Daten“ einspielen führt Auswertungen, Aufgaben, Lesezeichen und Varianten zusammen. Eigenes geht
+  dabei nicht verloren.
+- KataGo bleibt für jede KGS-Partie gesperrt, deren Datei kein Endergebnis hat.
 
 ## Desktop 0.4.12 (12.12.2026)
 

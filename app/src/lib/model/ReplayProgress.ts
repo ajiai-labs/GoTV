@@ -92,7 +92,16 @@ function readVariations(value: any): Array<VariationEntry> {
 
 function readStore(): Store {
 	try {
-		const data = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '{}');
+		return readStoreValue(JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '{}'));
+	} catch {
+		return {};
+	}
+}
+
+// Parsed JSON, checked entry by entry.
+function readStoreValue(value: unknown): Store {
+	try {
+		const data = value as Record<string, any>;
 
 		if (!data || typeof data !== 'object' || Array.isArray(data)) {
 			return {};
@@ -150,12 +159,49 @@ function writeStore(store: Store) {
 export function loadReplayProgress(key: string): ReplayProgress | null | undefined {
 	return readStore()[key] || null;
 }
-// The same game under another key (moveGameData.ts). An entry already there
-// stays, the old one too - nothing is lost.
+// Two states of the same game: the move of the later one, the bookmarks of
+// both (the own note counts), the own variations - the other's only where
+// there are none, their places in the game tree cannot be mixed.
+export function mergeProgress(own: ReplayProgress, other: ReplayProgress): ReplayProgress {
+	const later = other.updatedAt > own.updatedAt ? other : own;
+	const marked = new Set(own.bookmarks.map((bookmark) => bookmark.move));
+	const merged: ReplayProgress = {
+		...own,
+		move: later.move,
+		title: own.title || other.title,
+		updatedAt: later.updatedAt,
+		bookmarks: [
+			...own.bookmarks,
+			...other.bookmarks.filter((bookmark) => !marked.has(bookmark.move))
+		].sort((a, b) => a.move - b.move)
+	};
+	const url = own.url ?? other.url;
+	if (url) merged.url = url;
+	if (!own.variations?.length && other.variations) merged.variations = other.variations;
+	return merged;
+}
+
+// A backup into what is here: games only in the file fill the free places.
+export function mergeReplayStores(own: unknown, incoming: unknown): Store {
+	const mine = readStoreValue(own);
+	const theirs = readStoreValue(incoming);
+	const merged: Store = {};
+	for (const key of Object.keys(mine)) {
+		merged[key] = theirs[key] ? mergeProgress(mine[key], theirs[key]) : mine[key];
+	}
+	Object.keys(theirs)
+		.filter((key) => !mine[key])
+		.sort((a, b) => theirs[b].updatedAt - theirs[a].updatedAt)
+		.slice(0, Math.max(0, MAX_REMEMBERED_GAMES - Object.keys(mine).length))
+		.forEach((key) => (merged[key] = theirs[key]));
+	return merged;
+}
+
+// The same game under another key (moveGameData.ts): both states together.
 export function renameReplay(from: string, to: string, url: string) {
 	const store = readStore();
-	if (!store[from] || store[to]) return;
-	store[to] = { ...store[from], url };
+	if (!store[from]) return;
+	store[to] = { ...(store[to] ? mergeProgress(store[to], store[from]) : store[from]), url };
 	delete store[from];
 	writeStore(store);
 }

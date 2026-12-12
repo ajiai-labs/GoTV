@@ -24,8 +24,6 @@ export type RepeatTask = {
 	number: number;
 	total: number;
 	onResult: (result: RepeatResult) => unknown;
-	// Goes on without an answer, where the position cannot be asked.
-	onSkip?: () => unknown;
 	// "Zur Partie": the whole game at this position, where it has an address.
 	onOpenGame?: () => unknown;
 };
@@ -77,7 +75,8 @@ class RepeatSession {
 		this.index++;
 	}
 
-	// No answer, nothing stored: it stays due.
+	// No answer, nothing stored: it stays due. Always possible, also where the
+	// position cannot be shown (Codex review, 12.12.2026).
 	skip() {
 		if (this.current) this.index++;
 	}

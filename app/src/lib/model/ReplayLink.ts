@@ -2,6 +2,7 @@
 // the same game at the same move (/nachspielen?sgf=<address>&zug=<move>).
 // Only games loaded from an address can be shared; files, pasted SGF and KGS
 // games have no address anyone else could open.
+import { isKgsRecordUrl } from './game/fairPlay';
 import { PUBLIC_BASE_URL } from '../publicUrl';
 
 // The longest game GoTV opens has far fewer moves; longer numbers are typos.
@@ -12,13 +13,13 @@ const MAX_MOVE_DIGITS = 5;
 // get the public base. Anything else (blob:, data:, relative) gives null.
 export function getPublicSgfUrl(url: string, basePath = ''): string | null {
 	const trimmed = url.trim();
+	// A KGS record through the local server (desktop): that address exists only
+	// there, and KGS's own one cannot be read by a page (12.12.2026).
+	if (isKgsRecordUrl(trimmed)) return null;
 	if (trimmed.startsWith('//')) return getPublicSgfUrl('https:' + trimmed);
 	if (trimmed.startsWith('/')) {
 		const path =
 			basePath && trimmed.startsWith(basePath + '/') ? trimmed.slice(basePath.length) : trimmed;
-		// A KGS record through the local server (desktop): that address exists
-		// only there, and KGS's own one cannot be read by a page (12.12.2026).
-		if (path.startsWith('/kgs-sgf/')) return null;
 		return PUBLIC_BASE_URL + path;
 	}
 	try {

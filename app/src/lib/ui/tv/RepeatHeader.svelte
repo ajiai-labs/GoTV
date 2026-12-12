@@ -27,6 +27,9 @@
 				total: repeatSession.queue.length
 			})}
 		</p>
+		<button type="button" class="button" onclick={() => repeatSession.skip()}>
+			{t('replay.repeat.skip')}
+		</button>
 	{:else if !repeatSession.queue.length}
 		<p role="status">{t('replay.repeat.noneDue')}</p>
 	{:else}

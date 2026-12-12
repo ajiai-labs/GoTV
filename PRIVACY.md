@@ -6,10 +6,14 @@ not collect personal data.
 ## What stays on your device
 
 Settings, favourites, followed players, your team ("Meine Mannschaft"), replay positions,
-variations, bookmarks and the connection report (only the time and kind of each break) are stored in
+variations, bookmarks, KataGo's evaluations, your exercises and training statistics, and the connection report (only the time and kind of each break) are stored in
 the browser storage of GoTV (in the desktop apps: the app's own profile folder). If you tick
 "Passwort in diesem Browser speichern", your KGS password is stored there as well. "Meine Daten"
 can export all of this as a file; nothing is uploaded.
+
+The desktop apps keep finished KGS games they fetched as SGF files in a folder of their own
+("Ordner öffnen" under KataGo-Training shows it), so each game is downloaded only once. KataGo runs
+on your device; no game is sent anywhere for the analysis.
 
 ## Network connections
 
@@ -22,7 +26,7 @@ type into KGS yourself.
 | GitHub (`raw.githubusercontent.com`) | at start and from time to time | downloads the tournament calendar (`events.json`) |
 | GitHub (`api.github.com`) | desktop apps: at start and when you check for updates | reads the number of the latest release |
 | KGS Go Server (`www.gokgs.com`) | only after you log in | your login name, password, games, moves and chat go to KGS - that is the KGS client. The desktop apps connect through a small server of their own on `127.0.0.1` (your computer only). |
-| KGS game archive (`files.gokgs.com`) | desktop apps: when you open "Meine letzten 10 Partien mit KataGo" in your profile | downloads the game records (SGF) of those games through the app's own server on `127.0.0.1`; the files are public, no login is sent |
+| KGS game archive (`files.gokgs.com`) | desktop apps: only when you click - to analyse a KGS game or to make exercises from your latest games | downloads the game records (SGF) of those games, each once, through the app's own server on `127.0.0.1`; the files are public, no login is sent |
 | OGS (`online-go.com`) | when a broadcast, tournament or replay shows games played on OGS | reads those games anonymously (no login) |
 | YouTube (`youtube-nocookie.com`), Twitch (`player.twitch.tv`) | only after you click to load a stream, a video or a chat | the official players of YouTube and Twitch; their privacy policies apply from then on |
 | Addresses you enter | when you open an SGF file by its address | downloads that file |

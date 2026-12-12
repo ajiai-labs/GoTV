@@ -235,13 +235,20 @@ describe('Nachspielen', () => {
 		// Switched on as the stored default as well.
 		window.localStorage.setItem('gotv.katago', '1');
 		const analyze = vi.spyOn(getKataGoEngine(), 'analyze').mockReturnValue(new Promise(() => {}));
-		for (const result of ['', 'RE[?]', 'RE[Void]', 'C[RE[B+3]']) {
+		const path = '/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf';
+		const absolute = new URL(path, window.location.href).href;
+		for (const [result, address] of [
+			['', path],
+			['RE[?]', path],
+			['RE[Void]', absolute],
+			['C[RE[B+3]', path],
+			['RE[B+3]RE[?]', absolute]
+		]) {
 			vi.spyOn(globalThis, 'fetch').mockResolvedValue(
 				new Response(`(;SZ[9]PB[andy1975]PW[littlet]${result};B[aa])`)
 			);
 			mocked.url = new URL(
-				'http://localhost/nachspielen?katago=1&sgf=' +
-					encodeURIComponent('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf')
+				'http://localhost/nachspielen?katago=1&sgf=' + encodeURIComponent(address)
 			);
 			const view = await render(Page);
 			await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();

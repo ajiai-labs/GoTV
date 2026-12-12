@@ -46,6 +46,7 @@ const moment = (move: number, extra = {}) => ({
 	savedAt: 1,
 	sgf: '(;SZ[19]PB[andy1975]PW[kim];B[aa];W[bb];B[cc])',
 	made: true,
+	finished: true,
 	...extra
 });
 const trained = (day: number, mistakes: Array<{ move: number; points: number }>) => ({
@@ -330,5 +331,27 @@ describe('KataGo-Training', () => {
 			url: '/kgs-sgf/games/2026/12/1/bert-carla.sgf'
 		});
 		expect(other.container.textContent?.trim()).toBe('');
+	});
+
+	it('lets KataGo answer an older KGS exercise only when its record is over, and goes on (Codex, 12.12.2026)', async () => {
+		const analyze = vi.spyOn(getKataGoEngine(), 'analyze').mockReturnValue(new Promise(() => {}));
+		store([moment(2, { finished: undefined })], []);
+		mocked.url = new URL('http://localhost/training?ueben=1');
+		const fetch = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response('(;SZ[19]RE[?];B[aa])'));
+		const open = await render(Page);
+		await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();
+		expect(fetch).toHaveBeenCalledWith(URL_1);
+		expect(analyze).not.toHaveBeenCalled();
+		// Never stuck in the round.
+		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
+		await expect.element(page.getByText('Geschafft.')).toBeVisible();
+		await open.unmount();
+
+		repeatSession.end();
+		fetch.mockResolvedValue(new Response('(;SZ[19]RE[B+3.5];B[aa])'));
+		await render(Page);
+		await expect.element(page.getByText(/Aufgabe 1 von 1: Zug 3/)).toBeVisible();
 	});
 });

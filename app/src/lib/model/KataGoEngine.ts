@@ -775,10 +775,11 @@ export class KataGoEngine {
 	// training stops: your own game began).
 	cancelGroup(prefix: string) {
 		const worker = this._worker;
+		let batch = false;
 		for (const id of Object.keys(this._pending)) {
 			const pending = this._pending[Number(id)];
 			if (pending.kind === 'analyze' || !pending.group?.startsWith(prefix)) continue;
-			// The worker cannot break off a batch; its answer is ignored then.
+			if (pending.kind === 'batch') batch = true;
 			if (pending.kind === 'background') {
 				worker?.postMessage({
 					type: 'katago:cancel',
@@ -788,6 +789,14 @@ export class KataGoEngine {
 			}
 			pending.reject(new Error('canceled'));
 			delete this._pending[Number(id)];
+		}
+		// The worker cannot break off a batch and answers one after the other:
+		// the next run would wait behind it, and the graphics card would go on
+		// computing while your own game begins. Nothing else asked of it: end it,
+		// the next request starts a new one.
+		if (batch && !Object.keys(this._pending).length) {
+			worker?.terminate();
+			this._worker = null;
 		}
 	}
 

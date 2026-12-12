@@ -419,6 +419,7 @@ export const replay: Translation<typeof de> = {
 		'KataGo runs on the processor here. Stay with the small net – b18 would be far too slow.',
 	'replay.training.full':
 		'The browser’s storage is full. This game is not stored, the ones before are. Remove old exercises or back up your data.',
+	'replay.repeat.skip': 'Next exercise ›',
 	'replay.repeat.title': 'Practise today',
 	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
 	'replay.repeat.ask':

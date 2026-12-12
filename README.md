@@ -5,9 +5,10 @@
 <h1 align="center">GoTV</h1>
 
 GoTV is a Go TV app: live Go broadcasts with the game board next to the
-stream, a tournament calendar, Go channels, and game replay with KataGo
-analysis. It runs in the browser, on a tablet, and as a desktop app on Linux,
-and it is also a full client for the [KGS Go Server](http://www.gokgs.com/).
+stream, a tournament calendar, Go channels, game replay with KataGo
+analysis, and training from your own games. It runs in the browser, on a tablet,
+and as a desktop app for Windows, macOS and Linux, and it is also a full client
+for the [KGS Go Server](http://www.gokgs.com/).
 
 <p align="center">
   <a href="https://ajiai-labs.github.io/GoTV/"><b>▶ Open GoTV in your browser</b></a>
@@ -127,10 +128,12 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 - **Changed challenge terms:** if the challenge's creator answers with other
   terms, GoTV shows them with the changes highlighted to accept or decline.
 - **Unfinished and archived games:** all unfinished games of yours are listed
-  as in CGoban, games whose opponent is waiting first and in bold; "Partie
-  fortsetzen" loads one into a room. A finished game from a player's archive
-  opens in Nachspielen ("In GoTV nachspielen") with KataGo, or as a KGS review
-  ("Partie laden"); "SGF herunterladen" saves the file from the KGS archive,
+  as in CGoban, games whose opponent is waiting first and in bold; "Auf KGS
+  fortsetzen" loads one into a room and KGS lets your opponent know. While nobody
+  comes, GoTV says who it waits for, and "Partie schließen" offers: back, resign
+  or leave. A finished game from a player's archive opens in Nachspielen ("Mit
+  KataGo analysieren"), or as a KGS review with chat ("Auf KGS besprechen");
+  "SGF herunterladen" saves the file from the KGS archive,
   and "Spiel kommentieren" gives it a short comment, listed under
   "Kommentierte Spiele" in the profile.
 - **KGS reviews as in CGoban:** whoever has the control places stones,
@@ -146,10 +149,10 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 - **Player statistics:** the "Statistik" tab of a profile counts the KGS archive -
   wins and losses in all, by colour, against stronger/equal/weaker players, ranked
   or not, by board size, pace and how games ended, and the last ten results.
-- **Your last 10 games with KataGo:** in your own profile, GoTV evaluates your ten
-  latest finished games and tells where you lose the most points - opening, middle
-  game or endgame - with your three costliest mistakes to open (desktop app; the
-  game records come from the KGS archive).
+- **KataGo-Training (learn from your own games):** one click lets KataGo go through
+  your latest 5, 10 or 20 finished KGS games. Your costliest mistakes become
+  exercises, and the page shows where your points go -
+  see [below](#katago-training).
 - **Connection report:** Settings → "Verbindung zu KGS" shows how often KGS ended
   the session today and in the last 7 days, and why (time and kind only, kept in
   this browser). After a KGS-side "Internal error" GoTV logs in again by itself if
@@ -159,11 +162,13 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   when one starts a game (while GoTV is open). Favourite KGS rooms are joined
   automatically after login.
 - **After your own game:** "Mit KataGo auswerten" opens it in Nachspielen with
-  KataGo on - only once the game is over, never during a game.
+  KataGo on, "Ins Training aufnehmen" makes exercises from it - only once the game
+  is over, never during a game.
 - **Your own KGS games in Nachspielen (desktop apps):** after login, "Meine
-  Partien auf KGS" lists your five latest finished games; a click opens one
-  straight in the analysis with KataGo - without the players' chat, which
-  stays with the KGS review ("Auf KGS besprechen" in the profile).
+  Partien auf KGS" lists your ten latest finished games ("Alle Partien" opens the
+  rest); a click starts the analysis right away. Evaluated games are marked with the
+  number of your mistakes. The players' chat stays with the KGS review ("Auf KGS
+  besprechen" in the profile).
 - **Share a game:** "Link kopieren" in Nachspielen gives a link that opens the
   same game at the same move in the browser version.
 - **Languages:** German and English, plus machine translations (not yet proofread)
@@ -193,13 +198,16 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 - **KataGo analysis in the browser:** while replaying, switch on
   "KataGo-Analyse" for the win chance, the score and KataGo's five best
   moves on the board, and how the game's move compares ("Die Partie
-  spielte F3: laut KataGo 1,2 Punkte schlechter als C17"). It runs on
-  WebGPU or WASM on any device, without a server; a stronger network can
-  be loaded from disk. Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)
+  spielte F3: laut KataGo 1,2 Punkte schlechter als C17"). It runs on the graphics
+  card (WebGPU) or the processor (WASM), on any device and without a server; the
+  panel says which. A stronger network such as b18 can be loaded from disk - GoTV
+  recommends it only where a graphics card computes. More tools: territory map, "Zug
+  bewerten", search in one region, "Wo gehen die Punkte verloren?" and a game tree.
+  Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)
   (MIT), see `public/katago/NOTICE.txt`.
 - **Nachspielen, your way:** click the board to try your own moves (a side
   line; "Zurück zur Partie" returns), lay KataGo's expected line as a
-  variation ("Variante legen") and step through it, switch between game
+  variation (a click on its move in the list) and step through it, switch between game
   and variations where they part, delete a variation, keep variations
   for next time and save everything as an SGF file ("Als SGF speichern"), continue a game where you stopped,
   and set bookmarks with a note. The result stays hidden until the game's
@@ -239,6 +247,16 @@ board, clam shell and slate stones, design "Modern dunkel":
 
 <img src="./docs/screenshots/app/nachspielen-katago.png" width="800" alt="Replay of the EM 2026 final at move 88 with KataGo's five best moves">
 
+**KataGo-Training** - what is due today, exercises from your own games and where your
+points go (names made up, the positions are classic games):
+
+<img src="./docs/screenshots/app/training.png" width="800" alt="KataGo training: exercises due, evaluation of the latest games and points lost by part of the game">
+
+**An exercise** - the position before your mistake; after your move KataGo compares it
+with the move you played then and its own best move:
+
+<img src="./docs/screenshots/app/training-aufgabe.png" width="800" alt="Exercise on the board with KataGo's verdict on the move">
+
 **Kalender** - tournaments as a month sheet (or a list by region), ▶ marks games to
 replay; background tone "Warmes Papier":
 
@@ -259,10 +277,34 @@ and positions made up for the picture):
 
 <img src="./docs/screenshots/app/brettuebersicht.png" width="800" alt="Board overview with three live KGS games">
 
-**Einstellungen** - sounds while playing, each with four variants to choose from and
-listen to; further down language, menu order, designs and tones:
+**Einstellungen** - menu order, sounds while playing (four variants each to choose from
+and listen to) and the team for match days; further down designs, tones and fonts:
 
-<img src="./docs/screenshots/app/einstellungen.png" width="800" alt="Settings: sounds while playing with a choice of four variants each">
+<img src="./docs/screenshots/app/einstellungen.png" width="800" alt="Settings: menu order, sounds while playing and team">
+
+## KataGo-Training
+
+Nachspielen is for one game, KataGo-Training for learning over many of your own. It needs
+the desktop app (the games come from your KGS archive); positions you kept while replaying
+can be practised in the browser version too.
+
+1. **Make exercises:** choose 5, 10 or 20 games and click "Aufgaben aus meinen Partien
+   erstellen". KataGo looks for your mistakes; the costliest become exercises, at most
+   three per game. Nothing starts by itself, each game is fetched and evaluated once, and
+   you can stop at any time. Later the button says "2 neue Partien auswerten".
+2. **Practise:** "Heute üben" asks three positions, mixed or only opening, middle game or
+   endgame. You see the position before your mistake and look for a better move; nearly
+   equal moves count as well. "Zur Partie" opens the whole game there.
+3. **Repeat:** "Sitzt" brings a position back after 1, 3, 7, 21 and 60 days, "Nochmal" soon.
+4. **See where your points go:** by part of the game and game by game, with the loss of a
+   typical game lately against before.
+
+**Tip:** with a graphics card, load the strong b18 net first ("Stärkeres Netz laden …"). On
+the processor stay with the small one. "Ordner öffnen" shows the fetched games as SGF files;
+GoTV never deletes anything there.
+
+**Fair play:** KataGo never looks at a game that still runs or can be resumed, and your own
+game ends a running evaluation at once.
 
 ## Brettübersicht (board overview)
 
@@ -349,7 +391,9 @@ Prerequisites:
 - Node.js 20 or newer (npm comes with it)
 - Python 3 (standard library only), `curl`
 - A Chromium-family browser (chromium, google-chrome, brave or
-  microsoft-edge; native, Flatpak or Snap are all detected automatically)
+  microsoft-edge; native, Flatpak or Snap are all detected automatically).
+  With an AMD card KataGo runs on it; `GOTV_GPU=1` tries it with another card,
+  `GOTV_GPU=0` switches it off (close all GoTV windows first)
 - `inkscape` or ImageMagick (`convert`/`magick`), only if you need to
   regenerate `desktop/icons/png/` from `desktop/icons/gotv.svg` - the
   rendered PNGs are committed, so a plain install doesn't need either
@@ -414,7 +458,8 @@ sh desktop/uninstall.sh
 Browser profile and server log live in `~/.local/share/gotv/` and are left
 in place by the uninstaller. `kgs-protocol.log` there lists every request to KGS and
 every answer, one line each (type and channel - never a password, of chat lines and
-other texts only the length), to find out what led to a lost connection.
+other texts only the length), to find out what led to a lost connection. `partien/` holds
+the finished KGS games GoTV fetched, as SGF files.
 `server.log` holds only errors, starts and restarts of the local server, each with date and
 time (successful requests are left out); above 1 MB it moves to `server.log.1`, so it never
 takes more than 2 MB. `kgs-protocol.log` is capped the same way at 5 MB.
@@ -550,6 +595,9 @@ live check - hence "(geplant)".
 
 ## Code Overview
 
+How the parts fit together (interface, local server, KataGo, storage), in German:
+[`docs/architektur.md`](docs/architektur.md).
+
 The app in [`app/`](app/) uses Svelte 5, SvelteKit (static, no server), TypeScript
 and Vite. State is managed with a Redux-like pattern taken over from Shin KGS: a single
 source of truth for the app state (`app/src/lib/model`), messages from KGS and from the
@@ -572,7 +620,8 @@ Before pushing, the same checks as the CI:
 ```
 cd app && npm run check && npm run lint && npm test && npm run build
 python3 -m unittest tools.test_update_events tools.test_check_links tools.test_refresh_tv_events \
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log \
+  tools.test_server_log tools.test_local_sgf tools.test_launch_gotv
 ```
 
 Check the exit codes, not only the last line of output (`npm run lint | tail -1`

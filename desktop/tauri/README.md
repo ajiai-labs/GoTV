@@ -4,7 +4,8 @@ GoTV als eigenständige Desktop-App, gebaut mit [Tauri 2](https://tauri.app). Di
 startet einen kleinen Server nur auf `127.0.0.1` (Port 18788, sonst ein freier) und öffnet darauf ein
 Fenster. Der Server liefert die Oberfläche aus und leitet `/json/access` an KGS weiter -
 genau wie `desktop/goTV_local.py` unter Linux (Begründung: `AGENTS.md`,
-"Proxy-Begründung"). Den Turnierkalender lädt die App zuerst von GitHub, ohne Netz
+"Proxy-Begründung"). Er behält außerdem beendete KGS-Partien als SGF auf der Platte. Der Port bleibt
+gleich, weil Einstellungen und Training im Speicher dieser Adresse liegen. Den Turnierkalender lädt die App zuerst von GitHub, ohne Netz
 gilt die mitgelieferte Kopie.
 
 Die Apps sind **nicht signiert**. Beim ersten Start warnt das Betriebssystem deshalb.

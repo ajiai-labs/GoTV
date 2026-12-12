@@ -150,18 +150,25 @@ describe('trainingRun', () => {
 	it('is not "done" when the storage is full or a move got no search (Codex, 12.12.2026)', async () => {
 		// eslint-disable-next-line @typescript-eslint/unbound-method
 		const set = Storage.prototype.setItem;
-		const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
-			this: Storage,
-			key: string,
-			value: string
-		) {
-			if (key === 'gotv.trainingGames') throw new DOMException('voll', 'QuotaExceededError');
-			set.call(this, key, value);
-		});
-		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
-		expect(trainingRun).toMatchObject({ full: true, finished: false, added: 0 });
-		expect(trainingRun.games).toEqual([]);
-		full.mockRestore();
+		for (const broken of ['gotv.trainingGames', 'gotv.gameEvaluations', 'gotv.reviewMoments']) {
+			localStorage.clear();
+			keptMoments.reload();
+			trainingRun.reset();
+			const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+				this: Storage,
+				key: string,
+				value: string
+			) {
+				if (key === broken) throw new DOMException('voll', 'QuotaExceededError');
+				set.call(this, key, value);
+			});
+			await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
+			expect(trainingRun).toMatchObject({ full: true, finished: false, added: 0 });
+			// Offered again, whatever did not fit.
+			expect(trainingRun.games).toEqual([]);
+			expect(entries([1, 2])).toHaveLength(2);
+			full.mockRestore();
+		}
 
 		verify.mockImplementationOnce((_tree, candidates) => Promise.resolve(candidates.slice(1)));
 		await trainingRun.start(entries([1]), 'andy1975', () => false, 0);
