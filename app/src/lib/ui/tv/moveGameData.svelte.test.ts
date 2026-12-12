@@ -108,7 +108,7 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 			Array.from({ length: 400 }, (_, i) => ({ path: [0], x: from + i, y: 0 }));
 		saveReplayVariations(NEW, many(0));
 		saveReplayVariations(OLD, many(1000));
-		renameReplay(OLD, NEW, RECORD, (own, other) => [...own, ...other]);
+		expect(renameReplay(OLD, NEW, RECORD, (own, other) => [...own, ...other])).toBe(false);
 		expect(loadReplayProgress(NEW)?.variations).toHaveLength(400);
 		expect(loadReplayProgress(OLD)?.variations).toHaveLength(400);
 	});
@@ -141,9 +141,20 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 			checked: 1
 		});
 		saveEvaluation(NEW, tree, null, { evals: [], confirmed: [], checked: 2 }, 1);
-		moveGameData(OLD, NEW, RECORD, tree);
+		expect(moveGameData(OLD, NEW, RECORD, tree)).toBe(false);
 		expect(loadReplayProgress(OLD)?.variations).toEqual(variations);
 		expect(loadReplayProgress(NEW)?.variations).toEqual([{ path: [0], x: 5, y: 5 }]);
 		expect(loadEvaluation(NEW, tree)?.checked).toBe(2);
+	});
+
+	it('changes nothing where a variation would land on the line of the game', () => {
+		// White's C7 was a variation; in the other tree it is Black's next move.
+		const other = parseSgf('(;SZ[9];B[aa];W[bb];B[cc])');
+		const variations = [{ path: [0, 0], x: 2, y: 2 }];
+		saveReplayVariations(OLD, variations);
+		const before = window.localStorage.getItem('gotv.replays');
+		expect(moveGameData(OLD, NEW, RECORD, other)).toBe(false);
+		// No second place taken either (only 30 games are remembered).
+		expect(window.localStorage.getItem('gotv.replays')).toBe(before);
 	});
 });

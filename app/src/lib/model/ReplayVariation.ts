@@ -579,11 +579,13 @@ export function applyVariationEntries(tree: GameTree, entries: Array<VariationEn
 	return placeEntries(tree, entries).tree;
 }
 
-// placed: how many of them have their move in this tree.
+// placed: how many of them have their move in this tree, beside the game's own
+// line - a variation that lands on that line came from another tree.
 function placeEntries(
 	tree: GameTree,
 	entries: Array<VariationEntry>
 ): { tree: GameTree; placed: number } {
+	const mainLine = new Set(getMainLine(tree));
 	let current = tree;
 	let placed = 0;
 
@@ -604,7 +606,7 @@ function placeEntries(
 		}
 
 		current = played.tree;
-		placed++;
+		if (!mainLine.has(played.nodeId)) placed++;
 
 		if (entry.comment) {
 			current = setComment(current, played.nodeId, entry.comment);

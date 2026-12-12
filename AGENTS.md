@@ -1492,8 +1492,8 @@ Nachspielen) = Lernen über viele eigene Partien:
   läuft. „Nächste Aufgabe ›“ steht immer im Kopf der Runde.
 - **Codex und DeepSeek, dritte Runde (12.12.2026):** Beim Umzug auf den Archivschlüssel werden die Varianten
   beider Stände zusammengeführt (`mergeVariationEntries`, über die Züge, nicht über die Plätze im Baum);
-  passt ein Zug nicht oder sind es zu viele, bleibt der alte Eintrag - gelöscht wird er nur, wenn alles
-  angekommen ist. Zwei Notizen zum selben Zug werden beide behalten („im Archiv · hier“). Sicherung einspielen: alles oder nichts bei vollem Speicher.
+  alles oder nichts - passt ein Zug nicht oder sind es zu viele, bleibt die Partie unverändert unter
+  ihrem alten Schlüssel (`moveGameData` → false). Zwei Notizen zum selben Zug werden beide behalten („im Archiv · hier“). Sicherung einspielen: alles oder nichts bei vollem Speicher.
   „Heute üben“ verwirft späte Antworten übersprungener Aufgaben und merkt sich ein bestätigtes Partieende
   (`confirmFinished`). Beide Dienste prüfen die Klammern des ganzen SGF. Bewusst offen: zwei Fenster, die im
   selben Augenblick dieselbe Liste schreiben; ein neuer Lauf wartet auf einen alten Stapel, wenn daneben

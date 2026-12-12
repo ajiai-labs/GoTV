@@ -304,11 +304,10 @@
 		// its record, the same as when it is opened from there (12.12.2026).
 		const record = recordUrl;
 		// Opened before KGS's archive had the result: kept under the channel's
-		// number until now.
-		if (record && replayKey) {
-			moveGameData('game:' + replayKey, 'url:' + record, record, game);
-		}
-		showTree(game, record ? 'url:' + record : replayKey ? 'game:' + replayKey : null, null, true);
+		// number until now - and further on, should not all of it fit.
+		const oldKey = replayKey ? 'game:' + replayKey : null;
+		const moved = !record || !oldKey || moveGameData(oldKey, 'url:' + record, record, game);
+		showTree(game, record && moved ? 'url:' + record : oldKey, null, true);
 		if (record && progressKey && tree) {
 			progressUrl = record;
 			saveProgress(tree, currentNode);

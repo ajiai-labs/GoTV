@@ -207,9 +207,9 @@ export function mergeReplayStores(own: unknown, incoming: unknown): Store {
 	return merged;
 }
 
-// The same game under another key (moveGameData.ts): both states together. The
-// old entry goes only when all of it arrived; where variations do not fit or
-// are too many for one game, it stays with them (Codex review, 12.12.2026).
+// The same game under another key (moveGameData.ts): both states together. All
+// or nothing: where variations do not fit or are too many for one game,
+// nothing changes and the answer is false (Codex review, 12.12.2026).
 export function renameReplay(
 	from: string,
 	to: string,
@@ -219,22 +219,21 @@ export function renameReplay(
 		own: Array<VariationEntry>,
 		other: Array<VariationEntry>
 	) => Array<VariationEntry> | null
-) {
+): boolean {
 	const store = readStore();
 	const old = store[from];
-	if (!old) return;
+	if (!old) return true;
 	const own = store[to];
 	const merged: ReplayProgress = { ...(own ? mergeProgress(own, old) : old), url };
-	let complete = true;
 	if (old.variations?.length) {
 		const variations = mergeVariations(own?.variations ?? [], old.variations);
-		complete = !!variations && variations.length <= MAX_VARIATION_MOVES;
-		if (complete && variations) merged.variations = variations;
-		else if (own?.variations?.length) merged.variations = own.variations;
+		if (!variations || variations.length > MAX_VARIATION_MOVES) return false;
+		merged.variations = variations;
 	}
 	store[to] = merged;
-	if (complete) delete store[from];
+	delete store[from];
 	writeStore(store);
+	return true;
 }
 export function saveReplayMove(
 	key: string,
