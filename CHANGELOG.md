@@ -4,6 +4,8 @@
 
 - **Neu: „Aktualisieren“** unter Live und im Kalender: holt die Termine sofort, die Twitch-Sendepläne direkt von
   Twitch. Sonst sammelt GoTV sie einmal am Tag.
+- **Neu: Livestream läuft weiter**, wenn du oben auf eine andere Seite gehst - in einem kleinen Fenster, das du
+  verschieben, vergrößern und schließen kannst. „Zurück zum Stream“ bringt ihn in die Karte zurück, ohne Neustart.
 - Ab 15 Minuten vor dem Start steht „Beginnt um 15:00 Uhr“ mit einer Uhr, die herunterzählt, statt „Läuft gerade“.
 
 ## Desktop 0.4.13 (12.12.2026)

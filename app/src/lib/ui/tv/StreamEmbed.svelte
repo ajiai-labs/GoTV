@@ -9,10 +9,13 @@
 		getEmbedUrlForEvent,
 		getStreamUrlInfo,
 		hasLinkedBoard,
+		isEventLiveNow,
 		hasVideoStream
 	} from '#lib/model/tv.ts';
 	import type { StreamUrlInfo, TvChannel, TvEvent } from '#lib/model/tv.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { untrack } from 'svelte';
+	import { liveStream } from './liveStream.svelte.ts';
 
 	const PLATFORM_LABEL: Record<StreamUrlInfo['platform'], string> = {
 		youtube: 'YouTube',
@@ -34,8 +37,16 @@
 		loaded?: boolean;
 	} = $props();
 
-	let clicked = $state(false);
-	let isLoaded = $derived(loaded === undefined ? clicked : loaded);
+	const key = untrack(() =>
+		channel ? 'channel:' + channel.id : event ? 'event:' + event.id : 'url:' + url
+	);
+	// Back on the page whose livestream went on in the small window.
+	let clicked = $state(liveStream.returnsTo(key));
+	let wanted = $derived(loaded === undefined ? clicked : loaded);
+	// A livestream plays in the window's own player and goes on when you leave
+	// the page (liveStream.svelte.ts); a recording stops with its card.
+	let hosted = $state(liveStream.returnsTo(key));
+	let isLoaded = $derived(wanted && (!hosted || liveStream.current?.key === key));
 
 	let info: StreamUrlInfo = $derived.by(() => {
 		const host = window.location.hostname;
@@ -62,9 +73,34 @@
 	// A tournament without a stream that is listed for its linked boards.
 	let noVideo = $derived(!!event && !hasVideoStream(event) && hasLinkedBoard(event));
 
+	function isLivestream(): boolean {
+		if (channel) return true;
+		if (event) return isEventLiveNow(event, new Date());
+		return !!info.embedUrl?.startsWith('https://player.twitch.tv/?channel=');
+	}
+
+	function start() {
+		hosted = liveStream.hosted && !!info.embedUrl && isLivestream();
+		if (!hosted || !info.embedUrl) return;
+		liveStream.start({ key, embedUrl: info.embedUrl, externalUrl: info.externalUrl, title });
+	}
+
 	function load() {
 		clicked = true;
+		start();
 		onLoad?.();
+	}
+
+	// Opened by the parent (a board was clicked, "Video zuschalten").
+	$effect.pre(() => {
+		if (loaded && untrack(() => liveStream.current?.key !== key)) untrack(start);
+	});
+
+	// The place the livestream player lies over. Untracked: only the element
+	// coming and going counts, not what the player does meanwhile.
+	function place(element: HTMLElement) {
+		untrack(() => liveStream.dock(key, element));
+		return () => untrack(() => liveStream.undock(key, element));
 	}
 </script>
 
@@ -109,15 +145,19 @@
 	</div>
 {:else}
 	<div class="StreamEmbed">
-		<div class="StreamEmbed-frame">
-			<iframe
-				class="StreamEmbed-iframe"
-				src={info.embedUrl}
-				{title}
-				allow="autoplay; encrypted-media; picture-in-picture"
-				allowfullscreen
-			></iframe>
-		</div>
+		{#if hosted}
+			<div class="StreamEmbed-frame" {@attach place}></div>
+		{:else}
+			<div class="StreamEmbed-frame">
+				<iframe
+					class="StreamEmbed-iframe"
+					src={info.embedUrl}
+					{title}
+					allow="autoplay; encrypted-media; picture-in-picture"
+					allowfullscreen
+				></iframe>
+			</div>
+		{/if}
 		<div class="StreamEmbed-external">
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- the stream's own page, outside GoTV -->
 			<a

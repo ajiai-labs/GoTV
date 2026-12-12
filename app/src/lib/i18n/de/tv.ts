@@ -100,6 +100,10 @@ export const tv = {
 		'Stream wird über den offiziellen {platform}-Player eingebettet. Erst nach Klick wird eine Verbindung zu {platform} aufgebaut.',
 	'tv.stream.channelHint':
 		'Sendet der Kanal gerade nicht live, zeigt der Player „Gerade keine Übertragung“.',
+	'tv.mini.back': 'Zurück zum Stream',
+	'tv.mini.close': 'Stream beenden',
+	'tv.mini.move': 'Stream verschieben (ziehen oder Pfeiltasten)',
+	'tv.mini.resize': 'Größe ändern (ziehen oder Pfeiltasten)',
 	'tv.stream.load': 'Stream laden',
 
 	// StreamChat

@@ -802,7 +802,7 @@ function isSingleDay(event: TvEvent): boolean {
 	return !event.date_end || startOfDay(new Date(event.date_end)).getTime() === from;
 }
 
-function isEventLiveNow(event: TvEvent, now: Date): boolean {
+export function isEventLiveNow(event: TvEvent, now: Date): boolean {
 	const { start, end } = getLiveWindow(event);
 	const nowTime = now.getTime();
 	return nowTime >= start.getTime() && nowTime <= end.getTime();

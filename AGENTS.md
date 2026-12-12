@@ -51,12 +51,9 @@ KataGo im Beispiel unter Live, Korrekturen aus zwei Prüfberichten, Fair-Play-Re
 Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 
 **Offen / nächste Session:**
-0. **Livestream läuft beim Menüwechsel weiter** (Wunsch des Nutzers, 12.12.2026): Wer auf Live einen Stream offen
-   hat und oben auf Kalender, Beobachten, Spielen … klickt, beendet ihn heute. Er soll weiterlaufen, sodass man ihn
-   im Hintergrund weiterhört. Zu beachten: Ein Stream-Iframe lädt neu, sobald es im DOM den Platz wechselt - der
-   Player muss also außerhalb der Seiten leben (Layout). Vorher klären: kleines Bild in der Ecke oder nur Ton mit
-   Knopf „Stream beenden“, und was beim Öffnen eines Bretts (keine Menüleiste) und in der eigenen Partie gilt.
-   YouTube und Twitch verlangen laut Regeln einen sichtbaren Player - prüfen, bevor er ausgeblendet wird.
+0. **Codex-Review (vom Nutzer auf später gelegt), dann Tag `desktop-v0.4.14`** (12.12.2026): „Aktualisieren“, Countdown und das kleine
+   Stream-Fenster sind gepusht. Codex hat den ersten Stand von „Aktualisieren“ geprüft, die Korrekturen danach und das kleine
+   Stream-Fenster noch nicht. Prüfbereich: `41d11b4..HEAD`.
 1. Desktop 0.4.5 veröffentlicht (05.12.2026 abends, Tag auf `c6ea84b`, vom Nutzer vorher getestet,
    zwei Codex-Gegenprüfungen). Offen: in der Windows-VM an echtem KGS anmelden (Regel: erst dann
    geprüft); macOS ungeprüft. 0.4.3-Downloads entfernt (Release als veraltet markiert).
@@ -1449,6 +1446,25 @@ Wunsch des Nutzers (Übertragung um 15:00, GoTV schrieb ab 14:45 „Läuft gerad
   Überschrift steht über der ersten Karte, für die sie gilt; die Karten wechseln nie den Platz, sonst lädt der
   Stream neu.
 - Der tägliche Import läuft bei GitHub oft Stunden später als 04:17 UTC (Dezember 2026: 14 bis 21 Uhr UTC).
+
+## Livestream im kleinen Fenster (12.12.2026)
+
+Wunsch des Nutzers: Beim Wechsel in der Menüleiste läuft der Livestream in einem kleinen Fenster weiter und kehrt auf
+seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt Werbung). Nur bei Livestreams.
+- Ein Iframe lädt neu, sobald es im Dokument den Platz wechselt. Darum lebt der Player im Layout
+  (`ui/tv/LiveStreamPlayer.svelte`, vor `<main>`), die Karte (`StreamEmbed`) hält nur den Platz frei, der Player liegt
+  absolut darüber (`follow`). Beim Seitenwechsel (`onNavigate` → `leavingPage`) wird er klein, auf der Seite, auf der er
+  geöffnet wurde, dockt er wieder an (`returnsTo`). Zustand: `ui/tv/liveStream.svelte.ts`.
+- Gilt für laufende Kalender-Übertragungen, Kanalkarten und Twitch-Kanäle aus dem Chat (`isLivestream`);
+  Aufzeichnungen enden wie bisher mit ihrer Karte. Ein Livestream zur Zeit. „Übertragung schließen“ und „Nur Brett“
+  beenden ihn, × am kleinen Fenster auch.
+- Kleines Fenster: verschieben an der Leiste, Größe oben links (Ziehen oder Pfeiltasten), bleibt im Fenster, merkt sich
+  Platz und Größe (`miniStreamBox.ts`, `gotv.miniStream`), mindestens 400 × 300 (Twitch verlangt das, der Player muss
+  sichtbar bleiben - kein Nur-Ton-Modus). Eigene Fenster (/partie, /bretter) haben ihren eigenen Player.
+- Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
+  `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
+- Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →
+  zurück → Kinomodus → Kanäle). Ungeprüft: Release-Apps (Tauri), echtes Handy/iPad.
 
 ## KataGo-Training (12.12.2026)
 

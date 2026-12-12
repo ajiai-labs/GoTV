@@ -3,6 +3,7 @@
 	import '../app.css';
 	import logo from '#lib/assets/gotv-logo.svg';
 	import { onMount } from 'svelte';
+	import { afterNavigate, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { app, currentPath } from '#lib/app.svelte.ts';
@@ -14,6 +15,8 @@
 	import UserDetailsModal from '#lib/ui/user/UserDetailsModal.svelte';
 	import FeedbackModal from '#lib/ui/FeedbackModal.svelte';
 	import UnderConstructionModal from '#lib/ui/UnderConstructionModal.svelte';
+	import LiveStreamPlayer from '#lib/ui/tv/LiveStreamPlayer.svelte';
+	import { liveStream } from '#lib/ui/tv/liveStream.svelte.ts';
 	import ReminderWatcher from '#lib/ui/tv/ReminderWatcher.svelte';
 	import FollowWatcher from '#lib/ui/user/FollowWatcher.svelte';
 	import MyTeamWatcher from '#lib/ui/user/MyTeamWatcher.svelte';
@@ -79,6 +82,14 @@
 		refreshLive();
 		const timer = setInterval(refreshLive, 60000);
 		return () => clearInterval(timer);
+	});
+
+	// A livestream goes on in a small window when its page is left.
+	onNavigate(({ from, to }) => {
+		liveStream.leavingPage = from?.url.pathname !== to?.url.pathname;
+	});
+	afterNavigate(() => {
+		liveStream.leavingPage = false;
 	});
 
 	onMount(() => {
@@ -378,6 +389,9 @@
 			</button>
 		</aside>
 	{/if}
+
+	<!-- Before the pages: their cards look for it. -->
+	<LiveStreamPlayer />
 
 	<main>
 		{@render children()}

@@ -1,0 +1,87 @@
+// The livestream that goes on while you look at other pages (user,
+// 12.12.2026): its player lives in the layout (LiveStreamPlayer), never in a
+// page. An iframe loads again as soon as it changes its place in the document
+// - the stream would stop and begin with an advertisement. So the page only
+// keeps a place free ("slot") and the player lies over it; leaving the page
+// makes it a small window, coming back puts it over the slot again.
+
+export type LiveStream = {
+	// Which card it belongs to ("event:…", "channel:…", "url:…").
+	key: string;
+	embedUrl: string;
+	externalUrl: string;
+	title: string;
+	// The page it was opened on: there it goes back into its card.
+	home: string;
+	// Counts the players: a new number is a new iframe.
+	serial: number;
+};
+
+class LiveStreamState {
+	// The layout shows the player. Without it (a card alone, as in tests) a
+	// card keeps its own.
+	hosted = $state(false);
+	current: LiveStream | null = $state.raw(null);
+	slot: HTMLElement | null = $state.raw(null);
+	// The same once more without reactivity: while a card is taken down, Svelte
+	// still shows it the state from before - another card's stream was closed.
+	#key: string | null = null;
+	#element: HTMLElement | null = null;
+	#leavingPage = false;
+	#small = false;
+
+	// Opened with a click. The same stream from another card goes on playing
+	// there; another one takes its place - one stream at a time.
+	start(stream: Omit<LiveStream, 'home' | 'serial'>) {
+		this.#key = stream.key;
+		const serial = this.current?.serial ?? 0;
+		const same = this.current?.embedUrl === stream.embedUrl;
+		this.current = {
+			...stream,
+			home: window.location.pathname,
+			serial: same ? serial : serial + 1
+		};
+	}
+
+	// This card's stream plays in the small window, and the card is back.
+	returnsTo(key: string): boolean {
+		return this.current?.key === key && this.current.home === window.location.pathname;
+	}
+
+	dock(key: string, element: HTMLElement) {
+		if (this.#key !== key) return;
+		this.slot = this.#element = element;
+		if (!this.#small) return;
+		this.#small = false;
+		// Back in its card, which may be further down the page.
+		setTimeout(() => {
+			const { top, bottom } = element.getBoundingClientRect();
+			if (top < 0 || bottom > window.innerHeight) element.scrollIntoView({ block: 'center' });
+		}, 100);
+	}
+
+	// The card is gone: by leaving the page - the stream goes on - or because
+	// it was closed there.
+	undock(key: string, element: HTMLElement) {
+		if (this.#element !== element) return;
+		this.slot = this.#element = null;
+		if (this.#key !== key) return;
+		if (this.#leavingPage) this.#small = true;
+		else this.close();
+	}
+
+	close() {
+		this.current = null;
+		this.slot = null;
+		this.#key = null;
+		this.#element = null;
+		this.#small = false;
+	}
+
+	// Around every change of the page (layout).
+	set leavingPage(leaving: boolean) {
+		this.#leavingPage = leaving;
+	}
+}
+
+export const liveStream = new LiveStreamState();

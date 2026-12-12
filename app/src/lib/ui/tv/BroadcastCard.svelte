@@ -115,6 +115,7 @@
 	import GameList from '#lib/ui/game/GameList.svelte';
 	import BoardPreviewGrid from './BoardPreviewGrid.svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
+	import { liveStream } from './liveStream.svelte.ts';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import SgfReplayView from './SgfReplayView.svelte';
 	import TvGamePanel from './TvGamePanel.svelte';
@@ -150,7 +151,8 @@
 		onToggleFavorite?: (eventId: string) => unknown;
 	} = $props();
 
-	let streamLoaded = $state(false);
+	// Its livestream went on in the small window: open again at once.
+	let streamLoaded = $state(untrack(() => liveStream.returnsTo('event:' + broadcast.event.id)));
 	let videoVisible = $state(true);
 	let streamKey = $state(0);
 	let selectedGameKey: string | null = $state(null);
@@ -348,6 +350,7 @@
 	});
 
 	onDestroy(stopOgs);
+	if (untrack(() => streamLoaded)) observeOgs();
 
 	function onStreamLoad() {
 		streamLoaded = true;
@@ -381,8 +384,10 @@
 		cinemaOn = true;
 		// Real fullscreen where the browser allows it; the card fills the
 		// window either way.
-		if (root && typeof root.requestFullscreen === 'function') {
-			root.requestFullscreen().catch(() => {});
+		// The livestream player is not inside the card (liveStream.svelte.ts).
+		const target = liveStream.slot ? document.documentElement : root;
+		if (target && typeof target.requestFullscreen === 'function') {
+			target.requestFullscreen().catch(() => {});
 		}
 	}
 
