@@ -1,7 +1,8 @@
 import { page } from 'vitest/browser';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import { _resetTvEventsCache, fetchTvEvents } from '#lib/model/tv.ts';
+import { _resetTvEventsCache, fetchTvEvents, refreshTvData } from '#lib/model/tv.ts';
+import { loadTwitchAnswers } from '#lib/model/twitchSchedule.ts';
 import RefreshEvents from './RefreshEvents.svelte';
 
 const schedule = (uid: string) =>
@@ -65,4 +66,30 @@ it('says so when Twitch does not answer, and keeps the dates', async () => {
 	await page.getByRole('button', { name: 'Aktualisieren' }).click();
 	await expect.element(page.getByText(/^Twitch antwortet nicht/)).toBeVisible();
 	expect((await fetchTvEvents()).map((event) => event.id)).toEqual(['twitch-egf-old']);
+});
+
+it('a slow earlier load never turns the refresh back (Codex review, 12.12.2026)', async () => {
+	let late: (response: Response) => void = () => {};
+	const first = new Promise<Response>((done) => (late = done));
+	vi.mocked(globalThis.fetch).mockImplementationOnce(() => first);
+	const automatic = fetchTvEvents();
+	await refreshTvData();
+	late(new Response(JSON.stringify({ events: [] })));
+	await automatic;
+	expect((await fetchTvEvents()).length).toBeGreaterThan(0);
+});
+
+it('each channel has its own age: one that stays silent does not get younger', async () => {
+	const start = Date.now();
+	await refreshTvData();
+	expect(Object.keys(loadTwitchAnswers())).toHaveLength(3);
+	const clock = vi.spyOn(Date, 'now').mockReturnValue(start + 23 * 60 * 60_000);
+	let count = 0;
+	twitch = () =>
+		count++ === 1
+			? Promise.resolve(new Response(schedule('later')))
+			: Promise.reject(new TypeError('offline'));
+	expect((await refreshTvData()).missing).toBe(2);
+	clock.mockReturnValue(start + 25 * 60 * 60_000);
+	expect(Object.keys(loadTwitchAnswers())).toEqual(['twitch-usgoweb']);
 });

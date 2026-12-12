@@ -29,12 +29,16 @@ export const TWITCH_SCHEDULES: Array<Schedule> = [
 	}
 ];
 
-// What Twitch said, by source; kept in this browser until the daily import has
-// caught up.
-export type TwitchAnswer = { at: number; bySource: Record<string, Array<TvEvent>> };
+// What Twitch said about one channel. file: what the calendar file said about
+// the same broadcasts at that moment (id -> start and name) - where it says
+// something else later, the daily import is newer and counts.
+export type TwitchAnswer = { at: number; events: Array<TvEvent>; file: Record<string, string> };
+export type TwitchAnswers = Record<string, TwitchAnswer>;
 
 const STORE_KEY = 'gotv.twitchSchedule';
-const KEEP_MS = 24 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+// By then the daily import has caught up.
+const KEEP_MS = DAY_MS;
 const TIMEOUT_MS = 10_000;
 const DATE_RE = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/;
 
@@ -66,9 +70,12 @@ function parseTime(value: string, zone: string | undefined): { day: string; star
 	const timeZone = zone?.replace(/^\//, '');
 	if (!match[7] && timeZone) {
 		try {
-			time = local - zoneOffset(local, timeZone) * 60_000;
-			// Once more with the offset of that moment (clock changes).
-			time = local - zoneOffset(time, timeZone) * 60_000;
+			// When the clocks change an hour comes twice or not at all: the offset
+			// before the change then, as in the daily import.
+			const before = zoneOffset(local - DAY_MS, timeZone);
+			const after = zoneOffset(local + DAY_MS, timeZone);
+			const fits = (offset: number) => zoneOffset(local - offset * 60_000, timeZone) === offset;
+			time = local - (!fits(before) && fits(after) ? after : before) * 60_000;
 		} catch {
 			return null; // unknown zone: no time rather than a wrong one
 		}
@@ -87,7 +94,8 @@ const unescape = (text: string) => text.replace(/\\([,;\\])/g, '$1').trim();
 // entries are left out, as in the daily import.
 export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvEvent> | null {
 	if (!text.includes('BEGIN:VCALENDAR') || !text.includes('END:VCALENDAR')) return null;
-	const events: Array<TvEvent> = [];
+	// By id: an entry named twice counts once, the last one.
+	const events = new Map<string, TvEvent>();
 	// Long lines go on in the next one after a space.
 	const lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
 	for (const block of lines.split('BEGIN:VEVENT').slice(1)) {
@@ -102,8 +110,9 @@ export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvE
 		const time = from && parseTime(from.value.trim(), from.zone);
 		if (!uid || !time || fields.has('RRULE')) continue;
 		if (fields.get('STATUS')?.value.trim().toUpperCase() === 'CANCELLED') continue;
-		events.push({
-			id: schedule.source + '-' + slug(unescape(uid)),
+		const id = schedule.source + '-' + slug(unescape(uid));
+		events.set(id, {
+			id,
 			name: unescape(fields.get('SUMMARY')?.value ?? '') || schedule.fallbackName,
 			date_start: time.day,
 			start: time.start,
@@ -113,7 +122,7 @@ export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvE
 			source: schedule.source
 		});
 	}
-	return events;
+	return [...events.values()];
 }
 
 function slug(text: string): string {
@@ -123,10 +132,9 @@ function slug(text: string): string {
 		.toLowerCase();
 }
 
-// Asks all channels at once; a channel that does not answer is left out (its
-// broadcasts stay as they were). Null when none answered.
-export async function askTwitch(now: number = Date.now()): Promise<TwitchAnswer | null> {
-	const bySource: TwitchAnswer['bySource'] = {};
+// Asks all channels at once, by source; one that does not answer is left out.
+export async function askTwitch(): Promise<Record<string, Array<TvEvent>>> {
+	const answers: Record<string, Array<TvEvent>> = {};
 	await Promise.all(
 		TWITCH_SCHEDULES.map(async (schedule) => {
 			try {
@@ -135,44 +143,91 @@ export async function askTwitch(now: number = Date.now()): Promise<TwitchAnswer 
 					{ cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(TIMEOUT_MS) }
 				);
 				const events = response.ok ? parseTwitchSchedule(await response.text(), schedule) : null;
-				if (events) bySource[schedule.source] = events;
+				if (events) answers[schedule.source] = events;
 			} catch (err) {
 				console.warn('[tv] Twitch schedule not available:', schedule.login, err);
 			}
 		})
 	);
-	return Object.keys(bySource).length ? { at: now, bySource } : null;
+	return answers;
 }
 
-export function saveTwitchAnswer(answer: TwitchAnswer) {
+const signature = (event: TvEvent) =>
+	`${event.start ? Date.parse(event.start) : event.date_start} ${event.name}`;
+
+// Without storage (or when it is full) they count in this window only.
+let _memory: TwitchAnswers = {};
+
+// at: when Twitch was asked. An answer to a later question stays.
+export function saveTwitchAnswers(
+	answers: Record<string, Array<TvEvent>>,
+	fileEvents: Array<TvEvent>,
+	at: number
+) {
+	const next = { ...loadTwitchAnswers(at) };
+	for (const [source, events] of Object.entries(answers)) {
+		if (next[source] && next[source].at > at) continue;
+		const file: Record<string, string> = {};
+		for (const event of fileEvents) if (event.source === source) file[event.id] = signature(event);
+		next[source] = { at, events, file };
+	}
+	_memory = next;
 	try {
-		window.localStorage.setItem(STORE_KEY, JSON.stringify(answer));
+		window.localStorage.setItem(STORE_KEY, JSON.stringify(next));
 	} catch {
-		// not remembered without storage
+		// see _memory
 	}
 }
 
-export function loadTwitchAnswer(now: number = Date.now()): TwitchAnswer | null {
-	try {
-		const answer = JSON.parse(window.localStorage.getItem(STORE_KEY) || 'null') as TwitchAnswer;
-		if (!answer || typeof answer.at !== 'number' || typeof answer.bySource !== 'object')
-			return null;
-		if (now - answer.at > KEEP_MS || answer.at > now) return null;
-		return Object.values(answer.bySource).every(Array.isArray) ? answer : null;
-	} catch {
-		return null;
-	}
+function isAnswer(value: unknown): value is TwitchAnswer {
+	const answer = value as TwitchAnswer | null | undefined;
+	return (
+		!!answer &&
+		typeof answer.at === 'number' &&
+		Array.isArray(answer.events) &&
+		answer.events.every((event) => !!event?.id && !!event.name && !!event.stream_url) &&
+		!!answer.file &&
+		typeof answer.file === 'object'
+	);
 }
 
-// The calendar with these channels as Twitch has them.
-export function applyTwitchAnswer<T extends { source?: string }>(
-	events: Array<T>,
-	answer: { bySource: Record<string, Array<T>> } | null
-): Array<T> {
-	if (!answer) return events;
-	const { bySource } = answer;
-	return [
-		...events.filter((event) => !event.source || !(event.source in bySource)),
-		...Object.values(bySource).flat()
-	];
+// The answers that still count. Read each time: another window may have asked.
+export function loadTwitchAnswers(now: number = Date.now()): TwitchAnswers {
+	let stored: Record<string, unknown> = {};
+	try {
+		stored = (JSON.parse(window.localStorage.getItem(STORE_KEY) || '{}') || {}) as typeof stored;
+	} catch {
+		// see _memory
+	}
+	const result: TwitchAnswers = {};
+	for (const { source } of TWITCH_SCHEDULES) {
+		const [latest] = [stored[source], _memory[source]]
+			.filter(isAnswer)
+			.filter(({ at }) => Math.abs(now - at) < KEEP_MS)
+			.sort((a, b) => b.at - a.at);
+		if (latest) result[source] = latest;
+	}
+	return result;
+}
+
+export function _resetTwitchAnswers() {
+	_memory = {};
+}
+
+// The calendar with what Twitch said laid over it. A broadcast keeps its place
+// in the list and what the file knows besides (boards, games, winner); only
+// time and title come from Twitch. Where the file changed since, it counts.
+export function applyTwitchAnswers(events: Array<TvEvent>, answers: TwitchAnswers): Array<TvEvent> {
+	const known = new Set(events.map((event) => event.id));
+	const merged = events.flatMap((event) => {
+		const answer = event.source ? answers[event.source] : undefined;
+		if (!answer || answer.file[event.id] !== signature(event)) return [event];
+		const fresh = answer.events.find((item) => item.id === event.id);
+		if (!fresh) return []; // cancelled since the file was written
+		return [{ ...event, name: fresh.name, date_start: fresh.date_start, start: fresh.start }];
+	});
+	const added = Object.values(answers).flatMap((answer) =>
+		answer.events.filter(({ id }) => !known.has(id))
+	);
+	return [...merged, ...added];
 }

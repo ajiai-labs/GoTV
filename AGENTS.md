@@ -51,6 +51,12 @@ KataGo im Beispiel unter Live, Korrekturen aus zwei Prüfberichten, Fair-Play-Re
 Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 
 **Offen / nächste Session:**
+0. **Livestream läuft beim Menüwechsel weiter** (Wunsch des Nutzers, 12.12.2026): Wer auf Live einen Stream offen
+   hat und oben auf Kalender, Beobachten, Spielen … klickt, beendet ihn heute. Er soll weiterlaufen, sodass man ihn
+   im Hintergrund weiterhört. Zu beachten: Ein Stream-Iframe lädt neu, sobald es im DOM den Platz wechselt - der
+   Player muss also außerhalb der Seiten leben (Layout). Vorher klären: kleines Bild in der Ecke oder nur Ton mit
+   Knopf „Stream beenden“, und was beim Öffnen eines Bretts (keine Menüleiste) und in der eigenen Partie gilt.
+   YouTube und Twitch verlangen laut Regeln einen sichtbaren Player - prüfen, bevor er ausgeblendet wird.
 1. Desktop 0.4.5 veröffentlicht (05.12.2026 abends, Tag auf `c6ea84b`, vom Nutzer vorher getestet,
    zwei Codex-Gegenprüfungen). Offen: in der Windows-VM an echtem KGS anmelden (Regel: erst dann
    geprüft); macOS ungeprüft. 0.4.3-Downloads entfernt (Release als veraltet markiert).

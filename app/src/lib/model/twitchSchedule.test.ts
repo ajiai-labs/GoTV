@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { applyTwitchAnswer, parseTwitchSchedule, TWITCH_SCHEDULES } from './twitchSchedule';
+import type { TvEvent } from './tv';
+import { applyTwitchAnswers, parseTwitchSchedule, TWITCH_SCHEDULES } from './twitchSchedule';
 
 const EGF = TWITCH_SCHEDULES[0];
 const entry = (lines: string) => `BEGIN:VEVENT\r\n${lines}\r\nEND:VEVENT\r\n`;
@@ -34,6 +35,9 @@ describe('parseTwitchSchedule', () => {
 		expect(start(';TZID=Europe/Berlin:20270701T190000')).toBe('2027-07-01T17:00:00.000Z');
 		expect(start(':20261212T140000Z')).toBe('2026-12-12T14:00:00.000Z');
 		expect(start(';TZID=America/New_York:20261212T230000')).toBe('2026-12-13T04:00:00.000Z');
+		// An hour that comes twice: the first time, as Python reads it.
+		expect(start(';TZID=Europe/Berlin:20261025T023000')).toBe('2026-10-25T00:30:00.000Z');
+		expect(start(';TZID=Europe/Berlin:20261025T180000')).toBe('2026-10-25T17:00:00.000Z');
 		// Rather no broadcast than one at the wrong time.
 		expect(start(';TZID=Nowhere/Land:20261212T230000')).toBeUndefined();
 	});
@@ -53,17 +57,51 @@ describe('parseTwitchSchedule', () => {
 	});
 });
 
-it('replaces only the channels Twitch answered for', () => {
-	const events = [
-		{ id: 'hand' },
-		{ id: 'old', source: 'twitch-egf' },
-		{ id: 'aga', source: 'twitch-usgoweb' }
-	];
-	const answer = { bySource: { 'twitch-egf': [{ id: 'new', source: 'twitch-egf' }] } };
-	expect(applyTwitchAnswer(events, answer).map((event) => event.id)).toEqual([
-		'hand',
-		'aga',
-		'new'
-	]);
-	expect(applyTwitchAnswer(events, null)).toBe(events);
+describe('applyTwitchAnswers', () => {
+	const event = (id: string, extra: Partial<TvEvent> = {}): TvEvent => ({
+		id,
+		name: id,
+		date_start: '2026-12-12',
+		start: '2026-12-12T15:00:00+01:00',
+		platform: 'twitch',
+		stream_url: 'https://www.twitch.tv/europeangofederation',
+		source: 'twitch-egf',
+		...extra
+	});
+	const START = Date.parse('2026-12-12T15:00:00+01:00');
+
+	it('keeps boards, games and places of the calendar file (Codex review, 12.12.2026)', () => {
+		const file = [event('r2', { ogs_players: ['A', 'B'], ogs_game_ids: [7] }), event('r3')];
+		const later = '2026-12-12T14:30:00.000Z';
+		const answer = {
+			at: 1,
+			events: [event('new'), event('r3'), event('r2', { name: 'Runde 2', start: later })],
+			file: { r2: `${START} r2`, r3: `${START} r3` }
+		};
+		const shown = applyTwitchAnswers(file, { 'twitch-egf': answer });
+		expect(shown.map(({ id }) => id)).toEqual(['r2', 'r3', 'new']);
+		expect(shown[0]).toMatchObject({
+			name: 'Runde 2',
+			start: later,
+			ogs_players: ['A', 'B'],
+			ogs_game_ids: [7]
+		});
+	});
+
+	it('drops what was cancelled, unless the file says something newer', () => {
+		const answer = { at: 1, events: [], file: { r2: `${START} r2`, r3: `${START} old title` } };
+		const file = [
+			event('hand', { source: undefined }),
+			event('r2'),
+			event('r3'),
+			event('r4'),
+			event('aga', { source: 'twitch-usgoweb' })
+		];
+		expect(applyTwitchAnswers(file, { 'twitch-egf': answer }).map(({ id }) => id)).toEqual([
+			'hand',
+			'r3',
+			'r4',
+			'aga'
+		]);
+	});
 });

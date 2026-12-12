@@ -44,6 +44,7 @@ export const app: Translation<typeof de> = {
 	'app.refresh.state': 'As of {day}, {time}',
 	'app.refresh.today': 'today',
 	'app.refresh.nothingNew': 'nothing new',
+	'app.refresh.someTwitch': 'not every Twitch channel answered',
 	'app.refresh.noTwitch': 'Twitch does not answer – dates from the daily collection',
 	'app.refresh.failed': 'That did not work. Are you online?',
 	'app.refresh.added': { one: '{count} new date', other: '{count} new dates' },

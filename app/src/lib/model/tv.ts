@@ -1,4 +1,11 @@
-import { applyTwitchAnswer, askTwitch, loadTwitchAnswer, saveTwitchAnswer } from './twitchSchedule';
+import {
+	_resetTwitchAnswers,
+	applyTwitchAnswers,
+	askTwitch,
+	loadTwitchAnswers,
+	saveTwitchAnswers,
+	TWITCH_SCHEDULES
+} from './twitchSchedule';
 import { startOfDay, endOfDay } from 'date-fns';
 import { normalizeUrl } from '../util/urls';
 import type { GameChannel, GameRole, Room, Index } from './types';
@@ -488,12 +495,15 @@ let _tvDataCache:
 	| {
 			data: TvData;
 			fetchedAt: number;
+			// which request it came with
+			number: number;
 	  }
 	| null
 	| undefined = null;
 // Events and channels are asked for at the same moment (TvScreen loads
 // both): they share one request instead of fetching the file twice.
 let _tvDataPending: Promise<TvData> | null | undefined = null;
+let _tvDataNumber = 0;
 
 // An imported entry (e.g. the daily Twitch schedule import) that describes
 // the same broadcast as a hand-maintained entry - same start time on the
@@ -552,11 +562,8 @@ function fetchAndValidateTvData(url: string, fresh: boolean): Promise<TvData> {
 			return res.json();
 		})
 		.then((data) => {
-			const rawEvents = applyTwitchAnswer<any>(
-				data && Array.isArray(data.events) ? data.events : [],
-				loadTwitchAnswer()
-			);
-			let events: Array<TvEvent> = [];
+			const rawEvents = data && Array.isArray(data.events) ? data.events : [];
+			const events: Array<TvEvent> = [];
 
 			for (const raw of rawEvents) {
 				const event = validateTvEvent(raw);
@@ -568,7 +575,6 @@ function fetchAndValidateTvData(url: string, fresh: boolean): Promise<TvData> {
 				}
 			}
 
-			events = dropImportedDuplicates(events);
 			// "channels" is a newer, second top-level array. An older
 			// events.json (e.g. the remote copy before this field existed) has
 			// none at all - that's an empty list, not an error.
@@ -621,50 +627,60 @@ function fetchTvData(fresh = false): Promise<TvData> {
 		return _tvDataPending;
 	}
 
-	const pending = fetchAndValidateTvData(localFirst ? LOCAL_EVENTS_URL : REMOTE_EVENTS_URL, fresh)
+	const number = ++_tvDataNumber;
+	const pending: Promise<TvData> = fetchAndValidateTvData(
+		localFirst ? LOCAL_EVENTS_URL : REMOTE_EVENTS_URL,
+		fresh
+	)
 		.catch((err) => {
 			console.log('[tv] Primary events.json unavailable, trying fallback:', err);
 			return fetchAndValidateTvData(localFirst ? REMOTE_EVENTS_URL : LOCAL_EVENTS_URL, fresh);
 		})
-		.then(
-			(data) => {
-				_tvDataCache = {
-					data,
-					fetchedAt: Date.now()
-				};
-				_tvDataPending = null;
-				return data;
-			},
-			(err) => {
-				_tvDataPending = null;
-				throw err;
+		.then((data) => {
+			// An answer overtaken by a later one changes nothing.
+			if (number > (_tvDataCache?.number ?? 0)) {
+				_tvDataCache = { data, fetchedAt: Date.now(), number };
 			}
-		);
+			return _tvDataCache?.data ?? data;
+		})
+		.finally(() => {
+			if (_tvDataPending === pending) _tvDataPending = null;
+		});
 	_tvDataPending = pending;
 	return pending;
 }
 
 // "Aktualisieren" on Live and in the calendar: the calendar file again and the
-// Twitch schedules directly. added: broadcasts not known before; twitch: false
-// when Twitch did not answer (the daily state stays).
-export async function refreshTvData(): Promise<{ added: number; twitch: boolean }> {
-	const known = new Set((_tvDataCache?.data.events ?? []).map((event) => event.id));
-	const first = !_tvDataCache;
-	const answer = await askTwitch();
-	if (answer) {
-		// A channel that did not answer this time keeps what it said last.
-		const before = loadTwitchAnswer();
-		saveTwitchAnswer({ ...answer, bySource: { ...before?.bySource, ...answer.bySource } });
-	}
-	const { events } = await fetchTvData(true);
+// Twitch schedules directly. added: broadcasts not known before; missing: how
+// many Twitch channels did not answer (they stay as they were).
+export async function refreshTvData(): Promise<{ added: number; missing: number }> {
+	const before = _tvDataCache && new Set(getShownEvents(_tvDataCache.data).map(({ id }) => id));
+	const at = Date.now();
+	const [answers, data] = await Promise.all([askTwitch(), fetchTvData(true)]);
+	saveTwitchAnswers(answers, data.events, at);
+	const events = getShownEvents(data);
 	return {
-		added: first ? 0 : events.filter((event) => !known.has(event.id)).length,
-		twitch: !!answer
+		added: before ? events.filter(({ id }) => !before.has(id)).length : 0,
+		missing: TWITCH_SCHEDULES.length - Object.keys(answers).length
 	};
 }
 
+// The file's events with Twitch's answers, each broadcast once. Worked out
+// when asked, so an answer ends in time and other windows see it at once; the
+// same list again while nothing changed.
+let _shown: { data: TvData; answers: string; events: Array<TvEvent> } | null = null;
+function getShownEvents(data: TvData): Array<TvEvent> {
+	const answers = loadTwitchAnswers();
+	const key = JSON.stringify(Object.entries(answers).map(([source, { at }]) => [source, at]));
+	if (_shown?.data !== data || _shown.answers !== key) {
+		const events = dropImportedDuplicates(applyTwitchAnswers(data.events, answers));
+		_shown = { data, answers: key, events };
+	}
+	return _shown.events;
+}
+
 export function fetchTvEvents(): Promise<Array<TvEvent>> {
-	return fetchTvData().then((data) => data.events);
+	return fetchTvData().then(getShownEvents);
 }
 // The standing channel roster (see TvChannel) - same source file and cache
 // as fetchTvEvents(), always available regardless of any event's dates.
@@ -680,6 +696,8 @@ export function fetchTvVideos(): Promise<Array<TvVideo>> {
 export function _resetTvEventsCache() {
 	_tvDataCache = null;
 	_tvDataPending = null;
+	_shown = null;
+	_resetTwitchAnswers();
 }
 // Extract a YouTube video id from a watch/share/embed/live/shorts URL.
 // Channel URLs (@handle, /channel/..., /user/...) are not embeddable -> null.
@@ -752,9 +770,8 @@ export function getLiveWindow(event: TvEvent): {
 } {
 	const dayStart = new Date(event.date_start);
 	const dayEnd = event.date_end ? new Date(event.date_end) : dayStart;
-	const singleDay = startOfDay(dayEnd).getTime() === startOfDay(dayStart).getTime();
 
-	if (event.start && singleDay) {
+	if (event.start && isSingleDay(event)) {
 		const start = new Date(event.start).getTime();
 		const minutes = event.duration_minutes || LIVE_DEFAULT_MINUTES;
 		return {
@@ -772,9 +789,17 @@ export function getLiveWindow(event: TvEvent): {
 // Has it begun? The live window opens 15 minutes early, so stream and boards
 // are at hand - but nothing runs yet (user, 12.12.2026).
 export function hasStarted(event: TvEvent, now: Date): boolean {
-	const { start } = getLiveWindow(event);
-	const lead = event.start && start.getTime() === Date.parse(event.start) - LIVE_LEAD_MS;
-	return start.getTime() + (lead ? LIVE_LEAD_MS : 0) <= now.getTime();
+	const begin =
+		event.start && isSingleDay(event)
+			? Date.parse(event.start)
+			: getLiveWindow(event).start.getTime();
+	return begin <= now.getTime();
+}
+
+// Only then a start time counts (see getLiveWindow).
+function isSingleDay(event: TvEvent): boolean {
+	const from = startOfDay(new Date(event.date_start)).getTime();
+	return !event.date_end || startOfDay(new Date(event.date_end)).getTime() === from;
 }
 
 function isEventLiveNow(event: TvEvent, now: Date): boolean {

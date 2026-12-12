@@ -45,6 +45,7 @@ export const app = {
 	'app.refresh.state': 'Stand: {day}, {time} Uhr',
 	'app.refresh.today': 'heute',
 	'app.refresh.nothingNew': 'nichts Neues',
+	'app.refresh.someTwitch': 'nicht jeder Twitch-Kanal hat geantwortet',
 	'app.refresh.noTwitch': 'Twitch antwortet nicht – Termine aus der täglichen Sammlung',
 	'app.refresh.failed': 'Das hat nicht geklappt. Bist du online?',
 	'app.refresh.added': { one: '{count} neuer Termin', other: '{count} neue Termine' },

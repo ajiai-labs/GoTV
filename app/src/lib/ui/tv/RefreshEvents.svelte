@@ -4,19 +4,21 @@
 	// asks Twitch for its schedules - on the click.
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { refreshTvData } from '#lib/model/tv.ts';
-	import { loadTwitchAnswer } from '#lib/model/twitchSchedule.ts';
+	import { loadTwitchAnswers, TWITCH_SCHEDULES } from '#lib/model/twitchSchedule.ts';
 	import { formatLocaleDate, formatLocaleTime } from '#lib/util/date.ts';
 
 	let { onRefreshed }: { onRefreshed: () => unknown } = $props();
 
 	let busy = $state(false);
-	let askedAt: number | null = $state(loadTwitchAnswer()?.at ?? null);
-	let result: { added: number; twitch: boolean } | 'failed' | null = $state.raw(null);
+	const lastAsked = () =>
+		Math.max(0, ...Object.values(loadTwitchAnswers()).map(({ at }) => at)) || null;
+	let askedAt: number | null = $state(lastAsked());
+	let result: { added: number; missing: number } | 'failed' | null = $state.raw(null);
 
 	let text = $derived.by(() => {
 		if (busy) return t('app.refresh.busy');
 		if (result === 'failed') return t('app.refresh.failed');
-		if (result && !result.twitch) return t('app.refresh.noTwitch');
+		if (result?.missing === TWITCH_SCHEDULES.length) return t('app.refresh.noTwitch');
 		if (askedAt === null) return t('app.refresh.daily');
 		const today = new Date().toDateString() === new Date(askedAt).toDateString();
 		const state = t('app.refresh.state', {
@@ -24,7 +26,12 @@
 			time: formatLocaleTime(askedAt)
 		});
 		if (!result) return state;
-		return `${state} · ${result.added ? t('app.refresh.added', { count: result.added }) : t('app.refresh.nothingNew')}`;
+		const news = result.added
+			? t('app.refresh.added', { count: result.added })
+			: t('app.refresh.nothingNew');
+		return [state, news, result.missing ? t('app.refresh.someTwitch') : '']
+			.filter(Boolean)
+			.join(' · ');
 	});
 
 	async function refresh() {
@@ -32,7 +39,7 @@
 		busy = true;
 		try {
 			result = await refreshTvData();
-			askedAt = loadTwitchAnswer()?.at ?? askedAt;
+			askedAt = lastAsked();
 			onRefreshed();
 		} catch (err) {
 			console.warn('[tv] Refreshing the calendar failed:', err);
