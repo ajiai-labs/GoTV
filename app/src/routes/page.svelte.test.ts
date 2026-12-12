@@ -111,22 +111,20 @@ describe('Live', () => {
 				stream_url: 'https://www.twitch.tv/somechannel'
 			}
 		];
-		const tick: { run?: () => void } = {};
-		const setIntervalNow = window.setInterval.bind(window);
-		vi.spyOn(window, 'setInterval').mockImplementation(((run: () => void, ms: number) => {
-			if (ms === 60_000) tick.run = run;
-			return setIntervalNow(run, ms);
-		}) as typeof window.setInterval);
 		await render(Page);
-		await expect.element(page.getByRole('heading', { name: /^Beginnt um .* Uhr$/ })).toBeVisible();
+		await expect.element(page.getByRole('heading', { name: /^Beginnt um .* Uhr/ })).toBeVisible();
+		await expect
+			.poll(() => page.getByRole('timer').element().textContent)
+			.toMatch(/^noch (10:00|9:5\d)$/);
 		expect(document.body.textContent).not.toContain('Läuft gerade');
 		await page.getByRole('button', { name: 'Stream laden' }).click();
 		await expect.poll(() => document.querySelector('iframe')).not.toBeNull();
 		const stream = document.querySelector('iframe');
 
 		vi.spyOn(Date, 'now').mockReturnValue(start.getTime() + 1000);
-		tick.run?.();
+		// The clock is at zero: at once, not with the next minute.
 		await expect.element(page.getByRole('heading', { name: 'Läuft gerade' })).toBeVisible();
+		expect(page.getByRole('timer').query()).toBeNull();
 		// The very same player: it was not loaded again.
 		expect(document.querySelector('iframe')).toBe(stream);
 	});

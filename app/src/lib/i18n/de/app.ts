@@ -36,6 +36,7 @@ export const app = {
 	'app.live.noKgsBoard': 'Diesem Stream ist kein KGS-Brett zugeordnet.',
 	'app.live.loading': 'Übertragungen werden geladen …',
 	'app.live.runningNow': 'Läuft gerade',
+	'app.live.countdown': 'noch {clock}',
 	'app.live.beginsAt': 'Beginnt um {time} Uhr',
 	'app.refresh.button': 'Aktualisieren',
 	'app.refresh.hint': 'Holt die Termine neu und fragt die Sendepläne direkt bei Twitch ab',

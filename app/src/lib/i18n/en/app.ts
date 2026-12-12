@@ -35,6 +35,7 @@ export const app: Translation<typeof de> = {
 	'app.live.noKgsBoard': 'No KGS board is linked to this stream.',
 	'app.live.loading': 'Loading broadcasts …',
 	'app.live.runningNow': 'On now',
+	'app.live.countdown': 'in {clock}',
 	'app.live.beginsAt': 'Begins at {time}',
 	'app.refresh.button': 'Refresh',
 	'app.refresh.hint': 'Loads the dates again and asks Twitch directly for the stream schedules',

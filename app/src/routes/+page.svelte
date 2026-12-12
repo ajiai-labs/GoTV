@@ -40,6 +40,7 @@
 	import { formatLocaleTime } from '#lib/util/date.ts';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
 	import { getNotificationPermission } from '#lib/ui/tv/reminders.ts';
+	import StartCountdown from '#lib/ui/tv/StartCountdown.svelte';
 	import StreamEmbed from '#lib/ui/tv/StreamEmbed.svelte';
 
 	// "now" and the calendar are refreshed every minute, as before.
@@ -204,6 +205,9 @@
 				<h1 class="live-title">
 					<span class="dot" class:dot-soon={!hasStarted(broadcast.event, date)} aria-hidden="true"
 					></span>{heading}
+					{#if broadcast.event.start && !hasStarted(broadcast.event, date)}
+						<StartCountdown start={broadcast.event.start} onBegin={() => (now = Date.now())} />
+					{/if}
 				</h1>
 			{/if}
 			{@render broadcastCard(broadcast)}

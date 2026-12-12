@@ -1438,7 +1438,7 @@ Wunsch des Nutzers (Übertragung um 15:00, GoTV schrieb ab 14:45 „Läuft gerad
   ungefragt (PRIVACY.md). Kennungen und Felder wie `tools/update_events.py` (am echten EGF-Plan verglichen, 22
   Termine gleich); neue Twitch-Kanäle in BEIDEN eintragen. Die Antwort gilt 24 h (`gotv.twitchSchedule`, nicht in
   „Meine Daten“), dann hat der tägliche Import sie. Ein Kanal ohne Antwort behält seine Termine.
-- „Beginnt um 15:00 Uhr“, solange die Startzeit nicht erreicht ist (`hasStarted`; das Fenster öffnet weiter 15 Min.
+- „Beginnt um 15:00 Uhr · noch 4:32“ (`ui/tv/StartCountdown.svelte`, zählt im Sekundentakt, Wunsch des Nutzers), solange die Startzeit nicht erreicht ist (`hasStarted`; das Fenster öffnet weiter 15 Min.
   früher, damit Stream und Brett bereitstehen). Der rote Punkt am Menü und „Mein GoTV“ zählen erst ab dem Start. Die
   Überschrift steht über der ersten Karte, für die sie gilt; die Karten wechseln nie den Platz, sonst lädt der
   Stream neu.
