@@ -40,7 +40,8 @@ außerdem Brett-Zoom auf Handy/Tablet und die Korrekturen zu „Partie vertagt�
 KataGo-Knöpfe und „Meine Partien auf KGS“ in Bernstein mit Go-Steinen, 10 Partien + „Alle Partien“
 zum Aufklappen, kein Zwischenbild beim Laden. Am 12.12. **0.4.12**: Zug blieb grau,
 weil KGS eine Verbindung nie beantwortete (Abschnitt „Zug blieb grau“); am selben Tag **0.4.13**: KataGo-Training, fester Port der
-Release-Apps, nicht beendete Partien (dreimal von Codex, zweimal von DeepSeek geprüft). Wie immer: erst
+Release-Apps, nicht beendete Partien (dreimal von Codex, zweimal von DeepSeek geprüft); abends **0.4.14**: Livestream im kleinen Fenster,
+„Aktualisieren“, Countdown. Wie immer: erst
 geprüft, wenn jemand die Windows-App an echtem KGS angemeldet hat; macOS ungeprüft.
 
 **Erledigt (05.12.):** KataGo-Analyse stark ausgebaut (Werte auf dem Brett, Gebietskarte, erwartete
@@ -51,9 +52,10 @@ KataGo im Beispiel unter Live, Korrekturen aus zwei Prüfberichten, Fair-Play-Re
 Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 
 **Offen / nächste Session:**
-0. **Codex-Review (vom Nutzer auf später gelegt), dann Tag `desktop-v0.4.14`** (12.12.2026): „Aktualisieren“, Countdown und das kleine
+0. **Codex-Review nachholen** (vom Nutzer auf später gelegt; `desktop-v0.4.14` ist auf seinen Wunsch schon
+   vorher getaggt, 12.12.2026): „Aktualisieren“, Countdown und das kleine
    Stream-Fenster sind gepusht. Codex hat den ersten Stand von „Aktualisieren“ geprüft, die Korrekturen danach und das kleine
-   Stream-Fenster noch nicht. Prüfbereich: `41d11b4..HEAD`.
+   Stream-Fenster noch nicht. Prüfbereich: `41d11b4..desktop-v0.4.14`.
 1. Desktop 0.4.5 veröffentlicht (05.12.2026 abends, Tag auf `c6ea84b`, vom Nutzer vorher getestet,
    zwei Codex-Gegenprüfungen). Offen: in der Windows-VM an echtem KGS anmelden (Regel: erst dann
    geprüft); macOS ungeprüft. 0.4.3-Downloads entfernt (Release als veraltet markiert).
