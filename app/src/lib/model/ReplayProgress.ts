@@ -162,21 +162,28 @@ function writeStore(store: Store) {
 export function loadReplayProgress(key: string): ReplayProgress | null | undefined {
 	return readStore()[key] || null;
 }
-// Two states of the same game: the move of the later one, the bookmarks of
-// both (the own note counts), the own variations - the other's only where
-// there are none: mixing them needs the game itself (renameReplay).
+// Both notes of the same move; merging again changes nothing.
+function joinNotes(own: string, other: string): string {
+	if (own.includes(other)) return own;
+	return other.includes(own) ? other : `${own} · ${other}`;
+}
+
+// Two states of the same game: the move of the later one, the bookmarks and
+// notes of both, the own variations - the other's only where there are none:
+// mixing them needs the game itself (renameReplay).
 export function mergeProgress(own: ReplayProgress, other: ReplayProgress): ReplayProgress {
 	const later = other.updatedAt > own.updatedAt ? other : own;
-	const marked = new Set(own.bookmarks.map((bookmark) => bookmark.move));
+	const notes = new Map(own.bookmarks.map(({ move, note }) => [move, note]));
+	for (const { move, note } of other.bookmarks) {
+		const mine = notes.get(move);
+		notes.set(move, mine === undefined ? note : joinNotes(mine, note));
+	}
 	const merged: ReplayProgress = {
 		...own,
 		move: later.move,
 		title: own.title || other.title,
 		updatedAt: later.updatedAt,
-		bookmarks: [
-			...own.bookmarks,
-			...other.bookmarks.filter((bookmark) => !marked.has(bookmark.move))
-		].sort((a, b) => a.move - b.move)
+		bookmarks: [...notes].map(([move, note]) => ({ move, note })).sort((a, b) => a.move - b.move)
 	};
 	const url = own.url ?? other.url;
 	if (url) merged.url = url;
@@ -200,33 +207,33 @@ export function mergeReplayStores(own: unknown, incoming: unknown): Store {
 	return merged;
 }
 
-// The same game under another key (moveGameData.ts): both states together,
-// with the variations of both. Nothing is dropped: where they are too many for
-// one game, the old entry stays (Codex review, 12.12.2026).
+// The same game under another key (moveGameData.ts): both states together. The
+// old entry goes only when all of it arrived; where variations do not fit or
+// are too many for one game, it stays with them (Codex review, 12.12.2026).
 export function renameReplay(
 	from: string,
 	to: string,
 	url: string,
+	// null: not all of them fit
 	mergeVariations: (
 		own: Array<VariationEntry>,
 		other: Array<VariationEntry>
-	) => Array<VariationEntry>
+	) => Array<VariationEntry> | null
 ) {
 	const store = readStore();
 	const old = store[from];
 	if (!old) return;
 	const own = store[to];
-	if (!own) {
-		store[to] = { ...old, url };
-	} else {
-		const merged = { ...mergeProgress(own, old), url };
-		if (own.variations?.length && old.variations?.length) {
-			merged.variations = mergeVariations(own.variations, old.variations);
-			if (merged.variations.length > MAX_VARIATION_MOVES) return;
-		}
-		store[to] = merged;
+	const merged: ReplayProgress = { ...(own ? mergeProgress(own, old) : old), url };
+	let complete = true;
+	if (old.variations?.length) {
+		const variations = mergeVariations(own?.variations ?? [], old.variations);
+		complete = !!variations && variations.length <= MAX_VARIATION_MOVES;
+		if (complete && variations) merged.variations = variations;
+		else if (own?.variations?.length) merged.variations = own.variations;
 	}
-	delete store[from];
+	store[to] = merged;
+	if (complete) delete store[from];
 	writeStore(store);
 }
 export function saveReplayMove(

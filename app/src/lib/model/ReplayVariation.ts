@@ -576,7 +576,16 @@ function setComment(tree: GameTree, nodeId: number, text: string): GameTree {
 // Lays stored variations again; entries that no longer fit are skipped.
 // The view stays where it was (current node and line).
 export function applyVariationEntries(tree: GameTree, entries: Array<VariationEntry>): GameTree {
+	return placeEntries(tree, entries).tree;
+}
+
+// placed: how many of them have their move in this tree.
+function placeEntries(
+	tree: GameTree,
+	entries: Array<VariationEntry>
+): { tree: GameTree; placed: number } {
 	let current = tree;
+	let placed = 0;
 
 	for (const entry of entries) {
 		const parentId = findByPath(current, entry.path);
@@ -595,6 +604,7 @@ export function applyVariationEntries(tree: GameTree, entries: Array<VariationEn
 		}
 
 		current = played.tree;
+		placed++;
 
 		if (entry.comment) {
 			current = setComment(current, played.nodeId, entry.comment);
@@ -602,23 +612,31 @@ export function applyVariationEntries(tree: GameTree, entries: Array<VariationEn
 	}
 
 	return {
-		...current,
-		currentNode: tree.currentNode,
-		currentLine: tree.currentLine,
-		computedState: { ...current.computedState, ...tree.computedState }
+		tree: {
+			...current,
+			currentNode: tree.currentNode,
+			currentLine: tree.currentLine,
+			computedState: { ...current.computedState, ...tree.computedState }
+		},
+		placed
 	};
 }
 
 // The variations of two states of the same game in one tree: found again by
 // their moves, not by their places (those count only within one state). The own
-// comment stays where both have one. tree: the game without either.
+// comment stays where both have one. tree: the game without either. Null when
+// a move of either does not fit this tree - nothing may get lost (Codex review,
+// 12.12.2026).
 export function mergeVariationEntries(
 	tree: GameTree,
 	own: Array<VariationEntry>,
 	other: Array<VariationEntry>
-): Array<VariationEntry> {
-	let merged = applyVariationEntries(tree, own);
-	const source = applyVariationEntries(tree, other);
+): Array<VariationEntry> | null {
+	const mine = placeEntries(tree, own);
+	const theirs = placeEntries(tree, other);
+	if (mine.placed !== own.length || theirs.placed !== other.length) return null;
+	let merged = mine.tree;
+	const source = theirs.tree;
 	const places = new Map(Object.keys(tree.nodes).map((id) => [Number(id), Number(id)]));
 	const stack = [source.rootNode];
 	let nodeId: number | undefined;
@@ -629,7 +647,7 @@ export function mergeVariationEntries(
 		const parent = typeof node.parent === 'number' ? places.get(node.parent) : undefined;
 		const move = getNodeMove(source, nodeId);
 		const played = parent === undefined || !move ? null : playVariationMove(merged, parent, move);
-		if (!played) continue;
+		if (!played) return null;
 		places.set(nodeId, played.nodeId);
 		merged = played.tree;
 		const comment = node.props.find((prop) => prop.name === 'COMMENT') as

@@ -20,12 +20,14 @@ FINAL_RESULT_RE = re.compile(rb"\s*(?:[BW]\+.*|0|draw|jigo)\s*", re.DOTALL | re.
 
 def root_results(data):
     """Every value of RE in the game's first node. Read property by property: a
-    comment can contain "RE[B+3" as text. None for a record that is cut off
-    (a value or a bracket never closed)."""
+    comment can contain "RE[B+3" as text. None for anything but one whole
+    game tree, "( … )" with every bracket and value closed."""
     at, size, name, nodes, results, depth = 0, len(data), b"", 0, [], 0
     new_name = True
     while at < size:
         char = data[at : at + 1]
+        if depth == 0 and not char.isspace() and (char != b"(" or nodes):
+            return None  # text outside the game
         if char == b";":
             nodes += 1
             new_name = True

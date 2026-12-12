@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.13 (12.12.2026)
+
+Änderungen seit `desktop-v0.4.12`:
 
 - **Neu: KataGo-Training** (eigener Menüpunkt): Aufgaben aus deinen letzten 20 KGS-Partien, Heute üben nach
   Eröffnung/Mittelspiel/Endspiel, wo deine Punkte bleiben, „Zur Partie“ und „Ordner öffnen“.

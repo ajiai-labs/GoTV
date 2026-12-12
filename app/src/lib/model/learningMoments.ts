@@ -152,9 +152,16 @@ export function renameMoments(from: string, to: string, url: string) {
 				((item.game === from && other.game === to && weight(other) >= weight(item)) ||
 					(item.game === to && other.game === from && weight(other) > weight(item)))
 		);
+	const over = list.some((item) => item.finished && (item.game === from || item.game === to));
 	saveKept(
 		list
 			.filter((item) => !loses(item))
+			// Known to be over in one of them is known in both.
+			.map((item) =>
+				!item.finished && (item.game === from || item.game === to) && over
+					? { ...item, finished: true }
+					: item
+			)
 			.map((item) => (item.game === from ? { ...item, game: to, url } : item))
 	);
 }

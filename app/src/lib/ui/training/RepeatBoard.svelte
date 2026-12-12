@@ -2,7 +2,7 @@
 	// One exercise of "Heute üben" on the board (moved here from Nachspielen,
 	// 12.12.2026): the position before the own mistake as a question; after
 	// the answer "Zur Partie", "Nochmal" or "Sitzt".
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { isFinishedRecord, isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
@@ -41,6 +41,8 @@
 		const asked = needsCheck ? moment : null;
 		if (!asked?.url) return;
 		const { game, url } = asked;
+		// The same game again: already known.
+		if (untrack(() => checked?.game === game && checked.finished)) return;
 		// Gone with its exercise: a late answer never touches the next one.
 		const abort = new AbortController();
 		const timer = setTimeout(() => abort.abort(), CHECK_MS);

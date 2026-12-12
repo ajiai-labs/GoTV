@@ -125,14 +125,18 @@ fn has_final_result(data: &[u8]) -> bool {
 }
 
 /// Every value of RE in the game's first node. Read property by property: a
-/// comment can contain "RE[B+3" as text. None for a record that is cut off
-/// (a value or a bracket never closed).
+/// comment can contain "RE[B+3" as text. None for anything but
+/// one whole game tree, "( … )" with every bracket and value closed.
 fn root_results(data: &[u8]) -> Option<Vec<&[u8]>> {
     let (mut at, mut nodes, mut depth) = (0, 0, 0_i64);
     let mut results = Vec::new();
     let mut name: Vec<u8> = Vec::new();
     let mut new_name = true;
     while at < data.len() {
+        let outside = depth == 0 && !data[at].is_ascii_whitespace();
+        if outside && (data[at] != b'(' || nodes > 0) {
+            return None; // text outside the game
+        }
         match data[at] {
             b';' => {
                 nodes += 1;
@@ -249,6 +253,10 @@ mod tests {
             // Cut off, or two results: asked for again instead of kept.
             (b"(;GM[1]RE[B+3.5", false),
             (b"(;GM[1]RE[B+3.5]PB[a];B[p", false),
+            (b";GM[1]RE[B+3];B[pd]", false),
+            (b"(;GM[1]RE[B+3];B[pd]) text", false),
+            (b"(;GM[1]RE[B+3];B[pd])(;B[dd])", false),
+            (b"(;GM[1]RE[B+3];B[pd])) (", false),
             (b"(;GM[1]RE[B+3];B[pd](;W[dd])", false),
             (b"(;GM[1]RE[B+3]C[(];B[pd](;W[dd])(;W[dp]))\n", true),
             (b"(;GM[1]RE[B+3\\", false),

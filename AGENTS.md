@@ -39,7 +39,8 @@ analysieren“. Desktop-Release **0.4.10** getaggt (Tag `desktop-v0.4.10` auf `0
 außerdem Brett-Zoom auf Handy/Tablet und die Korrekturen zu „Partie vertagt“). Am selben Abend **0.4.11**:
 KataGo-Knöpfe und „Meine Partien auf KGS“ in Bernstein mit Go-Steinen, 10 Partien + „Alle Partien“
 zum Aufklappen, kein Zwischenbild beim Laden. Am 12.12. **0.4.12**: Zug blieb grau,
-weil KGS eine Verbindung nie beantwortete (Abschnitt „Zug blieb grau“). Wie immer: erst
+weil KGS eine Verbindung nie beantwortete (Abschnitt „Zug blieb grau“); am selben Tag **0.4.13**: KataGo-Training, fester Port der
+Release-Apps, nicht beendete Partien (dreimal von Codex, zweimal von DeepSeek geprüft). Wie immer: erst
 geprüft, wenn jemand die Windows-App an echtem KGS angemeldet hat; macOS ungeprüft.
 
 **Erledigt (05.12.):** KataGo-Analyse stark ausgebaut (Werte auf dem Brett, Gebietskarte, erwartete
@@ -1491,7 +1492,8 @@ Nachspielen) = Lernen über viele eigene Partien:
   läuft. „Nächste Aufgabe ›“ steht immer im Kopf der Runde.
 - **Codex und DeepSeek, dritte Runde (12.12.2026):** Beim Umzug auf den Archivschlüssel werden die Varianten
   beider Stände zusammengeführt (`mergeVariationEntries`, über die Züge, nicht über die Plätze im Baum);
-  wären es zu viele, bleibt der alte Eintrag. Sicherung einspielen: alles oder nichts bei vollem Speicher.
+  passt ein Zug nicht oder sind es zu viele, bleibt der alte Eintrag - gelöscht wird er nur, wenn alles
+  angekommen ist. Zwei Notizen zum selben Zug werden beide behalten („im Archiv · hier“). Sicherung einspielen: alles oder nichts bei vollem Speicher.
   „Heute üben“ verwirft späte Antworten übersprungener Aufgaben und merkt sich ein bestätigtes Partieende
   (`confirmFinished`). Beide Dienste prüfen die Klammern des ganzen SGF. Bewusst offen: zwei Fenster, die im
   selben Augenblick dieselbe Liste schreiben; ein neuer Lauf wartet auf einen alten Stapel, wenn daneben

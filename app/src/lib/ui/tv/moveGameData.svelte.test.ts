@@ -59,13 +59,19 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 		saveReplayMove(NEW, 1, 'a – b', RECORD);
 		addReplayBookmark(NEW, 1, 'neu');
 		keepAll();
+		addReplayBookmark(NEW, 2, 'im Archiv');
 		// The same position made by the training: the one kept by hand stays.
-		keptMoments.addMade([{ ...keptMoments.list[0], game: NEW, url: RECORD, pointsLost: 9 }]);
+		keptMoments.addMade([
+			{ ...keptMoments.list[0], game: NEW, url: RECORD, pointsLost: 9, finished: true }
+		]);
 		moveGameData(OLD, NEW, RECORD, tree);
-		expect(loadReplayProgress(NEW)?.bookmarks.map((item) => item.note)).toEqual(['neu', 'hier']);
+		expect(loadReplayProgress(NEW)?.bookmarks.map((item) => item.note)).toEqual([
+			'neu',
+			'im Archiv · hier'
+		]);
 		expect(loadReplayProgress(OLD)).toBeNull();
 		expect(keptMoments.list).toHaveLength(1);
-		expect(keptMoments.list[0]).toMatchObject({ game: NEW, pointsLost: 4 });
+		expect(keptMoments.list[0]).toMatchObject({ game: NEW, pointsLost: 4, finished: true });
 		expect(keptMoments.list[0].made).toBeUndefined();
 	});
 
@@ -105,5 +111,39 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 		renameReplay(OLD, NEW, RECORD, (own, other) => [...own, ...other]);
 		expect(loadReplayProgress(NEW)?.variations).toHaveLength(400);
 		expect(loadReplayProgress(OLD)?.variations).toHaveLength(400);
+	});
+
+	it('takes variations along where the game has branches of its own (an undo)', () => {
+		const undone = parseSgf('(;SZ[9];B[aa](;W[bb];B[cc])(;W[dd]))');
+		const node = undone.nodes[undone.rootNode].children[0];
+		const played = playVariationMove(undone, node, { x: 6, y: 6 });
+		saveReplayVariations(OLD, getVariationEntries(played!.tree));
+		saveReplayVariations(NEW, getVariationEntries(undone));
+		moveGameData(OLD, NEW, RECORD, undone);
+		expect(loadReplayProgress(NEW)?.variations?.map(({ x, y }) => `${x},${y}`)).toEqual([
+			'3,3',
+			'6,6'
+		]);
+		expect(loadReplayProgress(OLD)).toBeNull();
+	});
+
+	it('deletes nothing that does not fit the other tree (Codex review, 12.12.2026)', () => {
+		// The same moves with a node for a comment in between: other places.
+		const longer = parseSgf('(;SZ[9];B[aa];C[Hallo];W[bb])');
+		const last = longer.currentLine[longer.currentLine.length - 1];
+		const played = playVariationMove(longer, last, { x: 6, y: 6 });
+		const variations = getVariationEntries(played!.tree);
+		saveReplayVariations(OLD, variations);
+		saveReplayVariations(NEW, [{ path: [0], x: 5, y: 5 }]);
+		saveEvaluation(OLD, parseSgf('(;SZ[9];B[aa];W[cc])'), null, {
+			evals: [],
+			confirmed: [],
+			checked: 1
+		});
+		saveEvaluation(NEW, tree, null, { evals: [], confirmed: [], checked: 2 }, 1);
+		moveGameData(OLD, NEW, RECORD, tree);
+		expect(loadReplayProgress(OLD)?.variations).toEqual(variations);
+		expect(loadReplayProgress(NEW)?.variations).toEqual([{ path: [0], x: 5, y: 5 }]);
+		expect(loadEvaluation(NEW, tree)?.checked).toBe(2);
 	});
 });

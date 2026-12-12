@@ -93,6 +93,8 @@ export function renameEvaluation(from: string, to: string) {
 	const old = list.find((saved) => saved.game === from);
 	if (!old) return;
 	const own = list.find((saved) => saved.game === to);
+	// Another record of the moves: each belongs to its own, both stay.
+	if (own && own.line !== old.line) return;
 	const later = own && own.savedAt >= old.savedAt ? own : { ...old, game: to };
 	store(
 		[...list.filter((saved) => saved !== old && saved !== own), later].sort(
