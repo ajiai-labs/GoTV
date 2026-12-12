@@ -1,5 +1,10 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **Behoben:** Der eigene Zug blieb grau, obwohl KGS ihn hatte und die Partie weiterlief - GoTV wartete
+  bis zu zwei Minuten auf eine Verbindung, die KGS nie beantwortete. Jetzt nach 5 Sekunden ein neuer Versuch.
+
 ## Desktop 0.4.11 (09.12.2026)
 
 Änderungen seit `desktop-v0.4.10`:

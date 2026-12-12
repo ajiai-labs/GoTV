@@ -46,6 +46,13 @@ PROXY_PATH = "/json/access"
 
 # Long-polling: KGS keeps GET open until messages arrive. No read timeout.
 KGS_GET_TIMEOUT = None
+KGS_POST_TIMEOUT = 60
+# Connecting (normally about 30 ms) must not wait like that: on 12.12.2026 KGS
+# never answered the connection of one poll, the system tried for 131 s - the
+# move had reached KGS and the game went on, GoTV showed nothing of it. Nothing
+# is sent before the connection stands, so another try is always safe.
+KGS_CONNECT_TIMEOUT = 5
+KGS_CONNECT_TRIES = 3
 
 # Headers passed from the browser to KGS and back. Everything else is dropped
 # (host, content-length etc. are handled by the http library). The Origin
@@ -120,6 +127,27 @@ def upstream_excerpt(body, limit=160):
     text = re.sub(r"<[^>]+>", " ", text)
     text = " ".join(text.split())
     return (text[:limit] + " …") if len(text) > limit else (text or "(leer)")
+
+def connect_to_kgs(timeout):
+    """An open connection to KGS; `timeout` applies to what follows on it."""
+    for attempt in range(1, KGS_CONNECT_TRIES + 1):
+        conn = http.client.HTTPSConnection(
+            KGS_UPSTREAM_HOST, timeout=KGS_CONNECT_TIMEOUT
+        )
+        try:
+            conn.connect()
+        except TimeoutError:
+            conn.close()
+            server_log.write(
+                "gotv-local KGS did not answer the connection within %d s (try %d of %d)"
+                % (KGS_CONNECT_TIMEOUT, attempt, KGS_CONNECT_TRIES)
+            )
+            if attempt == KGS_CONNECT_TRIES:
+                raise
+            continue
+        conn.sock.settimeout(timeout)
+        return conn
+
 
 class GoTvHandler(http.server.BaseHTTPRequestHandler):
     server_version = "GoTvLocal/1.0"
@@ -313,11 +341,9 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             if name.lower() in REQUEST_HEADERS:
                 headers[name] = value
 
-        timeout = None if method == "GET" else 60
+        timeout = KGS_GET_TIMEOUT if method == "GET" else KGS_POST_TIMEOUT
         try:
-            conn = http.client.HTTPSConnection(
-                KGS_UPSTREAM_HOST, timeout=timeout
-            )
+            conn = connect_to_kgs(timeout)
             conn.request(method, KGS_UPSTREAM_PATH, body=body, headers=headers)
             resp = conn.getresponse()
             resp_body = resp.read()

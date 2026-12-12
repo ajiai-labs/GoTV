@@ -36,7 +36,11 @@ const MAX_REQUEST_BODY: u64 = 1024 * 1024;
 /// Largest KGS response read.
 const MAX_RESPONSE_BODY: u64 = 32 * 1024 * 1024;
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
+/// Connecting normally takes about 30 ms. On 12.12.2026 KGS never answered the
+/// connection of one poll: the move had reached KGS and the game went on, the
+/// board stood still. So: a short limit and another try at once.
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const CONNECT_TRIES: u32 = 3;
 /// POST/OPTIONS; GET is KGS long-polling and has no timeout at all.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
 
@@ -59,8 +63,8 @@ impl Proxy {
         Self {
             upstream_url,
             files_url: FILES_URL.to_string(),
-            long_poll: agent(None),
-            short: agent(Some(REQUEST_TIMEOUT)),
+            long_poll: agent(CONNECT_TIMEOUT, None),
+            short: agent(CONNECT_TIMEOUT, Some(REQUEST_TIMEOUT)),
         }
     }
 
@@ -141,9 +145,9 @@ impl Proxy {
         }
 
         let result = if body.is_empty() {
-            agent.run(builder.body(()).map_err(|e| e.to_string())?)
+            run_connecting(agent, &builder.body(()).map_err(|e| e.to_string())?)
         } else {
-            agent.run(builder.body(body).map_err(|e| e.to_string())?)
+            run_connecting(agent, &builder.body(body).map_err(|e| e.to_string())?)
         };
         let upstream = result.map_err(|e| e.to_string())?;
 
@@ -179,13 +183,63 @@ impl Proxy {
     }
 }
 
-fn agent(timeout: Option<Duration>) -> ureq::Agent {
+/// Runs the request, connecting again when KGS does not answer the connection.
+/// Nothing is sent before the connection stands, so a move never goes twice.
+fn run_connecting<B: ureq::AsSendBody + Clone>(
+    agent: &ureq::Agent,
+    request: &http::Request<B>,
+) -> Result<http::Response<ureq::Body>, ureq::Error> {
+    let mut attempt = 1;
+    loop {
+        match agent.run(request.clone()) {
+            Err(ureq::Error::Timeout(ureq::Timeout::Connect)) if attempt < CONNECT_TRIES => {
+                eprintln!("gotv-server: KGS did not answer the connection (try {attempt})");
+                attempt += 1;
+            }
+            result => return result,
+        }
+    }
+}
+
+fn agent(connect: Duration, timeout: Option<Duration>) -> ureq::Agent {
     ureq::Agent::config_builder()
         // KGS status codes (403, 500, ...) go to the app unchanged.
         .http_status_as_error(false)
         .max_redirects(0)
-        .timeout_connect(Some(CONNECT_TIMEOUT))
+        .timeout_connect(Some(connect))
         .timeout_global(timeout)
         .build()
         .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::net::TcpListener;
+    use std::sync::mpsc;
+
+    #[test]
+    fn connects_again_when_kgs_does_not_answer_the_connection() {
+        // Accepts, but never answers the TLS handshake.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("https://{}/json/access", listener.local_addr().unwrap());
+        let (seen, tries) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut open = Vec::new();
+            for stream in listener.incoming() {
+                open.push(stream);
+                let _ = seen.send(());
+            }
+        });
+        // The long poll has no limit of its own - only connecting has one.
+        let agent = agent(Duration::from_millis(100), None);
+        let request = http::Request::builder().uri(url).body(()).unwrap();
+        let result = run_connecting(&agent, &request);
+        assert!(matches!(
+            result,
+            Err(ureq::Error::Timeout(ureq::Timeout::Connect))
+        ));
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(tries.try_iter().count() as u32, CONNECT_TRIES);
+    }
 }

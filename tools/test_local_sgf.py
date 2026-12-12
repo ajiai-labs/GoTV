@@ -45,7 +45,7 @@ class FakeConnection:
         pass
 
 
-class SgfRouteTest(unittest.TestCase):
+class LocalServerTest(unittest.TestCase):
     def setUp(self):
         FakeConnection.requests = []
         build = tempfile.TemporaryDirectory()
@@ -76,6 +76,8 @@ class SgfRouteTest(unittest.TestCase):
         conn.close()
         return resp.status, body, resp.getheader("Content-Type")
 
+
+class SgfRouteTest(LocalServerTest):
     def test_fetches_a_game_record_from_files_gokgs_com(self):
         status, body, kind = self.get("/kgs-sgf/games/2026/11/30/andy1975-kim.sgf")
         self.assertEqual(status, 200)
@@ -125,9 +127,6 @@ class SgfRouteTest(unittest.TestCase):
         self.assertEqual(FakeConnection.requests, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class UpstreamErrorTest(unittest.TestCase):
     """An error page from KGS itself is logged with its text (06.12.2026)."""
@@ -145,3 +144,78 @@ class UpstreamErrorTest(unittest.TestCase):
         self.assertEqual(goTV_local.upstream_excerpt(b""), "(leer)")
         self.assertTrue(goTV_local.upstream_excerpt(b"x" * 500).endswith(" …"))
         self.assertLessEqual(len(goTV_local.upstream_excerpt(b"x" * 500)), 162)
+
+
+class StalledConnection:
+    """KGS does not answer the first `stalls` attempts to connect."""
+
+    stalls = 0
+    log = []
+
+    def __init__(self, host, timeout=None):
+        self.timeout = timeout
+        self.sock = mock.Mock()
+
+    def connect(self):
+        StalledConnection.log.append(("connect", self.timeout))
+        if StalledConnection.stalls:
+            StalledConnection.stalls -= 1
+            raise TimeoutError("timed out")
+
+    def request(self, method, path, body=None, headers=None):
+        StalledConnection.log.append(("request", method))
+
+    def getresponse(self):
+        response = FakeResponse(200, b'{"messages":[]}')
+        response.getheaders = lambda: [("Content-Type", "application/json")]
+        return response
+
+    def close(self):
+        StalledConnection.log.append(("close",))
+
+
+class KgsConnectTest(LocalServerTest):
+    """A poll whose connection KGS never answered hung for two minutes
+    (12.12.2026): the own move stayed grey while the game went on."""
+
+    def setUp(self):
+        super().setUp()
+        StalledConnection.log = []
+        StalledConnection.stalls = 0
+        for target in (
+            mock.patch.object(goTV_local.http.client, "HTTPSConnection", StalledConnection),
+            mock.patch.object(goTV_local.server_log, "write"),
+        ):
+            target.start()
+            self.addCleanup(target.stop)
+
+    def sent(self):
+        return [entry for entry in StalledConnection.log if entry[0] == "request"]
+
+    def test_connects_again_at_once_when_kgs_does_not_answer(self):
+        StalledConnection.stalls = 1
+        status, body, _ = self.get("/json/access")
+        self.assertEqual((status, body), (200, b'{"messages":[]}'))
+        limits = [entry[1] for entry in StalledConnection.log if entry[0] == "connect"]
+        self.assertEqual(limits, [goTV_local.KGS_CONNECT_TIMEOUT] * 2)
+        self.assertLessEqual(goTV_local.KGS_CONNECT_TIMEOUT, 5)
+        # Never twice: only the connection that stands carries the request.
+        self.assertEqual(self.sent(), [("request", "GET")])
+
+    def test_a_move_is_sent_once_after_a_stalled_connection(self):
+        StalledConnection.stalls = 1
+        status, _, _ = self.get("/json/access", "POST")
+        self.assertEqual(status, 200)
+        self.assertEqual(self.sent(), [("request", "POST")])
+
+    def test_gives_up_with_502_so_the_page_tries_again(self):
+        StalledConnection.stalls = 99
+        status, _, _ = self.get("/json/access")
+        self.assertEqual(status, 502)
+        self.assertEqual(self.sent(), [])
+        tries = [entry for entry in StalledConnection.log if entry[0] == "connect"]
+        self.assertEqual(len(tries), goTV_local.KGS_CONNECT_TRIES)
+
+
+if __name__ == "__main__":
+    unittest.main()

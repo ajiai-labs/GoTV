@@ -1387,6 +1387,21 @@ beigetreten, danach nichts) - ob KGS die Partie als vertagt markiert, stand nich
 schreibt `kgs-protocol.log` bei `GAME_JOIN`/`GAME_STATE` `adjourned`, `actions=[MOVE:name]` und
 `running=white|black|-` (`_game_state` in `desktop/kgs_log.py`).
 
+## Zug blieb grau, Partie lief weiter (12.12.2026)
+
+Befund des Nutzers (Automatch gegen cop2028, Kanal 110237691): eigener Zug blieb vorläufig (blass), GoTV
+zeigte weder Fehler noch Abbruch, in CGoban war die Partie weiter. `kgs-protocol.log`: Zug 09:04:38 mit
+HTTP 200, danach 123 s keine Antwort im Abruf; der nächste Abruf brachte alles nach (Zug bestätigt,
+Gegenzug), da war der Nutzer schon in CGoban angemeldet. Ursache: jeder Abruf baut eine neue Verbindung
+auf; auf diese antwortete KGS nie (`[Errno 110]` nach 131 s = Linux' Grenze für den Verbindungsaufbau),
+und der Dienst hatte für GET gar keine Frist, auch nicht fürs Verbinden. Züge gehen über eigene
+Verbindungen und kamen durch. Dieselbe 123-s-Pause am 06.12. um 11:26. Behoben in `goTV_local.py`
+(`connect_to_kgs`) und im Rust-`gotv-server` (`run_connecting`, vorher 30 s): Verbinden höchstens 5 s,
+bis zu dreimal, erst danach 502. Wiederholt wird nur das Verbinden - vorher ist nichts gesendet, ein Zug
+geht nie doppelt. Der Abruf selbst bleibt ohne Lesefrist (Seite: 120 s). `server.log` nennt jeden Versuch
+(„KGS did not answer the connection …“). Tests: `KgsConnectTest` in `tools/test_local_sgf.py`,
+`proxy::tests`. Nicht abgedeckt: eine Verbindung, die erst NACH dem Aufbau stirbt (dort greifen die 120 s).
+
 ## Meine Mannschaft (01.12.2026)
 
 Wunsch des Nutzers (Go-Bundesliga): Eine Mannschaft sind VIER persönliche KGS-Konten (er und drei
