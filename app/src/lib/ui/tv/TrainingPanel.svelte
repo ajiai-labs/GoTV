@@ -192,16 +192,28 @@
 				{#if repeat}
 					<p class="row" role="group" aria-label={t('replay.repeat.how')}>
 						<span class="choice">{t('replay.repeat.how')}</span>
-						<button type="button" class="small-button" onclick={() => repeat.onResult('again')}>
+						<!-- Highlighted: what the answer suggests; the choice is yours. -->
+						<button
+							type="button"
+							class="small-button"
+							class:primary={!hit}
+							onclick={() => repeat.onResult('again')}
+						>
 							{t('replay.repeat.again')}
 						</button>
 						<button
 							type="button"
-							class="small-button primary"
+							class="small-button"
+							class:primary={hit}
 							onclick={() => repeat.onResult('known')}
 						>
 							{t('replay.repeat.known')}
 						</button>
+						{#if repeat.onOpenGame}
+							<button type="button" class="link" onclick={() => repeat.onOpenGame?.()}>
+								{t('replay.training.toGame')}
+							</button>
+						{/if}
 					</p>
 				{:else}
 					<p class="row">

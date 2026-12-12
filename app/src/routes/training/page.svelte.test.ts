@@ -1,0 +1,224 @@
+import { page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { app } from '#lib/app.svelte.ts';
+import { config } from '#lib/config.ts';
+import { getInitialState } from '#lib/model/appState.ts';
+import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
+import type { GameSummary } from '#lib/model/types.ts';
+import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
+import { resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
+import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
+
+const mocked = vi.hoisted(() => ({ url: new URL('http://localhost/training'), goto: vi.fn() }));
+vi.mock('$app/state', () => ({
+	page: {
+		get url() {
+			return mocked.url;
+		}
+	}
+}));
+vi.mock('$app/navigation', () => ({ goto: mocked.goto }));
+
+const { default: Page } = await import('./+page.svelte');
+
+const LOGGED_IN = { status: 'loggedIn', network: 'online', retryTimes: 0 } as const;
+const summary = (day: number) =>
+	({
+		timestamp: `2026-12-0${day}T10:00:00.000Z`,
+		type: 'ranked',
+		rules: { size: 19 },
+		players: { black: { name: 'andy1975' }, white: { name: 'kim' } },
+		score: 'B+3.5'
+	}) as unknown as GameSummary;
+const URL_1 = '/kgs-sgf/games/2026/12/1/kim-andy1975.sgf';
+const moment = (move: number, extra = {}) => ({
+	game: 'url:' + URL_1,
+	url: URL_1,
+	title: 'andy1975 – kim',
+	move,
+	color: 'black',
+	pointsLost: 4,
+	savedAt: 1,
+	sgf: '(;SZ[19]PB[andy1975]PW[kim];B[aa];W[bb];B[cc])',
+	made: true,
+	...extra
+});
+const trained = (day: number, mistakes: Array<{ move: number; points: number }>) => ({
+	url: `/kgs-sgf/games/2026/12/${day}/kim-andy1975.sgf`,
+	me: 'andy1975',
+	timestamp: `2026-12-0${day}T10:00:00.000Z`,
+	opponent: 'kim',
+	color: 'black',
+	size: 19,
+	net: null,
+	evaluatedAt: day,
+	mistakes
+});
+
+function store(moments: Array<unknown>, games: Array<unknown>) {
+	window.localStorage.setItem('gotv.reviewMoments', JSON.stringify(moments));
+	window.localStorage.setItem('gotv.trainingGames', JSON.stringify(games));
+	keptMoments.reload();
+	trainingRun.reset();
+}
+
+describe('KataGo-Training', () => {
+	const apiUrl = config.apiUrl;
+
+	beforeEach(() => {
+		config.apiUrl = '/json/access';
+		mocked.url = new URL('http://localhost/training');
+		mocked.goto.mockReset().mockResolvedValue(undefined);
+		resetKataGoNetForTests();
+		repeatSession.end();
+		repeatSession.phase = null;
+		store([], []);
+		app.state = {
+			...getInitialState(LOGGED_IN),
+			currentUser: { name: 'andy1975', rank: '1d', flags: {} },
+			gameSummariesByUser: { andy1975: [summary(3), summary(2), summary(1)] }
+		};
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+		config.apiUrl = apiUrl;
+		window.localStorage.clear();
+		keptMoments.reload();
+		trainingRun.reset();
+		repeatSession.end();
+	});
+
+	it('never starts by itself; the button evaluates the new games only', async () => {
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+		const fetch = vi.spyOn(globalThis, 'fetch');
+		const first = await render(Page);
+		await expect.element(page.getByText(/Noch keine Aufgaben/)).toBeVisible();
+		const make = page.getByRole('button', { name: 'Aufgaben aus meinen Partien erstellen' });
+		await expect.element(make).toBeEnabled();
+		expect(start).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+		await make.click();
+		expect(start.mock.calls[0][0]).toHaveLength(3);
+		await first.unmount();
+
+		store([], [trained(1, [])]);
+		await render(Page);
+		await page.getByRole('button', { name: '2 neue Partien auswerten' }).click();
+		expect(start.mock.calls[1][0].map((entry) => entry.url)).toEqual([
+			'/kgs-sgf/games/2026/12/3/kim-andy1975.sgf',
+			'/kgs-sgf/games/2026/12/2/kim-andy1975.sgf'
+		]);
+	});
+
+	it('practises the due exercises of the chosen part of the game', async () => {
+		store([moment(2), moment(90), moment(95), moment(160, { due: Date.now() + 1e9 })], []);
+		await render(Page);
+		await expect.element(page.getByRole('button', { name: '3 Aufgaben üben' })).toBeVisible();
+		await page.getByRole('button', { name: /^Endspiel/ }).click();
+		await expect.element(page.getByText('Hier ist heute nichts fällig.')).toBeVisible();
+		await page.getByRole('button', { name: /^Mittelspiel/ }).click();
+		await page.getByRole('button', { name: '2 Aufgaben üben' }).click();
+		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
+		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+	});
+
+	it('practises exactly the position picked in the list, also one that is not due', async () => {
+		store([moment(2), moment(160, { due: Date.now() + 1e9 })], []);
+		await render(Page);
+		await page
+			.getByRole('button', { name: /Zug 161/ })
+			.first()
+			.click();
+		await new Promise((done) => setTimeout(done, 50));
+		expect(repeatSession.queue.map((item) => item.move)).toEqual([160]);
+	});
+
+	it('shows where the points go and opens a game for the analysis', async () => {
+		store(
+			[],
+			[
+				trained(1, [
+					{ move: 20, points: 3 },
+					{ move: 100, points: 12.4 }
+				]),
+				trained(2, [{ move: 30, points: 2 }]),
+				// Another account of this computer.
+				{ ...trained(3, [{ move: 30, points: 50 }]), me: 'kim' }
+			]
+		);
+		const open = vi.spyOn(app, 'openReplay').mockImplementation(() => {});
+		await render(Page);
+		await expect.element(page.getByText(/2 Partien ausgewertet/)).toBeVisible();
+		await expect
+			.element(page.getByText('Die meisten Punkte verlierst du im Mittelspiel.'))
+			.toBeVisible();
+		expect(document.body.textContent).not.toContain('50');
+		await page.getByRole('button', { name: /1\. Dez\. · kim.*15,4 Punkte/ }).click();
+		expect(open).toHaveBeenCalledWith(URL_1, undefined, { kataGo: true });
+	});
+
+	it('opens the folder with the games through the local server', async () => {
+		const fetch = vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(new Response('{}'))
+			.mockResolvedValueOnce(new Response('', { status: 500 }));
+		await render(Page);
+		const button = page.getByRole('button', { name: 'Ordner öffnen' });
+		await button.click();
+		expect(fetch).toHaveBeenCalledWith('/desktop/open-sgf-folder', { method: 'POST' });
+		expect(document.body.textContent).not.toContain('ließ sich nicht öffnen');
+		await button.click();
+		await expect.element(page.getByText('Der Ordner ließ sich nicht öffnen.')).toBeVisible();
+	});
+
+	it('asks to log in, and in the web version offers only the kept positions', async () => {
+		app.state = getInitialState({ status: 'loggedOut', network: 'online', retryTimes: 0 });
+		const desktop = await render(Page);
+		await expect.element(page.getByText(/Melde dich bei KGS an/)).toBeVisible();
+		await desktop.unmount();
+
+		config.apiUrl = '';
+		store([moment(2)], []);
+		await render(Page);
+		await expect.element(page.getByText(/gibt es in der Desktop-App/)).toBeVisible();
+		await expect.element(page.getByRole('button', { name: '1 Aufgabe üben' })).toBeVisible();
+		expect(page.getByRole('button', { name: 'Ordner öffnen' }).query()).toBeNull();
+	});
+
+	it('asks for the better move on the board, then leads to the whole game', async () => {
+		const engine = getKataGoEngine();
+		const analysis = {
+			winRate: 0.5,
+			scoreLead: 0,
+			visits: 100,
+			toPlay: 'black' as const,
+			backend: 'wasm',
+			moves: [
+				{ x: 3, y: 3, winRate: 0.6, scoreLead: 5, visits: 60, pointsLost: 0, order: 0, pv: [] },
+				{ x: 2, y: 2, winRate: 0.4, scoreLead: 1, visits: 20, pointsLost: 4, order: 1, pv: [] }
+			]
+		};
+		vi.spyOn(engine, 'analyze').mockResolvedValue(analysis);
+		const open = vi.spyOn(app, 'openReplay').mockImplementation(() => {});
+		store([moment(2)], []);
+		mocked.url = new URL('http://localhost/training?ueben=1');
+		const { container } = await render(Page);
+		await expect.element(page.getByText(/Aufgabe 1 von 1: Zug 3/)).toBeVisible();
+		expect(page.getByRole('button', { name: 'Zur Partie' }).query()).toBeNull();
+		// KataGo's best move: "Sitzt" is what the answer suggests.
+		container
+			.querySelectorAll('rect.hit')
+			[3 * 19 + 3].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		const known = page.getByRole('button', { name: 'Sitzt' });
+		await expect.element(known).toBeVisible();
+		await vi.waitFor(() => expect(known.element().classList.contains('primary')).toBe(true));
+		await page.getByRole('button', { name: 'Zur Partie' }).click();
+		expect(open).toHaveBeenCalledWith(URL_1, 2, { kataGo: true });
+		await known.click();
+		await expect.element(page.getByText('Geschafft.')).toBeVisible();
+		expect(keptMoments.list[0].box).toBe(1);
+	});
+});

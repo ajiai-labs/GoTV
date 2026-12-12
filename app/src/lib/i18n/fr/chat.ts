@@ -107,25 +107,15 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.stats.none': 'Aucune partie terminée dans les archives.',
 	'chat.stats.note':
 		'D’après les archives KGS de ce joueur (rangs au moment de la partie, sans les revues).',
-	'chat.myGames.title': 'Mes 10 dernières parties avec KataGo',
-	'chat.myGames.hint':
-		'GoTV récupère vos dernières parties terminées sur KGS et les évalue comme « Évaluer toute la partie » – où vous perdez le plus de points. Prend quelques minutes.',
-	'chat.myGames.start': 'Évaluer',
-	'chat.myGames.running': 'Évaluation de la partie {game} sur {total} …',
-	'chat.myGames.done': { one: '{count} partie évaluée.', other: '{count} parties évaluées.' },
 	'chat.myGames.worst': 'Vous perdez le plus de points en {phase}.',
 	'chat.myGames.opening': 'ouverture',
 	'chat.myGames.middle': 'milieu de partie',
 	'chat.myGames.endgame': 'yose',
 	'chat.myGames.phaseLine': '{mistakes} erreurs · −{points} points',
-	'chat.myGames.costliest': 'Vos erreurs les plus coûteuses :',
-	'chat.myGames.mistake': 'Coup {move} contre {opponent} ({date}) : −{points} points',
-	'chat.myGames.open': 'Voir',
 	'chat.myGames.failed': {
 		one: '{count} partie n’a pas pu être chargée.',
 		other: '{count} parties n’ont pas pu être chargées.'
 	},
-	'chat.myGames.again': 'Évaluer à nouveau',
 	'chat.profile.noTagged': 'Aucune partie commentée.',
 	'chat.summary.white': 'Blanc',
 	'chat.summary.black': 'Noir',

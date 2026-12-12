@@ -362,6 +362,58 @@ export const replay = {
 	'replay.moments.keptTitle': 'Zum Wiederholen gemerkt:',
 	'replay.moments.keptEntry': 'Zug {move} · {color} · −{points}',
 	'replay.moments.forget': 'Zug {move} nicht mehr merken',
+	'replay.training.pageTitle': 'KataGo-Training – GoTV',
+	'replay.training.intro':
+		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',
+	'replay.training.mixed': 'Gemischt',
+	'replay.training.phase': 'Teil der Partie',
+	'replay.training.noTasks':
+		'Noch keine Aufgaben. Erstelle sie aus deinen Partien oder merke dir beim Nachspielen eine Stellung zum Wiederholen.',
+	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',
+	'replay.training.how':
+		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, kommt später wieder, der Rest früher.',
+	'replay.training.makeTitle': 'Aufgaben aus meinen Partien',
+	'replay.training.makeHint':
+		'GoTV nimmt deine letzten 20 beendeten KGS-Partien und lässt KataGo deine Fehler suchen. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird nur einmal von KGS geholt.',
+	'replay.training.make': 'Aufgaben aus meinen Partien erstellen',
+	'replay.training.allDone': 'Deine letzten Partien sind alle ausgewertet.',
+	'replay.training.noGames': 'In deinem KGS-Archiv ist noch keine beendete öffentliche Partie.',
+	'replay.training.login': 'Melde dich bei KGS an, dann siehst du hier deine neuen Partien.',
+	'replay.training.desktopOnly':
+		'Aufgaben aus deinen KGS-Partien gibt es in der Desktop-App. Beim Nachspielen gemerkte Stellungen kannst du auch hier üben.',
+	'replay.training.running': 'Partie {game} von {total}: gegen {name} …',
+	'replay.training.stop': 'Anhalten',
+	'replay.training.stopHint': 'Fertige Partien bleiben, später geht es weiter.',
+	'replay.training.stopped': 'Angehalten.',
+	'replay.training.stoppedOwnGame': 'Angehalten, weil deine eigene Partie begonnen hat.',
+	'replay.training.ownGame': 'Während deiner eigenen Partie rechnet KataGo nicht.',
+	'replay.training.netHint':
+		'Jede Partie wird einmal ausgewertet. Mit dem starken Netz b18 findet KataGo deine Fehler verlässlicher – lade es am besten vorher.',
+	'replay.training.folder': 'Ordner öffnen',
+	'replay.training.folderHint': 'Hier liegen deine geholten Partien als SGF-Dateien.',
+	'replay.training.folderFailed': 'Der Ordner ließ sich nicht öffnen.',
+	'replay.training.statsTitle': 'Wo deine Punkte bleiben',
+	'replay.training.perGame': 'Partie für Partie',
+	'replay.training.gameRow': '{date} · {name}',
+	'replay.training.trend':
+		'Verlust in einer typischen Partie: zuletzt {recent} Punkte, davor {before} (je {count} Partien auf 19×19 mit demselben Netz).',
+	'replay.training.statsNote':
+		'Gezählt sind nur Fehler ab 2 Punkten, die KataGo mit einer Suche bestätigt hat.',
+	'replay.training.toGame': 'Zur Partie',
+	'replay.training.more': {
+		one: '1 neue Partie auswerten',
+		other: '{count} neue Partien auswerten'
+	},
+	'replay.training.otherNet': {
+		one: '1 Partie mit dem jetzigen Netz neu auswerten',
+		other: '{count} Partien mit dem jetzigen Netz neu auswerten'
+	},
+	'replay.training.added': { one: '1 neue Aufgabe.', other: '{count} neue Aufgaben.' },
+	'replay.training.statsOf': {
+		one: '1 Partie ausgewertet.',
+		other: '{count} Partien ausgewertet.'
+	},
+	'replay.training.allTasks': { one: 'Alle Aufgaben ({count})', other: 'Alle Aufgaben ({count})' },
 	'replay.repeat.title': 'Heute üben',
 	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
 	'replay.repeat.ask':
@@ -382,7 +434,7 @@ export const replay = {
 	'replay.repeat.finished': 'Geschafft.',
 	'replay.repeat.summary': 'Sitzt: {known} · kommt nochmal: {again}',
 	'replay.repeat.end': 'Zurück zur Liste',
-	'replay.moments.listTitle': 'Zum Wiederholen gemerkt',
+	'replay.moments.listTitle': 'Alle Aufgaben',
 	'replay.moments.noAddress':
 		'Diese ältere Stellung hat weder Adresse noch gespeicherte Stellung – sie öffnet sich nur, wenn du die Partie selbst wieder lädst.',
 	'replay.moments.next': 'Nächster Lernmoment',

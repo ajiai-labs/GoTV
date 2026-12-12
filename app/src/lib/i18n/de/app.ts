@@ -8,6 +8,7 @@ export const app = {
 	'app.nav.calendar': 'Kalender',
 	'app.nav.channels': 'Kanäle',
 	'app.nav.replay': 'Nachspielen',
+	'app.nav.training': 'KataGo-Training',
 	'app.nav.watch': 'Beobachten',
 	'app.nav.play': 'Spielen',
 	'app.nav.chat': 'Chat',

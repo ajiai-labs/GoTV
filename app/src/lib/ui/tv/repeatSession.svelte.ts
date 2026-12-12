@@ -2,7 +2,14 @@
 // the kept positions that are due, three at a time, one after the other on
 // the Nachspielen page. After each answer "Nochmal" (again in a few minutes)
 // or "Sitzt" (later again, a little later each time).
-import { dueMoments, repeatMoment, type KeptMoment } from '#lib/model/learningMoments.ts';
+import {
+	dueMoments,
+	fromDifferentGames,
+	phaseOfMoment,
+	repeatMoment,
+	type KeptMoment
+} from '#lib/model/learningMoments.ts';
+import type { GamePhase } from '#lib/model/myGames.ts';
 import { keptMoments } from './keptMoments.svelte.ts';
 
 export const REPEAT_COUNT = 3;
@@ -17,6 +24,8 @@ export type RepeatTask = {
 	number: number;
 	total: number;
 	onResult: (result: RepeatResult) => unknown;
+	// "Zur Partie": the whole game at this position, where it has an address.
+	onOpenGame?: () => unknown;
 };
 
 class RepeatSession {
@@ -27,9 +36,19 @@ class RepeatSession {
 	// counts the rounds (a new round opens a new replay view)
 	serial = $state(0);
 
+	// Only this part of the game (null: mixed), remembered for the next round.
+	phase: GamePhase | null = $state(null);
+
+	// The positions due in the chosen part of the game.
+	due(now: number = Date.now()): Array<KeptMoment> {
+		return dueMoments(keptMoments.list, now).filter(
+			(moment) => !this.phase || phaseOfMoment(moment) === this.phase
+		);
+	}
+
 	// The due positions (or the one picked in the list) as this round.
 	start(only: KeptMoment | null = null, now: number = Date.now()) {
-		this.queue = only ? [only] : dueMoments(keptMoments.list, now).slice(0, REPEAT_COUNT);
+		this.queue = only ? [only] : fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
 		this.index = 0;
 		this.results = [];
 		this.active = true;

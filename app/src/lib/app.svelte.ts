@@ -44,7 +44,7 @@ export const NAV_PATHS: Record<NavOption, string> = {
 	more: '/konto'
 };
 
-const TV_PATHS = ['/', '/kalender', '/kanaele', '/nachspielen', '/einstellungen'];
+const TV_PATHS = ['/', '/kalender', '/kanaele', '/nachspielen', '/training', '/einstellungen'];
 
 // The route path of the current page without the base path ("/kalender").
 export function currentPath(): string {

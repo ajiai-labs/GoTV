@@ -91,7 +91,7 @@
 	import UserGameSummary from './UserGameSummary.svelte';
 	import UserRankGraph from './UserRankGraph.svelte';
 	import UserArchiveStats from './UserArchiveStats.svelte';
-	import MyGamesKataGo from './MyGamesKataGo.svelte';
+	import { resolve } from '$app/paths';
 	import { config } from '#lib/config.ts';
 	import { followed } from './followed.svelte.ts';
 	import TeamButton from './TeamButton.svelte';
@@ -441,7 +441,16 @@
 							{:else if gameSummaries && shownTab === 'stats'}
 								<UserArchiveStats games={gameSummaries} player={user.name} />
 								{#if !config.guestOnly && isMe}
-									<MyGamesKataGo games={gameSummaries} me={user.name} />
+									<!-- The report of the last ten games moved there (12.12.2026). -->
+									<p class="training">
+										<a
+											class="button button-katago"
+											href={resolve('/training')}
+											onclick={() => app.actions.onCloseUserDetail()}
+										>
+											{t('chat.profile.training')}
+										</a>
+									</p>
 								{/if}
 							{:else if shownTab === 'tagged'}
 								{#if !taggedGames}

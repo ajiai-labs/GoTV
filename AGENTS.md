@@ -1426,6 +1426,38 @@ Plan und Reihenfolge der weiteren Punkte: `docs/plan-katago-2026-12.md`.
 - **Kopf beim Nachspielen:** Lesezeichen, „Andere Partie …“, „Mehr“ (`gotv.foldReplayMore`). Behoben: „Link
   kopieren“ gab für `/kgs-sgf/` eine Adresse der Web-Version, die es nicht gibt - jetzt gesperrt mit Grund.
 
+## KataGo-Training (12.12.2026)
+
+Wunsch des Nutzers („Das soll alles unter KataGo Training“), Vorschlag ChatGPT/Claude, Plan
+`docs/plan-katago-2026-12.md`. Nachspielen = einzelne Partie, KataGo-Training (`/training`, Menüpunkt neben
+Nachspielen) = Lernen über viele eigene Partien:
+- **Heute üben** (`ui/training/TrainingToday.svelte`): gemischt oder Eröffnung/Mittelspiel/Endspiel, drei je
+  Runde, möglichst aus verschiedenen Partien (`repeatSession`). Die Übung selbst `/training?ueben=1`
+  (`RepeatBoard.svelte`; `/nachspielen?wiederholen=1` leitet um), danach hervorgehoben, was die Antwort
+  nahelegt („Nochmal“/„Sitzt“), und „Zur Partie“ (`onOpenGame`; „Zurück“ kommt zur Aufgabe zurück).
+- **Aufgaben aus meinen Partien** (`TrainingMake.svelte`, Lauf `trainingRun.svelte.ts`): nur auf Klick, die
+  letzten 20 beendeten öffentlichen eigenen Partien (`openTrainingGames`), jede einmal, 1 s Pause dazwischen,
+  nach jeder Partie gespeichert, anhaltbar, läuft beim Seitenwechsel weiter, hält bei eigener laufender
+  Partie an. Die 3 teuersten eigenen bestätigten Fehler werden Aufgaben (`made`, eigenes Limit 200 - von
+  Hand gemerkte Stellungen verdrängen sie nie). Die Auswertung steht auch beim Nachspielen. Worker-Gruppe
+  `own-games` (nicht `training…`: `cancelGroup('training')` bräche sie ab). Mit anderem Netz: „neu auswerten“.
+- **Wo deine Punkte bleiben** (`TrainingStats.svelte`, `model/trainingGames.ts`, `gotv.trainingGames`, 300
+  Partien, je Konto): nach Phase, Partie für Partie (Klick öffnet sie), Verlauf = typische (mittlere) von je 5
+  Partien auf 19×19 mit demselben Netz. Ersetzt „Meine letzten 10 Partien mit KataGo“ im Profil (dort Link).
+- **Partien auf der Platte:** beide lokalen Dienste behalten geholte SGFs mit endgültigem `RE`
+  (`desktop/sgf_store.py`, Rust `sgf_store.rs`; Linux `~/.local/share/gotv/partien`, Windows
+  `%LOCALAPPDATA%\GoTV\partien`, macOS `~/Library/Application Support/GoTV/partien`; max. 2000). „Ordner
+  öffnen“ = `POST /desktop/open-sgf-folder` (nur mit lokalem Origin, nur dieser Ordner).
+- **Ein Schlüssel je KGS-Partie** (`model/game/recordKey.ts`): aus Partiefenster, Besprechung und Archiv
+  dieselben Lesezeichen, Varianten, Auswertung, Aufgaben (`url:/kgs-sgf/…`, gefunden über den Zeitstempel).
+  Nur mit endgültigem Ergebnis, nie für eine laufende Kopie (sonst böte „Zuletzt nachgespielt“ sie mit KataGo an).
+- **Release-Apps vergaßen Einstellungen:** der Rust-Dienst nahm bei jedem Start einen freien Port, der
+  Browser-Speicher gehört aber zu Adresse + Port. Jetzt Port 18788, nur wenn belegt ein freier.
+- Behoben: ein Klick auf eine bestimmte gemerkte Stellung übte stattdessen die fälligen (der Seitenwechsel
+  beendete die gerade begonnene Runde).
+- Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
+  Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
+
 ## Meine Mannschaft (01.12.2026)
 
 Wunsch des Nutzers (Go-Bundesliga): Eine Mannschaft sind VIER persönliche KGS-Konten (er und drei

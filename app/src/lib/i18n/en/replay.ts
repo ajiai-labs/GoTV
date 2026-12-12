@@ -350,6 +350,52 @@ export const replay: Translation<typeof de> = {
 	'replay.moments.keptTitle': 'Kept to repeat:',
 	'replay.moments.keptEntry': 'Move {move} · {color} · −{points}',
 	'replay.moments.forget': 'Stop keeping move {move}',
+	'replay.training.pageTitle': 'KataGo training – GoTV',
+	'replay.training.intro':
+		'Learn from your own games: KataGo finds your mistakes, you find the better move.',
+	'replay.training.mixed': 'Mixed',
+	'replay.training.phase': 'Part of the game',
+	'replay.training.noTasks':
+		'No exercises yet. Make some from your games, or keep a position to repeat while replaying.',
+	'replay.training.noneInPhase': 'Nothing is due here today.',
+	'replay.training.how':
+		'You see the position before your mistake and look for the better move. What you know comes back later, the rest sooner.',
+	'replay.training.makeTitle': 'Exercises from my games',
+	'replay.training.makeHint':
+		'GoTV takes your latest 20 finished KGS games and lets KataGo look for your mistakes. The costliest become exercises, at most three per game. Each game is fetched from KGS only once.',
+	'replay.training.make': 'Make exercises from my games',
+	'replay.training.allDone': 'Your latest games are all evaluated.',
+	'replay.training.noGames': 'There is no finished public game in your KGS archive yet.',
+	'replay.training.login': 'Log in to KGS to see your new games here.',
+	'replay.training.desktopOnly':
+		'Exercises from your KGS games are part of the desktop app. Positions kept while replaying can be practised here too.',
+	'replay.training.running': 'Game {game} of {total}: vs. {name} …',
+	'replay.training.stop': 'Stop',
+	'replay.training.stopHint': 'Finished games stay, it goes on later.',
+	'replay.training.stopped': 'Stopped.',
+	'replay.training.stoppedOwnGame': 'Stopped because your own game began.',
+	'replay.training.ownGame': 'KataGo does not compute during your own game.',
+	'replay.training.netHint':
+		'Each game is evaluated once. With the strong b18 net KataGo finds your mistakes more reliably – best load it first.',
+	'replay.training.folder': 'Open folder',
+	'replay.training.folderHint': 'Your fetched games are here as SGF files.',
+	'replay.training.folderFailed': 'The folder could not be opened.',
+	'replay.training.statsTitle': 'Where your points go',
+	'replay.training.perGame': 'Game by game',
+	'replay.training.gameRow': '{date} · {name}',
+	'replay.training.trend':
+		'Loss in a typical game: {recent} points lately, {before} before (each {count} games on 19×19 with the same net).',
+	'replay.training.statsNote':
+		'Only mistakes of 2 points or more that KataGo confirmed with a search are counted.',
+	'replay.training.toGame': 'To the game',
+	'replay.training.more': { one: 'Evaluate 1 new game', other: 'Evaluate {count} new games' },
+	'replay.training.otherNet': {
+		one: 'Evaluate 1 game again with the current net',
+		other: 'Evaluate {count} games again with the current net'
+	},
+	'replay.training.added': { one: '1 new exercise.', other: '{count} new exercises.' },
+	'replay.training.statsOf': { one: '1 game evaluated.', other: '{count} games evaluated.' },
+	'replay.training.allTasks': { one: 'All exercises ({count})', other: 'All exercises ({count})' },
 	'replay.repeat.title': 'Practise today',
 	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
 	'replay.repeat.ask':
@@ -370,7 +416,7 @@ export const replay: Translation<typeof de> = {
 	'replay.repeat.finished': 'Done.',
 	'replay.repeat.summary': 'Got it: {known} · comes again: {again}',
 	'replay.repeat.end': 'Back to the list',
-	'replay.moments.listTitle': 'Kept to repeat',
+	'replay.moments.listTitle': 'All exercises',
 	'replay.moments.noAddress':
 		'This older entry has neither an address nor a saved position – it opens only when you load the game yourself again.',
 	'replay.moments.next': 'Next learning moment',

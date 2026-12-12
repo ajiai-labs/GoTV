@@ -4,11 +4,15 @@
 // KataGo's line side by side, then keep the position to repeat it later.
 // The kept positions live only in this browser (gotv.reviewMoments).
 import type { GameMistake } from './KataGoEngine.ts';
+import { gamePhase, type GamePhase } from './myGames.ts';
 import type { PlayerColor } from './types.ts';
 
 export const MOMENT_COUNT = 3;
 const STORE_KEY = 'gotv.reviewMoments';
 const MAX_KEPT = 100;
+// Exercises made from the own games (KataGo-Training) have their own limit:
+// they never push out a position kept by hand.
+const MAX_MADE = 200;
 
 export type MomentSide = PlayerColor | 'both';
 
@@ -43,6 +47,8 @@ export type KeptMoment = {
 	// Repetition: the box (0 = new or "Nochmal") and when it is due again.
 	box?: number;
 	due?: number;
+	// Made by KataGo-Training from an own game, not kept by hand (12.12.2026).
+	made?: boolean;
 };
 
 // Days until a position comes again after "Sitzt", by its box.
@@ -64,14 +70,18 @@ function isKept(value: unknown): value is KeptMoment {
 		typeof moment.savedAt === 'number' &&
 		(moment.sgf === undefined || moment.sgf === null || typeof moment.sgf === 'string') &&
 		(moment.box === undefined || Number.isInteger(moment.box)) &&
-		(moment.due === undefined || typeof moment.due === 'number')
+		(moment.due === undefined || typeof moment.due === 'number') &&
+		(moment.made === undefined || typeof moment.made === 'boolean')
 	);
+}
+
+export function readKeptMoments(value: unknown): Array<KeptMoment> {
+	return Array.isArray(value) ? value.filter(isKept) : [];
 }
 
 export function loadKeptMoments(): Array<KeptMoment> {
 	try {
-		const raw: unknown = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
-		return Array.isArray(raw) ? raw.filter(isKept) : [];
+		return readKeptMoments(JSON.parse(localStorage.getItem(STORE_KEY) || '[]'));
 	} catch {
 		return [];
 	}
@@ -91,7 +101,35 @@ export function keepMoment(moment: KeptMoment): Array<KeptMoment> {
 	const others = loadKeptMoments().filter(
 		(kept) => kept.game !== moment.game || kept.move !== moment.move
 	);
-	return saveKept([moment, ...others].slice(0, MAX_KEPT));
+	return saveKept(limited([moment, ...others]));
+}
+
+function limited(list: Array<KeptMoment>): Array<KeptMoment> {
+	let kept = 0;
+	let made = 0;
+	return list.filter((moment) => (moment.made ? ++made <= MAX_MADE : ++kept <= MAX_KEPT));
+}
+
+// Adds positions that are not there yet; one that is keeps its place in the
+// repetition (and stays "kept by hand").
+export function addMoments(list: Array<KeptMoment>, moments: Array<KeptMoment>): Array<KeptMoment> {
+	const added = moments.filter((moment) => !isMomentKept(list, moment.game, moment.move));
+	return limited([...added, ...list]);
+}
+
+export function keepMadeMoments(moments: Array<KeptMoment>): Array<KeptMoment> {
+	return saveKept(
+		addMoments(
+			loadKeptMoments(),
+			moments.map((moment) => ({ ...moment, made: true }))
+		)
+	);
+}
+
+// Where in the game the position is (the move to find is the next one).
+export function phaseOfMoment(moment: KeptMoment): GamePhase {
+	const size = Number(/SZ\[(\d+)\]/.exec(moment.sgf ?? '')?.[1] ?? 19);
+	return gamePhase(moment.move + 1, size);
 }
 
 export function forgetMoment(game: string, move: number): Array<KeptMoment> {
@@ -116,6 +154,19 @@ export function dueMoments(list: Array<KeptMoment>, now: number): Array<KeptMome
 	return list
 		.filter((moment) => canRepeat(moment) && dueAt(moment) <= now)
 		.sort((a, b) => dueAt(a) - dueAt(b));
+}
+
+// One position of every game first (a round of three mistakes from the same
+// game would show nearly the same board three times), each in its order.
+export function fromDifferentGames(moments: Array<KeptMoment>): Array<KeptMoment> {
+	const games = new Set<string>();
+	const first: Array<KeptMoment> = [];
+	const others: Array<KeptMoment> = [];
+	for (const moment of moments) {
+		(games.has(moment.game) ? others : first).push(moment);
+		games.add(moment.game);
+	}
+	return [...first, ...others];
 }
 
 // After an answer: "Sitzt" moves it a box up (later again), "Nochmal" back

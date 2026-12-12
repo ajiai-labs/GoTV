@@ -2,6 +2,7 @@
 // the list on the Nachspielen page - both see a change at once.
 import {
 	forgetMoment,
+	keepMadeMoments,
 	keepMoment,
 	loadKeptMoments,
 	updateMoment,
@@ -15,6 +16,11 @@ class KeptMoments {
 
 	keep(moment: KeptMoment) {
 		this.list = keepMoment(moment);
+	}
+
+	// Exercises made from an own game (KataGo-Training).
+	addMade(moments: Array<KeptMoment>) {
+		this.list = keepMadeMoments(moments);
 	}
 
 	forget(game: string, move: number) {

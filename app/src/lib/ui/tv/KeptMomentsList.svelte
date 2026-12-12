@@ -1,24 +1,24 @@
 <script lang="ts">
 	// "Zum Wiederholen" (Lernmomente, 05.12.2026): positions kept in a review,
 	// across games. A click opens the position as a question (07.12.2026,
-	// with its own SGF or the game's address). "Heute üben":
-	// the due ones, three at a time (repeatSession.svelte.ts).
-	import { canRepeat, dueMoments, type KeptMoment } from '#lib/model/learningMoments.ts';
+	// with its own SGF or the game's address). On KataGo-Training, under "Heute
+	// üben"; also the exercises made from the own games (12.12.2026).
+	import { canRepeat, type KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
 	let {
 		onPractise
 	}: {
-		// "Heute üben" (null) or one position as a question
-		onPractise: (only: KeptMoment | null) => unknown;
+		// This position as a question.
+		onPractise: (only: KeptMoment) => unknown;
 	} = $props();
 
 	const MAX_SHOWN = 8;
 	const uid = $props.id();
 
-	let shown = $derived(keptMoments.list.slice(0, MAX_SHOWN));
-	let due = $derived(dueMoments(keptMoments.list, Date.now()).length);
+	let allOpen = $state(false);
+	let shown = $derived(allOpen ? keptMoments.list : keptMoments.list.slice(0, MAX_SHOWN));
 
 	function points(value: number): string {
 		return value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -28,16 +28,6 @@
 {#if shown.length}
 	<section class="kept panel" aria-labelledby="{uid}-title">
 		<h2 id="{uid}-title" class="panel-title">{t('replay.moments.listTitle')}</h2>
-		<div class="practise">
-			{#if due}
-				<button type="button" class="button button-primary" onclick={() => onPractise(null)}>
-					{t('replay.repeat.start', { count: Math.min(due, 3) })}
-				</button>
-				<span class="muted">{t('replay.repeat.due', { count: due })}</span>
-			{:else}
-				<span class="muted">{t('replay.repeat.noneDue')}</span>
-			{/if}
-		</div>
 		<ul>
 			{#each shown as moment (moment.game + ':' + moment.move)}
 				<li>
@@ -73,16 +63,26 @@
 				</li>
 			{/each}
 		</ul>
+		{#if keptMoments.list.length > MAX_SHOWN}
+			<p class="all">
+				<button
+					type="button"
+					class="button"
+					aria-expanded={allOpen}
+					onclick={() => (allOpen = !allOpen)}
+				>
+					<span aria-hidden="true">{allOpen ? '▾' : '▸'}</span>
+					{t('replay.training.allTasks', { count: keptMoments.list.length })}
+				</button>
+			</p>
+		{/if}
 	</section>
 {/if}
 
 <style>
-	.practise {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px 12px;
-		padding: 10px 16px 4px;
+	.all {
+		margin: 0;
+		padding: 0 16px 12px;
 	}
 
 	ul {

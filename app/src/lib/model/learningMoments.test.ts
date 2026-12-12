@@ -7,8 +7,10 @@ import {
 	isMomentKept,
 	repeatMoment,
 	updateMoment,
+	keepMadeMoments,
 	keepMoment,
 	loadKeptMoments,
+	phaseOfMoment,
 	pickMoments,
 	type KeptMoment
 } from './learningMoments.ts';
@@ -120,5 +122,36 @@ describe('learning moments', () => {
 			expect(list.map((m) => m.move)).toEqual([2, 1]);
 			expect(loadKeptMoments()[1]).toMatchObject({ box: 2, due: 77, sgf: '(;SZ[19];B[pd])' });
 		});
+	});
+
+	it('exercises made from games never push out or reset a position kept by hand (12.12.2026)', () => {
+		localStorage.clear();
+		const at = (game: string, move: number, extra: Partial<KeptMoment> = {}): KeptMoment => ({
+			game,
+			url: null,
+			title: game,
+			move,
+			color: 'black',
+			pointsLost: 3,
+			savedAt: 1,
+			sgf: '(;SZ[19])',
+			...extra
+		});
+		keepMoment(at('own', 5, { box: 3, due: 77 }));
+		// The same position again, and far more than fits.
+		keepMadeMoments([at('own', 5), ...Array.from({ length: 250 }, (_, i) => at('made', i))]);
+		const list = loadKeptMoments();
+		expect(list.filter((moment) => moment.made)).toHaveLength(200);
+		const own = list.filter((moment) => !moment.made);
+		expect(own).toHaveLength(1);
+		expect(own[0]).toMatchObject({ game: 'own', box: 3, due: 77 });
+		localStorage.clear();
+	});
+
+	it('knows the part of the game from the size of the board', () => {
+		const at = (move: number, sgf: string | null) => ({ move, sgf }) as KeptMoment;
+		expect(phaseOfMoment(at(49, '(;GM[1]SZ[19])'))).toBe('opening');
+		expect(phaseOfMoment(at(50, null))).toBe('middle');
+		expect(phaseOfMoment(at(40, '(;SZ[9])'))).toBe('endgame');
 	});
 });

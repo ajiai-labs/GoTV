@@ -126,32 +126,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.stats.forfeit': 'неявка',
 	'chat.stats.none': 'В архиве нет законченных партий.',
 	'chat.stats.note': 'Из архива KGS этого игрока (ранги на момент партии, без разборов).',
-	'chat.myGames.title': 'Мои последние 10 партий с KataGo',
-	'chat.myGames.hint':
-		'GoTV загружает с KGS твои последние законченные партии и оценивает их, как «Оценить всю партию», – где ты теряешь больше всего очков. Занимает несколько минут.',
-	'chat.myGames.start': 'Оценить',
-	'chat.myGames.running': 'Оценка партии {game} из {total} …',
-	'chat.myGames.done': {
-		one: '{count} партия оценена.',
-		few: '{count} партии оценены.',
-		many: '{count} партий оценено.',
-		other: '{count} партии оценено.'
-	},
 	'chat.myGames.worst': 'Больше всего очков ты теряешь в фазе «{phase}».',
 	'chat.myGames.opening': 'дебют',
 	'chat.myGames.middle': 'середина игры',
 	'chat.myGames.endgame': 'ёсэ',
 	'chat.myGames.phaseLine': 'ошибок: {mistakes} · −{points} очк.',
-	'chat.myGames.costliest': 'Твои самые дорогие ошибки:',
-	'chat.myGames.mistake': 'Ход {move} против {opponent} ({date}): −{points} очк.',
-	'chat.myGames.open': 'Показать',
 	'chat.myGames.failed': {
 		one: 'Не удалось загрузить {count} партию.',
 		few: 'Не удалось загрузить {count} партии.',
 		many: 'Не удалось загрузить {count} партий.',
 		other: 'Не удалось загрузить {count} партии.'
 	},
-	'chat.myGames.again': 'Оценить снова',
 	'chat.profile.noTagged': 'Нет прокомментированных партий.',
 	'chat.summary.white': 'Белые',
 	'chat.summary.black': 'Чёрные',

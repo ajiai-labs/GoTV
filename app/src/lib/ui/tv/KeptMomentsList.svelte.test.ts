@@ -49,7 +49,7 @@ describe('KeptMomentsList', () => {
 		expect(JSON.parse(localStorage.getItem('gotv.reviewMoments') || '[]')).toHaveLength(1);
 	});
 
-	it('opens a position kept with its own SGF as a question and offers the due ones (07.12.2026)', async () => {
+	it('opens a position kept with its own SGF as a question (07.12.2026)', async () => {
 		const now = Date.now();
 		localStorage.setItem(
 			'gotv.reviewMoments',
@@ -81,9 +81,6 @@ describe('KeptMomentsList', () => {
 		keptMoments.reload();
 		const onPractise = vi.fn();
 		await render(KeptMomentsList, { onPractise });
-		await expect.element(page.getByText('1 fällig')).toBeVisible();
-		await page.getByRole('button', { name: '1 Aufgabe üben' }).click();
-		expect(onPractise).toHaveBeenCalledWith(null);
 		await page.getByRole('button', { name: /Ich – Du/ }).click();
 		expect(onPractise).toHaveBeenLastCalledWith(expect.objectContaining({ game: 'game:kgs-12' }));
 	});

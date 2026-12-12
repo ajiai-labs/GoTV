@@ -2,9 +2,8 @@
 	// "Heute üben" (07.12.2026): which kept position of the round is shown,
 	// at the end what sits and what comes again (repeatSession.svelte.ts).
 	import { resolve } from '$app/paths';
-	import { dueMoments, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { keptMoments } from './keptMoments.svelte.ts';
 	import { repeatSession } from './repeatSession.svelte.ts';
 
 	let {
@@ -16,7 +15,7 @@
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.length - known);
 	// Due after this round (a "Nochmal" comes back in a few minutes).
-	let due = $derived(repeatSession.finished ? dueMoments(keptMoments.list, Date.now()).length : 0);
+	let due = $derived(repeatSession.finished ? repeatSession.due().length : 0);
 </script>
 
 <section class="repeat panel" aria-live="polite">
@@ -41,7 +40,7 @@
 			</button>
 		{/if}
 	{/if}
-	<a class="button" href={resolve('/nachspielen')}>{t('replay.repeat.end')}</a>
+	<a class="button" href={resolve('/training')}>{t('replay.repeat.end')}</a>
 </section>
 
 <style>

@@ -107,25 +107,15 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.stats.none': 'No hay partidas terminadas en el archivo.',
 	'chat.stats.note':
 		'Del archivo de KGS de este jugador (rangos en el momento de la partida, sin revisiones).',
-	'chat.myGames.title': 'Mis últimas 10 partidas con KataGo',
-	'chat.myGames.hint':
-		'GoTV obtiene de KGS tus últimas partidas terminadas y las evalúa como “Evaluar toda la partida”: dónde pierdes más puntos. Tarda unos minutos.',
-	'chat.myGames.start': 'Evaluar',
-	'chat.myGames.running': 'Evaluando la partida {game} de {total} …',
-	'chat.myGames.done': { one: '1 partida evaluada.', other: '{count} partidas evaluadas.' },
 	'chat.myGames.worst': 'Donde más puntos pierdes: {phase}.',
 	'chat.myGames.opening': 'apertura',
 	'chat.myGames.middle': 'medio juego',
 	'chat.myGames.endgame': 'yose',
 	'chat.myGames.phaseLine': '{mistakes} errores · −{points} puntos',
-	'chat.myGames.costliest': 'Tus errores más caros:',
-	'chat.myGames.mistake': 'Jugada {move} contra {opponent} ({date}): −{points} puntos',
-	'chat.myGames.open': 'Ver',
 	'chat.myGames.failed': {
 		one: 'No se pudo cargar 1 partida.',
 		other: 'No se pudieron cargar {count} partidas.'
 	},
-	'chat.myGames.again': 'Evaluar de nuevo',
 	'chat.profile.noTagged': 'No hay partidas comentadas.',
 	'chat.summary.white': 'Blanco',
 	'chat.summary.black': 'Negro',

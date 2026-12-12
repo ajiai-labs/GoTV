@@ -312,6 +312,52 @@ describe('Nachspielen', () => {
 		}
 	});
 
+	it('remembers a finished own game under its archive record, a running one never (12.12.2026)', async () => {
+		const apiUrl = config.apiUrl;
+		config.apiUrl = '/json/access';
+		try {
+			const header = {
+				timestamp: '2026-12-09T20:25:00.000Z',
+				type: 'ranked',
+				players: { white: { name: 'littlet' }, black: { name: 'andy1975' } },
+				score: 'UNFINISHED'
+			} as GameSummary;
+			const tree = parseSgf('(;SZ[9]PB[andy1975]PW[littlet];B[aa];W[bb])');
+			const stored = () =>
+				Object.keys(JSON.parse(window.localStorage.getItem('gotv.replays') ?? '{}') as object);
+			const show = (over: boolean, archived: GameSummary) => {
+				app.state = {
+					...getInitialState(LOGGED_OUT),
+					tvReplayGameId: 77,
+					gameSummariesByUser: { andy1975: [archived] },
+					gamesById: {
+						77: { id: 77, type: 'ranked', over, tree, summary: header } as unknown as GameChannel
+					}
+				};
+			};
+			show(false, { ...header, inPlay: true });
+			const running = await render(Page);
+			await page.getByRole('button', { name: 'Ein Zug vor' }).click();
+			expect(stored()).toEqual(['game:kgs-77']);
+			await running.unmount();
+			window.localStorage.removeItem('gotv.replays');
+
+			show(true, { ...header, score: 'B+RESIGN' });
+			await render(Page);
+			await page.getByRole('button', { name: 'Ein Zug vor' }).click();
+			const key = 'url:/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf';
+			expect(stored()).toEqual([key]);
+			const all = JSON.parse(window.localStorage.getItem('gotv.replays') ?? '{}') as Record<
+				string,
+				{ move: number; url: string }
+			>;
+			// Opens again from "Zuletzt nachgespielt", at the same move.
+			expect(all[key]).toMatchObject({ move: 1, url: key.slice(4) });
+		} finally {
+			config.apiUrl = apiUrl;
+		}
+	});
+
 	it('has no list of own games when logged out', async () => {
 		await render(Page);
 		await expect

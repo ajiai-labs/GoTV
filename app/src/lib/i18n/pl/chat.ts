@@ -126,32 +126,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.stats.forfeit': 'walkower',
 	'chat.stats.none': 'Brak zakończonych partii w archiwum.',
 	'chat.stats.note': 'Z archiwum KGS tego gracza (rankingi z czasu partii, bez przeglądów).',
-	'chat.myGames.title': 'Moje ostatnie 10 partii z KataGo',
-	'chat.myGames.hint':
-		'GoTV pobiera z KGS twoje ostatnie zakończone partie i ocenia je jak „Oceń całą partię” - gdzie tracisz najwięcej punktów. Trwa to kilka minut.',
-	'chat.myGames.start': 'Oceń',
-	'chat.myGames.running': 'Ocenianie partii {game} z {total} …',
-	'chat.myGames.done': {
-		one: 'Oceniono 1 partię.',
-		few: 'Oceniono {count} partie.',
-		many: 'Oceniono {count} partii.',
-		other: 'Oceniono {count} partii.'
-	},
 	'chat.myGames.worst': 'Najwięcej punktów tracisz w fazie: {phase}.',
 	'chat.myGames.opening': 'otwarcie',
 	'chat.myGames.middle': 'gra środkowa',
 	'chat.myGames.endgame': 'końcówka (yose)',
 	'chat.myGames.phaseLine': 'błędy: {mistakes} · −{points} pkt',
-	'chat.myGames.costliest': 'Twoje najkosztowniejsze błędy:',
-	'chat.myGames.mistake': 'Ruch {move} z {opponent} ({date}): −{points} pkt',
-	'chat.myGames.open': 'Pokaż',
 	'chat.myGames.failed': {
 		one: 'Nie udało się wczytać 1 partii.',
 		few: 'Nie udało się wczytać {count} partii.',
 		many: 'Nie udało się wczytać {count} partii.',
 		other: 'Nie udało się wczytać {count} partii.'
 	},
-	'chat.myGames.again': 'Oceń ponownie',
 	'chat.profile.noTagged': 'Brak skomentowanych partii.',
 	'chat.summary.white': 'Biały',
 	'chat.summary.black': 'Czarny',

@@ -1,7 +1,6 @@
-// "Meine letzten 10 Partien mit KataGo" (user, 01.12.2026): the own last
-// finished games from the KGS archive, each evaluated like "Ganze Partie
-// auswerten" - where do I lose the most points: opening, middle game or
-// endgame, and my three costliest mistakes to open. Only finished games
+// The own last finished games from the KGS archive: for "Meine Partien auf
+// KGS" and KataGo-Training (trainingGames.ts, which took over the report "Meine
+// letzten 10 Partien mit KataGo" of 01.12.2026). Only finished games
 // (KataGo never helps a running one). The game records come from
 // files.gokgs.com through the local server (/kgs-sgf/, no CORS there).
 import type { GameMistake } from './KataGoEngine';
@@ -57,36 +56,4 @@ export function gamePhase(move: number, size: number = 19): GamePhase {
 	if (move <= OPENING_END * scale) return 'opening';
 	if (move <= MIDDLE_END * scale) return 'middle';
 	return 'endgame';
-}
-
-export type MyMistake = GameMistake & { summary: GameSummary; sgfUrl: string };
-
-export type MyGamesReport = {
-	games: number;
-	byPhase: Record<GamePhase, { mistakes: number; points: number }>;
-	worst: Array<MyMistake>;
-};
-
-export function summarizeMyGames(
-	results: Array<{ summary: GameSummary; mistakes: Array<GameMistake> }>
-): MyGamesReport {
-	const byPhase: MyGamesReport['byPhase'] = {
-		opening: { mistakes: 0, points: 0 },
-		middle: { mistakes: 0, points: 0 },
-		endgame: { mistakes: 0, points: 0 }
-	};
-	const all: Array<MyMistake> = [];
-	for (const { summary, mistakes } of results) {
-		for (const mistake of mistakes) {
-			const phase = byPhase[gamePhase(mistake.move, summary.rules?.size ?? 19)];
-			phase.mistakes++;
-			phase.points += mistake.pointsLost;
-			all.push({ ...mistake, summary, sgfUrl: localSgfUrl(summary) });
-		}
-	}
-	return {
-		games: results.length,
-		byPhase,
-		worst: all.sort((a, b) => b.pointsLost - a.pointsLost).slice(0, 3)
-	};
 }

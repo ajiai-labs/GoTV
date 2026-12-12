@@ -38,7 +38,8 @@
 		{ path: '/', name: 'app.nav.live' },
 		{ path: '/kalender', name: 'app.nav.calendar' },
 		{ path: '/kanaele', name: 'app.nav.channels' },
-		{ path: '/nachspielen', name: 'app.nav.replay' }
+		{ path: '/nachspielen', name: 'app.nav.replay' },
+		{ path: '/training', name: 'app.nav.training' }
 	] as const;
 
 	const kgsSections = [
@@ -151,8 +152,13 @@
 	}
 
 	let appState = $derived(app.state);
+	// An exercise of KataGo-Training is on the board.
+	let practising = $derived(
+		page.route.id === '/training' && page.url.searchParams.get('ueben') === '1'
+	);
 	let wideBoard = $derived(
 		page.route.id === '/nachspielen' ||
+			practising ||
 			page.route.id === '/partie' ||
 			page.route.id === '/bretter' ||
 			(!config.guestOnly &&
@@ -184,7 +190,6 @@
 		gameWindow ||
 			(page.route.id === '/nachspielen' &&
 				(!!page.url.searchParams.get('sgf') ||
-					page.url.searchParams.get('wiederholen') === '1' ||
 					!!app.localCopy ||
 					(appState.tvReplayGameId != null && !!appState.gamesById[appState.tvReplayGameId]))) ||
 			(wideBoard && page.route.id !== '/nachspielen')

@@ -2,13 +2,7 @@
 // from, and the report by phase.
 import { describe, expect, it } from 'vitest';
 import type { GameMistake } from './KataGoEngine';
-import {
-	gamePhase,
-	localSgfUrl,
-	ownMistakeCandidates,
-	recentOwnGames,
-	summarizeMyGames
-} from './myGames';
+import { gamePhase, localSgfUrl, ownMistakeCandidates, recentOwnGames } from './myGames';
 import type { GameSummary } from './types';
 
 function summary(
@@ -25,17 +19,6 @@ function summary(
 		score: 'B+RESIGN',
 		...extra
 	} as GameSummary;
-}
-
-function mistake(move: number, pointsLost: number): GameMistake {
-	return {
-		move,
-		nodeId: move,
-		beforeNodeId: move - 1,
-		color: 'black',
-		pointsLost,
-		winRateLost: 0.1
-	};
 }
 
 describe('my games with KataGo', () => {
@@ -67,21 +50,6 @@ describe('my games with KataGo', () => {
 		expect(gamePhase(120)).toBe('middle');
 		expect(gamePhase(200)).toBe('endgame');
 		expect(gamePhase(40, 9)).toBe('endgame'); // a 9×9 game is short
-		const report = summarizeMyGames([
-			{
-				summary: summary('2026-11-30T10:00:00Z', 'andy1975', 'kim'),
-				mistakes: [mistake(20, 3), mistake(90, 12)]
-			},
-			{ summary: summary('2026-11-29T10:00:00Z', 'andy1975', 'bert'), mistakes: [mistake(180, 5)] }
-		]);
-		expect(report.games).toBe(2);
-		expect(report.byPhase).toEqual({
-			opening: { mistakes: 1, points: 3 },
-			middle: { mistakes: 1, points: 12 },
-			endgame: { mistakes: 1, points: 5 }
-		});
-		expect(report.worst.map((m) => m.pointsLost)).toEqual([12, 5, 3]);
-		expect(report.worst[0].sgfUrl).toBe('/kgs-sgf/games/2026/11/30/kim-andy1975.sgf');
 	});
 
 	it('picks the own mistakes before cutting the list (review 01.12.2026)', () => {

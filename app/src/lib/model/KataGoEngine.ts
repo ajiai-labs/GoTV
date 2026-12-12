@@ -702,7 +702,10 @@ export class KataGoEngine {
 		candidates: Array<GameMistake>,
 		onProgress: (done: number, total: number) => any,
 		shouldStop: () => boolean,
-		visits: number = VERIFY_VISITS
+		visits: number = VERIFY_VISITS,
+		// In one worker group the newer request cancels the older: the training
+		// over many games must not collide with the game open on the board.
+		group?: string
 	): Promise<Array<GameMistake> | null | undefined> {
 		const verified = [];
 
@@ -722,7 +725,7 @@ export class KataGoEngine {
 					return null;
 				}
 				try {
-					const before = await this.analyze(tree, candidate.beforeNodeId, visits, true);
+					const before = await this.analyze(tree, candidate.beforeNodeId, visits, true, { group });
 					const played = getGameNextMove(tree, candidate.beforeNodeId);
 					const best = before.moves[0];
 					const listed =
@@ -734,7 +737,7 @@ export class KataGoEngine {
 					} else if (listed) {
 						pointsLost = Math.max(0, listed.pointsLost - best.pointsLost);
 					} else {
-						const after = await this.analyze(tree, candidate.nodeId, visits, true);
+						const after = await this.analyze(tree, candidate.nodeId, visits, true, { group });
 						const change = after.scoreLead - best.scoreLead; // black's view
 
 						pointsLost = Math.max(0, candidate.color === 'black' ? -change : change);

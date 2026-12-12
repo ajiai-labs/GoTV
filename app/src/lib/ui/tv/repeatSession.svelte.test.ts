@@ -56,4 +56,13 @@ describe('repeatSession', () => {
 		repeatSession.answer('known');
 		expect(repeatSession.finished).toBe(true);
 	});
+
+	it('mixes a round from different games (12.12.2026)', () => {
+		const of = (game: string, move: number, due: number) => ({ ...moment(move, due), game });
+		for (const item of [of('a', 1, 1), of('a', 2, 2), of('a', 3, 3), of('b', 4, 4), of('c', 5, 5)])
+			keptMoments.keep(item);
+		repeatSession.start(null, DAY);
+		expect(repeatSession.queue.map((m) => m.game)).toEqual(['a', 'b', 'c']);
+		expect(repeatSession.queue[0].move).toBe(1);
+	});
 });

@@ -91,6 +91,7 @@
 		initialUrl = null,
 		initialTree = null,
 		replayKey = null,
+		recordUrl = null,
 		initialMove = null,
 		kataGo = false,
 		kataGoBlocked = false,
@@ -108,6 +109,9 @@
 		// Remembers progress and bookmarks of an initialTree game (e.g. a KGS
 		// game id); an URL or pasted text names itself.
 		replayKey?: string | null;
+		// The archive address of a finished KGS game (model/game/recordKey.ts):
+		// remembered under it, also when it is opened from there later.
+		recordUrl?: string | null;
 		// Move of the main line to open initialUrl at (a shared link's "zug");
 		// wins over "Weiter bei Zug N". Out of range: ignored.
 		initialMove?: number | null;
@@ -290,7 +294,14 @@
 	function applyTree(game: GameTree) {
 		loadCount++;
 		loading = false;
-		showTree(game, replayKey ? 'game:' + replayKey : null, null, true);
+		// A finished KGS game known from the archive: the key and address of
+		// its record, the same as when it is opened from there (12.12.2026).
+		const record = recordUrl;
+		showTree(game, record ? 'url:' + record : replayKey ? 'game:' + replayKey : null, null, true);
+		if (record && progressKey && tree) {
+			progressUrl = record;
+			saveProgress(tree, currentNode);
+		}
 	}
 
 	// The move of a shared link, once, for the game of initialUrl only.
@@ -1069,7 +1080,7 @@
 		canShare={!!shareLink}
 		{shareReason}
 		bookmarkMove={progressKey && bookmarkDraft === null ? moveNum : null}
-		showOtherGame={!embedded}
+		showOtherGame={!embedded && !repeat}
 		{sourcesOpen}
 		onEstimate={() => (estimateShowing = true)}
 		onExport={onExportSgf}

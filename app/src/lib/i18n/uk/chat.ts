@@ -126,32 +126,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.stats.forfeit': 'технічна поразка',
 	'chat.stats.none': 'В архіві немає завершених партій.',
 	'chat.stats.note': 'З архіву KGS цього гравця (ранги на момент партії, без розборів).',
-	'chat.myGames.title': 'Мої останні 10 партій з KataGo',
-	'chat.myGames.hint':
-		'GoTV завантажує твої останні завершені партії з KGS і оцінює їх як «Оцінити всю партію» – де ти втрачаєш найбільше очок. Займає кілька хвилин.',
-	'chat.myGames.start': 'Оцінити',
-	'chat.myGames.running': 'Оцінювання партії {game} з {total} …',
-	'chat.myGames.done': {
-		one: 'Оцінено {count} партію.',
-		few: 'Оцінено {count} партії.',
-		many: 'Оцінено {count} партій.',
-		other: 'Оцінено {count} партії.'
-	},
 	'chat.myGames.worst': 'Найбільше очок ти втрачаєш на етапі: {phase}.',
 	'chat.myGames.opening': 'дебют',
 	'chat.myGames.middle': 'середина партії',
 	'chat.myGames.endgame': 'йосе',
 	'chat.myGames.phaseLine': 'помилок: {mistakes} · −{points} очок',
-	'chat.myGames.costliest': 'Твої найдорожчі помилки:',
-	'chat.myGames.mistake': 'Хід {move} проти {opponent} ({date}): −{points} очок',
-	'chat.myGames.open': 'Показати',
 	'chat.myGames.failed': {
 		one: 'Не вдалося завантажити {count} партію.',
 		few: 'Не вдалося завантажити {count} партії.',
 		many: 'Не вдалося завантажити {count} партій.',
 		other: 'Не вдалося завантажити {count} партії.'
 	},
-	'chat.myGames.again': 'Оцінити знову',
 	'chat.profile.noTagged': 'Немає прокоментованих партій.',
 	'chat.summary.white': 'Білі',
 	'chat.summary.black': 'Чорні',
