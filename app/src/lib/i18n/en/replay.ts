@@ -414,6 +414,9 @@ export const replay: Translation<typeof de> = {
 		other: '{count} new games to evaluate'
 	},
 	'replay.training.newsDue': { one: '1 exercise due', other: '{count} exercises due' },
+	'replay.training.phaseTasks': 'Exercises: {phase} ({count})',
+	'replay.training.cpuHint':
+		'KataGo runs on the processor here. Stay with the small net – b18 would be far too slow.',
 	'replay.repeat.title': 'Practise today',
 	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
 	'replay.repeat.ask':

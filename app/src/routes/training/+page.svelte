@@ -9,7 +9,8 @@
 	import { resolve } from '$app/paths';
 	import { app } from '#lib/app.svelte.ts';
 	import { isDesktop } from '#lib/config.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import type { GamePhase } from '#lib/model/myGames.ts';
 	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
@@ -21,6 +22,13 @@
 	import TrainingToday from '#lib/ui/training/TrainingToday.svelte';
 	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 
+	// The part of the game chosen under "Heute üben" applies to the whole page:
+	// games and exercises beside it follow (user's video, 12.12.2026).
+	const PHASE_NAMES: Record<GamePhase, MessageKey> = {
+		opening: 'chat.myGames.opening',
+		middle: 'chat.myGames.middle',
+		endgame: 'chat.myGames.endgame'
+	};
 	let practising = $derived(page.url.searchParams.get('ueben') === '1');
 	// Only when the address changes: practise() begins the round before the
 	// page gets there - ending it meanwhile lost the position just picked, and
@@ -71,8 +79,17 @@
 			{/if}
 		</div>
 		<div class="column">
-			<TrainingStats games={evaluated} onOpen={desktop ? analyse : null} />
-			<KeptMomentsList onPractise={practise} />
+			<TrainingStats
+				games={evaluated}
+				onOpen={desktop ? analyse : null}
+				phase={repeatSession.phase}
+				onPhase={(phase: GamePhase | null) => (repeatSession.phase = phase)}
+			/>
+			<KeptMomentsList
+				onPractise={practise}
+				phase={repeatSession.phase}
+				phaseName={repeatSession.phase ? t(PHASE_NAMES[repeatSession.phase]) : ''}
+			/>
 		</div>
 	</div>
 {/if}

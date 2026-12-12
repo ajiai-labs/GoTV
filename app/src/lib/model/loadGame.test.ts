@@ -52,6 +52,37 @@ describe('loading a game from the archive', () => {
 		expect(sounds.playGameStart).toHaveBeenCalled();
 	});
 
+	it('knows the loaded game while the automatic search runs - the next load is free (user video, 12.12.2026)', () => {
+		const { store, sendMessage, actions } = setup();
+		actions.onReceiveServerMessages([{ type: 'AUTOMATCH_STATUS', enabled: true }]);
+		expect(store.getState().automatchEnabled).toBe(true);
+		const load = (channel: number, stamp: string) => {
+			actions.onLoadGame(stamp, 5, false);
+			actions.onReceiveServerMessages([
+				{
+					...gameJoin(channel, 'ranked', { white: ME, black: ANNA }),
+					gameSummary: {
+						gameType: 'ranked',
+						timestamp: stamp,
+						players: { white: ME, black: ANNA },
+						score: 'UNFINISHED'
+					}
+				}
+			]);
+		};
+		load(920, '2026-12-06T08:42:00.000Z');
+		expect(store.getState().playGameId).toBe(920);
+		expect(store.getState().loadedGames).toEqual({ 920: true });
+		actions.onReceiveServerMessages([{ type: 'UNJOIN', channelId: 920 }]);
+		expect(store.getState().loadedGames).toEqual({});
+		// At once, not "busy" for 30 seconds.
+		load(921, '2026-09-16T19:30:00.000Z');
+		expect(store.getState().loadFailed).toBeNull();
+		expect(
+			sendMessage.mock.calls.filter(([msg]) => (msg as { type: string }).type === 'ROOM_LOAD_GAME')
+		).toHaveLength(2);
+	});
+
 	it('leaves a loaded review to whoever asked for it', () => {
 		const { store, actions } = setup();
 		actions.onLoadGame('2026-11-20T18:00:00.000Z', 5, true);

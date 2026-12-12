@@ -68,6 +68,7 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 				...prevState,
 				// A new session: channel numbers start afresh.
 				archiveResults: {},
+				loadedGames: {},
 				loginError: null,
 				autoRelogin: false,
 				currentUser: parseUser(null, msg.you),
@@ -149,6 +150,14 @@ export function handleSessionMessage(prevState: AppState, msg: KgsMessage): AppS
 			return {
 				...prevState,
 				archiveResults: { ...(prevState.archiveResults ?? {}), [msg.gameId]: msg.score }
+			};
+
+		// GoTV's own: KGS loaded this unfinished game for us. It is open in the
+		// room; while KGS calls it adjourned, only the opponent is missing.
+		case 'GAME_LOADED':
+			return {
+				...prevState,
+				loadedGames: { ...(prevState.loadedGames ?? {}), [msg.gameId]: true }
 			};
 
 		case 'UPDATE_PREFERENCES':

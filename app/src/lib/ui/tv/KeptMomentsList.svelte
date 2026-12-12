@@ -3,22 +3,32 @@
 	// across games. A click opens the position as a question (07.12.2026,
 	// with its own SGF or the game's address). On KataGo-Training, under "Heute
 	// üben"; also the exercises made from the own games (12.12.2026).
-	import { canRepeat, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import { canRepeat, phaseOfMoment, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
 	let {
-		onPractise
+		onPractise,
+		phase = null,
+		phaseName = ''
 	}: {
 		// This position as a question.
 		onPractise: (only: KeptMoment) => unknown;
+		// Only the exercises of this part of the game (chosen under "Heute
+		// üben"), with its name for the title; null: all.
+		phase?: GamePhase | null;
+		phaseName?: string;
 	} = $props();
 
 	const MAX_SHOWN = 8;
 	const uid = $props.id();
 
 	let allOpen = $state(false);
-	let shown = $derived(allOpen ? keptMoments.list : keptMoments.list.slice(0, MAX_SHOWN));
+	let list = $derived(
+		phase ? keptMoments.list.filter((item) => phaseOfMoment(item) === phase) : keptMoments.list
+	);
+	let shown = $derived(allOpen ? list : list.slice(0, MAX_SHOWN));
 
 	function points(value: number): string {
 		return value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -27,7 +37,11 @@
 
 {#if shown.length}
 	<section class="kept panel" aria-labelledby="{uid}-title">
-		<h2 id="{uid}-title" class="panel-title">{t('replay.moments.listTitle')}</h2>
+		<h2 id="{uid}-title" class="panel-title">
+			{phase
+				? t('replay.training.phaseTasks', { phase: phaseName, count: list.length })
+				: t('replay.moments.listTitle')}
+		</h2>
 		<ul>
 			{#each shown as moment (moment.game + ':' + moment.move)}
 				<li>
@@ -63,7 +77,7 @@
 				</li>
 			{/each}
 		</ul>
-		{#if keptMoments.list.length > MAX_SHOWN}
+		{#if list.length > MAX_SHOWN}
 			<p class="all">
 				<button
 					type="button"
@@ -72,7 +86,7 @@
 					onclick={() => (allOpen = !allOpen)}
 				>
 					<span aria-hidden="true">{allOpen ? '▾' : '▸'}</span>
-					{t('replay.training.allTasks', { count: keptMoments.list.length })}
+					{t('replay.training.allTasks', { count: list.length })}
 				</button>
 			</p>
 		{/if}

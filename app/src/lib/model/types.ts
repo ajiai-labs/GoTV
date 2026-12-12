@@ -513,6 +513,8 @@ export type AppState = {
 	// review's channel id): KGS need not repeat it in the review channel, and
 	// Fair Play lets KataGo look only at finished games (fairPlay.ts).
 	readonly archiveResults?: Readonly<Record<number, GameScore>>;
+	// Own unfinished games KGS loaded for us in this session, by channel.
+	readonly loadedGames?: Readonly<Record<number, true>>;
 	// Friend lists, mailbox, server statistics (community.ts).
 	readonly friends: Array<import('./community').Friend>;
 	readonly mailbox: Array<import('./community').MailboxMessage>;

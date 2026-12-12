@@ -15,6 +15,11 @@ export function handleChannelMessage(prevState: AppState, msg: KgsMessage): AppS
 			delete archiveResults[msg.channelId];
 			nextState.archiveResults = archiveResults;
 		}
+		if (prevState.loadedGames?.[msg.channelId]) {
+			const loadedGames = { ...prevState.loadedGames };
+			delete loadedGames[msg.channelId];
+			nextState.loadedGames = loadedGames;
+		}
 
 		if (prevState.activeConversationId === msg.channelId) {
 			nextState.activeConversationId = null;

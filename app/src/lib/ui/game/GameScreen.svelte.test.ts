@@ -218,6 +218,31 @@ describe('GameScreen', () => {
 		// A running game shows nothing of it.
 	});
 
+	it('waits for the opponent of a loaded game and offers to close it (user video, 12.12.2026)', async () => {
+		const actions = mockActions();
+		const game = fixtureGame({ adjourned: true, actions: [] });
+		const before = app.state;
+		app.state = { ...app.state, loadedGames: { 501: true } };
+		try {
+			await render(GameScreen, { game, playing: true });
+			await expect.element(page.getByText(/Warte auf anna/)).toBeVisible();
+			// Loading it again could only fail.
+			expect(page.getByRole('button', { name: 'Fortsetzen' }).query()).toBeNull();
+			await page.getByRole('button', { name: 'Partie schließen …' }).click();
+			const dialog = page.getByRole('dialog', { name: 'Partie noch nicht beendet' });
+			await expect.element(dialog.getByText(/bleibt unter „Nicht beendete Partien“/)).toBeVisible();
+			await expect.element(dialog.getByRole('button', { name: 'Aufgeben' })).toBeVisible();
+			await dialog.getByRole('button', { name: 'Verlassen' }).click();
+			expect(actions.onLeaveGame).toHaveBeenCalledWith(game, { explicit: true });
+			await expect.element(dialog).not.toBeInTheDocument();
+			// The window's X: our dialog waits behind the browser's question.
+			window.dispatchEvent(new Event('beforeunload'));
+			await expect.element(dialog).toBeVisible();
+		} finally {
+			app.state = before;
+		}
+	});
+
 	it('shows no "vertagt" for a running game, though its header says UNFINISHED', async () => {
 		mockActions();
 		const game = fixtureGame({

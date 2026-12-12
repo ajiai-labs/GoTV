@@ -1467,8 +1467,30 @@ Nachspielen) = Lernen über viele eigene Partien:
   (`gotv.trainingPace`, nicht in „Meine Daten“), „Ins Training aufnehmen“ (`TrainGameButton.svelte`: Nachspielen
   und Hinweis nach der eigenen Partie, auch ältere Partien), Zahl am Menüpunkt (neue Partien, sobald das
   Training benutzt wird, sonst fällige Aufgaben). Fehlgeschlagene Abrufe merkt GoTV nur für die Sitzung.
+- **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
+  Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
+- **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst
+  „Bleib beim kleinen Netz“. Release-Apps: gleicher Code; Windows (WebView2) und macOS hängen von der WebView
+  des Systems ab, Linux-Release (WebKitGTK) hat kein WebGPU - alles ungeprüft.
 - Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
   Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
+
+## Nicht beendete Partien öffnen und schließen (12.12.2026)
+
+Video des Nutzers 11:29 (`kgs-protocol.log` 11:30-11:31): Er öffnet eine nicht beendete Partie, um zu sehen, ob
+der Gegner da ist (KGS benachrichtigt ihn), und schließt sie sonst wieder. Drei Fehler in GoTV, KGS antwortete
+immer richtig und bekam jedes Schließen mit (`UNJOIN_REQUEST`):
+- „KGS konnte die Partie nicht laden“, obwohl KGS nicht gefragt war: Bei laufender automatischer Gegnersuche
+  galt die geladene Partie als gefundener Gegner, die Ladeanfrage blieb 30 s offen, die nächste wurde als
+  „busy“ abgelehnt (und so angezeigt). Jetzt prüft `onReceiveServerMessages` zuerst auf die geladene Partie
+  (während der Suche nur per Zeitstempel); „busy“ hat seinen eigenen Text (`loadBusy`).
+- „Partie vertagt … Fortsetzen“ auch dann, wenn die Partie schon geladen war und nur der Gegner fehlte
+  (Fortsetzen → `CANT_PLAY_TWICE`). Jetzt `loadedGames` im Zustand (`GAME_LOADED`): „Warte auf NAME …“ mit
+  „Partie schließen …“ → Zurück zur Partie / Aufgeben / Verlassen. „Fortsetzen“ nur noch nach einem
+  Verbindungsabbruch. Der Hinweis steht in der Seitenspalte, nicht mehr über der obersten Brettreihe.
+- Nach „Verlassen“ im GoTV-Dialog fragte der Browser noch einmal (`unloadWithoutAsking`). Beim X fragt nur der
+  Browser (eigener Text ist nicht möglich, und nur nach einem Klick im Fenster); bei einer vertagten Partie
+  steht dahinter der GoTV-Dialog für den, der dort abbricht - nie bei laufender Partie (Bedenkzeit).
 
 ## Meine Mannschaft (01.12.2026)
 

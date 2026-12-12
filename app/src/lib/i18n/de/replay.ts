@@ -432,6 +432,9 @@ export const replay = {
 		other: '{count} neue Partien zum Auswerten'
 	},
 	'replay.training.newsDue': { one: '1 Aufgabe fällig', other: '{count} Aufgaben fällig' },
+	'replay.training.phaseTasks': 'Aufgaben: {phase} ({count})',
+	'replay.training.cpuHint':
+		'KataGo rechnet hier auf dem Prozessor. Bleib beim kleinen Netz – b18 wäre viel zu langsam.',
 	'replay.repeat.title': 'Heute üben',
 	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
 	'replay.repeat.ask':

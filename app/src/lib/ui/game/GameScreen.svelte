@@ -60,6 +60,7 @@
 	import GamePlayersInfo from './GamePlayersInfo.svelte';
 	import { isDesktop } from '#lib/config.ts';
 	import { archiveRecordUrl } from '#lib/model/game/recordKey.ts';
+	import { unloadWithoutAsking } from '#lib/windowFamily.ts';
 	import GameReplaySuggestion from './GameReplaySuggestion.svelte';
 	import GameUndoPrompt from './GameUndoPrompt.svelte';
 	import { accessNoticeDe, formatScoreDe } from './gameText.ts';
@@ -155,6 +156,12 @@
 			isGamePlayer(currentUser.name, game.players)
 	);
 	let resumeAsked = $state(false);
+	let waitingForOpponent = $derived(!!app.state.loadedGames?.[game.id]);
+	let opponentName = $derived(
+		[game.players?.white, game.players?.black].find(
+			(player) => player && player.name !== currentUser.name
+		)?.name ?? '?'
+	);
 	// A private or KGS Plus game: why there is no board.
 	let accessNotice = $derived(accessNoticeDe(game));
 	let scoring = $derived(isGameScoring(game));
@@ -302,6 +309,14 @@
 		confirmingLeave = true;
 	}
 
+	// Closing the window of an adjourned game by its X: the browser asks in its
+	// own words ("App verlassen?"), without "Aufgeben" - a page cannot change
+	// that. Behind it waits our dialog, for whoever cancels there (user,
+	// 12.12.2026). Never in a running game: it would cost time on the clock.
+	function onWindowClose() {
+		if (adjourned) confirmingLeave = true;
+	}
+
 	function onResignInstead() {
 		confirmingLeave = false;
 		app.actions.onResign(game);
@@ -409,11 +424,13 @@
 	];
 </script>
 
-<svelte:window bind:innerHeight onresize={measure} />
+<svelte:window bind:innerHeight onresize={measure} onbeforeunload={onWindowClose} />
 
 {#if confirmingLeave}
 	<Modal title={t('game.play.leaveTitle')} onclose={() => (confirmingLeave = false)}>
-		<p class="GameScreen-leave-text">{t('game.play.leaveText')}</p>
+		<p class="GameScreen-leave-text">
+			{t(adjourned ? 'game.play.leaveAdjourned' : 'game.play.leaveText')}
+		</p>
 		<div class="GameScreen-leave-actions">
 			<button type="button" class="button button-primary" onclick={() => (confirmingLeave = false)}>
 				{t('game.play.leaveBack')}
@@ -429,7 +446,11 @@
 					// Confirmed: leave the own game at KGS, even while another
 					// window shows it.
 					app.actions.onLeaveGame(game, { explicit: true });
-					if (inWindow) window.close();
+					if (inWindow) {
+						// Just confirmed here: not once more by the browser.
+						unloadWithoutAsking();
+						window.close();
+					}
 				}}
 			>
 				{t('game.play.leaveYes')}
@@ -532,24 +553,6 @@
 						{t(reviewNotice === 'ko' ? 'replay.view.koNotice' : 'replay.view.suicideNotice')}
 					</p>
 				{/if}
-				{#if adjourned}
-					<!-- KGS adjourned our game (a broken connection, 06.12.2026): the
-					     board takes no move until it is loaded again. -->
-					<div class="GameScreen-adjourned" role="status">
-						<span>{t('game.screen.adjourned')}</span>
-						<button
-							type="button"
-							class="button button-primary"
-							disabled={resumeAsked}
-							onclick={() => {
-								resumeAsked = true;
-								app.actions.onResumeGame(game.id);
-							}}
-						>
-							{t('game.screen.resume')}
-						</button>
-					</div>
-				{/if}
 				{#if game.moveFailed && playing}
 					<p class="GameScreen-move-failed" role="alert">{t('game.screen.moveFailed')}</p>
 				{/if}
@@ -595,6 +598,34 @@
 		</div>
 
 		<div class="GameScreen-side panel">
+			{#if adjourned}
+				<!-- Beside the board, not over it: its top row was hidden (user's
+				     video, 12.12.2026). KGS adjourns a game when a player is gone.
+				     Loaded by us, only the opponent is missing - "Fortsetzen" could
+				     but fail then. After a broken connection (06.12.2026) the game
+				     has to be loaded again first. -->
+				<div class="GameScreen-adjourned" role="status">
+					{#if waitingForOpponent}
+						<span>{t('game.screen.waiting', { name: opponentName })}</span>
+						<button type="button" class="button" onclick={onLeaveRunningGame}>
+							{t('game.screen.closeWaiting')}
+						</button>
+					{:else}
+						<span>{t('game.screen.adjourned')}</span>
+						<button
+							type="button"
+							class="button button-primary"
+							disabled={resumeAsked}
+							onclick={() => {
+								resumeAsked = true;
+								app.actions.onResumeGame(game.id);
+							}}
+						>
+							{t('game.screen.resume')}
+						</button>
+					{/if}
+				</div>
+			{/if}
 			<div class="GameScreen-controls">
 				{#if playing}
 					<GamePlayActions
@@ -804,21 +835,13 @@
 		text-align: center;
 	}
 
-	/* Over the board, like the other notices there: the board takes no move
-	   while the game is adjourned. */
 	.GameScreen-adjourned {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 0;
-		z-index: 5;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
 		align-items: center;
 		gap: 8px 12px;
-		margin: 0;
-		padding: 10px 16px;
+		padding: 10px 14px;
 		background: var(--warn-bg, #fff3cd);
 		color: var(--warn-ink, #5c4400);
 		font-weight: 600;

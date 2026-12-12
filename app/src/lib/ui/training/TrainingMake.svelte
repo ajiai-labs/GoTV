@@ -12,6 +12,7 @@
 		TRAINING_COUNTS,
 		type TrainingEntry
 	} from '#lib/model/trainingGames.ts';
+	import { hasGraphicsCard } from '#lib/model/gpu.ts';
 	import { kataGoNet, restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import NetFileButton from '#lib/ui/tv/NetFileButton.svelte';
 	import { ownAccount, ownEntries, trainingCount } from './ownGames.svelte.ts';
@@ -22,7 +23,11 @@
 
 	// The kept net has to be known before the first click: a game is
 	// evaluated once, with this net.
-	onMount(() => void restoreKataGoNet());
+	onMount(() => {
+		void restoreKataGoNet();
+		void hasGraphicsCard().then((found) => (graphicsCard = found));
+	});
+	let graphicsCard: boolean | null = $state(null);
 
 	let me = $derived(ownAccount());
 	let ownGame = $derived(hasOwnRunningGame(app.state));
@@ -189,7 +194,11 @@
 					<NetFileButton label={t('replay.katago.loadNetwork')} />
 				{/if}
 			</p>
-			{#if !kataGoNet.name}<p class="muted">{t('replay.training.netHint')}</p>{/if}
+			{#if graphicsCard === false}
+				<p class="muted">{t('replay.training.cpuHint')}</p>
+			{:else if graphicsCard && !kataGoNet.name}
+				<p class="muted">{t('replay.training.netHint')}</p>
+			{/if}
 			<p>
 				<button type="button" class="button" onclick={openFolder}>
 					{t('replay.training.folder')}

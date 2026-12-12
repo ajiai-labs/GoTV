@@ -46,6 +46,7 @@ export function getEmptyServerState(): ServerState {
 		loadFailed: null,
 		loadFailedReason: null,
 		archiveResults: {},
+		loadedGames: {},
 		...getEmptyCommunityState()
 	};
 }

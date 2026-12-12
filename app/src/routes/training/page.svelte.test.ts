@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-svelte';
 import { app } from '#lib/app.svelte.ts';
 import { config } from '#lib/config.ts';
 import { getInitialState } from '#lib/model/appState.ts';
+import { resetGraphicsCardForTests } from '#lib/model/gpu.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameSummary } from '#lib/model/types.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
@@ -155,6 +156,61 @@ describe('KataGo-Training', () => {
 		await page.getByRole('button', { name: '2 Aufgaben üben' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+	});
+
+	it('shows the games and exercises of the chosen part of the game (user video, 12.12.2026)', async () => {
+		store(
+			[moment(20), moment(90), moment(95)],
+			[
+				trained(1, [
+					{ move: 21, points: 3 },
+					{ move: 91, points: 12 }
+				])
+			]
+		);
+		await render(Page);
+		const tasks = page
+			.getByRole('region', { name: /Aufgaben/ })
+			.getByRole('button', { name: /– kim/ });
+		expect(tasks.elements()).toHaveLength(3);
+		await page.getByRole('button', { name: /^Mittelspiel 2/ }).click();
+		await expect
+			.element(page.getByRole('heading', { name: 'Aufgaben: Mittelspiel (2)' }))
+			.toBeVisible();
+		expect(tasks.elements()).toHaveLength(2);
+		await expect
+			.element(page.getByRole('heading', { name: 'Partie für Partie · Mittelspiel' }))
+			.toBeVisible();
+		await expect
+			.element(page.getByRole('button', { name: /· kim.*1 Fehler · −12,0/ }))
+			.toBeVisible();
+		// The bar chooses as well, a second click shows everything again.
+		const bar = page.getByRole('button', { name: /^Eröffnung 1 Fehler/ });
+		await bar.click();
+		expect(tasks.elements()).toHaveLength(1);
+		await bar.click();
+		expect(tasks.elements()).toHaveLength(3);
+	});
+
+	it('recommends the strong net only where a graphics card computes (12.12.2026)', async () => {
+		const gpu = vi.fn();
+		vi.stubGlobal(
+			'navigator',
+			Object.create(navigator, { gpu: { value: { requestAdapter: gpu } } })
+		);
+		for (const [adapter, text] of [
+			[{ info: { vendor: 'amd' } }, /lade es am besten vorher/],
+			[{ info: { vendor: 'google' } }, /Bleib beim kleinen Netz/],
+			[null, /Bleib beim kleinen Netz/]
+		] as const) {
+			resetGraphicsCardForTests();
+			gpu.mockResolvedValue(adapter);
+			const view = await render(Page);
+			await expect.element(page.getByText(text)).toBeVisible();
+			await view.unmount();
+		}
+		vi.unstubAllGlobals();
+		resetGraphicsCardForTests();
 	});
 
 	it('practises exactly the position picked in the list, also one that is not due', async () => {

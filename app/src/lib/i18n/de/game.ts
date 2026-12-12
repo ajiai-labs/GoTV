@@ -42,6 +42,9 @@ export const game = {
 	'game.review.saveFailed': 'Nicht gespeichert – KGS hat nicht bestätigt.',
 	'game.review.youControl': 'Du hast die Kontrolle: Züge und Blättern sehen alle im Raum.',
 	'game.review.control': 'Kontrolle: {name}',
+	'game.screen.waiting':
+		'Warte auf {name}. Ist dein Gegner online, hat KGS ihn benachrichtigt, und die Partie geht hier weiter. Kommt er nicht, schließe sie und versuche es später wieder.',
+	'game.screen.closeWaiting': 'Partie schließen …',
 	'game.screen.adjourned':
 		'Partie vertagt – nach dem Verbindungsabbruch hat KGS sie unterbrochen. „Fortsetzen“ lädt sie wieder, dein Gegner wird benachrichtigt.',
 	'game.screen.resume': 'Fortsetzen',
@@ -106,6 +109,8 @@ export const game = {
 	'game.play.leaveTitle': 'Partie noch nicht beendet',
 	'game.play.leaveText':
 		'Die Partie ist noch nicht beendet. Wenn du sie jetzt verlässt, wartet dein Gegner auf dich – unter „Spielen“ kannst du sie später fortsetzen.',
+	'game.play.leaveAdjourned':
+		'Dein Gegner ist gerade nicht da. „Verlassen“ schließt die Partie, sie bleibt unter „Nicht beendete Partien“, und du kannst es später wieder versuchen. „Aufgeben“ beendet sie endgültig.',
 	'game.play.leaveYes': 'Verlassen',
 	'game.play.leaveBack': 'Zurück zur Partie',
 

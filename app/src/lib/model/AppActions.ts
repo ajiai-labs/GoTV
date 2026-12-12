@@ -342,15 +342,20 @@ export class AppActions {
 				// My game, rejoined after a new login, was adjourned by KGS
 				// meanwhile: joining shows it, only loading lets it go on.
 				this.onResumeGame(msg.channelId);
-			} else if (msg.type === 'GAME_JOIN' && msg.channelId && wasAutomatching) {
-				this.onAutomatchGameJoined(msg.channelId);
 			} else if (
+				// Before the automatic search: a game loaded while it runs was
+				// taken for a found opponent, the request stayed open and GoTV
+				// refused the next load for 30 s as "KGS could not" (user's video,
+				// 12.12.2026). While searching only a game KGS names by its time
+				// stamp counts as the loaded one.
 				msg.type === 'GAME_JOIN' &&
 				msg.channelId &&
 				Date.now() - this._loadRequestedAt < LOAD_JOIN_GRACE_MS &&
-				this._isLoadedGame(msg, before)
+				this._isLoadedGame(msg, before, !wasAutomatching)
 			) {
 				this.onLoadedGameJoined(msg.channelId);
+			} else if (msg.type === 'GAME_JOIN' && msg.channelId && wasAutomatching) {
+				this.onAutomatchGameJoined(msg.channelId);
 			} else if (msg.type === 'LOAD_FAILED') {
 				this._loadRequestedAt = 0;
 			} else if (
@@ -1744,6 +1749,7 @@ export class AppActions {
 			return;
 		}
 		this._loadRequestedAt = 0;
+		this._store.dispatch({ type: 'GAME_LOADED', gameId });
 		this._store.dispatch({ type: 'PLAY_GAME', gameId });
 		this.onChangeNav('play');
 		playGameStart();
@@ -1753,10 +1759,10 @@ export class AppActions {
 	// opened in its window - was taken for it and its window replaced). KGS
 	// names the game in gameSummary; without one, only a game KGS did not
 	// list as running before can be it.
-	_isLoadedGame = (msg: KgsMessage, before: AppState): boolean => {
+	_isLoadedGame = (msg: KgsMessage, before: AppState, guess: boolean): boolean => {
 		const stamp = (msg.gameSummary as { timestamp?: unknown } | undefined)?.timestamp;
 		if (typeof stamp === 'string') return stamp === this._loadRequestedGame;
-		return !before.activeGames.some((game) => game.id === msg.channelId);
+		return guess && !before.activeGames.some((game) => game.id === msg.channelId);
 	};
 	onClickContribute = () => {
 		window.open('https://github.com/jkk/shinkgs', '_blank');

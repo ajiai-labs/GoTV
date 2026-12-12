@@ -15,12 +15,18 @@
 
 	let {
 		games,
-		onOpen
+		onOpen,
+		phase = null,
+		onPhase
 	}: {
 		// The evaluated own games, newest first.
 		games: Array<TrainedGame>;
 		// Opens a game for the analysis; null: not possible here.
 		onOpen: ((url: string) => unknown) | null;
+		// The part of the game chosen under "Heute üben": the games show only
+		// its mistakes. A click on a part chooses it (again: all).
+		phase?: GamePhase | null;
+		onPhase: (phase: GamePhase | null) => unknown;
 	} = $props();
 
 	const PHASE_NAMES: Record<GamePhase, MessageKey> = {
@@ -36,7 +42,15 @@
 	let worst = $derived(
 		phases.reduce((a, b) => (b.points > a.points ? b : a)) // three phases, never empty
 	);
-	let mostInGame = $derived(Math.max(...shown.map(pointsLostIn), 0.1));
+	let rows = $derived(
+		shown.map((game) => {
+			const part = phase
+				? lossByPhase([game]).find((loss) => loss.phase === phase)
+				: { points: pointsLostIn(game), mistakes: game.mistakes.length };
+			return { game, points: part?.points ?? 0, mistakes: part?.mistakes ?? 0 };
+		})
+	);
+	let mostInGame = $derived(Math.max(...rows.map((item) => item.points), 0.1));
 	let trend = $derived(lossTrend(games));
 
 	const number = (value: number) =>
@@ -67,8 +81,15 @@
 			</p>
 			<ul>
 				{#each phases as loss (loss.phase)}
-					<li class="row">
-						{@render row(t(PHASE_NAMES[loss.phase]), loss.points, mostInPhase, loss.mistakes)}
+					<li>
+						<button
+							type="button"
+							class="row open"
+							aria-pressed={phase === loss.phase}
+							onclick={() => onPhase(phase === loss.phase ? null : loss.phase)}
+						>
+							{@render row(t(PHASE_NAMES[loss.phase]), loss.points, mostInPhase, loss.mistakes)}
+						</button>
 					</li>
 				{/each}
 			</ul>
@@ -81,9 +102,11 @@
 					})}
 				</p>
 			{/if}
-			<h3>{t('replay.training.perGame')}</h3>
+			<h3>
+				{t('replay.training.perGame')}{phase ? ` · ${t(PHASE_NAMES[phase])}` : ''}
+			</h3>
 			<ul>
-				{#each shown as game (game.url)}
+				{#each rows as { game, points, mistakes } (game.url)}
 					{@const name = t('replay.training.gameRow', {
 						date: day(game.timestamp),
 						name: game.opponent
@@ -91,11 +114,11 @@
 					<li>
 						{#if onOpen}
 							<button type="button" class="row open" onclick={() => onOpen(game.url)}>
-								{@render row(name, pointsLostIn(game), mostInGame, game.mistakes.length)}
+								{@render row(name, points, mostInGame, mistakes)}
 							</button>
 						{:else}
 							<span class="row">
-								{@render row(name, pointsLostIn(game), mostInGame, game.mistakes.length)}
+								{@render row(name, points, mostInGame, mistakes)}
 							</span>
 						{/if}
 					</li>
@@ -145,6 +168,11 @@
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
+	}
+
+	.open[aria-pressed='true'] {
+		background: color-mix(in srgb, var(--katago) 30%, var(--surface));
+		font-weight: 600;
 	}
 
 	.open:hover,

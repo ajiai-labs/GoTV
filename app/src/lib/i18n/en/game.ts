@@ -41,6 +41,9 @@ export const game: Translation<typeof de> = {
 	'game.review.saveFailed': 'Not saved – KGS did not confirm.',
 	'game.review.youControl': 'You have control: everyone here sees your moves and navigation.',
 	'game.review.control': 'Control: {name}',
+	'game.screen.waiting':
+		'Waiting for {name}. If your opponent is online, KGS has let them know and the game goes on here. If nobody comes, close it and try again later.',
+	'game.screen.closeWaiting': 'Close the game …',
 	'game.screen.adjourned':
 		'Game adjourned – KGS paused it after the connection broke. “Resume” loads it again and lets your opponent know.',
 	'game.screen.resume': 'Resume',
@@ -105,6 +108,8 @@ export const game: Translation<typeof de> = {
 	'game.play.leaveTitle': 'Game not finished',
 	'game.play.leaveText':
 		'The game is not finished yet. If you leave now, your opponent waits for you – you can resume it later under "Play".',
+	'game.play.leaveAdjourned':
+		'Your opponent is not here right now. “Leave” closes the game; it stays under “Unfinished games” and you can try again later. “Resign” ends it for good.',
 	'game.play.leaveYes': 'Leave',
 	'game.play.leaveBack': 'Back to the game',
 

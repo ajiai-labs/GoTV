@@ -250,7 +250,9 @@
 			{t(
 				loadFailedReason === 'cantPlayTwice'
 					? 'chat.summary.cantPlayTwice'
-					: 'chat.summary.loadFailed'
+					: loadFailedReason === 'busy'
+						? 'chat.summary.loadBusy'
+						: 'chat.summary.loadFailed'
 			)}
 		</p>
 		<div>
