@@ -21,6 +21,7 @@ use std::io;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
+use std::time::Duration;
 
 use tiny_http::{Header, Method, Request, Response};
 
@@ -69,6 +70,28 @@ impl Default for Config {
     }
 }
 
+/// How long the wanted port may still be busy: GoTV closed and opened again at
+/// once - with another port it would start without its settings.
+const PORT_TRIES: u32 = 10;
+const PORT_RETRY: Duration = Duration::from_millis(100);
+
+type Bound = Result<tiny_http::Server, Box<dyn std::error::Error + Send + Sync + 'static>>;
+
+/// The wanted port, else (a second GoTV runs on it) any free one.
+fn bind(wanted: Option<u16>) -> Bound {
+    if let Some(port) = wanted {
+        for attempt in 1..=PORT_TRIES {
+            if let Ok(http) = tiny_http::Server::http(("127.0.0.1", port)) {
+                return Ok(http);
+            }
+            if attempt < PORT_TRIES {
+                thread::sleep(PORT_RETRY);
+            }
+        }
+    }
+    tiny_http::Server::http("127.0.0.1:0")
+}
+
 /// A running server; stops when dropped.
 pub struct Server {
     port: u16,
@@ -81,11 +104,7 @@ impl Server {
     /// background thread
     /// (one more thread per request, so long-polling never blocks others).
     pub fn start(config: Config, resolver: Resolver) -> io::Result<Self> {
-        let http = config
-            .port
-            .and_then(|port| tiny_http::Server::http(("127.0.0.1", port)).ok())
-            .map_or_else(|| tiny_http::Server::http("127.0.0.1:0"), Ok)
-            .map_err(io::Error::other)?;
+        let http = bind(config.port).map_err(io::Error::other)?;
         let port = http
             .server_addr()
             .to_ip()
