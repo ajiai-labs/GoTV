@@ -702,6 +702,12 @@
   "videos": [
     {
       "channel": "jupptube-youtube",
+      "video_id": "myHoSqHpVFs",
+      "title": "3-3 Advent mit Jupp",
+      "published": "2026-12-12T16:32:20Z"
+    },
+    {
+      "channel": "jupptube-youtube",
       "video_id": "zEr6MaTgo1o",
       "title": "Bescheidenheit ist keine Gier!",
       "published": "2026-12-11T16:00:38Z"
@@ -711,12 +717,6 @@
       "video_id": "EqmvKJYBvIU",
       "title": "Dragon Fruit Jelly #food #cooking #recipe",
       "published": "2026-12-10T22:21:32Z"
-    },
-    {
-      "channel": "aga-youtube",
-      "video_id": "jhNhTf3gf6c",
-      "title": "2027 U.S. Go Congress | See You in Seattle",
-      "published": "2026-12-10T20:46:24Z"
     },
     {
       "channel": "jupptube-youtube",
@@ -795,12 +795,6 @@
       "video_id": "4JAWsiA7gOM",
       "title": "Mango Jelly Bar",
       "published": "2026-12-02T17:45:59Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "piP3BY_0MZw",
-      "title": "Viel gelernt?",
-      "published": "2026-11-29T09:30:38Z"
     },
     {
       "channel": "egf-youtube",
