@@ -36,7 +36,8 @@ Liste „Meine Partien auf KGS“ unter Nachspielen (Analyse ohne Chat) - Abschn
 analysieren“. Desktop-Release **0.4.10** getaggt (Tag `desktop-v0.4.10` auf `0899eb1`, enthält
 außerdem Brett-Zoom auf Handy/Tablet und die Korrekturen zu „Partie vertagt“). Am selben Abend **0.4.11**:
 KataGo-Knöpfe und „Meine Partien auf KGS“ in Bernstein mit Go-Steinen, 10 Partien + „Alle Partien“
-zum Aufklappen, kein Zwischenbild beim Laden. Wie immer: erst
+zum Aufklappen, kein Zwischenbild beim Laden. Am 12.12. **0.4.12**: Zug blieb grau,
+weil KGS eine Verbindung nie beantwortete (Abschnitt „Zug blieb grau“). Wie immer: erst
 geprüft, wenn jemand die Windows-App an echtem KGS angemeldet hat; macOS ungeprüft.
 
 **Erledigt (05.12.):** KataGo-Analyse stark ausgebaut (Werte auf dem Brett, Gebietskarte, erwartete
