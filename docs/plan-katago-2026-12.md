@@ -21,6 +21,30 @@ Claude und ChatGPT umsetzen; kein Spielmodus gegen KataGo (gespielt wird auf KGS
 9. Handy/Tablet: „Voriger/Nächster Fehler“ direkt unter dem Brett (ChatGPT).
 10. Steuerung der Rechenaufträge aus `KataGoPanel` lösen (`kataGoSession.svelte.ts`; ChatGPT, DeepSeek).
 
+## Stand 12.12.2026, mittags (Sitzung am Nutzungslimit beendet)
+
+**Fertig:** Der Python-Dienst behält geholte beendete Partien (`desktop/sgf_store.py`,
+`~/.local/share/gotv/partien/2026-12-09 littlet-andy1975.sgf`, nur mit endgültigem `RE`, höchstens 2000;
+`GOTV_SGF_DIR`). `POST /desktop/open-sgf-folder` zeigt den Ordner im Dateimanager. Die Oberfläche nutzt
+den Knopf noch nicht.
+
+**Entscheidungen des Nutzers:** „Das soll alles unter KataGo-Training“ - Heute üben, gemerkte Stellungen,
+Aufgaben erstellen, Statistik und „Ordner öffnen“; auch der 10-Partien-Bericht aus dem Profil zieht um.
+
+**Nächste Schritte**
+1. Rust-`gotv-server`: dieselbe Ablage und derselbe Ordner-Weg. Dazu prüfen: Er nimmt bei jedem Start einen
+   freien Port, `localStorage` hängt aber am Port - in den Windows-/macOS-/Linux-Release-Apps gehen gemerkte
+   Dinge dann vermutlich bei jedem Start verloren (aus dem Code geschlossen, nicht ausprobiert). Abhilfe:
+   fester Wunsch-Port, sonst frei.
+2. Ein Schlüssel je KGS-Partie (Punkt 7): über den Zeitstempel im eigenen Archiv `url:/kgs-sgf/…`, nur mit
+   endgültigem Ergebnis und nie für eine laufende Kopie (sonst öffnete „Zuletzt nachgespielt“ sie mit KataGo).
+3. `gotv.trainingGames`: je Partie nur Netz, Datum und Fehler (klein, reicht für 300 Partien in
+   `localStorage` und ist damit in „Meine Daten“); höchstens 3 Aufgaben je Partie; von Hand gemerkte
+   Stellungen dürfen nie von automatischen verdrängt werden.
+4. Seite `/training` mit Menüpunkt; die Übung (`RepeatHeader` + `SgfReplayView repeat`) dorthin,
+   `/nachspielen?wiederholen=1` leitet um. Netz vor dem Auswerten zeigen (jede Partie nur einmal).
+   Worker-Gruppe nicht `training…` nennen: `cancelGroup('training')` bräche sie ab.
+
 ## KataGo-Training (Wunsch des Nutzers, 12.12.2026; Vorschlag ChatGPT und Claude)
 
 Nachspielen ist für die einzelne Partie, KataGo-Training für das Lernen über viele eigene Partien.

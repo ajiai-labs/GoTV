@@ -117,6 +117,8 @@ SGF_PATH_RE = re.compile(
 )
 SGF_UPSTREAM_HOST = "files.gokgs.com"
 MAX_SGF_BYTES = 2 * 1024 * 1024
+# "Ordner öffnen": the folder with the kept game records (sgf_store.py).
+OPEN_SGF_FOLDER_PATH = "/desktop/open-sgf-folder"
 
 
 
@@ -159,6 +161,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
     # kgs_log.ProtocolLog: every request to KGS and answer, one line each
     # (set in main(); not in tests and the practice KGS).
     protocol_log = None
+    # sgf_store.SgfStore: finished games kept on disk (set in main()).
+    sgf_store = None
 
     def do_GET(self):
         if not self._request_allowed():
@@ -177,6 +181,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if self._maybe_proxy("POST"):
             return
         if self._maybe_update("POST"):
+            return
+        if self._maybe_open_sgf_folder():
             return
         if self._sgf_method_not_allowed():
             return
@@ -305,6 +311,11 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if not match:
             self.send_error(404, "Not found")
             return True
+        store = type(self).sgf_store
+        kept = store.read(match.groups()) if store else None
+        if kept is not None:
+            self._send_sgf(200, kept)
+            return True
         upstream = "/games/%s/%s/%s/%s.sgf" % match.groups()
         try:
             conn = http.client.HTTPSConnection(SGF_UPSTREAM_HOST, timeout=20)
@@ -319,7 +330,13 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if len(data) > MAX_SGF_BYTES:
             self.send_error(502, "KGS file too big")
             return True
-        self.send_response(resp.status)
+        if store and resp.status == 200:
+            store.keep(match.groups(), data)
+        self._send_sgf(resp.status, data)
+        return True
+
+    def _send_sgf(self, status, data):
+        self.send_response(status)
         self.send_header("Content-Type", "application/x-go-sgf; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "max-age=3600")
@@ -328,6 +345,21 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
         except BrokenPipeError:
             pass
+
+    def _maybe_open_sgf_folder(self):
+        """POST only, from the page itself (local Origin required): shows the
+        folder of the kept games. Nothing from the request is used."""
+        if urllib.parse.urlparse(self.path).path != OPEN_SGF_FOLDER_PATH:
+            return False
+        store = type(self).sgf_store
+        if store is None:
+            self.send_error(404, "Not found")
+        elif not self.headers.get("Origin"):
+            self._deny("Forbidden")
+        elif store.open_folder():
+            self._send_json(200, {"ok": True})
+        else:
+            self.send_error(500, "Cannot open the folder")
         return True
 
     def _proxy_request(self, method):
@@ -495,6 +527,9 @@ def main(argv=None):
     from kgs_log import ProtocolLog, default_path  # noqa: E402 - next to this file
 
     GoTvHandler.protocol_log = ProtocolLog(os.environ.get("GOTV_PROTOCOL_LOG") or default_path())
+    from sgf_store import SgfStore, default_folder  # noqa: E402 - next to this file
+
+    GoTvHandler.sgf_store = SgfStore(os.environ.get("GOTV_SGF_DIR") or default_folder())
     GoTvHandler.updater = ScriptUpdater(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         on_restart=restart,

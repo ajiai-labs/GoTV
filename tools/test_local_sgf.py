@@ -15,6 +15,8 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "desktop"))
 
 import goTV_local  # noqa: E402
+import sgf_store  # noqa: E402
+from sgf_store import SgfStore  # noqa: E402
 
 
 class FakeResponse:
@@ -215,6 +217,80 @@ class KgsConnectTest(LocalServerTest):
         self.assertEqual(self.sent(), [])
         tries = [entry for entry in StalledConnection.log if entry[0] == "connect"]
         self.assertEqual(len(tries), goTV_local.KGS_CONNECT_TRIES)
+
+
+FINISHED = b"(;GM[1]SZ[19]RE[B+Resign];B[pd])"
+
+
+class StoredSgfTest(LocalServerTest):
+    """Every finished game is fetched once and kept on disk (12.12.2026)."""
+
+    PATH = "/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf"
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = os.path.join(folder.name, "partien")
+        self.store = SgfStore(self.folder, opener="true")
+        self.server.RequestHandlerClass.sgf_store = self.store
+        self.data = FINISHED
+        patcher = mock.patch.object(
+            FakeConnection, "getresponse", lambda conn: FakeResponse(200, self.data)
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_a_finished_game_is_fetched_once(self):
+        for _ in range(2):
+            status, body, kind = self.get(self.PATH)
+            self.assertEqual((status, body), (200, FINISHED))
+            self.assertIn("go-sgf", kind)
+        self.assertEqual(len(FakeConnection.requests), 1)
+        self.assertEqual(os.listdir(self.folder), ["2026-12-09 littlet-andy1975.sgf"])
+
+    def test_a_game_without_a_final_result_is_asked_again(self):
+        for data in (b"(;GM[1]SZ[19];B[pd])", b"(;GM[1]RE[?];B[pd])", b"(;GM[1]RE[Void];B[pd])"):
+            self.data = data
+            self.assertEqual(self.get(self.PATH)[1], data)
+        self.assertEqual(len(FakeConnection.requests), 3)
+        self.assertFalse(os.path.exists(self.folder))
+
+    def test_an_unusable_folder_is_no_error(self):
+        with open(self.folder, "w") as fh:
+            fh.write("a file where the folder should be")
+        self.assertEqual(self.get(self.PATH)[:2], (200, FINISHED))
+
+    def test_keeps_the_newest_files(self):
+        with mock.patch.object(sgf_store, "MAX_FILES", 2):
+            for day in (1, 2, 3):
+                self.store.keep(("2026", "12", str(day), "a-b"), FINISHED)
+                os.utime(self.store.path("2026", "12", day, "a-b"), (day, day))
+            self.store.keep(("2026", "12", "4", "a-b"), FINISHED)
+        self.assertEqual(
+            sorted(os.listdir(self.folder)), ["2026-12-03 a-b.sgf", "2026-12-04 a-b.sgf"]
+        )
+
+    def post(self, origin):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        headers = {"Host": "127.0.0.1:%d" % self.port}
+        if origin:
+            headers["Origin"] = origin
+        conn.request("POST", "/desktop/open-sgf-folder", headers=headers)
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        return resp.status
+
+    def test_opens_only_its_own_folder_and_only_for_the_page(self):
+        with mock.patch.object(sgf_store.subprocess, "Popen") as popen:
+            self.assertEqual(self.post(None), 403)
+            self.assertEqual(self.post("https://evil.example"), 403)
+            popen.assert_not_called()
+            self.assertEqual(self.post("http://127.0.0.1:%d" % self.port), 200)
+            self.assertEqual(popen.call_args[0][0], ["true", self.folder])
+        # It exists then, also before the first game.
+        self.assertTrue(os.path.isdir(self.folder))
 
 
 if __name__ == "__main__":
