@@ -114,6 +114,7 @@
 		const target = new URL(resolve('/nachspielen'), window.location.href);
 		target.searchParams.set('sgf', sgfUrl);
 		target.searchParams.set('zug', String(Math.max(0, move - 1)));
+		target.searchParams.set('katago', '1');
 		// The path comes from resolve(); only the query is added.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(target.pathname + target.search).catch(() => {});

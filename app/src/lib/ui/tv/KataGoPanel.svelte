@@ -57,6 +57,7 @@
 		type GameState
 	} from './kataGoPanel.ts';
 	import KataGoMoveList from './KataGoMoveList.svelte';
+	import KataGoNetTip from './KataGoNetTip.svelte';
 	import KataGoDrill from './KataGoDrill.svelte';
 	import KataGoToolRow from './KataGoToolRow.svelte';
 	import KataGoSettings from './KataGoSettings.svelte';
@@ -1011,6 +1012,9 @@
 										onToggle={(on: boolean) => kataGoSwing.set(on)}
 									/>
 								{/if}
+							{/if}
+							{#if analysis && !concealed && !drill}
+								<KataGoNetTip backend={analysis.backend} />
 							{/if}
 							{#if onTool}
 								<KataGoToolRow {tool} {onTool} {regionText} {onClearRegion} />

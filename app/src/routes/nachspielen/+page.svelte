@@ -93,8 +93,11 @@
 	let replayRunning = $derived(
 		!!replayGame && isRunningMatch(replayGame, app.state.archiveResults?.[replayGame.id])
 	);
+	// Asked for with the click ("Mit KataGo analysieren"): a KGS game that is
+	// over, or a record of KGS's archive (finished games only).
 	let replayKataGo = $derived(
-		!!replayTree && !!replayGame?.over && page.url.searchParams.get('katago') === '1'
+		page.url.searchParams.get('katago') === '1' &&
+			(isKgsGameRecord || (!!replayTree && !!replayGame?.over))
 	);
 	let viewKey = $derived(
 		repeating
@@ -164,13 +167,14 @@
 		void tick().then(() => replayElement?.scrollIntoView({ block: 'start' }));
 	}
 
-	function openReplay(url: string) {
+	function openReplay(url: string, options: { kataGo?: boolean } = {}) {
 		if (url === sgfUrl) {
 			scrollToReplay();
 			return;
 		}
 		scrollPending = true;
-		app.openReplay(url);
+		if (options.kataGo) app.openReplay(url, undefined, options);
+		else app.openReplay(url);
 	}
 
 	// A classic game, at a famous move if asked.
@@ -260,7 +264,11 @@
 	{#if !localCopy && !replayTree && !repeating && !(sgfUrl && urlLoading)}
 		<div class="lists">
 			{#if me}
-				<MyKgsGames games={myGames} {me} onOpen={openReplay} />
+				<MyKgsGames
+					games={myGames}
+					{me}
+					onOpen={(url: string) => openReplay(url, { kataGo: true })}
+				/>
 			{/if}
 			<RecentReplays {events} {now} onOpenReplay={openReplay} />
 			<ClassicGames group="alphago" onOpen={openClassic} />

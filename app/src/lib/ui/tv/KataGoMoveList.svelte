@@ -64,7 +64,7 @@
 		})} · {formatLeadText(analysis.scoreLead)}
 		<span class="muted meta">
 			({t('replay.katago.visitCountTotal', { visits: analysis.visits })}{analysis.backend
-				? ', ' + analysis.backend.toUpperCase()
+				? ', ' + t(analysis.backend === 'webgpu' ? 'replay.katago.onGpu' : 'replay.katago.onCpu')
 				: ''}{continuing ? ' · ' + t('replay.katago.continuing') : ''}{continuePaused
 				? ' · ' + t('replay.katago.continuePaused')
 				: ''})

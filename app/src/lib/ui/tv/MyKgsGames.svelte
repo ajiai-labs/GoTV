@@ -10,6 +10,7 @@
 	// the KataGo buttons: every entry opens the analysis.
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { localSgfUrl, recentOwnGames } from '#lib/model/myGames.ts';
+	import { EVALUATIONS_CHANGED, evaluatedGames } from '#lib/model/savedEvaluations.ts';
 	import type { GameSummary } from '#lib/model/types.ts';
 	import { formatLocaleDateTime } from '#lib/util/date.ts';
 	import { formatScoreDe } from '#lib/ui/game/gameText.ts';
@@ -28,6 +29,19 @@
 	const uid = $props.id();
 	let allOpen = $state(false);
 
+	// Games with a kept whole-game evaluation carry a mark (12.12.2026), also
+	// when it was made in the game open above this list or in another window.
+	let evaluated = $state.raw(evaluatedGames());
+	$effect(() => {
+		const read = () => (evaluated = evaluatedGames());
+		window.addEventListener(EVALUATIONS_CHANGED, read);
+		window.addEventListener('storage', read);
+		return () => {
+			window.removeEventListener(EVALUATIONS_CHANGED, read);
+			window.removeEventListener('storage', read);
+		};
+	});
+
 	let entries = $derived(
 		recentOwnGames(games, me, Infinity).flatMap(({ summary, color }) => {
 			try {
@@ -44,6 +58,7 @@
 </script>
 
 {#snippet item(entry: Entry)}
+	{@const mistakes = evaluated.get('url:' + entry.url)?.[entry.color]}
 	<li>
 		<button type="button" class="item" onclick={() => onOpen(entry.url)}>
 			<span class="name">
@@ -58,6 +73,12 @@
 				· {formatLocaleDateTime(entry.summary.timestamp)}
 				{#if entry.summary.score}· {formatScoreDe(entry.summary.score)}{/if}
 			</span>
+			{#if mistakes !== undefined}
+				<span class="evaluated">
+					<span aria-hidden="true">✓</span>
+					{t('replay.myKgs.evaluated', { count: mistakes })}
+				</span>
+			{/if}
 		</button>
 	</li>
 {/snippet}
@@ -148,6 +169,12 @@
 
 	.about {
 		font-size: 0.9em;
+	}
+
+	.evaluated {
+		flex-basis: 100%;
+		font-size: 0.9em;
+		font-weight: 600;
 	}
 
 	:global([data-design='oldschool']) .item {

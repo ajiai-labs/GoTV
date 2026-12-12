@@ -252,7 +252,7 @@
 				onArchiveReviewOpened={app.actions.onArchiveReviewOpened}
 				me={currentUser?.name ?? null}
 				onOpenReplay={(gameId: number) => app.openArchiveReplay(gameId)}
-				onAnalyze={(url: string) => app.openReplay(url)}
+				onAnalyze={(url: string) => app.openReplay(url, undefined, { kataGo: true })}
 				tag={myTags.find((game) => game.timestamp === gameToLoad?.timestamp)?.tag ?? ''}
 				onTag={currentUser ? app.actions.onTagGame : undefined}
 				tagStatus={gameToLoad ? appState.saveStatus?.['tag:' + gameToLoad.timestamp] : undefined}

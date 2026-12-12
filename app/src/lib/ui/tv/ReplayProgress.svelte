@@ -3,14 +3,12 @@
 	// there is no link (or the link to copy by hand) and the note field of a
 	// new bookmark.
 	import { untrack } from 'svelte';
-	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { ReplayBookmark } from '#lib/model/ReplayProgress.ts';
 
 	let {
 		resumedFrom,
 		bookmarks,
-		shareReason,
-		shareReasonId,
 		shareState,
 		shareLink,
 		linkMove,
@@ -25,8 +23,6 @@
 	}: {
 		resumedFrom: number | null;
 		bookmarks: Array<ReplayBookmark>;
-		shareReason: MessageKey | null;
-		shareReasonId: string;
 		shareState: 'idle' | 'copied' | 'manual';
 		shareLink: string | null;
 		linkMove: number;
@@ -89,9 +85,6 @@
 				</li>
 			{/each}
 		</ul>
-	{/if}
-	{#if shareReason}
-		<p id={shareReasonId} class="share-note muted">{t(shareReason)}</p>
 	{/if}
 	{#if shareState === 'copied'}
 		<p class="share-note share-copied" role="status">{t('replay.view.linkCopied')}</p>

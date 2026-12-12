@@ -16,6 +16,9 @@ export function getPublicSgfUrl(url: string, basePath = ''): string | null {
 	if (trimmed.startsWith('/')) {
 		const path =
 			basePath && trimmed.startsWith(basePath + '/') ? trimmed.slice(basePath.length) : trimmed;
+		// A KGS record through the local server (desktop): that address exists
+		// only there, and KGS's own one cannot be read by a page (12.12.2026).
+		if (path.startsWith('/kgs-sgf/')) return null;
 		return PUBLIC_BASE_URL + path;
 	}
 	try {

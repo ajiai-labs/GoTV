@@ -24,6 +24,8 @@ describe('getPublicSgfUrl', () => {
 		expect(getPublicSgfUrl('blob:http://127.0.0.1:8788/abc')).toBeNull();
 		expect(getPublicSgfUrl('data:text/plain,(;SZ[9])')).toBeNull();
 		expect(getPublicSgfUrl('tv/demo.sgf')).toBeNull();
+		// KGS records come through the local server of the desktop apps only.
+		expect(getPublicSgfUrl('/kgs-sgf/games/2026/12/9/a-b.sgf')).toBeNull();
 		expect(getPublicSgfUrl('//example.org/a.sgf')).toBe('https://example.org/a.sgf');
 	});
 });

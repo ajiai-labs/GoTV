@@ -84,7 +84,7 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -859,6 +859,8 @@ Offen bleibt außerdem:
 
 ## Bewusst NICHT bauen (Entscheidungen des Nutzers)
 
+- **Kein Spielmodus gegen KataGo** (12.12.2026, Vorschlag aus zwei Analysen): „Spielen möchte ich
+  eigentlich nur über KGS“ - dort laufen auch starke Engines. KataGo ist in GoTV Analyse und Training.
 - **Keine KataGo-Analyse laufender Partien** (Live, Beobachten, Übertragungen) - Nutzer,
   24.11.2026: damit könnte man betrügen (Beispiel Bundesliga: Partie läuft auf KGS, ein zweites
   Fenster mit GoTV zeigt den besseren Zug). KataGo gibt es nur beim Nachspielen beendeter Partien.
@@ -1402,6 +1404,27 @@ bis zu dreimal, erst danach 502. Wiederholt wird nur das Verbinden - vorher ist 
 geht nie doppelt. Der Abruf selbst bleibt ohne Lesefrist (Seite: 120 s). `server.log` nennt jeden Versuch
 („KGS did not answer the connection …“). Tests: `KgsConnectTest` in `tools/test_local_sgf.py`,
 `proxy::tests`. Nicht abgedeckt: eine Verbindung, die erst NACH dem Aufbau stirbt (dort greifen die 120 s).
+
+## KataGo auf der Grafikkarte, direkter Analysestart (12.12.2026)
+
+Plan und Reihenfolge der weiteren Punkte: `docs/plan-katago-2026-12.md`.
+- **Grafikkarte:** Chromium (Flatpak) fand unter Linux keinen WebGPU-Adapter, KataGo lief als WASM auf dem
+  Prozessor (Video 09.12.). `launch-gotv` startet es mit `--enable-unsafe-webgpu --enable-features=Vulkan
+  --use-angle=vulkan` (alle drei nötig, einzeln probiert; die GPU-Sperrliste bleibt) - von selbst nur beim
+  geprüften Treiber `amdgpu`, sonst wie bisher; `GOTV_GPU=1`/`0` erzwingt/verhindert es. Gemessen auf der
+  RX 7600: klein 100 Visits 2,2 → 0,1 s, 1000 Visits 20 → 0,7 s; b18 100 Visits 35 s (nur 49 erreicht) →
+  3,9 s, 1000 Visits 26 s; „Ganze Partie auswerten“ (EM-Finale) 1,6 s. Wirkt erst, wenn alle GoTV-Fenster zu
+  waren (ein laufendes Chromium behält seine Schalter). Tauri-Apps: ungeprüft, ob sie WebGPU haben.
+  Test `tools/test_launch_gotv.py`. KataGo-Kopfzeile: „Grafikkarte“/„Prozessor“ statt WEBGPU/WASM.
+- **Direkter Start:** „Mit KataGo analysieren“ (Archiv-Dialog), „Meine Partien auf KGS“ und „Ansehen“ im
+  10-Partien-Bericht öffnen mit `katago=1` - gilt nur für `/kgs-sgf/`-Adressen und beendete KGS-Partien, der
+  gespeicherte Schalter `gotv.katago` bleibt, wie er war.
+- **Liste:** „✓ ausgewertet · N Fehler von dir“ (`evaluatedGames` in `savedEvaluations.ts`, bestätigte Fehler
+  ab 2 Punkten der eigenen Farbe); 50 statt 20 Auswertungen, Werte gerundet.
+- **Starkes Netz:** `KataGoNetTip.svelte`, nur bei `backend: webgpu` und kleinem Netz, „Nicht mehr zeigen“
+  (`gotv.netTipClosed`). Link zur Datei beim KataGo-Projekt, danach von Hand auswählen (kein CORS).
+- **Kopf beim Nachspielen:** Lesezeichen, „Andere Partie …“, „Mehr“ (`gotv.foldReplayMore`). Behoben: „Link
+  kopieren“ gab für `/kgs-sgf/` eine Adresse der Web-Version, die es nicht gibt - jetzt gesperrt mit Grund.
 
 ## Meine Mannschaft (01.12.2026)
 

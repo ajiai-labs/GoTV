@@ -8,7 +8,8 @@
 		kataGoContinue,
 		kataGoOwnershipMap
 	} from './kataGoBoardValues.svelte.ts';
-	import { chooseKataGoNet, kataGoNet, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+	import { kataGoNet, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+	import NetFileButton from './NetFileButton.svelte';
 
 	let {
 		visits,
@@ -26,14 +27,6 @@
 
 	function onChangeVisits(event: Event) {
 		onVisits(Number((event.currentTarget as HTMLSelectElement).value) || DEFAULT_VISITS);
-	}
-
-	// A stronger KataGo net from disk (e.g. the b18 net of KaTrain). It stays
-	// in this browser tab; nothing is uploaded anywhere.
-	// Kept in this browser for the next start (kataGoNet.svelte.ts).
-	function onChooseModel(event: Event) {
-		const file = (event.currentTarget as HTMLInputElement).files?.[0];
-		if (file) void chooseKataGoNet(file);
 	}
 </script>
 
@@ -82,10 +75,7 @@
 			{:else if kataGoNet.notSaved}
 				<span class="muted">{t('replay.katago.networkNotKept')}</span>
 			{/if}
-			<label class="small-button file-button">
-				{t('replay.katago.loadNetwork')}
-				<input type="file" accept=".gz,.bin" class="file-input" onchange={onChooseModel} />
-			</label>
+			<NetFileButton label={t('replay.katago.loadNetwork')} />
 			{#if kataGoNet.name}
 				<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
 					{t('replay.katago.useSmallNetwork')}
@@ -144,25 +134,6 @@
 		font-size: 0.9em;
 		cursor: pointer;
 		white-space: nowrap;
-	}
-
-	/* The native file field stays usable (keyboard, screen readers) but
-	   invisible inside its button. */
-	.file-button {
-		position: relative;
-		overflow: hidden;
-	}
-
-	.file-button:focus-within {
-		outline: 2px solid var(--focus);
-		outline-offset: 2px;
-	}
-
-	.file-input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		cursor: pointer;
 	}
 
 	:global([data-design='oldschool']) .small-button {

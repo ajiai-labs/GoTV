@@ -8,7 +8,10 @@ import { getMainLine, getNodeMove } from './ReplayVariation.ts';
 import type { GameTree, PlayerColor } from './types.ts';
 
 const STORE_KEY = 'gotv.gameEvaluations';
-const MAX_GAMES = 20;
+// About 11 KB a game (rounded values): half a megabyte of the browser's five.
+const MAX_GAMES = 50;
+// Told to this window after a save (other windows get the storage event).
+export const EVALUATIONS_CHANGED = 'gotv:evaluations';
 
 export type SavedEvaluation = {
 	// the replay's progress key of the game
@@ -63,6 +66,24 @@ function loadAll(): Array<SavedEvaluation> {
 	}
 }
 
+function round(value: number, digits: number): number {
+	return Number(value.toFixed(digits));
+}
+
+// Which games are evaluated, with the confirmed mistakes of each side - for
+// the list of the own games (12.12.2026).
+export function evaluatedGames(): Map<string, Record<PlayerColor, number>> {
+	return new Map(
+		loadAll().map((saved) => [
+			saved.game,
+			{
+				black: saved.confirmed.filter(({ color }) => color === 'black').length,
+				white: saved.confirmed.filter(({ color }) => color === 'white').length
+			}
+		])
+	);
+}
+
 export function saveEvaluation(
 	game: string,
 	tree: GameTree,
@@ -75,7 +96,11 @@ export function saveEvaluation(
 		line: lineOf(tree),
 		savedAt: now,
 		net,
-		evals: result.evals.map(({ move, winRate, scoreLead }) => ({ move, winRate, scoreLead })),
+		evals: result.evals.map(({ move, winRate, scoreLead }) => ({
+			move,
+			winRate: round(winRate, 4),
+			scoreLead: round(scoreLead, 2)
+		})),
 		confirmed: result.confirmed.map(({ move, color, pointsLost, winRateLost }) => ({
 			move,
 			color,
@@ -87,6 +112,7 @@ export function saveEvaluation(
 	const list = [entry, ...loadAll().filter((saved) => saved.game !== game)].slice(0, MAX_GAMES);
 	try {
 		localStorage.setItem(STORE_KEY, JSON.stringify(list));
+		window.dispatchEvent(new Event(EVALUATIONS_CHANGED));
 	} catch {
 		// not kept without storage (or when it is full)
 	}

@@ -173,6 +173,34 @@ describe('KataGoPanel', () => {
 		kataGoBoardValues.set(true);
 	});
 
+	it('offers the strong net only where the graphics card computes (12.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		window.localStorage.removeItem('gotv.netTipClosed');
+		resetKataGoNetForTests();
+		await useSmallKataGoNet();
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const tip = page.getByRole('complementary', { name: /starken Netz/ });
+
+		const slow = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/100 Visits = Rechentiefe, Prozessor/)).toBeVisible();
+		expect(tip.query()).toBeNull();
+		await slow.unmount();
+
+		kataGoCache.clear();
+		engine.analyze.mockResolvedValue({ ...ANALYSIS, backend: 'webgpu' });
+		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+		await expect.element(page.getByText(/100 Visits = Rechentiefe, Grafikkarte/)).toBeVisible();
+		await expect
+			.element(tip.getByRole('link', { name: /Netz herunterladen/ }))
+			.toHaveAttribute(
+				'href',
+				expect.stringMatching(/^https:\/\/media\.katagotraining\.org\/.*b18/)
+			);
+		await tip.getByRole('button', { name: 'Nicht mehr zeigen' }).click();
+		expect(tip.query()).toBeNull();
+		expect(window.localStorage.getItem('gotv.netTipClosed')).toBe('1');
+	});
+
 	it('keeps a chosen net for the next start, until the small one is chosen (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		resetKataGoNetForTests();

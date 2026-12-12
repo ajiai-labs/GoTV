@@ -249,7 +249,6 @@
 	// KataGo on for the first game shown (prop kataGo), not for later ones.
 	let kataGoStart = $state(false);
 
-	const uid = $props.id();
 	let loadCount = 0;
 	let prevTree: GameTree | null | undefined;
 	let prevUrl: string | null | undefined;
@@ -970,7 +969,7 @@
 	);
 	let shareReason = $derived.by((): MessageKey | null => {
 		if (shareLink) return null;
-		if (source === 'game') return 'replay.view.linkNoKgs';
+		if (source === 'game' || progressUrl?.startsWith('/kgs-sgf/')) return 'replay.view.linkNoKgs';
 		if (source === 'url') return 'replay.view.linkNotPublic';
 		return 'replay.view.linkNoFile';
 	});
@@ -1068,7 +1067,7 @@
 	<ReplayToolbar
 		blocked={kataGoBlocked}
 		canShare={!!shareLink}
-		shareReasonId={shareReason ? `${uid}-share-reason` : undefined}
+		{shareReason}
 		bookmarkMove={progressKey && bookmarkDraft === null ? moveNum : null}
 		showOtherGame={!embedded}
 		{sourcesOpen}
@@ -1084,8 +1083,6 @@
 	<ReplayProgress
 		{resumedFrom}
 		{bookmarks}
-		{shareReason}
-		shareReasonId="{uid}-share-reason"
 		{shareState}
 		{shareLink}
 		{linkMove}

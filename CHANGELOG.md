@@ -1,5 +1,14 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **KataGo auf der Grafikkarte (Linux-Skriptinstallation, AMD):** 20- bis 30-mal schneller als bisher.
+- **„Mit KataGo analysieren“ rechnet sofort**, auch wenn KataGo zuletzt ausgeschaltet war.
+- **Meine Partien auf KGS** zeigt, welche Partien ausgewertet sind und wie viele Fehler du gemacht hast.
+- **Neu:** Hinweis auf das starke Netz b18, wenn die Grafikkarte rechnet.
+- **Aufgeräumt:** Ergebnis schätzen, SGF und Link liegen beim Nachspielen unter „Mehr“.
+- **Behoben:** „Link kopieren“ gab für eigene KGS-Partien einen Link, den niemand öffnen konnte.
+
 ## Desktop 0.4.12 (12.12.2026)
 
 Änderungen seit `desktop-v0.4.11`:

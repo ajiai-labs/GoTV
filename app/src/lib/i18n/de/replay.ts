@@ -68,6 +68,7 @@ export const replay = {
 	'replay.view.sgfFile': 'SGF-Datei:',
 	'replay.view.pasteSgf': 'SGF einfügen:',
 	'replay.view.loadButton': 'Laden',
+	'replay.view.more': 'Mehr',
 	'replay.view.loading': 'Partie wird geladen …',
 	'replay.view.loadingExample': 'Finalpartie wird geladen …',
 	'replay.view.unknownError': 'Unbekannter Fehler',
@@ -115,6 +116,14 @@ export const replay = {
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.visitsExplain':
 		'Rechentiefe: so viele Stellungen rechnet KataGo durch – mehr ist genauer, dauert länger',
+	'replay.katago.netTipTitle': 'Besser urteilen mit dem starken Netz.',
+	'replay.katago.netTip':
+		'KataGo rechnet auf deiner Grafikkarte. Das Netz b18 sieht deutlich mehr als das mitgelieferte, vor allem in Kämpfen. Einmal herunterladen, dann hier auswählen – GoTV merkt es sich.',
+	'replay.katago.netTipDownload': '1. Netz herunterladen (98 MB)',
+	'replay.katago.netTipChoose': '2. Datei auswählen …',
+	'replay.katago.netTipClose': 'Nicht mehr zeigen',
+	'replay.katago.onGpu': 'Grafikkarte',
+	'replay.katago.onCpu': 'Prozessor',
 	'replay.katago.visitCountTotal': '{visits} Visits = Rechentiefe',
 	'replay.katago.visitsHint':
 		'So oft hat KataGo diesen Zug durchgerechnet – je mehr, desto verlässlicher die Werte',
@@ -215,6 +224,10 @@ export const replay = {
 	'replay.myKgs.note':
 		'Deine letzten beendeten Partien – ein Klick öffnet sie zum Analysieren mit KataGo.',
 	'replay.myKgs.against': 'gegen {name}',
+	'replay.myKgs.evaluated': {
+		one: 'ausgewertet · 1 Fehler von dir',
+		other: 'ausgewertet · {count} Fehler von dir'
+	},
 	'replay.myKgs.colorBlack': 'mit Schwarz',
 	'replay.myKgs.all': 'Alle Partien ({count})',
 	'replay.myKgs.colorWhite': 'mit Weiß',

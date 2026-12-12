@@ -4,6 +4,8 @@ import { page } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import MyKgsGames from './MyKgsGames.svelte';
+import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
+import { parseSgf } from '#lib/model/sgf.ts';
 import type { GameSummary } from '#lib/model/types.ts';
 
 function summary(
@@ -71,6 +73,41 @@ describe('MyKgsGames (09.12.2026)', () => {
 		expect(onOpen).toHaveBeenCalledWith('/kgs-sgf/games/2026/11/10/gegner1-andy1975.sgf');
 		await all.click();
 		expect(items()).toHaveLength(10);
+	});
+
+	it('marks the evaluated games with my mistakes, also one evaluated meanwhile (12.12.2026)', async () => {
+		window.localStorage.removeItem('gotv.gameEvaluations');
+		const games = [
+			summary('2026-12-08T19:00:00.000Z', 'anna', 'andy1975'),
+			summary('2026-12-09T20:25:00.000Z', 'andy1975', 'littlet')
+		];
+		await render(MyKgsGames, { games, me: 'andy1975', onOpen: vi.fn() });
+		const game = page.getByRole('button', { name: /^gegen littlet/ });
+		await expect.element(game).toBeVisible();
+		expect(document.body.textContent).not.toContain('ausgewertet');
+		const mistake = { nodeId: 1, beforeNodeId: 0, pointsLost: 5, winRateLost: 0.1 };
+		saveEvaluation(
+			'url:/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf',
+			parseSgf('(;SZ[9];B[ee];W[cc];B[gg])'),
+			null,
+			{
+				evals: [],
+				confirmed: [
+					{ ...mistake, move: 1, color: 'black' },
+					{ ...mistake, move: 2, color: 'white' },
+					{ ...mistake, move: 3, color: 'black' }
+				],
+				checked: 3
+			}
+		);
+		// I was black there: the opponent's mistake does not count.
+		await vi.waitFor(() =>
+			expect(game.element().textContent).toContain('ausgewertet · 2 Fehler von dir')
+		);
+		expect(page.getByRole('button', { name: /^gegen anna/ }).element().textContent).not.toContain(
+			'ausgewertet'
+		);
+		window.localStorage.removeItem('gotv.gameEvaluations');
 	});
 
 	it('shows nothing without finished games', async () => {

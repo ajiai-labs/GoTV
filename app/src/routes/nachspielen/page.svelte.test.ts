@@ -208,6 +208,29 @@ describe('Nachspielen', () => {
 		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeVisible();
 	});
 
+	it('analyses right away after "Mit KataGo analysieren", though KataGo was left off (12.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockReturnValue(new Promise(() => {}));
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+			Promise.resolve(new Response('(;SZ[9]PB[andy1975]PW[littlet];B[aa])'))
+		);
+		const open = (sgf: string) =>
+			new URL('http://localhost/nachspielen?katago=1&sgf=' + encodeURIComponent(sgf));
+		mocked.url = open('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf');
+		const own = await render(Page);
+		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();
+		await vi.waitFor(() => expect(analyze).toHaveBeenCalled());
+		// For this game only: the switch itself stays as it was left.
+		expect(window.localStorage.getItem('gotv.katago')).toBeNull();
+		await own.unmount();
+
+		// Only records of KGS's archive are known to be finished games.
+		mocked.url = open('https://example.org/g.sgf');
+		await render(Page);
+		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).not.toBeChecked();
+	});
+
 	it('opens a local copy of a running game at its move, without KataGo', async () => {
 		// Even with KataGo switched on as the stored default.
 		window.localStorage.setItem('gotv.katago', '1');
@@ -279,7 +302,11 @@ describe('Nachspielen', () => {
 				.element(page.getByRole('heading', { name: 'Meine Partien auf KGS' }))
 				.toBeVisible();
 			await page.getByRole('button', { name: /gegen littlet/ }).click();
-			expect(open).toHaveBeenCalledWith('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf');
+			expect(open).toHaveBeenCalledWith(
+				'/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf',
+				undefined,
+				{ kataGo: true }
+			);
 		} finally {
 			config.apiUrl = apiUrl;
 		}

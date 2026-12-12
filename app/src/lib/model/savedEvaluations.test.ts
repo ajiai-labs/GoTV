@@ -54,11 +54,11 @@ describe('saved evaluations', () => {
 		expect(loadEvaluation('text:x', tree)).toMatchObject({ net: null });
 	});
 
-	it('keeps the newest 20 games', () => {
+	it('keeps the newest 50 games', () => {
 		const tree = parseSgf(SGF);
-		for (let i = 0; i < 25; i++)
+		for (let i = 0; i < 55; i++)
 			saveEvaluation(`g${i}`, tree, null, { evals: [], confirmed: [], checked: 0 });
-		expect(loadEvaluation('g24', tree)).not.toBeNull();
+		expect(loadEvaluation('g54', tree)).not.toBeNull();
 		expect(loadEvaluation('g4', tree)).toBeNull();
 		expect(loadEvaluation('g5', tree)).not.toBeNull();
 	});

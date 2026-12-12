@@ -66,6 +66,7 @@ export const replay: Translation<typeof de> = {
 	'replay.view.sgfFile': 'SGF file:',
 	'replay.view.pasteSgf': 'Paste SGF:',
 	'replay.view.loadButton': 'Load',
+	'replay.view.more': 'More',
 	'replay.view.loading': 'Loading the game …',
 	'replay.view.loadingExample': 'Loading the final game …',
 	'replay.view.unknownError': 'Unknown error',
@@ -112,6 +113,14 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.visitsExplain':
 		'search depth: how many positions KataGo looks at – more is more accurate, takes longer',
+	'replay.katago.netTipTitle': 'Better verdicts with the strong net.',
+	'replay.katago.netTip':
+		'KataGo runs on your graphics card. The b18 net sees far more than the one included, above all in fights. Download it once, then choose it here – GoTV remembers it.',
+	'replay.katago.netTipDownload': '1. Download the net (98 MB)',
+	'replay.katago.netTipChoose': '2. Choose the file …',
+	'replay.katago.netTipClose': 'Do not show again',
+	'replay.katago.onGpu': 'graphics card',
+	'replay.katago.onCpu': 'processor',
 	'replay.katago.visitCountTotal': '{visits} visits = search depth',
 	'replay.katago.visitsHint':
 		'How often KataGo looked at this move – the more, the more reliable its values',
@@ -210,6 +219,10 @@ export const replay: Translation<typeof de> = {
 	'replay.myKgs.title': 'My games on KGS',
 	'replay.myKgs.note': 'Your latest finished games – a click opens one to analyse with KataGo.',
 	'replay.myKgs.against': 'vs. {name}',
+	'replay.myKgs.evaluated': {
+		one: 'evaluated · 1 mistake of yours',
+		other: 'evaluated · {count} mistakes of yours'
+	},
 	'replay.myKgs.colorBlack': 'as Black',
 	'replay.myKgs.all': 'All games ({count})',
 	'replay.myKgs.colorWhite': 'as White',

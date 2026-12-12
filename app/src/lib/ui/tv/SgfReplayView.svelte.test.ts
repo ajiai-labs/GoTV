@@ -42,6 +42,12 @@ const analysisOf = (moves: Array<ReturnType<typeof candidate>>): KataGoAnalysis 
 
 const next = () => page.getByRole('button', { name: 'Ein Zug vor' }).click();
 const back = () => page.getByRole('button', { name: 'Ein Zug zurück' }).click();
+// Ergebnis schätzen, SGF and Link sit behind "Mehr" (12.12.2026).
+async function openMore() {
+	const more = page.getByRole('button', { name: 'Mehr', exact: true });
+	await expect.element(more).toBeVisible();
+	if (more.element().getAttribute('aria-expanded') === 'false') await more.click();
+}
 const last = () => page.getByRole('button', { name: 'Zum letzten Zug' }).click();
 
 describe('SgfReplayView', () => {
@@ -77,6 +83,7 @@ describe('SgfReplayView', () => {
 		await render(SgfReplayView, {});
 		await page.getByLabelText('SGF einfügen:').fill('(;SZ[9]KM[7.5];B[cc];W[gg])');
 		await page.getByRole('button', { name: 'Laden', exact: true }).click();
+		await openMore();
 		await page.getByRole('button', { name: 'Ergebnis schätzen' }).click();
 		const dialog = page.getByRole('dialog', { name: 'Ergebnis schätzen' });
 		await expect.element(dialog.getByText(/mit 7,5 Komi/)).toBeVisible();
@@ -192,6 +199,7 @@ describe('SgfReplayView', () => {
 		});
 		vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+		await openMore();
 		await page.getByRole('button', { name: 'Als SGF speichern' }).click();
 		expect(click).toHaveBeenCalled();
 		expect(saved).not.toBe(null);
@@ -1115,6 +1123,7 @@ describe('SgfReplayView: sharing and opening at a move', () => {
 		await expect.element(page.getByText(/Zug 0 · Gefangene/)).toBeVisible();
 		await next();
 		await next();
+		await openMore();
 		await page.getByRole('button', { name: 'Link kopieren' }).click();
 		expect(write).toHaveBeenCalledWith(shareLink(URL_SGF, 2));
 		await expect.element(page.getByRole('status').getByText('Link kopiert')).toBeVisible();
@@ -1125,6 +1134,7 @@ describe('SgfReplayView: sharing and opening at a move', () => {
 		const write = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
 		await render(SgfReplayView, { initialUrl: '/tv/em-finale-2026.sgf' });
 		await expect.element(page.getByText(/Zug 0 · Gefangene/)).toBeVisible();
+		await openMore();
 		await page.getByRole('button', { name: 'Link kopieren' }).click();
 		const link = write.mock.calls[0][0];
 		expect(link).toBe(shareLink('https://ajiai-labs.github.io/GoTV/tv/em-finale-2026.sgf'));
@@ -1137,6 +1147,7 @@ describe('SgfReplayView: sharing and opening at a move', () => {
 		await render(SgfReplayView, { initialUrl: URL_SGF });
 		await expect.element(page.getByText(/Zug 0 · Gefangene/)).toBeVisible();
 		await next();
+		await openMore();
 		await page.getByRole('button', { name: 'Link kopieren' }).click();
 		const field = page.getByRole('textbox', { name: 'Link zu dieser Partie bei Zug 1' });
 		await expect.element(field).toHaveValue(shareLink(URL_SGF, 1));
@@ -1145,15 +1156,32 @@ describe('SgfReplayView: sharing and opening at a move', () => {
 		await expect.element(page.getByText(/Der Link ist markiert/)).toBeVisible();
 	});
 
+	it('cannot share an own KGS game from the local server - nobody else could open it (12.12.2026)', async () => {
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(LONG));
+		await render(SgfReplayView, { initialUrl: '/kgs-sgf/games/2026/12/9/a-b.sgf', noChat: true });
+		await expect.element(page.getByText(/Zug 0 · Gefangene/)).toBeVisible();
+		// Not in the way until asked for.
+		expect(document.body.textContent).not.toContain('Teilen geht nicht');
+		await openMore();
+		await expect.element(page.getByRole('button', { name: 'Link kopieren' })).toBeDisabled();
+		await expect
+			.element(page.getByText(/KGS-Partien haben keine öffentliche Adresse/))
+			.toBeVisible();
+		// "Mehr" stays open for the next game.
+		expect(window.localStorage.getItem('gotv.foldReplayMore')).toBe('1');
+	});
+
 	it('cannot share pasted SGF or a KGS game, and says why', async () => {
 		const pasted = await render(SgfReplayView, {});
 		await page.getByLabelText('SGF einfügen:').fill(LONG);
 		await page.getByRole('button', { name: 'Laden', exact: true }).click();
+		await openMore();
 		await expect.element(page.getByRole('button', { name: 'Link kopieren' })).toBeDisabled();
 		await expect.element(page.getByText(/nicht bei Dateien oder eingefügtem SGF/)).toBeVisible();
 		await pasted.unmount();
 
 		await render(SgfReplayView, { initialTree: parseSgf(LONG), replayKey: 'kgs-5' });
+		await openMore();
 		await expect.element(page.getByRole('button', { name: 'Link kopieren' })).toBeDisabled();
 		await expect
 			.element(page.getByText(/KGS-Partien haben keine öffentliche Adresse/))
