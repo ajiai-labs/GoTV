@@ -617,7 +617,7 @@ describe('KataGoPanel', () => {
 		// White's move 2 is the one confirmed mistake: one moment for white.
 		await expect.element(page.getByRole('button', { name: 'Schwarz (0)' })).toBeDisabled();
 		await page.getByRole('button', { name: 'Weiß (1)' }).click();
-		expect(onJump).toHaveBeenLastCalledWith(1);
+		await vi.waitFor(() => expect(onJump).toHaveBeenLastCalledWith(1));
 		await expect.element(page.getByText('Lernmoment 1 von 1')).toBeVisible();
 		// At the position before the mistake KataGo's analysis arrives.
 		await screen.rerender({ ...props, nodeId: 1 });
