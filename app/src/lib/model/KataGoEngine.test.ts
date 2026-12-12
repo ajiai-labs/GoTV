@@ -355,6 +355,32 @@ describe('verifyMistakes', () => {
 	});
 });
 
+describe('ending the evaluation of many games (Codex review, 12.12.2026)', () => {
+	it('gives up a batch at once, also when the worker never answers', async () => {
+		const engine = new KataGoEngine();
+		engine._worker = { postMessage: () => {} } as unknown as Worker;
+		const tree = parseSgf('(;SZ[9];B[cc];W[gg])');
+		let stopped = false;
+		const own = engine.evaluateGame(
+			tree,
+			() => {},
+			() => stopped,
+			'own-games'
+		);
+		const other = engine.evaluateGame(
+			tree,
+			() => {},
+			() => false
+		);
+		stopped = true;
+		engine.cancelGroup('own-games');
+		expect(await own).toBeNull();
+		// The one of the open game goes on.
+		const still = await Promise.race([other, Promise.resolve('waiting')]);
+		expect(still).toBe('waiting');
+	});
+});
+
 describe('rating one move and searching one region (05.12.2026)', () => {
 	// A worker that keeps what it was sent and answers with one move.
 	function fakeEngine(answerMove: { x: number; y: number }) {

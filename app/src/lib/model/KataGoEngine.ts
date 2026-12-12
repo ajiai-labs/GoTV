@@ -547,7 +547,8 @@ export class KataGoEngine {
 
 	_evalBatch(
 		positions: Array<Record<string, any>>,
-		rules: string
+		rules: string,
+		group?: string
 	): Promise<Array<Record<string, any>>> {
 		const worker = this._getWorker();
 
@@ -557,7 +558,8 @@ export class KataGoEngine {
 				resolve,
 				reject,
 				toPlay: 'black',
-				kind: 'batch'
+				kind: 'batch',
+				group
 			};
 			worker.postMessage({
 				type: 'katago:eval_batch',
@@ -575,7 +577,9 @@ export class KataGoEngine {
 	async evaluateGame(
 		tree: GameTree,
 		onProgress: (done: number, total: number) => any,
-		shouldStop: () => boolean
+		shouldStop: () => boolean,
+		// Named, cancelGroup ends it at once, without waiting for the batch.
+		group?: string
 	): Promise<Array<PositionEval> | null | undefined> {
 		const mainLine = getMainLine(tree);
 		const results: Array<PositionEval> = [];
@@ -598,7 +602,13 @@ export class KataGoEngine {
 				};
 			});
 			const rules = getKataGoPosition(tree, tree.rootNode).rules;
-			const evals = await this._evalBatch(positions, rules);
+			let evals: Array<Record<string, any>>;
+			try {
+				evals = await this._evalBatch(positions, rules, group);
+			} catch (err) {
+				if (shouldStop()) return null;
+				throw err;
+			}
 			nodeIds.forEach((nodeId, index) => {
 				const value = evals[index] || {};
 				results.push({
@@ -767,12 +777,15 @@ export class KataGoEngine {
 		const worker = this._worker;
 		for (const id of Object.keys(this._pending)) {
 			const pending = this._pending[Number(id)];
-			if (pending.kind !== 'background' || !pending.group?.startsWith(prefix)) continue;
-			worker?.postMessage({
-				type: 'katago:cancel',
-				id: Number(id),
-				analysisGroup: pending.group
-			});
+			if (pending.kind === 'analyze' || !pending.group?.startsWith(prefix)) continue;
+			// The worker cannot break off a batch; its answer is ignored then.
+			if (pending.kind === 'background') {
+				worker?.postMessage({
+					type: 'katago:cancel',
+					id: Number(id),
+					analysisGroup: pending.group
+				});
+			}
 			pending.reject(new Error('canceled'));
 			delete this._pending[Number(id)];
 		}

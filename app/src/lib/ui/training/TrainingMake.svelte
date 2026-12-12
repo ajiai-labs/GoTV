@@ -164,6 +164,8 @@
 		{#if !trainingRun.running}
 			{#if trainingRun.elsewhere}
 				<p role="status">{t('replay.training.elsewhere')}</p>
+			{:else if trainingRun.full}
+				<p class="error" role="alert">{t('replay.training.full')}</p>
 			{:else if trainingRun.error}
 				<p class="error" role="alert">
 					{t('replay.katago.failed', { error: trainingRun.error })}

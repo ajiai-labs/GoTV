@@ -50,6 +50,7 @@
 					number: repeatSession.index + 1,
 					total: repeatSession.queue.length,
 					onResult,
+					onSkip: () => repeatSession.skip(),
 					onOpenGame: moment.url ? openGame : undefined
 				}}
 			/>

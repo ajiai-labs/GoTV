@@ -213,7 +213,7 @@ describe('Nachspielen', () => {
 		const analyze = vi.spyOn(engine, 'analyze').mockReturnValue(new Promise(() => {}));
 		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
 		vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
-			Promise.resolve(new Response('(;SZ[9]PB[andy1975]PW[littlet];B[aa])'))
+			Promise.resolve(new Response('(;SZ[9]PB[andy1975]PW[littlet]RE[B+Resign];B[aa])'))
 		);
 		const open = (sgf: string) =>
 			new URL('http://localhost/nachspielen?katago=1&sgf=' + encodeURIComponent(sgf));
@@ -229,6 +229,26 @@ describe('Nachspielen', () => {
 		mocked.url = open('https://example.org/g.sgf');
 		await render(Page);
 		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).not.toBeChecked();
+	});
+
+	it('never gives KataGo a KGS record without a final result, however it is opened (Codex, 12.12.2026)', async () => {
+		// Switched on as the stored default as well.
+		window.localStorage.setItem('gotv.katago', '1');
+		const analyze = vi.spyOn(getKataGoEngine(), 'analyze').mockReturnValue(new Promise(() => {}));
+		for (const result of ['', 'RE[?]', 'RE[Void]', 'C[RE[B+3]']) {
+			vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+				new Response(`(;SZ[9]PB[andy1975]PW[littlet]${result};B[aa])`)
+			);
+			mocked.url = new URL(
+				'http://localhost/nachspielen?katago=1&sgf=' +
+					encodeURIComponent('/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf')
+			);
+			const view = await render(Page);
+			await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();
+			expect(page.getByRole('checkbox', { name: 'KataGo-Analyse' }).query()).toBeNull();
+			await view.unmount();
+		}
+		expect(analyze).not.toHaveBeenCalled();
 	});
 
 	it('opens a local copy of a running game at its move, without KataGo', async () => {

@@ -261,15 +261,33 @@ class StoredSgfTest(LocalServerTest):
             fh.write("a file where the folder should be")
         self.assertEqual(self.get(self.PATH)[:2], (200, FINISHED))
 
-    def test_keeps_the_newest_files(self):
+    def test_never_deletes_anything_in_the_folder(self):
+        # Codex review, 12.12.2026: the folder is open to the user, and tidying
+        # up the oldest files removed own ones.
+        os.makedirs(self.folder)
+        own = os.path.join(self.folder, "Meine Analyse.sgf")
+        with open(own, "wb") as fh:
+            fh.write(FINISHED)
+        os.utime(own, (1, 1))
         with mock.patch.object(sgf_store, "MAX_FILES", 2):
-            for day in (1, 2, 3):
-                self.store.keep(("2026", "12", str(day), "a-b"), FINISHED)
-                os.utime(self.store.path("2026", "12", day, "a-b"), (day, day))
-            self.store.keep(("2026", "12", "4", "a-b"), FINISHED)
+            self.assertTrue(self.store.keep(("2026", "12", "1", "a-b"), FINISHED))
+            self.assertFalse(self.store.keep(("2026", "12", "2", "a-b"), FINISHED))
         self.assertEqual(
-            sorted(os.listdir(self.folder)), ["2026-12-03 a-b.sgf", "2026-12-04 a-b.sgf"]
+            sorted(os.listdir(self.folder)), ["2026-12-01 a-b.sgf", "Meine Analyse.sgf"]
         )
+
+    def test_only_the_result_of_the_game_itself_counts(self):
+        # Codex review, 12.12.2026: a result written in a comment is none.
+        for data, finished in (
+            (b"(;GM[1]RE[B+3.5]PB[a];B[pd])", True),
+            (b"(;GM[1]\nRE[W+Resign]\nPB[a])", True),
+            (b"(;GM[1]RE[?]C[last time RE[B+3.5\\]];B[pd])", False),
+            (b"(;GM[1]C[RE[W+Resign]PB[a];B[pd])", False),
+            (b"(;GM[1]PB[a];B[pd]RE[W+Resign])", False),
+            (b"(;GM[1]PRE[W+1];B[pd])", False),
+            (b"", False),
+        ):
+            self.assertEqual(sgf_store.is_finished(data), finished, data)
 
     def post(self, origin):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)

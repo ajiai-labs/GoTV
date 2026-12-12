@@ -237,6 +237,13 @@
 							: t('replay.train.done')}
 					</strong>
 				</p>
+				{#if repeat?.onSkip}
+					<p class="row">
+						<button type="button" class="small-button" onclick={() => repeat.onSkip?.()}>
+							{t('replay.train.skip')}
+						</button>
+					</p>
+				{/if}
 			{:else if round.source === 'key'}
 				<p class="muted" role="status">{t('replay.train.waitTask')}</p>
 			{/if}

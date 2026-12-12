@@ -435,6 +435,8 @@ export const replay = {
 	'replay.training.phaseTasks': 'Aufgaben: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo rechnet hier auf dem Prozessor. Bleib beim kleinen Netz – b18 wäre viel zu langsam.',
+	'replay.training.full':
+		'Der Speicher des Browsers ist voll. Diese Partie ist nicht gespeichert, die vorigen sind es. Lösche alte Aufgaben oder sichere deine Daten.',
 	'replay.repeat.title': 'Heute üben',
 	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
 	'replay.repeat.ask':

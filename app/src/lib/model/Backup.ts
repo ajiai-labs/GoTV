@@ -5,7 +5,8 @@
 //
 // Restoring merges and never deletes: lists are joined, a replayed game
 // keeps its newer state, plain settings come from the file.
-import { addMoments, readKeptMoments } from './learningMoments.ts';
+import { mergeMoments, readKeptMoments } from './learningMoments.ts';
+import { mergeEvaluations, readEvaluations } from './savedEvaluations.ts';
 import { mergeTrainedGames, readTrainedGames } from './trainingGames.ts';
 import { MAX_REMEMBERED_GAMES } from './ReplayProgress';
 import { mergeFollowed } from './FollowedPlayers';
@@ -254,7 +255,9 @@ const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 	'gotv.trainingGames': (own, incoming) =>
 		mergeTrainedGames(readTrainedGames(own), readTrainedGames(incoming)),
 	'gotv.reviewMoments': (own, incoming) =>
-		addMoments(readKeptMoments(own), readKeptMoments(incoming)),
+		mergeMoments(readKeptMoments(own), readKeptMoments(incoming)),
+	'gotv.gameEvaluations': (own, incoming) =>
+		mergeEvaluations(readEvaluations(own), readEvaluations(incoming)),
 	'gotv.boardDelays': (own, incoming) => ({
 		...(isPlainObject(own) ? own : {}),
 		...(isPlainObject(incoming) ? incoming : {})

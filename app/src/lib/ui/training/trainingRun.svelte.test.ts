@@ -22,6 +22,7 @@ const summary = (day: number) =>
 describe('trainingRun', () => {
 	const engine = getKataGoEngine();
 	let cancel: MockInstance<typeof engine.cancelGroup>;
+	let verify: MockInstance<typeof engine.verifyMistakes>;
 	let evaluate: MockInstance<typeof engine.evaluateGame>;
 	const entries = (days: Array<number>) =>
 		trainingEntries(days.map(summary), 'andy1975', trainingRun.games, {
@@ -47,7 +48,7 @@ describe('trainingRun', () => {
 				})
 			);
 		});
-		vi.spyOn(engine, 'verifyMistakes').mockImplementation((_tree, candidates) =>
+		verify = vi.spyOn(engine, 'verifyMistakes').mockImplementation((_tree, candidates) =>
 			// Move 1 turns out to be harmless.
 			Promise.resolve(
 				candidates.map((item): GameMistake =>
@@ -134,6 +135,48 @@ describe('trainingRun', () => {
 		expect(trainingRun).toMatchObject({ finished: true, stopped: null });
 		expect(trainingRun.failed).toHaveLength(1);
 		expect(trainingRun.games).toHaveLength(1);
+	});
+
+	it('stores nothing of a record without a final result (Codex, 12.12.2026)', async () => {
+		vi.mocked(globalThis.fetch).mockImplementation(() =>
+			Promise.resolve(new Response(SGF.replace('RE[B+3]', 'RE[?]')))
+		);
+		await trainingRun.start(entries([1]), 'andy1975', () => false, 0);
+		expect(evaluate).not.toHaveBeenCalled();
+		expect(trainingRun.failed).toHaveLength(1);
+		expect(trainingRun.games).toEqual([]);
+	});
+
+	it('is not "done" when the storage is full or a move got no search (Codex, 12.12.2026)', async () => {
+		// eslint-disable-next-line @typescript-eslint/unbound-method
+		const set = Storage.prototype.setItem;
+		const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+			this: Storage,
+			key: string,
+			value: string
+		) {
+			if (key === 'gotv.trainingGames') throw new DOMException('voll', 'QuotaExceededError');
+			set.call(this, key, value);
+		});
+		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
+		expect(trainingRun).toMatchObject({ full: true, finished: false, added: 0 });
+		expect(trainingRun.games).toEqual([]);
+		full.mockRestore();
+
+		verify.mockImplementationOnce((_tree, candidates) => Promise.resolve(candidates.slice(1)));
+		await trainingRun.start(entries([1]), 'andy1975', () => false, 0);
+		expect(trainingRun.failed).toHaveLength(1);
+		expect(entries([1])).toHaveLength(1);
+	});
+
+	it('makes no exercise of a pass (Codex, 12.12.2026)', async () => {
+		// Black's costliest move, the ninth, is a pass.
+		vi.mocked(globalThis.fetch).mockImplementation(() =>
+			Promise.resolve(new Response(SGF.replace('B[ii]', 'B[]')))
+		);
+		await trainingRun.start(entries([1]), 'andy1975', () => false, 0);
+		expect(trainingRun.games[0].mistakes.map((item) => item.move)).toContain(9);
+		expect(keptMoments.list.map((moment) => moment.move).sort()).toEqual([2, 4, 6]);
 	});
 
 	it('runs in one window only', async () => {

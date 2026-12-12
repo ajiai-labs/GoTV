@@ -65,4 +65,13 @@ describe('repeatSession', () => {
 		expect(repeatSession.queue.map((m) => m.game)).toEqual(['a', 'b', 'c']);
 		expect(repeatSession.queue[0].move).toBe(1);
 	});
+
+	it('goes on from a position that cannot be asked, which stays due (Codex, 12.12.2026)', () => {
+		keptMoments.keep(moment(1, 1));
+		repeatSession.start(null, DAY);
+		repeatSession.skip();
+		expect(repeatSession.finished).toBe(true);
+		expect(repeatSession.results).toEqual([]);
+		expect(repeatSession.due(DAY)).toHaveLength(1);
+	});
 });

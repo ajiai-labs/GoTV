@@ -314,7 +314,7 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         store = type(self).sgf_store
         kept = store.read(match.groups()) if store else None
         if kept is not None:
-            self._send_sgf(200, kept)
+            self._send_sgf(200, kept, final=True)
             return True
         upstream = "/games/%s/%s/%s/%s.sgf" % match.groups()
         try:
@@ -330,16 +330,16 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if len(data) > MAX_SGF_BYTES:
             self.send_error(502, "KGS file too big")
             return True
-        if store and resp.status == 200:
-            store.keep(match.groups(), data)
-        self._send_sgf(resp.status, data)
+        final = bool(store) and resp.status == 200 and store.keep(match.groups(), data)
+        self._send_sgf(resp.status, data, final)
         return True
 
-    def _send_sgf(self, status, data):
+    def _send_sgf(self, status, data, final=False):
         self.send_response(status)
         self.send_header("Content-Type", "application/x-go-sgf; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "max-age=3600")
+        # A game that can go on must not stay in the browser's cache.
+        self.send_header("Cache-Control", "max-age=3600" if final else "no-store")
         self.end_headers()
         try:
             self.wfile.write(data)

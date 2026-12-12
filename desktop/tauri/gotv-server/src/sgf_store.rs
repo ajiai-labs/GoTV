@@ -7,7 +7,9 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-const MAX_FILES: usize = 2000;
+/// Then new games are no longer kept. Nothing in the folder is ever deleted:
+/// the user can open it and keep own files there (Codex review, 12.12.2026).
+const MAX_FILES: usize = 5000;
 
 /// Numbers the temporary files of records stored at the same time.
 static TEMP: AtomicU32 = AtomicU32::new(0);
@@ -43,6 +45,9 @@ impl SgfStore {
 
     fn write(&self, name: &str, data: &[u8]) -> io::Result<()> {
         fs::create_dir_all(&self.folder)?;
+        if fs::read_dir(&self.folder)?.count() >= self.max_files {
+            return Err(io::Error::other("the folder is full"));
+        }
         // Whole or not at all: a file cut off half way would stay for good.
         let number = TEMP.fetch_add(1, Ordering::Relaxed);
         let temp = self
@@ -53,24 +58,7 @@ impl SgfStore {
         if stored.is_err() {
             let _ = fs::remove_file(&temp);
         }
-        stored?;
-        self.prune()
-    }
-
-    fn prune(&self) -> io::Result<()> {
-        let mut files = Vec::new();
-        for entry in fs::read_dir(&self.folder)? {
-            let entry = entry?;
-            if entry.path().extension().is_some_and(|ext| ext == "sgf") {
-                files.push((entry.metadata()?.modified()?, entry.path()));
-            }
-        }
-        files.sort();
-        let extra = files.len().saturating_sub(self.max_files);
-        for (_, path) in files.into_iter().take(extra) {
-            fs::remove_file(path)?;
-        }
-        Ok(())
+        stored
     }
 
     /// The folder, created if needed (to show it in the file manager).
@@ -108,11 +96,53 @@ fn file_name(path: &str) -> Option<String> {
 }
 
 fn has_final_result(data: &[u8]) -> bool {
-    let text = String::from_utf8_lossy(data).to_ascii_lowercase();
-    text.match_indices("re[").any(|(at, _)| {
-        let value = text[at + 3..].split(']').next().unwrap_or("").trim();
-        value.starts_with("b+") || value.starts_with("w+") || matches!(value, "0" | "draw" | "jigo")
-    })
+    let Some(result) = root_result(data) else {
+        return false;
+    };
+    let value = String::from_utf8_lossy(result).trim().to_ascii_lowercase();
+    value.starts_with("b+")
+        || value.starts_with("w+")
+        || matches!(value.as_str(), "0" | "draw" | "jigo")
+}
+
+/// The value of RE in the game's first node. Read property by property: a
+/// comment can contain "RE[B+3" as text.
+fn root_result(data: &[u8]) -> Option<&[u8]> {
+    let (mut at, mut nodes) = (0, 0);
+    let mut name: Vec<u8> = Vec::new();
+    let mut new_name = true;
+    while at < data.len() {
+        match data[at] {
+            b';' => {
+                nodes += 1;
+                if nodes > 1 {
+                    return None;
+                }
+                new_name = true;
+            }
+            b'[' => {
+                let start = at + 1;
+                at = start;
+                while at < data.len() && data[at] != b']' {
+                    at += if data[at] == b'\\' { 2 } else { 1 };
+                }
+                if nodes == 1 && name == b"RE" {
+                    return data.get(start..at);
+                }
+                new_name = true;
+            }
+            letter if letter.is_ascii_alphabetic() => {
+                if new_name {
+                    name.clear();
+                    new_name = false;
+                }
+                name.push(letter);
+            }
+            _ => new_name = true,
+        }
+        at += 1;
+    }
+    None
 }
 
 #[cfg(test)]
@@ -150,16 +180,38 @@ mod tests {
     }
 
     #[test]
-    fn keeps_only_so_many_files() {
-        let mut store = store("prune");
+    fn never_deletes_anything_in_the_folder() {
+        let mut store = store("own-files");
         store.max_files = 2;
-        for day in 1..=4 {
-            store.keep(&format!("/games/2026/12/{day}/a-b.sgf"), FINISHED);
-            std::thread::sleep(std::time::Duration::from_millis(15));
-        }
+        fs::create_dir_all(&store.folder).unwrap();
+        let own = store.folder.join("Meine Analyse.sgf");
+        fs::write(&own, FINISHED).unwrap();
+        store.keep("/games/2026/12/1/a-b.sgf", FINISHED);
+        store.keep("/games/2026/12/2/a-b.sgf", FINISHED);
+        assert!(own.is_file());
+        assert!(store.read("/games/2026/12/1/a-b.sgf").is_some());
         assert_eq!(store.read("/games/2026/12/2/a-b.sgf"), None);
-        assert!(store.read("/games/2026/12/3/a-b.sgf").is_some());
-        assert!(store.read("/games/2026/12/4/a-b.sgf").is_some());
         fs::remove_dir_all(&store.folder).unwrap();
+    }
+
+    #[test]
+    fn only_the_result_of_the_game_itself_counts() {
+        for (data, finished) in [
+            (&b"(;GM[1]RE[B+3.5]PB[a];B[pd])"[..], true),
+            (b"(;GM[1]\nRE[W+Resign]\nPB[a])", true),
+            (b"(;GM[1]RE[?]C[last time RE[B+3.5\\]];B[pd])", false),
+            (b"(;GM[1]C[RE[W+Resign]PB[a];B[pd])", false),
+            (b"(;GM[1]PB[a];B[pd]RE[W+Resign])", false),
+            (b"(;GM[1]PRE[W+1];B[pd])", false),
+            (b"(;GM[1]RE[B+3\\", false),
+            (b"", false),
+        ] {
+            assert_eq!(
+                has_final_result(data),
+                finished,
+                "{}",
+                String::from_utf8_lossy(data)
+            );
+        }
     }
 }

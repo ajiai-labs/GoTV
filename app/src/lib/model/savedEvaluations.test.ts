@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { getMainLine } from './ReplayVariation.ts';
 import { parseSgf } from './sgf.ts';
-import { lineOf, loadEvaluation, saveEvaluation } from './savedEvaluations.ts';
+import {
+	lineOf,
+	loadEvaluation,
+	mergeEvaluations,
+	readEvaluations,
+	saveEvaluation
+} from './savedEvaluations.ts';
 
 const SGF = '(;SZ[9];B[ee];W[cc];B[gg];W[])';
 
@@ -61,5 +67,31 @@ describe('saved evaluations', () => {
 		expect(loadEvaluation('g54', tree)).not.toBeNull();
 		expect(loadEvaluation('g4', tree)).toBeNull();
 		expect(loadEvaluation('g5', tree)).not.toBeNull();
+	});
+
+	it('merges a backup game by game and skips broken entries (Codex review, 12.12.2026)', () => {
+		const entry = (game: string, savedAt: number) => ({
+			game,
+			line: '',
+			savedAt,
+			net: null,
+			evals: [],
+			confirmed: [],
+			checked: 0
+		});
+		const merged = mergeEvaluations(
+			[entry('a', 5), entry('b', 5)],
+			readEvaluations([
+				entry('a', 1),
+				entry('b', 9),
+				entry('c', 2),
+				{ ...entry('d', 3), confirmed: [null] }
+			])
+		);
+		expect(merged.map(({ game, savedAt }) => [game, savedAt])).toEqual([
+			['b', 9],
+			['a', 5],
+			['c', 2]
+		]);
 	});
 });

@@ -12,8 +12,40 @@ import re
 import subprocess
 import tempfile
 
-MAX_FILES = 2000
-FINAL_RESULT_RE = re.compile(rb"RE\[\s*(?:[BWbw]\+[^\]]*|0|[Dd]raw|[Jj]igo)\s*\]")
+# Then new games are no longer kept. Nothing in the folder is ever deleted: the
+# user can open it and keep own files there (Codex review, 12.12.2026).
+MAX_FILES = 5000
+FINAL_RESULT_RE = re.compile(rb"\s*(?:[BWbw]\+.*|0|[Dd]raw|[Jj]igo)\s*", re.DOTALL)
+
+
+def root_result(data):
+    """The value of RE in the game's first node, or None. Read property by
+    property: a comment can contain "RE[B+3" as text."""
+    at, size, name, nodes = 0, len(data), b"", 0
+    while at < size:
+        char = data[at : at + 1]
+        if char == b";":
+            nodes += 1
+            if nodes > 1:
+                return None
+            name = b""
+        elif char == b"[":
+            start = at + 1
+            at = start
+            while at < size and data[at : at + 1] != b"]":
+                at += 2 if data[at : at + 1] == b"\\" else 1
+            if nodes == 1 and name == b"RE":
+                return data[start:at]
+        elif char.isalpha():
+            # A new name after a value ("]RE[")
+            name = (b"" if data[at - 1 : at] in (b"]", b"\n", b"\r", b" ", b"\t") else name) + char
+        at += 1
+    return None
+
+
+def is_finished(data):
+    result = root_result(data)
+    return result is not None and FINAL_RESULT_RE.fullmatch(result) is not None
 
 
 def default_folder():
@@ -40,10 +72,12 @@ class SgfStore:
 
     def keep(self, parts, data):
         """Stores a finished game; a full or read-only disk is no error."""
-        if not FINAL_RESULT_RE.search(data):
+        if not is_finished(data):
             return False
         try:
             os.makedirs(self.folder, exist_ok=True)
+            if len(os.listdir(self.folder)) >= MAX_FILES:
+                return False
             # Whole or not at all: a file cut off half way would stay for good.
             handle, temp = tempfile.mkstemp(dir=self.folder, suffix=".tmp")
             try:
@@ -53,16 +87,9 @@ class SgfStore:
             except OSError:
                 os.unlink(temp)
                 raise
-            self._prune()
             return True
         except OSError:
             return False
-
-    def _prune(self):
-        files = [entry for entry in os.scandir(self.folder) if entry.name.endswith(".sgf")]
-        files.sort(key=lambda entry: entry.stat().st_mtime)
-        for entry in files[: max(0, len(files) - MAX_FILES)]:
-            os.unlink(entry.path)
 
     def open_folder(self):
         """Shows the folder in the file manager. Only ever this one folder."""

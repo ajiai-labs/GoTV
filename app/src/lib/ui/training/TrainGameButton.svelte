@@ -17,7 +17,9 @@
 
 	let entry = $derived(ownEntryOf(url));
 	let here = $derived(trainingRun.running && trainingRun.url === url);
-	let failed = $derived(trainingRun.failed.includes(url) || !!trainingRun.error);
+	let failed = $derived(
+		trainingRun.failed.includes(url) || !!trainingRun.error || trainingRun.full
+	);
 	let disabled = $derived(trainingRun.running || hasOwnRunningGame(app.state));
 
 	function add() {

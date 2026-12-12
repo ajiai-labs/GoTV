@@ -10,6 +10,7 @@ import {
 	keepMadeMoments,
 	keepMoment,
 	loadKeptMoments,
+	mergeMoments,
 	phaseOfMoment,
 	pickMoments,
 	type KeptMoment
@@ -153,5 +154,14 @@ describe('learning moments', () => {
 		expect(phaseOfMoment(at(49, '(;GM[1]SZ[19])'))).toBe('opening');
 		expect(phaseOfMoment(at(50, null))).toBe('middle');
 		expect(phaseOfMoment(at(40, '(;SZ[9])'))).toBe('endgame');
+	});
+
+	it('a backup never pushes out the own positions (Codex review, 12.12.2026)', () => {
+		const many = (game: string) =>
+			Array.from({ length: 100 }, (_, move) => ({ game, move }) as KeptMoment);
+		const merged = mergeMoments(many('own'), many('file'));
+		expect(merged).toHaveLength(100);
+		expect(merged.every((moment) => moment.game === 'own')).toBe(true);
+		expect(mergeMoments(many('own').slice(0, 99), many('file')).at(-1)?.game).toBe('file');
 	});
 });

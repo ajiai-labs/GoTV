@@ -117,6 +117,28 @@ export function addMoments(list: Array<KeptMoment>, moments: Array<KeptMoment>):
 	return limited([...added, ...list]);
 }
 
+// A backup into what is here: nothing own is pushed out, the file's positions
+// only fill the free places (Codex review, 12.12.2026).
+export function mergeMoments(
+	own: Array<KeptMoment>,
+	incoming: Array<KeptMoment>
+): Array<KeptMoment> {
+	return limited([
+		...own,
+		...incoming.filter((moment) => !isMomentKept(own, moment.game, moment.move))
+	]);
+}
+
+// The same game under another key (moveGameData.ts).
+export function renameMoments(from: string, to: string, url: string) {
+	const list = loadKeptMoments();
+	saveKept(
+		list
+			.filter((item) => item.game !== from || !isMomentKept(list, to, item.move))
+			.map((item) => (item.game === from ? { ...item, game: to, url } : item))
+	);
+}
+
 export function keepMadeMoments(moments: Array<KeptMoment>): Array<KeptMoment> {
 	return saveKept(
 		addMoments(

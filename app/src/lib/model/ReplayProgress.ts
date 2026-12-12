@@ -150,6 +150,15 @@ function writeStore(store: Store) {
 export function loadReplayProgress(key: string): ReplayProgress | null | undefined {
 	return readStore()[key] || null;
 }
+// The same game under another key (moveGameData.ts). An entry already there
+// stays, the old one too - nothing is lost.
+export function renameReplay(from: string, to: string, url: string) {
+	const store = readStore();
+	if (!store[from] || store[to]) return;
+	store[to] = { ...store[from], url };
+	delete store[from];
+	writeStore(store);
+}
 export function saveReplayMove(
 	key: string,
 	move: number,

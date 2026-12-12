@@ -10,11 +10,13 @@ import {
 	getKataGoEngine,
 	type GameMistake
 } from '#lib/model/KataGoEngine.ts';
-import { MOMENT_COUNT, pickMoments } from '#lib/model/learningMoments.ts';
+import { loadKeptMoments, MOMENT_COUNT, pickMoments } from '#lib/model/learningMoments.ts';
 import { ownMistakeCandidates } from '#lib/model/myGames.ts';
 import { positionSgf } from '#lib/model/positionSgf.ts';
 import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
-import { parseSgf } from '#lib/model/sgf.ts';
+import { isFinalSgfResult } from '#lib/model/game/fairPlay.ts';
+import { getNodeMove } from '#lib/model/ReplayVariation.ts';
+import { getSgfRootProp, parseSgf } from '#lib/model/sgf.ts';
 import {
 	loadTrainedGames,
 	savePace,
@@ -53,6 +55,8 @@ class TrainingRun {
 	error: string | null = $state(null);
 	stopped: Stopped = $state(null);
 	finished = $state(false);
+	// The browser's storage took no more: the run ended, says so.
+	full = $state(false);
 	// Another GoTV window is at it: not twice at the same time.
 	elsewhere = $state(false);
 
@@ -97,6 +101,7 @@ class TrainingRun {
 		this.stopped = null;
 		this.error = null;
 		this.elsewhere = false;
+		this.full = false;
 		this.added = 0;
 		this.failed = [];
 		this.current = 0;
@@ -157,11 +162,16 @@ class TrainingRun {
 			this.failed = [...this.failed, entry.url];
 			return true;
 		}
+		// The list said finished; only the record decides (fair play).
+		if (!isFinalSgfResult(getSgfRootProp(tree, 'RE'))) {
+			this.failed = [...this.failed, entry.url];
+			return true;
+		}
 		const engine = getKataGoEngine();
 		const net = { name: kataGoNet.name, id: kataGoNet.id };
 		const revision = kataGoNet.revision;
 		const began = performance.now();
-		const evals = await engine.evaluateGame(tree, () => {}, stop);
+		const evals = await engine.evaluateGame(tree, () => {}, stop, GROUP);
 		if (!evals) return false;
 		// The most striking moves of the game, as "Ganze Partie auswerten" does,
 		// and the own ones - an opponent's mistakes must not push those out.
@@ -183,6 +193,11 @@ class TrainingRun {
 		if (!verified || stop()) return false;
 		// Another net chosen meanwhile: the result would be a mix of both.
 		if (kataGoNet.revision !== revision) return this.#evaluate(entry, me, text, stop);
+		// Moves that did not get their search: not a finished evaluation.
+		if (verified.length < candidates.length) {
+			this.failed = [...this.failed, entry.url];
+			return true;
+		}
 		const confirmed = verified.filter((mistake) => mistake.pointsLost >= MIN_POINTS);
 		const mine = confirmed.filter((mistake) => mistake.color === entry.color);
 		const key = 'url:' + entry.url;
@@ -192,7 +207,12 @@ class TrainingRun {
 		const players = entry.summary.players;
 		const before = keptMoments.list.length;
 		keptMoments.addMade(
-			pickMoments(mine, entry.color, MOMENT_COUNT).map((mistake) => ({
+			// A pass cannot be played on the board as an exercise.
+			pickMoments(
+				mine.filter((mistake) => getNodeMove(tree, mistake.nodeId)),
+				entry.color,
+				MOMENT_COUNT
+			).map((mistake) => ({
 				game: key,
 				url: entry.url,
 				title: `${players.black?.name ?? '?'} – ${players.white?.name ?? '?'}`,
@@ -203,8 +223,20 @@ class TrainingRun {
 				sgf: positionSgf(tree, mistake.move - 1)
 			}))
 		);
-		this.added += Math.max(0, keptMoments.list.length - before);
+		const added = Math.max(0, keptMoments.list.length - before);
 		this.games = saveTrainedGame(trainedGame(entry, me, net, mine, now));
+		// "Ausgewertet" only with everything stored: read back what is there.
+		const stored = loadTrainedGames().some(
+			(game) => game.url === entry.url && game.evaluatedAt === now
+		);
+		const tasks = JSON.stringify(loadKeptMoments()) === JSON.stringify(keptMoments.list);
+		if (!stored || !tasks) {
+			this.full = true;
+			this.games = loadTrainedGames();
+			keptMoments.reload();
+			return false;
+		}
+		this.added += added;
 		savePace(net, performance.now() - began, evals.length);
 		return true;
 	}
@@ -216,6 +248,7 @@ class TrainingRun {
 		this.stopped = null;
 		this.error = null;
 		this.elsewhere = false;
+		this.full = false;
 		this.failed = [];
 		this.url = null;
 		this.current = this.total = this.added = 0;

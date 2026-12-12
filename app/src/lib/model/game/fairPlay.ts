@@ -69,3 +69,11 @@ export function isAdjournedGame(
 		: (game.moveNum ?? 0);
 	return moves >= 1;
 }
+
+// The result written in a game record: did the game end? For records GoTV
+// itself fetches from KGS (/kgs-sgf/): the list said "finished", but only the
+// record shown decides (Codex review, 12.12.2026). KGS leaves RE out of a game
+// that can go on.
+export function isFinalSgfResult(result: string | null | undefined): boolean {
+	return /^\s*(?:[BW]\+.*|0|Draw|Jigo)\s*$/is.test(result ?? '');
+}

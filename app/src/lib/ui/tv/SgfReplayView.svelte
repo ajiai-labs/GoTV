@@ -76,6 +76,8 @@
 	import KataGoPanel from './KataGoPanel.svelte';
 	import ReplayTreeBox from './ReplayTreeBox.svelte';
 	import ReplayModeTabs from './ReplayModeTabs.svelte';
+	import { isFinalSgfResult } from '#lib/model/game/fairPlay.ts';
+	import { moveGameData } from './moveGameData.ts';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
 	import TrainingPanel from './TrainingPanel.svelte';
 	import { Training } from './training.svelte.ts';
@@ -94,7 +96,7 @@
 		recordUrl = null,
 		initialMove = null,
 		kataGo = false,
-		kataGoBlocked = false,
+		kataGoBlocked: blockedByCaller = false,
 		compact = false,
 		embedded = false,
 		onmove,
@@ -222,6 +224,10 @@
 	}
 
 	let status = $state<'empty' | 'ready' | 'error'>('empty');
+	// A KGS record without a final result, however it was opened (a link, the
+	// list of recent games): that game can go on - no KataGo (Codex review).
+	let unfinishedRecord = $state(false);
+	let kataGoBlocked = $derived(blockedByCaller || unfinishedRecord);
 	// The error text, built when shown (it follows a language switch).
 	let error = $state<(() => string) | null>(null);
 	let tree = $state.raw<GameTree | null>(null);
@@ -297,6 +303,9 @@
 		// A finished KGS game known from the archive: the key and address of
 		// its record, the same as when it is opened from there (12.12.2026).
 		const record = recordUrl;
+		// Opened before KGS's archive had the result: kept under the channel's
+		// number until now.
+		if (record && replayKey) moveGameData('game:' + replayKey, 'url:' + record, record);
 		showTree(game, record ? 'url:' + record : replayKey ? 'game:' + replayKey : null, null, true);
 		if (record && progressKey && tree) {
 			progressUrl = record;
@@ -321,6 +330,8 @@
 	// Opens a parsed game, at the move of a shared link or where the viewer
 	// stopped last time.
 	function showTree(parsed: GameTree, key: string | null, url: string | null, fromGame = false) {
+		unfinishedRecord =
+			!!url?.startsWith('/kgs-sgf/') && !isFinalSgfResult(getSgfRootProp(parsed, 'RE'));
 		const progress = key && !compact ? loadReplayProgress(key) : null;
 		let opened = parsed;
 		if (progress?.variations?.length) {
