@@ -1,9 +1,9 @@
-# Prüfauftrag: Abnahme von KataGo-Training und Desktop-Diensten (für ChatGPT/Codex)
+# Prüfauftrag: Abnahme von KataGo-Training, Partien fortsetzen und Desktop-Diensten (Codex, DeepSeek)
 
 Stand: 12.12.2026. Ordner: `~/Projekte/aktiv/shinkgs`, Branch `feature/go-tv`.
-Geprüft wird alles seit dem letzten Release: `desktop-v0.4.12..94e29a5`.
+Geprüft wird alles seit dem letzten Release: `desktop-v0.4.12..ec3e376`.
 
-Den Text ab „Du bist …“ in ChatGPT/Codex einfügen, geöffnet in diesem Ordner.
+Den Text ab „Du bist …“ in den prüfenden Agenten einfügen, geöffnet in diesem Ordner.
 
 ---
 
@@ -23,9 +23,9 @@ werden?** Suche nach Gründen dagegen. Ein knappes „sieht gut aus“ hilft nic
 ## Umfang
 
 ```bash
-git log --oneline desktop-v0.4.12..94e29a5
-git diff --stat desktop-v0.4.12..94e29a5
-git diff desktop-v0.4.12..94e29a5 -- app/src desktop tools .github
+git log --oneline desktop-v0.4.12..ec3e376
+git diff --stat desktop-v0.4.12..ec3e376
+git diff desktop-v0.4.12..ec3e376 -- app/src desktop tools .github
 ```
 
 Lies zuerst in `AGENTS.md` die Abschnitte „Regeln“, „KataGo-Training (12.12.2026)“ und „KataGo auf der
@@ -35,7 +35,9 @@ Grafikkarte, direkter Analysestart (12.12.2026)“, danach `docs/plan-katago-202
 |---|---|
 | Auswertung vieler Partien | `app/src/lib/ui/training/trainingRun.svelte.ts`, `app/src/lib/model/trainingGames.ts` |
 | Aufgaben und Wiederholung | `app/src/lib/model/learningMoments.ts`, `app/src/lib/ui/tv/repeatSession.svelte.ts`, `app/src/lib/ui/training/RepeatBoard.svelte` |
-| Seite | `app/src/routes/training/+page.svelte`, `app/src/lib/ui/training/Training*.svelte`, `app/src/routes/+layout.svelte` |
+| Seite | `app/src/routes/training/+page.svelte`, `app/src/lib/ui/training/*.svelte`, `ownGames.svelte.ts`, `app/src/routes/+layout.svelte` |
+| Welches Netz, welche Hardware | `app/src/lib/model/kataGoNet.ts`, `app/src/lib/ui/tv/kataGoNet.svelte.ts`, `app/src/lib/model/gpu.ts` |
+| Nicht beendete Partien | `onReceiveServerMessages`, `onLoadGame`, `onLoadedGameJoined`, `_isLoadedGame` in `app/src/lib/model/AppActions.ts`, `session.ts`, `channel.ts`, `app/src/lib/ui/game/GameScreen.svelte` |
 | Ein Schlüssel je KGS-Partie | `app/src/lib/model/game/recordKey.ts`, `app/src/routes/nachspielen/+page.svelte`, `applyTree` in `app/src/lib/ui/tv/SgfReplayView.svelte` |
 | Sicherung | `app/src/lib/model/Backup.ts`, `app/src/lib/model/savedEvaluations.ts` |
 | Dienst (Linux-Skript) | `desktop/goTV_local.py`, `desktop/sgf_store.py`, `desktop/launch-gotv` |
@@ -70,7 +72,11 @@ du prüfst.
 8. **Rückschritte.** „Meine letzten 10 Partien mit KataGo“ wurde entfernt, „Heute üben“ ist umgezogen, drei
    Knöpfe liegen jetzt unter „Mehr“. Ging dabei eine Funktion oder ein Weg verloren, auch in der
    Web-Version ohne KGS und auf Handy und Tablet?
-9. **Tests.** Welche wichtige Aussage oben ist nicht durch einen Test gedeckt? Welcher Test würde auch mit
+9. **Nicht beendete Partien.** Öffnen, auf den Gegner warten, schließen (Zurück/Aufgeben/Verlassen, X des
+   Fensters), auch bei laufender automatischer Gegnersuche: Kann eine geladene Partie mit einem gefundenen
+   Gegner verwechselt werden oder umgekehrt? Erfährt KGS jedes Schließen? Was zeigt GoTV, wenn der Gegner
+   doch kommt, wieder geht oder die eigene Verbindung abbricht?
+10. **Tests.** Welche wichtige Aussage oben ist nicht durch einen Test gedeckt? Welcher Test würde auch mit
    kaputtem Code grün bleiben?
 
 ## Nachrechnen
@@ -87,7 +93,17 @@ cd desktop/tauri && CARGO_TARGET_DIR=$(mktemp -d) nix shell nixpkgs#cargo nixpkg
 `npm run build` schreibt nach `app/build/` und ist erlaubt. Einen Verdacht belegst du am besten mit einem
 kleinen Versuch außerhalb des Repos.
 
+## Schon gefunden und behoben - prüfe, ob die Behebung stimmt
+
+Aus der ersten Runde (ChatGPT, DeepSeek): „Anhalten“ wartete auf den SGF-Abruf, der auch keine Frist hatte; die
+Statistik überschrieb sich zwischen zwei Konten; Partien mit Ergebnis `UNKNOWN` galten als beendet; zwei Netze
+mit gleichem Dateinamen galten als dasselbe. Melde hier nur, was noch falsch ist oder neu kaputtging.
+
 ## Bekannt, kein Befund
+
+- Den Text der Browserfrage beim X eines Fensters kann eine Seite nicht ändern, und Chromium zeigt sie nur,
+  wenn im Fenster schon geklickt wurde.
+- Fehlgeschlagene Abrufe merkt GoTV nur für die Sitzung.
 
 - Noch nicht geprüft: echtes KGS-Konto, die Release-Apps unter Windows und macOS, Tablets. Nenne es nur,
   wenn der Code dort aus einem bestimmten Grund scheitern wird.
@@ -111,7 +127,7 @@ kleinen Versuch außerhalb des Repos.
    - Auslöser Schritt für Schritt und was der Nutzer dann sieht
    - belegt (Versuch oder Codestelle) oder vermutet
    - kleinster sinnvoller Fix in ein bis zwei Sätzen
-3. **Antworten auf die Fragen 1 bis 9**, je ein bis drei Sätze, auch wenn es nichts zu beanstanden gibt:
+3. **Antworten auf die Fragen 1 bis 10**, je ein bis drei Sätze, auch wenn es nichts zu beanstanden gibt:
    Was hast du angesehen, was nicht?
 4. **Ausgeführte Befehle** mit Ergebnis.
 
