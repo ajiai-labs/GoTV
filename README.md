@@ -180,7 +180,8 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 - **Kalender** and **Nachspielen:** a tournament calendar that refreshes
   daily (DGoB, EGF Grand Prix, the Twitch schedules of the EGF, the AGA and
   Yunguseng Dojang, and the Speed Go Championship bracket, whose OGS games are
-  linked automatically), and SGF replay move by move - including the finished OGS
+  linked automatically) - "Aktualisieren" gets new dates at once, the Twitch schedules
+  straight from Twitch -, and SGF replay move by move - including the finished OGS
   games of tournaments from the last three months. A finished Grand Prix
   tournament names its winner - only on request, so replaying spoils nothing.
 - **Tournament archive:** "Alle Partien herunterladen (ZIP)" saves all finished

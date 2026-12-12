@@ -28,6 +28,7 @@ type into KGS yourself.
 | KGS Go Server (`www.gokgs.com`) | only after you log in | your login name, password, games, moves and chat go to KGS - that is the KGS client. The desktop apps connect through a small server of their own on `127.0.0.1` (your computer only). |
 | KGS game archive (`files.gokgs.com`) | desktop apps: only when you click - to analyse a KGS game or to make exercises from your latest games | downloads the game records (SGF) of those games, each once, through the app's own server on `127.0.0.1`; the files are public, no login is sent |
 | OGS (`online-go.com`) | when a broadcast, tournament or replay shows games played on OGS | reads those games anonymously (no login) |
+| Twitch (`api.twitch.tv`) | only when you click "Aktualisieren" on Live or in the calendar | reads the public stream schedules of three Go channels; no login |
 | YouTube (`youtube-nocookie.com`), Twitch (`player.twitch.tv`) | only after you click to load a stream, a video or a chat | the official players of YouTube and Twitch; their privacy policies apply from then on |
 | Addresses you enter | when you open an SGF file by its address | downloads that file |
 

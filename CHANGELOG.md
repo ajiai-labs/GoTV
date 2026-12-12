@@ -1,5 +1,11 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **Neu: „Aktualisieren“** unter Live und im Kalender: holt die Termine sofort, die Twitch-Sendepläne direkt von
+  Twitch. Sonst sammelt GoTV sie einmal am Tag.
+- Vor dem Start steht „Beginnt um 15:00 Uhr“ statt „Läuft gerade“.
+
 ## Desktop 0.4.13 (12.12.2026)
 
 Änderungen seit `desktop-v0.4.12`:

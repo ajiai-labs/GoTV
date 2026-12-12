@@ -1,7 +1,7 @@
 // "Mein GoTV": what the starred channels and tournaments do right now and
 // next, plus the reminders shortly before they begin. A channel's air time
 // is a plan ("geplant"); a tournament date comes from the calendar.
-import { getLiveWindow } from './tv';
+import { getLiveWindow, hasStarted } from './tv';
 import { getNextAirTime } from './tvChannels';
 import type { TvChannel, TvEvent } from './tv';
 import type { TvFavorites } from './TvFavorites';
@@ -35,8 +35,7 @@ function channelItem(channel: TvChannel, now: Date): MyGoTvItem {
 	};
 }
 
-// The real start (event.start) where known; the live window opens a few
-// minutes earlier, which counts as "now" already.
+// The real start (event.start) where known.
 function eventItem(event: TvEvent, now: Date): MyGoTvItem | null | undefined {
 	const window = getLiveWindow(event);
 
@@ -49,7 +48,7 @@ function eventItem(event: TvEvent, now: Date): MyGoTvItem | null | undefined {
 		kind: 'event',
 		id: event.id,
 		name: event.name,
-		status: window.start <= now ? 'now' : 'next',
+		status: hasStarted(event, now) ? 'now' : 'next',
 		start,
 		end: window.end,
 		planned: false,

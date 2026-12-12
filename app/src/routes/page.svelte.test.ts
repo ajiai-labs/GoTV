@@ -99,6 +99,38 @@ describe('Live', () => {
 		await expect.poll(() => document.querySelector('iframe')).toBeNull();
 	});
 
+	it('says when a broadcast begins, and goes on with the same stream when it does (12.12.2026)', async () => {
+		const start = new Date(Date.now() + 10 * 60_000);
+		mocked.events = [
+			{
+				id: 'cup',
+				name: 'Herbstpokal',
+				date_start: isoDay(0),
+				start: start.toISOString(),
+				platform: 'twitch',
+				stream_url: 'https://www.twitch.tv/somechannel'
+			}
+		];
+		const tick: { run?: () => void } = {};
+		const setIntervalNow = window.setInterval.bind(window);
+		vi.spyOn(window, 'setInterval').mockImplementation(((run: () => void, ms: number) => {
+			if (ms === 60_000) tick.run = run;
+			return setIntervalNow(run, ms);
+		}) as typeof window.setInterval);
+		await render(Page);
+		await expect.element(page.getByRole('heading', { name: /^Beginnt um .* Uhr$/ })).toBeVisible();
+		expect(document.body.textContent).not.toContain('Läuft gerade');
+		await page.getByRole('button', { name: 'Stream laden' }).click();
+		await expect.poll(() => document.querySelector('iframe')).not.toBeNull();
+		const stream = document.querySelector('iframe');
+
+		vi.spyOn(Date, 'now').mockReturnValue(start.getTime() + 1000);
+		tick.run?.();
+		await expect.element(page.getByRole('heading', { name: 'Läuft gerade' })).toBeVisible();
+		// The very same player: it was not loaded again.
+		expect(document.querySelector('iframe')).toBe(stream);
+	});
+
 	it('points to the channels on air and stars a broadcast for Mein GoTV', async () => {
 		mocked.events = [
 			{

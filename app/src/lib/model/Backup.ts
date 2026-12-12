@@ -22,7 +22,8 @@ const LOCAL_ONLY_KEYS = [
 	'gotv.notified',
 	'gotv.homeHintDismissed',
 	'gotv.kgsChannels',
-	'gotv.trainingPace'
+	'gotv.trainingPace',
+	'gotv.twitchSchedule'
 ];
 const MAX_VALUE_LENGTH = 1024 * 1024;
 const MAX_KEYS = 100;

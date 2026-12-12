@@ -1429,6 +1429,21 @@ Plan und Reihenfolge der weiteren Punkte: `docs/plan-katago-2026-12.md`.
 - **Kopf beim Nachspielen:** Lesezeichen, „Andere Partie …“, „Mehr“ (`gotv.foldReplayMore`). Behoben: „Link
   kopieren“ gab für `/kgs-sgf/` eine Adresse der Web-Version, die es nicht gibt - jetzt gesperrt mit Grund.
 
+## Termine selbst aktualisieren (12.12.2026)
+
+Wunsch des Nutzers (Übertragung um 15:00, GoTV schrieb ab 14:45 „Läuft gerade“, der Kanal war offline):
+- Knopf „Aktualisieren“ (`ui/tv/RefreshEvents.svelte`) auf Live und im Kalender: `refreshTvData` lädt events.json neu
+  und fragt die drei Twitch-Sendepläne direkt ab (`model/twitchSchedule.ts`; der iCalendar-Weg sendet
+  `access-control-allow-origin: *`, geht also auch in der Web-Version). Nur auf Klick - sonst fragt GoTV Twitch nie
+  ungefragt (PRIVACY.md). Kennungen und Felder wie `tools/update_events.py` (am echten EGF-Plan verglichen, 22
+  Termine gleich); neue Twitch-Kanäle in BEIDEN eintragen. Die Antwort gilt 24 h (`gotv.twitchSchedule`, nicht in
+  „Meine Daten“), dann hat der tägliche Import sie. Ein Kanal ohne Antwort behält seine Termine.
+- „Beginnt um 15:00 Uhr“, solange die Startzeit nicht erreicht ist (`hasStarted`; das Fenster öffnet weiter 15 Min.
+  früher, damit Stream und Brett bereitstehen). Der rote Punkt am Menü und „Mein GoTV“ zählen erst ab dem Start. Die
+  Überschrift steht über der ersten Karte, für die sie gilt; die Karten wechseln nie den Platz, sonst lädt der
+  Stream neu.
+- Der tägliche Import läuft bei GitHub oft Stunden später als 04:17 UTC (Dezember 2026: 14 bis 21 Uhr UTC).
+
 ## KataGo-Training (12.12.2026)
 
 Wunsch des Nutzers („Das soll alles unter KataGo Training“), Vorschlag ChatGPT/Claude, Plan

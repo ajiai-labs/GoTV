@@ -5,6 +5,7 @@
 	import { onMount, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
+	import RefreshEvents from './RefreshEvents.svelte';
 	import CalendarMonth from './CalendarMonth.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import {
@@ -163,6 +164,10 @@
 		{/if}
 	</div>
 
+	{#if !providedEvents}
+		<RefreshEvents onRefreshed={loadEvents} />
+	{/if}
+
 	{#if status === 'loading'}
 		<Spinner label={t('app.calendar.loading')} />
 	{:else if status === 'error'}
@@ -214,6 +219,10 @@
 		justify-content: space-between;
 		gap: 10px;
 		margin: 8px 0 16px;
+	}
+
+	.CalendarView > :global(.refresh) {
+		margin-bottom: 14px;
 	}
 
 	h1 {

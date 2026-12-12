@@ -66,3 +66,7 @@ richtet sich an Crawler; trotzdem dem Nutzer nennen. Nicht geändert.
 Codex-Nachprüfung: Die einspaltige Tablet-Ansicht ordnet die Bereiche per CSS `order` um; die
 Tab-Reihenfolge bleibt die des Markups (Brettnavigation → Spielbaum → „Weiter mit“ → KataGo).
 Auf dem Tablet selten (Touch), mit Tastatur verwirrend. Nicht behoben.
+
+## 12.12.2026 - Twitch-Termine ohne Dauer
+Der Import übernimmt `DTEND` nicht, eine Übertragung gilt deshalb vier Stunden als laufend. Bei zwei Runden am
+selben Tag (Velika Gorica, 15:00 und 18:00) stehen ab 17:45 beide auf Live.

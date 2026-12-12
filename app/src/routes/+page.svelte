@@ -12,7 +12,8 @@
 		fetchTvChannels,
 		fetchTvEvents,
 		getBroadcastForStream,
-		getNextUpcomingEvent
+		getNextUpcomingEvent,
+		hasStarted
 	} from '#lib/model/tv.ts';
 	import type { TvBroadcast, TvChannel, TvEvent } from '#lib/model/tv.ts';
 	import { getChannelsOnAir } from '#lib/model/tvChannels.ts';
@@ -35,6 +36,8 @@
 	import FollowedPlayers from '#lib/ui/user/FollowedPlayers.svelte';
 	import { config } from '#lib/config.ts';
 	import OfflineNotice from '#lib/ui/tv/OfflineNotice.svelte';
+	import RefreshEvents from '#lib/ui/tv/RefreshEvents.svelte';
+	import { formatLocaleTime } from '#lib/util/date.ts';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
 	import { getNotificationPermission } from '#lib/ui/tv/reminders.ts';
 	import StreamEmbed from '#lib/ui/tv/StreamEmbed.svelte';
@@ -133,6 +136,14 @@
 			? broadcasts.filter(({ event }) => event.id !== openedBroadcast.event.id)
 			: broadcasts
 	);
+	// "Läuft gerade" or "Beginnt um 15:00 Uhr": said above the first card it
+	// is true for. The cards keep their places when a broadcast begins -
+	// moving one would load its stream again.
+	function headingOf({ event }: TvBroadcast): string {
+		return hasStarted(event, date) || !event.start
+			? t('app.live.runningNow')
+			: t('app.live.beginsAt', { time: formatLocaleTime(event.start) });
+	}
 </script>
 
 <svelte:head>
@@ -153,6 +164,7 @@
 
 <div class="live">
 	<OfflineNotice />
+	<RefreshEvents onRefreshed={loadEvents} />
 
 	{#if tvStreamUrl}
 		<section class="opened" aria-labelledby="opened-title">
@@ -186,10 +198,14 @@
 	{#if eventsStatus === 'loading'}
 		<Spinner label={t('app.live.loading')} />
 	{:else if broadcasts.length}
-		<h1 class="live-title">
-			<span class="dot" aria-hidden="true"></span>{t('app.live.runningNow')}
-		</h1>
-		{#each listedBroadcasts as broadcast (broadcast.event.id)}
+		{#each listedBroadcasts as broadcast, index (broadcast.event.id)}
+			{@const heading = headingOf(broadcast)}
+			{#if !index || heading !== headingOf(listedBroadcasts[index - 1])}
+				<h1 class="live-title">
+					<span class="dot" class:dot-soon={!hasStarted(broadcast.event, date)} aria-hidden="true"
+					></span>{heading}
+				</h1>
+			{/if}
 			{@render broadcastCard(broadcast)}
 		{/each}
 	{:else}
@@ -275,6 +291,11 @@
 		border-radius: 50%;
 		background: var(--live);
 		box-shadow: 0 0 0 4px var(--accent-soft);
+	}
+
+	.dot-soon {
+		background: var(--ink-soft);
+		box-shadow: none;
 	}
 
 	.opened {

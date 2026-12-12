@@ -1,3 +1,4 @@
+import { applyTwitchAnswer, askTwitch, loadTwitchAnswer, saveTwitchAnswer } from './twitchSchedule';
 import { startOfDay, endOfDay } from 'date-fns';
 import { normalizeUrl } from '../util/urls';
 import type { GameChannel, GameRole, Room, Index } from './types';
@@ -541,8 +542,8 @@ export function dropImportedDuplicates(events: Array<TvEvent>): Array<TvEvent> {
 	});
 }
 
-function fetchAndValidateTvData(url: string): Promise<TvData> {
-	return fetch(url)
+function fetchAndValidateTvData(url: string, fresh: boolean): Promise<TvData> {
+	return fetch(url, fresh ? { cache: 'no-cache' } : undefined)
 		.then((res) => {
 			if (!res.ok) {
 				throw new Error('HTTP ' + res.status);
@@ -551,7 +552,10 @@ function fetchAndValidateTvData(url: string): Promise<TvData> {
 			return res.json();
 		})
 		.then((data) => {
-			const rawEvents = data && Array.isArray(data.events) ? data.events : [];
+			const rawEvents = applyTwitchAnswer<any>(
+				data && Array.isArray(data.events) ? data.events : [],
+				loadTwitchAnswer()
+			);
 			let events: Array<TvEvent> = [];
 
 			for (const raw of rawEvents) {
@@ -602,25 +606,25 @@ function fetchAndValidateTvData(url: string): Promise<TvData> {
 // validation still counts as a successful - if empty - result, not a
 // failure). Same validation either way. Successful results are cached in
 // memory for an hour.
-function fetchTvData(): Promise<TvData> {
+function fetchTvData(fresh = false): Promise<TvData> {
 	// The desktop timer updates the installed local copy without a new build.
 	// The Tauri desktop apps have no such timer: VITE_EVENTS_REMOTE_FIRST
 	// makes them load from GitHub first, like the web version.
 	const localFirst = isDesktop() && !config.eventsRemoteFirst;
 	const cacheMs = localFirst ? 5 * 60 * 1000 : EVENTS_CACHE_MS;
 
-	if (_tvDataCache && Date.now() - _tvDataCache.fetchedAt < cacheMs) {
+	if (!fresh && _tvDataCache && Date.now() - _tvDataCache.fetchedAt < cacheMs) {
 		return Promise.resolve(_tvDataCache.data);
 	}
 
-	if (_tvDataPending) {
+	if (!fresh && _tvDataPending) {
 		return _tvDataPending;
 	}
 
-	const pending = fetchAndValidateTvData(localFirst ? LOCAL_EVENTS_URL : REMOTE_EVENTS_URL)
+	const pending = fetchAndValidateTvData(localFirst ? LOCAL_EVENTS_URL : REMOTE_EVENTS_URL, fresh)
 		.catch((err) => {
 			console.log('[tv] Primary events.json unavailable, trying fallback:', err);
-			return fetchAndValidateTvData(localFirst ? REMOTE_EVENTS_URL : LOCAL_EVENTS_URL);
+			return fetchAndValidateTvData(localFirst ? REMOTE_EVENTS_URL : LOCAL_EVENTS_URL, fresh);
 		})
 		.then(
 			(data) => {
@@ -638,6 +642,25 @@ function fetchTvData(): Promise<TvData> {
 		);
 	_tvDataPending = pending;
 	return pending;
+}
+
+// "Aktualisieren" on Live and in the calendar: the calendar file again and the
+// Twitch schedules directly. added: broadcasts not known before; twitch: false
+// when Twitch did not answer (the daily state stays).
+export async function refreshTvData(): Promise<{ added: number; twitch: boolean }> {
+	const known = new Set((_tvDataCache?.data.events ?? []).map((event) => event.id));
+	const first = !_tvDataCache;
+	const answer = await askTwitch();
+	if (answer) {
+		// A channel that did not answer this time keeps what it said last.
+		const before = loadTwitchAnswer();
+		saveTwitchAnswer({ ...answer, bySource: { ...before?.bySource, ...answer.bySource } });
+	}
+	const { events } = await fetchTvData(true);
+	return {
+		added: first ? 0 : events.filter((event) => !known.has(event.id)).length,
+		twitch: !!answer
+	};
 }
 
 export function fetchTvEvents(): Promise<Array<TvEvent>> {
@@ -744,6 +767,14 @@ export function getLiveWindow(event: TvEvent): {
 		start: startOfDay(dayStart),
 		end: endOfDay(dayEnd)
 	};
+}
+
+// Has it begun? The live window opens 15 minutes early, so stream and boards
+// are at hand - but nothing runs yet (user, 12.12.2026).
+export function hasStarted(event: TvEvent, now: Date): boolean {
+	const { start } = getLiveWindow(event);
+	const lead = event.start && start.getTime() === Date.parse(event.start) - LIVE_LEAD_MS;
+	return start.getTime() + (lead ? LIVE_LEAD_MS : 0) <= now.getTime();
 }
 
 function isEventLiveNow(event: TvEvent, now: Date): boolean {
@@ -1051,7 +1082,9 @@ export function hasLiveBroadcast(
 	roomsById: Index<Room>,
 	now: Date
 ): boolean {
-	return getLiveBroadcasts(games, events, roomsById, now).length > 0;
+	return getLiveBroadcasts(games, events, roomsById, now).some(({ event }) =>
+		hasStarted(event, now)
+	);
 }
 // ---------------------------------------------------------------------------
 // Stream URLs from chat
