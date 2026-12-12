@@ -5,6 +5,7 @@
 //! http://127.0.0.1:<port>; without Origin it answers 200 + cookie
 //! (measured, see AGENTS.md "Proxy-Begründung").
 
+use crate::sgf_store::SgfStore;
 use std::io::Read;
 use std::time::Duration;
 
@@ -52,6 +53,8 @@ const MAX_SGF_BODY: u64 = 2 * 1024 * 1024;
 pub struct Proxy {
     upstream_url: String,
     files_url: String,
+    /// Finished games kept on disk.
+    sgf_store: Option<SgfStore>,
     /// For GET: KGS keeps the request open until messages arrive.
     long_poll: ureq::Agent,
     /// For POST/OPTIONS.
@@ -63,6 +66,7 @@ impl Proxy {
         Self {
             upstream_url,
             files_url: FILES_URL.to_string(),
+            sgf_store: None,
             long_poll: agent(CONNECT_TIMEOUT, None),
             short: agent(CONNECT_TIMEOUT, Some(REQUEST_TIMEOUT)),
         }
@@ -74,8 +78,21 @@ impl Proxy {
         self
     }
 
+    pub(crate) fn with_sgf_store(mut self, store: Option<SgfStore>) -> Self {
+        self.sgf_store = store;
+        self
+    }
+
+    /// The folder of the kept games, if there is one.
+    pub(crate) fn sgf_folder(&self) -> Option<std::io::Result<&std::path::Path>> {
+        self.sgf_store.as_ref().map(SgfStore::folder)
+    }
+
     /// A KGS game record; `path` comes from `routing::kgs_sgf_path` only.
     pub fn fetch_sgf(&self, path: &str) -> Response<std::io::Cursor<Vec<u8>>> {
+        if let Some(data) = self.sgf_store.as_ref().and_then(|store| store.read(path)) {
+            return sgf_response(200, data);
+        }
         let url = format!("{}{path}", self.files_url);
         let result = self
             .short
@@ -94,12 +111,12 @@ impl Proxy {
                     .map_err(|e| e.to_string())
             });
         match result {
-            Ok((status, data)) => Response::from_data(data)
-                .with_status_code(StatusCode(status))
-                .with_header(
-                    Header::from_bytes("Content-Type", "application/x-go-sgf; charset=utf-8")
-                        .expect("valid header"),
-                ),
+            Ok((status, data)) => {
+                if let (200, Some(store)) = (status, &self.sgf_store) {
+                    store.keep(path, &data);
+                }
+                sgf_response(status, data)
+            }
             Err(err) => {
                 eprintln!("gotv-server sgf error: {err}");
                 crate::text_response(502, "KGS file error")
@@ -181,6 +198,15 @@ impl Proxy {
         }
         Ok(response)
     }
+}
+
+fn sgf_response(status: u16, data: Vec<u8>) -> Response<std::io::Cursor<Vec<u8>>> {
+    Response::from_data(data)
+        .with_status_code(StatusCode(status))
+        .with_header(
+            Header::from_bytes("Content-Type", "application/x-go-sgf; charset=utf-8")
+                .expect("valid header"),
+        )
 }
 
 /// Runs the request, connecting again when KGS does not answer the connection.

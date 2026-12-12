@@ -99,6 +99,8 @@ fn start(upstream_url: &str) -> Server {
         Config {
             upstream_url: upstream_url.to_string(),
             files_url: "http://127.0.0.1:9".to_string(),
+            port: None,
+            sgf_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
         files(),
@@ -449,6 +451,8 @@ fn opens_a_known_installer_in_the_browser_on_post_only() {
         Config {
             upstream_url: "http://127.0.0.1:9/json/access".to_string(),
             files_url: "http://127.0.0.1:9".to_string(),
+            port: None,
+            sgf_folder: None,
             open_url: Arc::new(move |url: &str| {
                 record.lock().unwrap().push(url.to_string());
                 Ok(())
@@ -518,6 +522,8 @@ fn fetches_kgs_game_records_and_nothing_else() {
         Config {
             upstream_url: "http://127.0.0.1:9/json/access".to_string(),
             files_url: format!("http://127.0.0.1:{port}"),
+            port: None,
+            sgf_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
         files(),
@@ -554,4 +560,88 @@ fn fetches_kgs_game_records_and_nothing_else() {
         *asked.lock().unwrap(),
         vec!["/games/2026/11/30/andy1975-kim.sgf".to_string()]
     );
+}
+
+/// The page's storage belongs to its address: the same port at every start,
+/// a second GoTV gets a free one.
+#[test]
+fn takes_the_wanted_port_again_and_a_free_one_if_it_is_taken() {
+    let wanted = start("http://127.0.0.1:9/json/access").port();
+    let on_port = || {
+        Server::start(
+            Config {
+                upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+                files_url: "http://127.0.0.1:9".to_string(),
+                port: Some(wanted),
+                sgf_folder: None,
+                open_url: Arc::new(|_url: &str| Ok(())),
+            },
+            files(),
+        )
+        .unwrap()
+    };
+    let first = on_port();
+    assert_eq!(first.port(), wanted);
+    assert_eq!(get(&first, "/").status, 200);
+    let second = on_port();
+    assert_ne!(second.port(), wanted);
+    drop(first);
+    drop(second);
+    assert_eq!(on_port().port(), wanted);
+}
+
+/// A finished game is fetched once; its folder opens only for the page.
+#[test]
+fn keeps_finished_games_and_opens_their_folder() {
+    let records = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let records_port = records.server_addr().to_ip().unwrap().port();
+    let asked = Arc::new(Mutex::new(0));
+    let count = Arc::clone(&asked);
+    thread::spawn(move || {
+        for request in records.incoming_requests() {
+            *count.lock().unwrap() += 1;
+            let _ = request.respond(tiny_http::Response::from_string("(;GM[1]RE[W+12.5];B[pd])"));
+        }
+    });
+    let folder = std::env::temp_dir().join(format!("gotv-server-sgf-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    let opened: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+    let log = Arc::clone(&opened);
+    let server = Server::start(
+        Config {
+            upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+            files_url: format!("http://127.0.0.1:{records_port}"),
+            port: None,
+            sgf_folder: Some(folder.clone()),
+            open_url: Arc::new(move |url: &str| {
+                log.lock().unwrap().push(url.to_string());
+                Ok(())
+            }),
+        },
+        files(),
+    )
+    .unwrap();
+    for _ in 0..2 {
+        let reply = get(&server, "/kgs-sgf/games/2026/12/9/littlet-andy1975.sgf");
+        assert_eq!(reply.status, 200);
+        assert_eq!(reply.body, "(;GM[1]RE[W+12.5];B[pd])");
+        assert!(reply.header("Content-Type").unwrap().contains("go-sgf"));
+    }
+    assert_eq!(*asked.lock().unwrap(), 1);
+    assert!(folder.join("2026-12-09 littlet-andy1975.sgf").is_file());
+
+    let host = format!("127.0.0.1:{}", server.port());
+    let origin = format!("http://{host}");
+    let path = "/desktop/open-sgf-folder";
+    assert_eq!(get(&server, path).status, 405);
+    let without = send(server.port(), "POST", path, &[("Host", &host)], "");
+    assert_eq!(without.status, 403);
+    assert!(opened.lock().unwrap().is_empty());
+    let headers = [("Host", host.as_str()), ("Origin", origin.as_str())];
+    assert_eq!(send(server.port(), "POST", path, &headers, "").status, 200);
+    assert_eq!(
+        *opened.lock().unwrap(),
+        vec![folder.to_string_lossy().to_string()]
+    );
+    std::fs::remove_dir_all(&folder).unwrap();
 }

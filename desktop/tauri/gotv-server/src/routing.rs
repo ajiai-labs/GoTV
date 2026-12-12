@@ -33,6 +33,7 @@ const OPEN_DOWNLOAD_PREFIX: &str = "/desktop/open-download/";
 /// address from the request (mirrors `SGF_PATH_RE` in goTV_local.py).
 const KGS_SGF_PREFIX: &str = "/kgs-sgf/";
 const OPEN_RELEASES_PATH: &str = "/desktop/open-releases";
+const OPEN_SGF_FOLDER_PATH: &str = "/desktop/open-sgf-folder";
 
 /// Where a request goes.
 #[derive(Debug, PartialEq, Eq)]
@@ -44,6 +45,9 @@ pub enum Route {
     /// `/desktop/open-download/<file>`, `/desktop/open-releases` - opens this
     /// GitHub address in the system browser (POST only).
     OpenUrl(String),
+    /// `/desktop/open-sgf-folder` - shows the folder of the kept games in the
+    /// file manager (POST from the page only).
+    OpenSgfFolder,
     /// `/kgs-sgf/...` - this path fetched from files.gokgs.com (GET only).
     KgsSgf(String),
     /// A file of the build; the relative path ("" = the start page).
@@ -62,6 +66,9 @@ pub fn route(url: &str) -> Route {
     }
     if path == IGS_BRIDGE_PATH || path.starts_with("/igs-bridge/") {
         return Route::IgsBridge;
+    }
+    if path == OPEN_SGF_FOLDER_PATH {
+        return Route::OpenSgfFolder;
     }
     if path == OPEN_RELEASES_PATH {
         return Route::OpenUrl(format!("{RELEASES_URL}/latest"));

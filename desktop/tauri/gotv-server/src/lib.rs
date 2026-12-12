@@ -11,12 +11,14 @@
 mod open;
 mod proxy;
 pub mod routing;
+mod sgf_store;
 
 /// Opens a URL in the system browser (also used by the desktop app for
 /// links that a page opens in a new window).
 pub use open::open_in_browser;
 
 use std::io;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::thread::{self, JoinHandle};
 
@@ -26,6 +28,12 @@ use routing::Route;
 
 /// The KGS JSON endpoint for clients outside the browser.
 pub const KGS_UPSTREAM_URL: &str = "https://www.gokgs.com/json/access";
+
+/// The port asked for first. The page keeps everything (settings, login,
+/// replays, training) in the browser storage of its address, and the port is
+/// part of that address: a new port at every start was a new, empty storage
+/// (12.12.2026). Below the ports systems hand out by themselves.
+pub const PREFERRED_PORT: u16 = 18788;
 
 /// Returns the bytes of a build file by its relative path ("index.html",
 /// "_app/immutable/x.js"), or None if there is no such file.
@@ -43,6 +51,10 @@ pub struct Config {
     /// Opens the GoTV download addresses (`/desktop/open-...`); tests record
     /// the address instead of starting a browser.
     pub open_url: Opener,
+    /// Tried first; taken (a second GoTV) or None: any free port.
+    pub port: Option<u16>,
+    /// Where fetched finished games are kept; None: nowhere.
+    pub sgf_folder: Option<PathBuf>,
 }
 
 impl Default for Config {
@@ -51,6 +63,8 @@ impl Default for Config {
             upstream_url: KGS_UPSTREAM_URL.to_string(),
             files_url: proxy::FILES_URL.to_string(),
             open_url: Arc::new(open::open_in_browser),
+            port: Some(PREFERRED_PORT),
+            sgf_folder: sgf_store::default_folder(),
         }
     }
 }
@@ -63,10 +77,15 @@ pub struct Server {
 }
 
 impl Server {
-    /// Binds 127.0.0.1 on a free port and serves in a background thread
+    /// Binds 127.0.0.1 (the wanted port, else a free one) and serves in a
+    /// background thread
     /// (one more thread per request, so long-polling never blocks others).
     pub fn start(config: Config, resolver: Resolver) -> io::Result<Self> {
-        let http = tiny_http::Server::http("127.0.0.1:0").map_err(io::Error::other)?;
+        let http = config
+            .port
+            .and_then(|port| tiny_http::Server::http(("127.0.0.1", port)).ok())
+            .map_or_else(|| tiny_http::Server::http("127.0.0.1:0"), Ok)
+            .map_err(io::Error::other)?;
         let port = http
             .server_addr()
             .to_ip()
@@ -76,7 +95,9 @@ impl Server {
         let context = Arc::new(Context {
             port,
             resolver,
-            proxy: proxy::Proxy::new(config.upstream_url).with_files_url(config.files_url),
+            proxy: proxy::Proxy::new(config.upstream_url)
+                .with_files_url(config.files_url)
+                .with_sgf_store(config.sgf_folder.map(sgf_store::SgfStore::new)),
             open_url: config.open_url,
         });
 
@@ -155,6 +176,12 @@ impl Context {
                 },
                 _ => text_response(405, "Method not allowed"),
             },
+            // Only from the page itself: a request elsewhere has no local Origin.
+            Route::OpenSgfFolder => match method {
+                Method::Post if origin.is_some() => self.open_sgf_folder(),
+                Method::Post => text_response(403, "Forbidden"),
+                _ => text_response(405, "Method not allowed"),
+            },
             Route::KgsSgf(path) => match method {
                 Method::Get => self.proxy.fetch_sgf(&path),
                 _ => text_response(405, "Method not allowed"),
@@ -169,6 +196,19 @@ impl Context {
         };
         // tiny_http leaves out the body for HEAD itself.
         let _ = request.respond(response);
+    }
+
+    fn open_sgf_folder(&self) -> Response<io::Cursor<Vec<u8>>> {
+        let Some(folder) = self.proxy.sgf_folder() else {
+            return text_response(404, "Not found");
+        };
+        match folder.and_then(|folder| (self.open_url)(&folder.to_string_lossy())) {
+            Ok(()) => text_response(200, "OK"),
+            Err(err) => {
+                eprintln!("gotv-server: cannot open the game folder: {err}");
+                text_response(500, "Ordner konnte nicht geoeffnet werden")
+            }
+        }
     }
 
     fn serve_static(&self, rel: &str) -> Response<io::Cursor<Vec<u8>>> {
