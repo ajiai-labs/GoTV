@@ -1455,6 +1455,18 @@ Nachspielen) = Lernen über viele eigene Partien:
   Browser-Speicher gehört aber zu Adresse + Port. Jetzt Port 18788, nur wenn belegt ein freier.
 - Behoben: ein Klick auf eine bestimmte gemerkte Stellung übte stattdessen die fälligen (der Seitenwechsel
   beendete die gerade begonnene Runde).
+- **Nach Prüfung durch ChatGPT und DeepSeek (12.12.2026, abends umgesetzt):** „Anhalten“ und der Beginn der
+  eigenen Partie (`ownGameBegan`, beobachtet im Layout) brechen auch einen laufenden SGF-Abruf sofort ab, ein
+  Abruf endet nach 30 s; `recentOwnGames` nimmt nur ein bestätigtes Endergebnis (`hasFinalScore`, vorher ging
+  `UNKNOWN` durch - auch unter „Meine Partien auf KGS“); die Statistik zählt je Partie UND Konto; ein Netz
+  wird am Inhalt erkannt (`netFingerprint`: Größe + SHA-256 dreier Proben, `kataGoNet.id`, `netId`), nicht am
+  Dateinamen. Ein Lauf je Computer (Web Lock `gotv-training`), andere Fenster lesen per `storage` mit.
+- **Ein Stand für alles** (`trainingEntries`: neu / ausgewertet / anderes Netz; Zugriff
+  `ui/training/ownGames.svelte.ts`): Knopf immer da („Alles ausgewertet“), „18 von 20 Partien ausgewertet ·
+  zuletzt heute um …“, 5/10/20 Partien (`gotv.trainingCount`), Dauer aus dem letzten Lauf mit demselben Netz
+  (`gotv.trainingPace`, nicht in „Meine Daten“), „Ins Training aufnehmen“ (`TrainGameButton.svelte`: Nachspielen
+  und Hinweis nach der eigenen Partie, auch ältere Partien), Zahl am Menüpunkt (neue Partien, sobald das
+  Training benutzt wird, sonst fällige Aufgaben). Fehlgeschlagene Abrufe merkt GoTV nur für die Sitzung.
 - Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
   Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
 

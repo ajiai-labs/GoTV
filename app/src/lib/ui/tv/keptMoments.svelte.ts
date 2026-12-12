@@ -14,6 +14,13 @@ class KeptMoments {
 		typeof localStorage === 'undefined' ? [] : loadKeptMoments()
 	);
 
+	constructor() {
+		// Kept or answered in another window.
+		globalThis.window?.addEventListener('storage', (event) => {
+			if (event.key === null || event.key === 'gotv.reviewMoments') this.reload();
+		});
+	}
+
 	keep(moment: KeptMoment) {
 		this.list = keepMoment(moment);
 	}
@@ -31,7 +38,7 @@ class KeptMoments {
 		this.list = updateMoment(moment);
 	}
 
-	// Tests: read the storage again.
+	// Reads the storage again.
 	reload() {
 		this.list = loadKeptMoments();
 	}

@@ -17,6 +17,7 @@ import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import {
 	loadTrainedGames,
+	savePace,
 	saveTrainedGame,
 	trainedGame,
 	type TrainedGame,
@@ -28,6 +29,8 @@ import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 const MIN_POINTS = 2;
 // Between two games: KGS's server gets one quiet request after the other.
 export const PAUSE_MS = 1000;
+// A record is a few KB; the local server itself gives up after 20 s.
+const FETCH_TIMEOUT_MS = 30000;
 // Not "training…": a training round that ends cancels those groups.
 const GROUP = 'own-games';
 
@@ -42,20 +45,41 @@ class TrainingRun {
 	current = $state(0);
 	total = $state(0);
 	opponent = $state('');
+	url: string | null = $state(null);
 	// exercises added by this run
 	added = $state(0);
-	failed = $state(0);
+	failed: Array<string> = $state.raw([]);
 	// KataGo itself did not work: no use in trying the other games
 	error: string | null = $state(null);
 	stopped: Stopped = $state(null);
 	finished = $state(false);
+	// Another GoTV window is at it: not twice at the same time.
+	elsewhere = $state(false);
 
-	#stop = false;
+	#abort = new AbortController();
+
+	constructor() {
+		globalThis.window?.addEventListener('storage', (event) => {
+			if (event.key === null || event.key === 'gotv.trainingGames') {
+				this.games = loadTrainedGames();
+			}
+		});
+	}
 
 	stop() {
-		if (!this.running) return;
-		this.#stop = true;
-		this.stopped = 'user';
+		this.#halt('user');
+	}
+
+	// Your own game began (+layout.svelte watches for it): it comes first. The
+	// search and a record on its way end at once, not at the next check.
+	ownGameBegan() {
+		this.#halt('ownGame');
+	}
+
+	#halt(reason: 'user' | 'ownGame') {
+		if (!this.running || this.stopped) return;
+		this.stopped = reason;
+		this.#abort.abort();
 		getKataGoEngine().cancelGroup(GROUP);
 	}
 
@@ -63,46 +87,60 @@ class TrainingRun {
 		entries: Array<TrainingEntry>,
 		me: string,
 		ownGameRunning: () => boolean,
-		pauseMs: number = PAUSE_MS
+		pauseMs: number = PAUSE_MS,
+		timeoutMs: number = FETCH_TIMEOUT_MS
 	) {
 		if (this.running || !entries.length) return;
-		this.#stop = false;
+		this.#abort = new AbortController();
 		this.running = true;
 		this.finished = false;
 		this.stopped = null;
 		this.error = null;
+		this.elsewhere = false;
 		this.added = 0;
-		this.failed = 0;
+		this.failed = [];
+		this.current = 0;
+		this.opponent = '';
+		this.url = null;
 		this.total = entries.length;
 		const stop = () => {
-			if (!this.#stop && ownGameRunning()) {
-				this.#stop = true;
-				this.stopped = 'ownGame';
-			}
-			return this.#stop;
+			if (ownGameRunning()) this.#halt('ownGame');
+			return !!this.stopped;
 		};
 		try {
-			await restoreKataGoNet();
-			for (const [index, entry] of entries.entries()) {
-				if (index) await new Promise((done) => setTimeout(done, pauseMs));
-				if (stop()) break;
-				this.current = index + 1;
-				this.opponent =
-					entry.summary.players[entry.color === 'black' ? 'white' : 'black']?.name ?? '?';
-				const text = await fetchRecord(entry.url);
-				if (text === null) {
-					this.failed++;
-					continue;
-				}
-				if (!(await this.#evaluate(entry, me, text, stop))) break;
-			}
-			this.finished = !this.#stop;
+			const free = await oneWindow(() => this.#run(entries, me, stop, pauseMs, timeoutMs));
+			this.elsewhere = !free;
 		} catch (err) {
 			console.warn('[training] KataGo failed:', err);
 			this.error = err instanceof Error ? err.message : String(err);
 		} finally {
 			this.running = false;
+			this.url = null;
 		}
+	}
+
+	async #run(
+		entries: Array<TrainingEntry>,
+		me: string,
+		stop: () => boolean,
+		pauseMs: number,
+		timeoutMs: number
+	): Promise<void> {
+		const { signal } = this.#abort;
+		await restoreKataGoNet();
+		for (const [index, entry] of entries.entries()) {
+			if (index) await pause(pauseMs, signal);
+			if (stop()) return;
+			this.current = index + 1;
+			this.url = entry.url;
+			this.opponent =
+				entry.summary.players[entry.color === 'black' ? 'white' : 'black']?.name ?? '?';
+			const text = await fetchRecord(entry.url, signal, timeoutMs);
+			if (stop()) return;
+			if (text === null) this.failed = [...this.failed, entry.url];
+			else if (!(await this.#evaluate(entry, me, text, stop))) return;
+		}
+		this.finished = true;
 	}
 
 	// One game; false when it was stopped (nothing of it is stored then).
@@ -116,12 +154,13 @@ class TrainingRun {
 		try {
 			tree = parseSgf(text);
 		} catch {
-			this.failed++;
+			this.failed = [...this.failed, entry.url];
 			return true;
 		}
 		const engine = getKataGoEngine();
-		const net = kataGoNet.name;
+		const net = { name: kataGoNet.name, id: kataGoNet.id };
 		const revision = kataGoNet.revision;
+		const began = performance.now();
 		const evals = await engine.evaluateGame(tree, () => {}, stop);
 		if (!evals) return false;
 		// The most striking moves of the game, as "Ganze Partie auswerten" does,
@@ -149,7 +188,7 @@ class TrainingRun {
 		const key = 'url:' + entry.url;
 		const now = Date.now();
 		// The same evaluation opens with the game on Nachspielen.
-		saveEvaluation(key, tree, net, { evals, confirmed, checked: verified.length });
+		saveEvaluation(key, tree, net.name, { evals, confirmed, checked: verified.length });
 		const players = entry.summary.players;
 		const before = keptMoments.list.length;
 		keptMoments.addMade(
@@ -166,27 +205,69 @@ class TrainingRun {
 		);
 		this.added += Math.max(0, keptMoments.list.length - before);
 		this.games = saveTrainedGame(trainedGame(entry, me, net, mine, now));
+		savePace(net, performance.now() - began, evals.length);
 		return true;
 	}
 
 	// Tests: as after a fresh start.
 	reset() {
-		this.#stop = false;
 		this.running = false;
 		this.finished = false;
 		this.stopped = null;
 		this.error = null;
-		this.current = this.total = this.added = this.failed = 0;
+		this.elsewhere = false;
+		this.failed = [];
+		this.url = null;
+		this.current = this.total = this.added = 0;
 		this.games = loadTrainedGames();
 	}
 }
 
-async function fetchRecord(url: string): Promise<string | null> {
+// The whole run in one window only (two would evaluate the same games); false
+// when another one is at it.
+async function oneWindow(run: () => Promise<void>): Promise<boolean> {
+	const locks = globalThis.navigator?.locks;
+	if (!locks) {
+		await run();
+		return true;
+	}
+	return locks.request('gotv-training', { ifAvailable: true }, async (lock) => {
+		if (!lock) return false;
+		await run();
+		return true;
+	});
+}
+
+function pause(ms: number, signal: AbortSignal): Promise<void> {
+	return new Promise((done) => {
+		const timer = setTimeout(done, ms);
+		signal.addEventListener('abort', () => {
+			clearTimeout(timer);
+			done();
+		});
+	});
+}
+
+// Null: not there, not readable, or no answer in time - the run goes on with
+// the next game instead of hanging (DeepSeek review, 12.12.2026). Remembered
+// for this session only; a click asks for the game again.
+async function fetchRecord(
+	url: string,
+	signal: AbortSignal,
+	timeoutMs: number
+): Promise<string | null> {
+	const abort = new AbortController();
+	const end = () => abort.abort();
+	const timer = setTimeout(end, timeoutMs);
+	signal.addEventListener('abort', end);
 	try {
-		const response = await fetch(url);
+		const response = await fetch(url, { signal: abort.signal });
 		return response.ok ? await response.text() : null;
 	} catch {
 		return null;
+	} finally {
+		clearTimeout(timer);
+		signal.removeEventListener('abort', end);
 	}
 }
 

@@ -374,9 +374,9 @@ export const replay = {
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, kommt später wieder, der Rest früher.',
 	'replay.training.makeTitle': 'Aufgaben aus meinen Partien',
 	'replay.training.makeHint':
-		'GoTV nimmt deine letzten 20 beendeten KGS-Partien und lässt KataGo deine Fehler suchen. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird nur einmal von KGS geholt.',
+		'KataGo sucht die Fehler in deinen letzten beendeten KGS-Partien. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird einmal geholt, einmal ausgewertet und gespeichert. Es beginnt nur, wenn du klickst.',
 	'replay.training.make': 'Aufgaben aus meinen Partien erstellen',
-	'replay.training.allDone': 'Deine letzten Partien sind alle ausgewertet.',
+	'replay.training.allDone': 'Alles ausgewertet',
 	'replay.training.noGames': 'In deinem KGS-Archiv ist noch keine beendete öffentliche Partie.',
 	'replay.training.login': 'Melde dich bei KGS an, dann siehst du hier deine neuen Partien.',
 	'replay.training.desktopOnly':
@@ -414,6 +414,24 @@ export const replay = {
 		other: '{count} Partien ausgewertet.'
 	},
 	'replay.training.allTasks': { one: 'Alle Aufgaben ({count})', other: 'Alle Aufgaben ({count})' },
+	'replay.training.today': 'zuletzt heute um {time}',
+	'replay.training.onDay': 'zuletzt am {day} um {time}',
+	'replay.training.howMany': 'Letzte Partien:',
+	'replay.training.state': '{done} von {total} Partien ausgewertet',
+	'replay.training.noPace': 'Wie lange es dauert, zeigt GoTV nach der ersten Partie.',
+	'replay.training.stopping': 'Hält an …',
+	'replay.training.elsewhere': 'Ein anderes GoTV-Fenster wertet gerade Partien aus.',
+	'replay.training.thisAdd': 'Ins Training aufnehmen',
+	'replay.training.thisRunning': 'KataGo sucht deine Fehler …',
+	'replay.training.thisDone': 'Im Training',
+	'replay.training.thisFailed': 'Ging gerade nicht – später noch einmal versuchen.',
+	'replay.training.minutes': { one: 'etwa 1 Minute', other: 'etwa {count} Minuten' },
+	'replay.training.left': { one: 'noch etwa 1 Minute', other: 'noch etwa {count} Minuten' },
+	'replay.training.newsGames': {
+		one: '1 neue Partie zum Auswerten',
+		other: '{count} neue Partien zum Auswerten'
+	},
+	'replay.training.newsDue': { one: '1 Aufgabe fällig', other: '{count} Aufgaben fällig' },
 	'replay.repeat.title': 'Heute üben',
 	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
 	'replay.repeat.ask':

@@ -52,4 +52,18 @@ describe('the kept KataGo net when choices overtake each other (Codex, 05.12.202
 		engine.setModelUrl(url);
 		expect(engine.getModelEpoch()).toBe(before + 2);
 	});
+
+	it('knows a net by its content, not its name (ChatGPT review, 12.12.2026)', async () => {
+		const file = (bytes: Array<number>, name = 'b18.bin.gz') =>
+			new File([new Uint8Array(bytes)], name);
+		await chooseKataGoNet(file([1, 2, 3]));
+		const first = kataGoNet.id;
+		expect(first).toMatch(/^3-[0-9a-f]{16}$/);
+		await chooseKataGoNet(file([1, 2, 4]));
+		expect(kataGoNet.id).not.toBe(first);
+		await chooseKataGoNet(file([1, 2, 3], 'renamed.bin.gz'));
+		expect(kataGoNet.id).toBe(first);
+		await useSmallKataGoNet();
+		expect(kataGoNet.id).toBeNull();
+	});
 });

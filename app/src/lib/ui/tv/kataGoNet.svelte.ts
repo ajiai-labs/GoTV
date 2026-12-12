@@ -2,11 +2,13 @@
 // engine is one per page). A stronger net chosen from disk is kept in this
 // browser and used again after a restart (lib/model/kataGoNet.ts).
 import { DEFAULT_MODEL_URL, getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import { forgetSavedNet, loadSavedNet, saveNet } from '#lib/model/kataGoNet.ts';
+import { forgetSavedNet, loadSavedNet, netFingerprint, saveNet } from '#lib/model/kataGoNet.ts';
 
 class KataGoNetState {
 	// null: the small net that comes with GoTV
 	name: string | null = $state(null);
+	// which net it is, by the file's content (netFingerprint); null: the small one
+	id: string | null = $state(null);
 	// counts every change of the net - two files can have the same name
 	revision: number = $state(0);
 	// kept for the next start / the browser refused to keep it
@@ -19,11 +21,12 @@ export const kataGoNet = new KataGoNetState();
 let objectUrl: string | null = null;
 let restoring: Promise<void> | null = null;
 
-function use(name: string, data: Blob) {
+function use(name: string, data: Blob, id: string) {
 	if (objectUrl) URL.revokeObjectURL(objectUrl);
 	objectUrl = URL.createObjectURL(data);
 	getKataGoEngine().setModelUrl(objectUrl);
 	kataGoNet.name = name;
+	kataGoNet.id = id;
 	kataGoNet.revision++;
 }
 
@@ -45,9 +48,11 @@ export function restoreKataGoNet(): Promise<void> {
 	// its save (Codex, 05.12.2026).
 	if (choice > 0 || kataGoNet.name) return Promise.resolve();
 	const at = choice;
-	restoring ??= inOrder(loadSavedNet).then((net) => {
-		if (!net || kataGoNet.name || choice !== at) return;
-		use(net.name, net.data);
+	restoring ??= inOrder(loadSavedNet).then(async (net) => {
+		if (!net) return;
+		const id = await netFingerprint(net.data, net.name);
+		if (kataGoNet.name || choice !== at) return;
+		use(net.name, net.data, id);
 		kataGoNet.saved = true;
 	});
 	return restoring;
@@ -55,7 +60,9 @@ export function restoreKataGoNet(): Promise<void> {
 
 export async function chooseKataGoNet(file: File): Promise<void> {
 	const mine = ++choice;
-	use(file.name, file);
+	const id = await netFingerprint(file, file.name);
+	if (mine !== choice) return; // another choice was quicker
+	use(file.name, file, id);
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
 	const saved = await inOrder(() => saveNet(file));
@@ -70,6 +77,7 @@ export async function useSmallKataGoNet(): Promise<void> {
 	objectUrl = null;
 	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);
 	kataGoNet.name = null;
+	kataGoNet.id = null;
 	kataGoNet.revision++;
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
@@ -84,6 +92,7 @@ export function resetKataGoNetForTests() {
 	objectUrl = null;
 	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);
 	kataGoNet.name = null;
+	kataGoNet.id = null;
 	kataGoNet.saved = false;
 	kataGoNet.notSaved = false;
 }

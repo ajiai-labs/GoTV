@@ -58,6 +58,8 @@
 	import GameMoreMenu from './GameMoreMenu.svelte';
 	import GamePlayActions from './GamePlayActions.svelte';
 	import GamePlayersInfo from './GamePlayersInfo.svelte';
+	import { isDesktop } from '#lib/config.ts';
+	import { archiveRecordUrl } from '#lib/model/game/recordKey.ts';
 	import GameReplaySuggestion from './GameReplaySuggestion.svelte';
 	import GameUndoPrompt from './GameUndoPrompt.svelte';
 	import { accessNoticeDe, formatScoreDe } from './gameText.ts';
@@ -568,6 +570,9 @@
 								? () => app.actions.onStartReview(game)
 								: undefined}
 							onDismiss={() => (dismissedReplayForGameId = game.id)}
+							trainUrl={canReview && isDesktop()
+								? archiveRecordUrl(game, app.state.gameSummariesByUser)
+								: null}
 						/>
 					</div>
 				{/if}

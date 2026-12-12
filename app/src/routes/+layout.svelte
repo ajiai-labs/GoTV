@@ -30,7 +30,9 @@
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import type { LayoutProps } from './$types';
 	import { asksBeforeClose, joinWindowFamily } from '#lib/windowFamily.ts';
-	import { isOwnRunningGame } from '#lib/model/game/ownGame.ts';
+	import { trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
+	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
+	import { hasOwnRunningGame, isOwnRunningGame } from '#lib/model/game/ownGame.ts';
 
 	let { children }: LayoutProps = $props();
 
@@ -152,6 +154,13 @@
 	}
 
 	let appState = $derived(app.state);
+	// KataGo-Training: a quiet number for new games or exercises due. Nothing
+	// is computed or fetched for it.
+	let news = $derived(trainingNews(now));
+	// Your own game comes first: an evaluation of old games ends at once.
+	$effect(() => {
+		if (trainingRun.running && hasOwnRunningGame(appState)) trainingRun.ownGameBegan();
+	});
 	// An exercise of KataGo-Training is on the board.
 	let practising = $derived(
 		page.route.id === '/training' && page.url.searchParams.get('ueben') === '1'
@@ -256,6 +265,14 @@
 			{#if live}<span class="live-dot" aria-hidden="true"></span>{/if}
 			{t(section.name)}
 			{#if live}<span class="visually-hidden">– {t('app.nav.liveNow')}</span>{/if}
+			{#if section.path === '/training' && !isCurrent(section.path)}
+				<UnseenBadge
+					minor={news.games || news.due}
+					label={news.games
+						? t('replay.training.newsGames', { count: news.games })
+						: t('replay.training.newsDue', { count: news.due })}
+				/>
+			{/if}
 		</a>
 	{/each}
 {/snippet}

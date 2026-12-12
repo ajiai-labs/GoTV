@@ -4,8 +4,11 @@ import {
 	lossByPhase,
 	lossTrend,
 	mergeTrainedGames,
-	openTrainingGames,
+	estimateMinutes,
+	savePace,
 	saveTrainedGame,
+	trainingEntries,
+	trainingEntryOf,
 	type TrainedGame
 } from './trainingGames.ts';
 import type { GameSummary } from './types.ts';
@@ -32,18 +35,73 @@ const summary = (day: number, extra: Partial<GameSummary> = {}) =>
 		...extra
 	}) as GameSummary;
 
+const SMALL = { name: null, id: null };
+
 describe('training games', () => {
 	afterEach(() => localStorage.clear());
 
 	it('offers only finished games that are not evaluated, at most the latest twenty', () => {
 		const games = Array.from({ length: 25 }, (_, i) => summary(i + 1));
 		games.push(summary(26, { score: 'UNFINISHED' }), summary(27, { inPlay: true }));
-		const open = openTrainingGames(games, 'andy1975', [trained(25), trained(10)]);
-		// The twenty latest are 25 … 6; two of them are done. Older ones are
-		// not pulled up in their place.
-		expect(open).toHaveLength(18);
-		expect(open[0].url).toBe('/kgs-sgf/games/2026/12/24/kim-andy1975.sgf');
-		expect(open.at(-1)?.url).toBe('/kgs-sgf/games/2026/12/6/kim-andy1975.sgf');
+		const entries = trainingEntries(games, 'andy1975', [trained(25), trained(10)], SMALL);
+		// The twenty latest are 25 … 6. Older ones are not pulled up in place of
+		// the two that are done.
+		expect(entries).toHaveLength(20);
+		expect(entries.filter(({ state }) => state === 'done').map(({ url }) => url)).toEqual([
+			'/kgs-sgf/games/2026/12/25/kim-andy1975.sgf',
+			'/kgs-sgf/games/2026/12/10/kim-andy1975.sgf'
+		]);
+		expect(entries.at(-1)?.url).toBe('/kgs-sgf/games/2026/12/6/kim-andy1975.sgf');
+		expect(trainingEntries(games, 'andy1975', [], SMALL, 5)).toHaveLength(5);
+		// A single game may be older than the latest twenty - but only an own one.
+		const old = '/kgs-sgf/games/2026/12/2/kim-andy1975.sgf';
+		expect(trainingEntryOf(games, 'andy1975', [], SMALL, old)?.state).toBe('new');
+		expect(trainingEntryOf(games, 'bert', [], SMALL, old)).toBeNull();
+	});
+
+	it('never takes a game whose result is not known (ChatGPT review, 12.12.2026)', () => {
+		const games = [
+			summary(1, { score: 'UNKNOWN' }),
+			summary(2, { score: undefined }),
+			summary(3, { score: 'NO_RESULT' })
+		];
+		expect(trainingEntries(games, 'andy1975', [], SMALL)).toEqual([]);
+	});
+
+	it('keeps the same game once for each of its two players (ChatGPT review, 12.12.2026)', () => {
+		saveTrainedGame(trained(1, { mistakes: [{ move: 9, points: 4 }] }));
+		saveTrainedGame(
+			trained(1, { me: 'kim', color: 'white', opponent: 'andy1975', evaluatedAt: 50 })
+		);
+		const games = loadTrainedGames();
+		expect(games.map((game) => game.me).sort()).toEqual(['andy1975', 'kim']);
+		expect(games.find((game) => game.me === 'andy1975')?.mistakes).toHaveLength(1);
+		// Evaluated by the opponent only: still new for me.
+		const ofKim = games.filter((game) => game.me === 'kim');
+		expect(trainingEntries([summary(1)], 'andy1975', ofKim, SMALL)[0].state).toBe('new');
+	});
+
+	it('tells two nets with the same file name apart (ChatGPT review, 12.12.2026)', () => {
+		const state = (game: TrainedGame, id: string | null, name: string | null = 'b18.bin.gz') =>
+			trainingEntries([summary(1)], 'andy1975', [game], { name, id })[0].state;
+		const game = trained(1, { net: 'b18.bin.gz', netId: '98-aa' });
+		expect(state(game, '98-aa')).toBe('done');
+		expect(state(game, '98-aa', 'renamed.bin.gz')).toBe('done');
+		expect(state(game, '97-bb')).toBe('otherNet');
+		expect(state(trained(1, { netId: null }), null, null)).toBe('done');
+		// An entry from before: its file name is all there is.
+		expect(state(trained(1, { net: 'b18.bin.gz' }), '98-aa')).toBe('done');
+		expect(state(trained(1), '98-aa')).toBe('otherNet');
+	});
+
+	it('estimates the time from the last measurement with the same net', () => {
+		const b18 = { name: 'b18.bin.gz', id: '98-aa' };
+		expect(estimateMinutes(SMALL, 20)).toBeNull();
+		savePace(SMALL, 2000, 200);
+		savePace(b18, 60000, 200);
+		expect(estimateMinutes(SMALL, 20)).toBe(1);
+		expect(estimateMinutes(b18, 20)).toBe(20);
+		expect(estimateMinutes({ name: 'x', id: 'x' }, 20)).toBeNull();
 	});
 
 	it('keeps each game once, the later evaluation counts, and skips broken entries', () => {
@@ -96,7 +154,7 @@ describe('training games', () => {
 		expect(
 			lossTrend([
 				games[0],
-				lost(19, 99, { net: 'b18' }),
+				lost(19, 99, { net: 'b18', netId: 'x' }),
 				lost(19, 99, { size: 9 }),
 				...games.slice(1)
 			])

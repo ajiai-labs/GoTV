@@ -13,6 +13,7 @@ const MAX_STORED = 300;
 // "Aufgaben aus meinen Partien": the latest so many, never the whole archive
 // (KGS's server for game records is not for crawling).
 export const TRAINING_GAMES = 20;
+export const TRAINING_COUNTS = [5, 10, TRAINING_GAMES];
 // Games on each side of "zuletzt" / "davor".
 export const TREND_GAMES = 5;
 
@@ -27,12 +28,18 @@ export type TrainedGame = {
 	size: number;
 	// the net's file name; null: the small one that comes with GoTV
 	net: string | null;
+	// which net it was, by content (two files can have the same name); missing
+	// in entries of 12.12.2026
+	netId?: string | null;
 	evaluatedAt: number;
 	// own confirmed mistakes: move number and points
 	mistakes: Array<{ move: number; points: number }>;
 };
 
 export type TrainingEntry = { summary: GameSummary; color: PlayerColor; url: string };
+// What the button, the progress line and the number in the menu go by.
+export type TrainingState = 'new' | 'done' | 'otherNet';
+export type Net = { name: string | null; id: string | null };
 
 function isTrained(value: unknown): value is TrainedGame {
 	const game = value as TrainedGame | null;
@@ -45,6 +52,7 @@ function isTrained(value: unknown): value is TrainedGame {
 		(game.color === 'black' || game.color === 'white') &&
 		typeof game.size === 'number' &&
 		(game.net === null || typeof game.net === 'string') &&
+		(game.netId === undefined || game.netId === null || typeof game.netId === 'string') &&
 		typeof game.evaluatedAt === 'number' &&
 		Array.isArray(game.mistakes) &&
 		game.mistakes.every(
@@ -65,17 +73,24 @@ export function loadTrainedGames(): Array<TrainedGame> {
 	}
 }
 
-// Each game once, the later evaluation counts; newest game first.
+function sameNet(game: TrainedGame, net: Net): boolean {
+	return game.netId === undefined ? game.net === net.name : game.netId === net.id;
+}
+
+// Each game once per account - on a computer two players share, both can
+// evaluate the game they played against each other, each the own side. The
+// later evaluation counts; newest game first.
 export function mergeTrainedGames(
 	a: Array<TrainedGame>,
 	b: Array<TrainedGame>
 ): Array<TrainedGame> {
-	const byUrl = new Map<string, TrainedGame>();
+	const byGame = new Map<string, TrainedGame>();
 	for (const game of [...a, ...b]) {
-		const other = byUrl.get(game.url);
-		if (!other || game.evaluatedAt >= other.evaluatedAt) byUrl.set(game.url, game);
+		const key = game.me + ' ' + game.url;
+		const other = byGame.get(key);
+		if (!other || game.evaluatedAt >= other.evaluatedAt) byGame.set(key, game);
 	}
-	return [...byUrl.values()]
+	return [...byGame.values()]
 		.sort((x, y) => y.timestamp.localeCompare(x.timestamp))
 		.slice(0, MAX_STORED);
 }
@@ -90,27 +105,79 @@ export function saveTrainedGame(game: TrainedGame): Array<TrainedGame> {
 	return list;
 }
 
-// The latest own finished games that are not evaluated yet, newest first.
-export function openTrainingGames(
+// The latest own finished games (at most `count`), newest first, each with
+// its state: not evaluated, evaluated with the net chosen now, or with
+// another one.
+export function trainingEntries(
 	games: Array<GameSummary>,
 	me: string,
-	trained: Array<TrainedGame>
-): Array<TrainingEntry> {
-	const done = new Set(trained.map((game) => game.url));
-	return recentOwnGames(games, me, TRAINING_GAMES).flatMap(({ summary, color }) => {
+	trained: Array<TrainedGame>,
+	net: Net,
+	count: number = TRAINING_GAMES
+): Array<TrainingEntry & { state: TrainingState }> {
+	const name = me.toLowerCase();
+	const done = new Map(trained.filter((game) => game.me === name).map((game) => [game.url, game]));
+	return recentOwnGames(games, me, count).flatMap(({ summary, color }) => {
 		try {
 			const url = localSgfUrl(summary);
-			return done.has(url) ? [] : [{ summary, color, url }];
+			const game = done.get(url);
+			const state = !game ? 'new' : sameNet(game, net) ? 'done' : 'otherNet';
+			return [{ summary, color, url, state }];
 		} catch {
 			return [];
 		}
 	});
 }
 
+// One own finished game by its record's address, also an older one; null for
+// a game that is not yours or not finished.
+export function trainingEntryOf(
+	games: Array<GameSummary>,
+	me: string,
+	trained: Array<TrainedGame>,
+	net: Net,
+	url: string
+) {
+	return (
+		trainingEntries(games, me, trained, net, Infinity).find((entry) => entry.url === url) ?? null
+	);
+}
+
+// How long a game takes with this net on this computer: measured per move in
+// the last run, only here (not in "Meine Daten" - another computer differs).
+const PACE_KEY = 'gotv.trainingPace';
+const TYPICAL_MOVES = 200;
+
+function loadPaces(): Record<string, number> {
+	try {
+		const value: unknown = JSON.parse(localStorage.getItem(PACE_KEY) || '{}');
+		return value && typeof value === 'object' ? (value as Record<string, number>) : {};
+	} catch {
+		return {};
+	}
+}
+
+export function savePace(net: Net, ms: number, moves: number) {
+	if (moves < 1) return;
+	try {
+		const paces = { ...loadPaces(), [net.id ?? 'small']: Math.max(1, Math.round(ms / moves)) };
+		localStorage.setItem(PACE_KEY, JSON.stringify(paces));
+	} catch {
+		// no estimate without storage
+	}
+}
+
+// Minutes for so many games, at least 1; null before the first measurement.
+export function estimateMinutes(net: Net, games: number): number | null {
+	const pace = loadPaces()[net.id ?? 'small'];
+	if (typeof pace !== 'number' || !(pace > 0)) return null;
+	return Math.max(1, Math.round((pace * TYPICAL_MOVES * games) / 60000));
+}
+
 export function trainedGame(
 	entry: TrainingEntry,
 	me: string,
-	net: string | null,
+	net: Net,
 	mistakes: Array<GameMistake>,
 	now: number
 ): TrainedGame {
@@ -122,7 +189,8 @@ export function trainedGame(
 		opponent: summary.players[color === 'black' ? 'white' : 'black']?.name ?? '?',
 		color,
 		size: summary.rules?.size ?? 19,
-		net,
+		net: net.name,
+		netId: net.id,
 		evaluatedAt: now,
 		mistakes: mistakes.map(({ move, pointsLost }) => ({
 			move,
@@ -158,7 +226,13 @@ export function lossByPhase(games: Array<TrainedGame>): Array<PhaseLoss> {
 // evaluated with the same net (another one finds other mistakes) and on 19×19
 // boards (a small board has fewer points to lose); null with too few.
 export function lossTrend(games: Array<TrainedGame>): { recent: number; before: number } | null {
-	const same = games.filter((game) => game.net === games[0]?.net && game.size === 19);
+	const newest = games[0];
+	if (!newest) return null;
+	const net = { name: newest.net, id: newest.netId ?? null };
+	const same = games.filter(
+		(game) =>
+			(newest.netId === undefined ? game.net === net.name : sameNet(game, net)) && game.size === 19
+	);
 	if (same.length < 2 * TREND_GAMES) return null;
 	const typical = (list: Array<TrainedGame>) =>
 		list.map(pointsLostIn).sort((a, b) => a - b)[Math.floor(list.length / 2)];

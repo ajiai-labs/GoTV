@@ -4,6 +4,7 @@
 // (KataGo never helps a running one). The game records come from
 // files.gokgs.com through the local server (/kgs-sgf/, no CORS there).
 import type { GameMistake } from './KataGoEngine';
+import { hasFinalScore } from './game/fairPlay.ts';
 import { getKgsSgfUrl } from './game/tree';
 import type { GameSummary, PlayerColor } from './types';
 
@@ -25,8 +26,9 @@ export function recentOwnGames(
 		.flatMap((summary) => {
 			if (summary.inPlay || summary.private) return [];
 			if (!['ranked', 'free', 'tournament', 'teaching'].includes(summary.type)) return [];
-			if (!summary.score || summary.score === 'UNFINISHED' || summary.score === 'NO_RESULT')
-				return [];
+			// The same rule as everywhere (fairPlay.ts): "unknown" is not finished,
+			// KataGo must not get such a game (ChatGPT review, 12.12.2026).
+			if (!hasFinalScore(summary.score) || summary.score === 'NO_RESULT') return [];
 			const color = (['black', 'white'] as const).find(
 				(role) => summary.players?.[role]?.name?.toLowerCase() === name
 			);

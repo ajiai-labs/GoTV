@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import TrainGameButton from '#lib/ui/training/TrainGameButton.svelte';
 	// Shown once a game ends: replay exactly this game on the Nachspielen page -
 	// with the tree already in memory, no SGF needed. For a game the viewer
 	// played (onReview given) also "Mit KataGo auswerten": the same with KataGo
@@ -10,12 +11,15 @@
 		onReplay,
 		onReview,
 		onDiscuss,
-		onDismiss
+		onDismiss,
+		trainUrl = null
 	}: {
 		onReplay: () => unknown;
 		onReview?: () => unknown;
 		onDiscuss?: () => unknown;
 		onDismiss: () => unknown;
+		// The archive address of an own game: "Ins Training aufnehmen".
+		trainUrl?: string | null;
 	} = $props();
 </script>
 
@@ -30,6 +34,7 @@
 				{t('game.replay.review')}
 			</button>
 		{/if}
+		{#if trainUrl}<TrainGameButton url={trainUrl} />{/if}
 		{#if onDiscuss}
 			<button type="button" class="button" onclick={() => onDiscuss()}>
 				{t('game.replay.discuss')}

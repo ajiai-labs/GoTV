@@ -39,7 +39,7 @@ Beide nutzen dieselben Auswertungen und Aufgaben.
       automatisch beim Start. Danach „2 neue Partien auswerten“.
 - [x] Jede Partie höchstens einmal von KGS holen, einzeln und mit Pause; SGF und Auswertung dauerhaft
       lokal speichern. Die Partieliste schickt KGS bei der Anmeldung ohnehin.
-- [x] Eine Partie, die GoTV schon vollständig hat (dort gespielt), ohne Abruf übernehmen.
+- [ ] (noch offen, der Haken war falsch gesetzt) Eine Partie, die GoTV schon vollständig hat (dort gespielt), ohne Abruf übernehmen.
 - [x] Fortschritt pro Partie, unterbrechbar, später weiter.
 - [x] Aus bestätigten eigenen Fehlern automatisch Aufgaben für „Heute üben“.
 
@@ -47,6 +47,22 @@ Beide nutzen dieselben Auswertungen und Aufgaben.
 - [x] Stellung unmittelbar vor deinem Zug; mehrere fast gleich gute Züge zählen als Treffer.
 - [x] Danach: dein damaliger Zug, die bessere Fortsetzung, Knopf „Zur Partie“.
 - [x] Falsch gelöst kommt früher wieder, Gelöstes seltener.
+
+**To-do für KataGo-Training** (alle vier gebaut am 12.12.2026)
+
+- [x] **Auswertungsstand sichtbar machen (Priorität).** Den Knopf immer anzeigen, daneben zum Beispiel
+  „18 von 20 Partien ausgewertet · zuletzt heute um 14:10“. Sind alle fertig, ist der Knopf deaktiviert
+  und zeigt „Alles ausgewertet“.
+- [x] **Anzahl und Dauer anzeigen.** Vor dem Start 5, 10 oder 20 Partien wählen und die geschätzte
+  Dauer mit dem aktuell gewählten Netz anzeigen. Das hilft besonders beim langsameren Netz b18.
+- [x] **Einzelne Partie ins Training aufnehmen (Priorität).** Nach dem Ende einer eigenen Partie
+  und beim Nachspielen einer beendeten eigenen Partie einen Knopf „Ins Training aufnehmen“ anbieten.
+  Der Klick wertet bei Bedarf nur diese Partie aus. Eine vorhandene Auswertung kann GoTV wiederverwenden.
+- [x] **Am Menüpunkt auf Neues hinweisen.** Eine kleine Zahl bei „KataGo-Training“ zeigt neue
+  auswertbare Partien oder fällige Aufgaben an.
+
+Die Auswertung startet jeweils auf Klick. Eine erneute Auswertung mit einem anderen Netz bleibt
+eine ausdrückliche Aktion.
 
 **Später**
 - [ ] Ähnliche Stellung aus einer anderen Partie, wiederkehrende Motive (z. B. schwache Gruppe

@@ -362,9 +362,9 @@ export const replay: Translation<typeof de> = {
 		'You see the position before your mistake and look for the better move. What you know comes back later, the rest sooner.',
 	'replay.training.makeTitle': 'Exercises from my games',
 	'replay.training.makeHint':
-		'GoTV takes your latest 20 finished KGS games and lets KataGo look for your mistakes. The costliest become exercises, at most three per game. Each game is fetched from KGS only once.',
+		'KataGo looks for the mistakes in your latest finished KGS games. The costliest become exercises, at most three per game. Each game is fetched once, evaluated once and kept. It only starts when you click.',
 	'replay.training.make': 'Make exercises from my games',
-	'replay.training.allDone': 'Your latest games are all evaluated.',
+	'replay.training.allDone': 'Everything evaluated',
 	'replay.training.noGames': 'There is no finished public game in your KGS archive yet.',
 	'replay.training.login': 'Log in to KGS to see your new games here.',
 	'replay.training.desktopOnly':
@@ -396,6 +396,24 @@ export const replay: Translation<typeof de> = {
 	'replay.training.added': { one: '1 new exercise.', other: '{count} new exercises.' },
 	'replay.training.statsOf': { one: '1 game evaluated.', other: '{count} games evaluated.' },
 	'replay.training.allTasks': { one: 'All exercises ({count})', other: 'All exercises ({count})' },
+	'replay.training.today': 'last today at {time}',
+	'replay.training.onDay': 'last on {day} at {time}',
+	'replay.training.howMany': 'Latest games:',
+	'replay.training.state': '{done} of {total} games evaluated',
+	'replay.training.noPace': 'GoTV shows how long it takes after the first game.',
+	'replay.training.stopping': 'Stopping …',
+	'replay.training.elsewhere': 'Another GoTV window is evaluating games.',
+	'replay.training.thisAdd': 'Add to the training',
+	'replay.training.thisRunning': 'KataGo is looking for your mistakes …',
+	'replay.training.thisDone': 'In the training',
+	'replay.training.thisFailed': 'It did not work just now – try again later.',
+	'replay.training.minutes': { one: 'about 1 minute', other: 'about {count} minutes' },
+	'replay.training.left': { one: 'about 1 minute left', other: 'about {count} minutes left' },
+	'replay.training.newsGames': {
+		one: '1 new game to evaluate',
+		other: '{count} new games to evaluate'
+	},
+	'replay.training.newsDue': { one: '1 exercise due', other: '{count} exercises due' },
 	'replay.repeat.title': 'Practise today',
 	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
 	'replay.repeat.ask':

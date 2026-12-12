@@ -2,14 +2,24 @@
 	// Count of unseen messages or proposals. "major" (direct messages,
 	// proposals) is drawn strong, "minor" (room chat) quiet.
 	import { t } from '#lib/i18n/index.svelte.ts';
-	let { major = 0, minor = 0 }: { major?: number; minor?: number } = $props();
+	let {
+		major = 0,
+		minor = 0,
+		label
+	}: {
+		major?: number;
+		minor?: number;
+		// What is counted, where it is not messages.
+		label?: string;
+	} = $props();
 </script>
 
 {#if major || minor}
 	<span
 		class="badge"
 		class:major={!!major}
-		aria-label={t('app.badge.unseen', { count: major || minor })}
+		aria-label={label ?? t('app.badge.unseen', { count: major || minor })}
+		title={label}
 	>
 		{major || minor}
 	</span>

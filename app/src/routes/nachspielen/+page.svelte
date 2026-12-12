@@ -24,6 +24,7 @@
 	import RecentlyReplayed from '#lib/ui/tv/RecentlyReplayed.svelte';
 	import RecentReplays from '#lib/ui/tv/RecentReplays.svelte';
 	import ClassicGames from '#lib/ui/tv/ClassicGames.svelte';
+	import TrainGameButton from '#lib/ui/training/TrainGameButton.svelte';
 	import MyKgsGames from '#lib/ui/tv/MyKgsGames.svelte';
 	import { isDesktop } from '#lib/config.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
@@ -80,6 +81,18 @@
 	let replayKataGo = $derived(
 		page.url.searchParams.get('katago') === '1' &&
 			(isKgsGameRecord || (!!replayTree && !!replayGame?.over))
+	);
+	// "Ins Training aufnehmen": the archive address of the game shown.
+	let trainUrl = $derived(
+		isKgsGameRecord
+			? sgfUrl
+			: localCopy
+				? localCopy.running
+					? null
+					: recordOf(app.state.gamesById[localCopy.gameId])
+				: replayRunning
+					? null
+					: recordOf(replayGame)
 	);
 	let viewKey = $derived(
 		sgfUrl
@@ -191,6 +204,7 @@
 				<span aria-hidden="true">‹</span>
 				{t('app.replay.back')}
 			</button>
+			{#if trainUrl}<TrainGameButton url={trainUrl} />{/if}
 		</div>
 	{/if}
 	<div class="replay" bind:this={replayElement}>

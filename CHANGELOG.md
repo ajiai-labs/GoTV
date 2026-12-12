@@ -4,6 +4,9 @@
 
 - **Neu: KataGo-Training** (eigener Menüpunkt): Aufgaben aus deinen letzten 20 KGS-Partien, Heute üben nach
   Eröffnung/Mittelspiel/Endspiel, wo deine Punkte bleiben, „Zur Partie“ und „Ordner öffnen“.
+- Im Training siehst du, wie viele Partien ausgewertet sind und wie lange es dauert. Einzelne Partien nimmst
+  du direkt nach dem Spiel oder beim Nachspielen auf.
+- **Behoben:** Eine Partie mit unbekanntem Ergebnis konnte unter „Meine Partien auf KGS“ erscheinen.
 - **Behoben (Windows, macOS, Linux-Release):** Die Apps vergaßen Einstellungen und Gemerktes nach jedem Neustart.
 - Jede beendete Partie wird nur einmal von KGS geholt und bleibt als SGF auf deinem Rechner.
 - **KataGo auf der Grafikkarte (Linux-Skriptinstallation, AMD):** 20- bis 30-mal schneller als bisher.

@@ -9,6 +9,8 @@ import type { GameSummary } from '#lib/model/types.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
 import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+import { trainingCount, trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
+import TrainGameButton from '#lib/ui/training/TrainGameButton.svelte';
 import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 
 const mocked = vi.hoisted(() => ({ url: new URL('http://localhost/training'), goto: vi.fn() }));
@@ -111,6 +113,36 @@ describe('KataGo-Training', () => {
 			'/kgs-sgf/games/2026/12/3/kim-andy1975.sgf',
 			'/kgs-sgf/games/2026/12/2/kim-andy1975.sgf'
 		]);
+	});
+
+	it('keeps the button and says how far it is, also with nothing to do (12.12.2026)', async () => {
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+		const now = Date.now();
+		store(
+			[],
+			[1, 2, 3].map((day) => ({ ...trained(day, []), evaluatedAt: now }))
+		);
+		const all = await render(Page);
+		await expect.element(page.getByText('3 von 3 Partien ausgewertet')).toBeVisible();
+		await expect.element(page.getByText(/^zuletzt heute um \d\d:\d\d/)).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Alles ausgewertet' })).toBeDisabled();
+		await all.unmount();
+
+		// Seven games: the latest five of them, with the measured time.
+		window.localStorage.setItem('gotv.trainingPace', JSON.stringify({ small: 600 }));
+		app.state = {
+			...app.state,
+			gameSummariesByUser: { andy1975: [1, 2, 3, 4, 5, 6, 7].map(summary) }
+		};
+		store([], []);
+		await render(Page);
+		await expect.element(page.getByText('etwa 14 Minuten')).toBeVisible();
+		await page.getByRole('button', { name: '5', exact: true }).click();
+		await expect.element(page.getByText('0 von 5 Partien ausgewertet')).toBeVisible();
+		await expect.element(page.getByText('etwa 10 Minuten')).toBeVisible();
+		await page.getByRole('button', { name: 'Aufgaben aus meinen Partien erstellen' }).click();
+		expect(start.mock.calls[0][0]).toHaveLength(5);
+		trainingCount.set(20);
 	});
 
 	it('practises the due exercises of the chosen part of the game', async () => {
@@ -220,5 +252,27 @@ describe('KataGo-Training', () => {
 		await known.click();
 		await expect.element(page.getByText('Geschafft.')).toBeVisible();
 		expect(keptMoments.list[0].box).toBe(1);
+	});
+
+	it('counts new games for the menu only once the training is used, else exercises due', () => {
+		store([moment(2), moment(90, { due: Date.now() + 1e9 })], []);
+		expect(trainingNews(Date.now())).toEqual({ games: 0, due: 1 });
+		store([moment(2)], [trained(1, [])]);
+		expect(trainingNews(Date.now())).toEqual({ games: 2, due: 1 });
+	});
+
+	it('"Ins Training aufnehmen": only this game, only an own finished one (12.12.2026)', async () => {
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+		const own = await render(TrainGameButton, { url: URL_1 });
+		await page.getByRole('button', { name: 'Ins Training aufnehmen' }).click();
+		expect(start.mock.calls[0][0].map((entry) => entry.url)).toEqual([URL_1]);
+		store([], [trained(1, [])]);
+		await expect.element(page.getByRole('link', { name: 'Im Training' })).toBeVisible();
+		await own.unmount();
+
+		const other = await render(TrainGameButton, {
+			url: '/kgs-sgf/games/2026/12/1/bert-carla.sgf'
+		});
+		expect(other.container.textContent?.trim()).toBe('');
 	});
 });

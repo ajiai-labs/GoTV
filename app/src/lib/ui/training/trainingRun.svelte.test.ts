@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { getKataGoEngine, type GameMistake, type PositionEval } from '#lib/model/KataGoEngine.ts';
 import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { evaluatedGames } from '#lib/model/savedEvaluations.ts';
-import { openTrainingGames } from '#lib/model/trainingGames.ts';
+import { estimateMinutes, trainingEntries } from '#lib/model/trainingGames.ts';
 import type { GameSummary, GameTree } from '#lib/model/types.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
@@ -21,9 +21,13 @@ const summary = (day: number) =>
 
 describe('trainingRun', () => {
 	const engine = getKataGoEngine();
+	let cancel: MockInstance<typeof engine.cancelGroup>;
 	let evaluate: MockInstance<typeof engine.evaluateGame>;
 	const entries = (days: Array<number>) =>
-		openTrainingGames(days.map(summary), 'andy1975', trainingRun.games);
+		trainingEntries(days.map(summary), 'andy1975', trainingRun.games, {
+			name: null,
+			id: null
+		}).filter(({ state }) => state === 'new');
 
 	beforeEach(() => {
 		window.localStorage.clear();
@@ -31,7 +35,7 @@ describe('trainingRun', () => {
 		keptMoments.reload();
 		trainingRun.reset();
 		vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(new Response(SGF)));
-		vi.spyOn(engine, 'cancelGroup').mockImplementation(() => {});
+		cancel = vi.spyOn(engine, 'cancelGroup').mockImplementation(() => {});
 		// Every move of black (1, 3, 5, 7, 9) and white's move 2 lose points.
 		evaluate = vi.spyOn(engine, 'evaluateGame').mockImplementation((tree: GameTree) => {
 			let lead = 0;
@@ -62,7 +66,7 @@ describe('trainingRun', () => {
 
 	it('turns the three costliest own mistakes of each game into exercises, each game once', async () => {
 		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
-		expect(trainingRun).toMatchObject({ running: false, finished: true, added: 6, failed: 0 });
+		expect(trainingRun).toMatchObject({ running: false, finished: true, added: 6, failed: [] });
 		// Newest game first; all its confirmed own mistakes count in the statistics.
 		expect(trainingRun.games.map((game) => game.mistakes.map((item) => item.move).sort())).toEqual([
 			[3, 5, 7, 9],
@@ -96,10 +100,68 @@ describe('trainingRun', () => {
 		expect(entries([1, 2, 3])).toHaveLength(2);
 	});
 
+	it('ends a record on its way at once - on "Anhalten" and for the own game (ChatGPT review, 12.12.2026)', async () => {
+		for (const [end, stopped] of [
+			[() => trainingRun.stop(), 'user'],
+			[() => trainingRun.ownGameBegan(), 'ownGame']
+		] as const) {
+			// KGS does not answer; only the abort ends it.
+			vi.mocked(globalThis.fetch).mockImplementation(
+				(_url, options) =>
+					new Promise((_done, fail) =>
+						options?.signal?.addEventListener('abort', () => fail(new Error('aborted')))
+					)
+			);
+			const run = trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
+			await vi.waitFor(() => expect(trainingRun.current).toBe(1));
+			end();
+			await run;
+			// Not counted as a game that could not be read.
+			expect(trainingRun).toMatchObject({ running: false, stopped, failed: [] });
+			expect(cancel).toHaveBeenLastCalledWith('own-games');
+		}
+		expect(entries([1, 2])).toHaveLength(2);
+	});
+
+	it('does not hang on a record that never comes (DeepSeek review, 12.12.2026)', async () => {
+		vi.mocked(globalThis.fetch).mockImplementationOnce(
+			(_url, options) =>
+				new Promise((_done, fail) =>
+					options?.signal?.addEventListener('abort', () => fail(new Error('aborted')))
+				)
+		);
+		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0, 40);
+		expect(trainingRun).toMatchObject({ finished: true, stopped: null });
+		expect(trainingRun.failed).toHaveLength(1);
+		expect(trainingRun.games).toHaveLength(1);
+	});
+
+	it('runs in one window only', async () => {
+		let free = () => {};
+		const held = navigator.locks.request(
+			'gotv-training',
+			() => new Promise<void>((done) => (free = done))
+		);
+		await vi.waitFor(async () =>
+			expect((await navigator.locks.query()).held?.some((l) => l.name === 'gotv-training')).toBe(
+				true
+			)
+		);
+		await trainingRun.start(entries([1]), 'andy1975', () => false, 0);
+		expect(trainingRun).toMatchObject({ running: false, elsewhere: true, finished: false });
+		expect(globalThis.fetch).not.toHaveBeenCalled();
+		free();
+		await held;
+	});
+
 	it('goes on after a game KGS does not give, and stores nothing of it', async () => {
 		vi.mocked(globalThis.fetch).mockResolvedValueOnce(new Response('', { status: 404 }));
 		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
-		expect(trainingRun).toMatchObject({ finished: true, failed: 1 });
+		expect(trainingRun).toMatchObject({
+			finished: true,
+			failed: ['/kgs-sgf/games/2026/12/2/kim-andy1975.sgf']
+		});
+		expect(estimateMinutes({ name: null, id: null }, 20)).toBe(1);
 		expect(entries([1, 2])).toHaveLength(1);
 	});
 

@@ -15,6 +15,7 @@
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
+	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingMake from '#lib/ui/training/TrainingMake.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
 	import TrainingToday from '#lib/ui/training/TrainingToday.svelte';
@@ -32,14 +33,8 @@
 		});
 	});
 
-	// The own archive is there after the login, only in the desktop apps.
 	let desktop = isDesktop();
-	let me = $derived(
-		desktop && app.state.clientState?.status === 'loggedIn'
-			? (app.state.currentUser?.name ?? null)
-			: null
-	);
-	let myGames = $derived(me ? (app.state.gameSummariesByUser[me] ?? []) : []);
+	let me = $derived(ownAccount());
 	// Logged out: the account evaluated last.
 	let account = $derived(me?.toLowerCase() ?? trainingRun.games[0]?.me);
 	let evaluated = $derived(trainingRun.games.filter((game) => game.me === account));
@@ -70,7 +65,7 @@
 		<div class="column">
 			<TrainingToday onPractise={() => practise(null)} />
 			{#if desktop}
-				<TrainingMake games={myGames} {me} />
+				<TrainingMake />
 			{:else}
 				<p class="muted">{t('replay.training.desktopOnly')}</p>
 			{/if}

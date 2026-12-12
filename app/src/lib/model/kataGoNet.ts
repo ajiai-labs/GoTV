@@ -51,3 +51,24 @@ export async function forgetSavedNet(): Promise<void> {
 		// nothing stored: nothing to forget
 	}
 }
+
+const SAMPLE_BYTES = 65536;
+
+// Which net a file is, by its content: two nets can have the same file name
+// (ChatGPT review, 12.12.2026). Size plus a hash of three samples - compressed
+// weights differ everywhere, and 98 MB need not be read for it.
+export async function netFingerprint(data: Blob, name: string): Promise<string> {
+	const subtle = globalThis.crypto?.subtle;
+	if (!subtle) return `${data.size}-${name}`; // only on pages without https
+	const middle = Math.floor(data.size / 2);
+	const samples = new Blob([
+		data.slice(0, SAMPLE_BYTES),
+		data.slice(middle, middle + SAMPLE_BYTES),
+		data.slice(Math.max(0, data.size - SAMPLE_BYTES))
+	]);
+	const hash = new Uint8Array(await subtle.digest('SHA-256', await samples.arrayBuffer()));
+	return (
+		`${data.size}-` +
+		[...hash.slice(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+	);
+}
