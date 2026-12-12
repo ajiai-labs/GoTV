@@ -305,7 +305,9 @@
 		const record = recordUrl;
 		// Opened before KGS's archive had the result: kept under the channel's
 		// number until now.
-		if (record && replayKey) moveGameData('game:' + replayKey, 'url:' + record, record);
+		if (record && replayKey) {
+			moveGameData('game:' + replayKey, 'url:' + record, record, game);
+		}
 		showTree(game, record ? 'url:' + record : replayKey ? 'game:' + replayKey : null, null, true);
 		if (record && progressKey && tree) {
 			progressUrl = record;
@@ -627,7 +629,9 @@
 				color: question.color,
 				pointsLost: training.answer?.rating?.behindBest ?? 0,
 				savedAt: Date.now(),
-				sgf: positionSgf(tree, move)
+				sgf: positionSgf(tree, move),
+				// KataGo answered, so the record shown was a finished one.
+				finished: isKgsRecordUrl(progressUrl) || undefined
 			});
 	}
 

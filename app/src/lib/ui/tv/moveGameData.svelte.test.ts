@@ -2,8 +2,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
 	addReplayBookmark,
 	loadReplayProgress,
-	saveReplayMove
+	renameReplay,
+	saveReplayMove,
+	saveReplayVariations
 } from '#lib/model/ReplayProgress.ts';
+import {
+	applyVariationEntries,
+	getVariationEntries,
+	playVariationMove
+} from '#lib/model/ReplayVariation.ts';
 import { loadEvaluation, saveEvaluation } from '#lib/model/savedEvaluations.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
 import { keptMoments } from './keptMoments.svelte.ts';
@@ -40,7 +47,7 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 
 	it('takes bookmarks, evaluation and exercises along to the record', () => {
 		keepAll();
-		moveGameData(OLD, NEW, RECORD);
+		moveGameData(OLD, NEW, RECORD, tree);
 		expect(loadReplayProgress(NEW)).toMatchObject({ move: 2, url: RECORD });
 		expect(loadReplayProgress(NEW)?.bookmarks).toHaveLength(1);
 		expect(loadEvaluation(NEW, tree)?.checked).toBe(3);
@@ -54,11 +61,49 @@ describe('moveGameData (Codex review, 12.12.2026)', () => {
 		keepAll();
 		// The same position made by the training: the one kept by hand stays.
 		keptMoments.addMade([{ ...keptMoments.list[0], game: NEW, url: RECORD, pointsLost: 9 }]);
-		moveGameData(OLD, NEW, RECORD);
+		moveGameData(OLD, NEW, RECORD, tree);
 		expect(loadReplayProgress(NEW)?.bookmarks.map((item) => item.note)).toEqual(['neu', 'hier']);
 		expect(loadReplayProgress(OLD)).toBeNull();
 		expect(keptMoments.list).toHaveLength(1);
 		expect(keptMoments.list[0]).toMatchObject({ game: NEW, pointsLost: 4 });
 		expect(keptMoments.list[0].made).toBeUndefined();
+	});
+
+	it('keeps the own variations of both (Codex review, 12.12.2026)', () => {
+		const line = (points: Array<[number, number]>) => {
+			let current = tree;
+			let node = tree.rootNode;
+			for (const [x, y] of points) {
+				const played = playVariationMove(current, node, { x, y });
+				if (!played) throw new Error('not playable');
+				current = played.tree;
+				node = played.nodeId;
+			}
+			return getVariationEntries(current);
+		};
+		const shared: [number, number] = [4, 4];
+		saveReplayVariations(NEW, line([shared, [5, 5]]));
+		saveReplayVariations(OLD, [
+			...line([shared, [6, 6]]),
+			{ path: [0], x: 7, y: 7, comment: 'aus dem Partiefenster' }
+		]);
+		moveGameData(OLD, NEW, RECORD, tree);
+		const merged = loadReplayProgress(NEW)?.variations ?? [];
+		// The shared move once, then both continuations, and the third branch.
+		expect(merged.map(({ x, y }) => `${x},${y}`).sort()).toEqual(['4,4', '5,5', '6,6', '7,7']);
+		expect(merged.find(({ x }) => x === 7)?.comment).toBe('aus dem Partiefenster');
+		// What is stored opens again completely.
+		expect(getVariationEntries(applyVariationEntries(tree, merged))).toEqual(merged);
+		expect(loadReplayProgress(OLD)).toBeNull();
+	});
+
+	it('leaves the old state alone where both are too many for one game', () => {
+		const many = (from: number) =>
+			Array.from({ length: 400 }, (_, i) => ({ path: [0], x: from + i, y: 0 }));
+		saveReplayVariations(NEW, many(0));
+		saveReplayVariations(OLD, many(1000));
+		renameReplay(OLD, NEW, RECORD, (own, other) => [...own, ...other]);
+		expect(loadReplayProgress(NEW)?.variations).toHaveLength(400);
+		expect(loadReplayProgress(OLD)?.variations).toHaveLength(400);
 	});
 });

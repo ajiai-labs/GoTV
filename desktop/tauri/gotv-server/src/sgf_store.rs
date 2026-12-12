@@ -110,27 +110,25 @@ fn publish(temp: &Path, target: &Path) -> io::Result<()> {
     }
 }
 
-/// Whole record (it ends with its bracket), exactly one result, a final one.
+/// Whole record, exactly one result, a final one.
 fn has_final_result(data: &[u8]) -> bool {
-    if !data.trim_ascii_end().ends_with(b")") {
-        return false;
-    }
     let Some(results) = root_results(data) else {
         return false;
     };
     let [result] = results.as_slice() else {
         return false;
     };
-    let value = String::from_utf8_lossy(result).trim().to_ascii_lowercase();
+    let value = String::from_utf8_lossy(result.trim_ascii()).to_ascii_lowercase();
     value.starts_with("b+")
         || value.starts_with("w+")
         || matches!(value.as_str(), "0" | "draw" | "jigo")
 }
 
 /// Every value of RE in the game's first node. Read property by property: a
-/// comment can contain "RE[B+3" as text. None for a record cut off there.
+/// comment can contain "RE[B+3" as text. None for a record that is cut off
+/// (a value or a bracket never closed).
 fn root_results(data: &[u8]) -> Option<Vec<&[u8]>> {
-    let (mut at, mut nodes) = (0, 0);
+    let (mut at, mut nodes, mut depth) = (0, 0, 0_i64);
     let mut results = Vec::new();
     let mut name: Vec<u8> = Vec::new();
     let mut new_name = true;
@@ -138,9 +136,10 @@ fn root_results(data: &[u8]) -> Option<Vec<&[u8]>> {
         match data[at] {
             b';' => {
                 nodes += 1;
-                if nodes > 1 {
-                    return Some(results);
-                }
+                new_name = true;
+            }
+            bracket @ (b'(' | b')') => {
+                depth += if bracket == b'(' { 1 } else { -1 };
                 new_name = true;
             }
             b'[' => {
@@ -168,7 +167,7 @@ fn root_results(data: &[u8]) -> Option<Vec<&[u8]>> {
         }
         at += 1;
     }
-    Some(results)
+    (depth == 0).then_some(results)
 }
 
 #[cfg(test)]
@@ -250,6 +249,8 @@ mod tests {
             // Cut off, or two results: asked for again instead of kept.
             (b"(;GM[1]RE[B+3.5", false),
             (b"(;GM[1]RE[B+3.5]PB[a];B[p", false),
+            (b"(;GM[1]RE[B+3];B[pd](;W[dd])", false),
+            (b"(;GM[1]RE[B+3]C[(];B[pd](;W[dd])(;W[dp]))\n", true),
             (b"(;GM[1]RE[B+3\\", false),
             (b"(;GM[1]RE[B+3.5]RE[?];B[pd])", false),
             (b"", false),

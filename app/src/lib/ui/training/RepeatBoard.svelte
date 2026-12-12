@@ -4,15 +4,18 @@
 	// the answer "Zur Partie", "Nochmal" or "Sitzt".
 	import { tick } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
-	import { isDesktop } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { isFinishedRecord, isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { parseSgf } from '#lib/model/sgf.ts';
+	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import RepeatHeader from '#lib/ui/tv/RepeatHeader.svelte';
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import { repeatSession, type RepeatResult } from '#lib/ui/tv/repeatSession.svelte.ts';
+
+	// The record of an older exercise: longer than that is not worth waiting.
+	const CHECK_MS = 15_000;
 
 	let { onPractise }: { onPractise: (only: KeptMoment | null) => unknown } = $props();
 
@@ -27,31 +30,39 @@
 	});
 	let element: HTMLElement | undefined = $state();
 
-	// KataGo answers here, so the game must be over. Exercises made by the
-	// training say so; for an older one from KGS's archive the record decides
-	// (Codex review, 12.12.2026) - the local server has it on disk. The web
-	// version has no such server, and no KGS games to play either.
+	// KataGo answers here, so the game must be over. Exercises say so; for an
+	// older one from KGS's archive the record decides (Codex review,
+	// 12.12.2026) - the local server has it on disk. Where it cannot be read,
+	// as in the web version, the exercise stays blocked and can be skipped.
 	let checked = $state.raw<{ game: string; finished: boolean } | null>(null);
-	let needsCheck = $derived(
-		!!moment && !moment.finished && isDesktop() && isKgsRecordUrl(moment.url)
-	);
-	let blocked = $derived(
-		needsCheck && !(checked && checked.game === moment?.game && checked.finished)
-	);
+	let needsCheck = $derived(!!moment && !moment.finished && isKgsRecordUrl(moment.url));
+	let verdict = $derived(checked && checked.game === moment?.game ? checked : null);
 	$effect(() => {
 		const asked = needsCheck ? moment : null;
 		if (!asked?.url) return;
 		const { game, url } = asked;
+		// Gone with its exercise: a late answer never touches the next one.
+		const abort = new AbortController();
+		const timer = setTimeout(() => abort.abort(), CHECK_MS);
+		let current = true;
 		void (async () => {
 			let finished = false;
 			try {
-				const response = await fetch(url);
+				const response = await fetch(url, { signal: abort.signal });
 				finished = response.ok && isFinishedRecord(parseSgf(await response.text()));
 			} catch {
 				// not known: stays blocked, the next exercise goes on
 			}
+			clearTimeout(timer);
+			if (!current) return;
 			checked = { game, finished };
+			if (finished) keptMoments.confirmFinished(game);
 		})();
+		return () => {
+			current = false;
+			clearTimeout(timer);
+			abort.abort();
+		};
 	});
 
 	function onResult(result: RepeatResult) {
@@ -69,11 +80,11 @@
 <div bind:this={element}>
 	{#key `${repeatSession.serial}-${repeatSession.index}`}
 		<RepeatHeader {onPractise} />
-		{#if moment && blocked && checked?.game !== moment.game}
+		{#if moment && needsCheck && !verdict}
 			<p class="muted" role="status">{t('replay.view.loading')}</p>
 		{:else if moment}
 			<SgfReplayView
-				kataGoBlocked={blocked}
+				kataGoBlocked={needsCheck && !verdict?.finished}
 				initialTree={tree}
 				initialUrl={tree ? null : moment.url}
 				initialMove={tree ? null : moment.move}

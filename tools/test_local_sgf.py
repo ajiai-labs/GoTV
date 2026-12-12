@@ -312,6 +312,8 @@ class StoredSgfTest(LocalServerTest):
             # Cut off, or two results: asked for again instead of kept.
             (b"(;GM[1]RE[B+3.5", False),
             (b"(;GM[1]RE[B+3.5]PB[a];B[p", False),
+            (b"(;GM[1]RE[B+3];B[pd](;W[dd])", False),
+            (b"(;GM[1]RE[B+3]C[(];B[pd](;W[dd])(;W[dp]))\n", True),
             (b"(;GM[1]RE[B+3\\", False),
             (b"(;GM[1]RE[B+3.5]RE[?];B[pd])", False),
             (b"", False),

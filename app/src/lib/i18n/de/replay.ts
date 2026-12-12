@@ -313,6 +313,8 @@ export const replay = {
 	'replay.backup.noStorage': 'Dieser Browser speichert keine Daten.',
 	'replay.backup.saved': 'Sicherung gespeichert: {summary}.',
 	'replay.backup.unreadable': 'Die Datei konnte nicht gelesen werden.',
+	'replay.backup.full':
+		'Der Speicher dieses Browsers ist voll. Es wurde nichts übernommen, deine Daten hier sind unverändert.',
 	'replay.backup.restored': 'Sicherung übernommen. GoTV lädt neu …',
 	'replay.backup.nothingNew': 'Nichts zu übernehmen – diese Daten sind schon hier.',
 	'replay.backup.title': 'Meine Daten',

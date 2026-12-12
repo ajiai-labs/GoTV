@@ -342,7 +342,7 @@ describe('KataGo-Training', () => {
 			.mockResolvedValue(new Response('(;SZ[19]RE[?];B[aa])'));
 		const open = await render(Page);
 		await expect.element(page.getByText(/KataGo gibt es erst nach Partieende/)).toBeVisible();
-		expect(fetch).toHaveBeenCalledWith(URL_1);
+		expect(fetch.mock.calls[0][0]).toBe(URL_1);
 		expect(analyze).not.toHaveBeenCalled();
 		// Never stuck in the round.
 		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
@@ -353,5 +353,30 @@ describe('KataGo-Training', () => {
 		fetch.mockResolvedValue(new Response('(;SZ[19]RE[B+3.5];B[aa])'));
 		await render(Page);
 		await expect.element(page.getByText(/Aufgabe 1 von 1: Zug 3/)).toBeVisible();
+		// Known from now on, also for a device without the local server.
+		expect(keptMoments.list[0].finished).toBe(true);
+	});
+
+	it('a late answer for a skipped exercise does not hide the next one (Codex and DeepSeek, 12.12.2026)', async () => {
+		const other = '/kgs-sgf/games/2026/12/2/kim-andy1975.sgf';
+		store(
+			[
+				moment(2, { finished: undefined }),
+				moment(2, { finished: undefined, game: 'url:' + other, url: other })
+			],
+			[]
+		);
+		mocked.url = new URL('http://localhost/training?ueben=1');
+		const finished = () => new Response('(;SZ[19]RE[B+3.5];B[aa])');
+		let late: (response: Response) => void = () => {};
+		vi.spyOn(globalThis, 'fetch')
+			.mockReturnValueOnce(new Promise((done) => (late = done)))
+			.mockImplementation(() => Promise.resolve(finished()));
+		await render(Page);
+		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
+		await expect.element(page.getByText(/Aufgabe 2 von 2: Zug 3/)).toBeVisible();
+		late(finished());
+		await new Promise((done) => setTimeout(done, 50));
+		await expect.element(page.getByText(/Aufgabe 2 von 2: Zug 3/)).toBeVisible();
 	});
 });

@@ -64,6 +64,7 @@ type Storage = {
 	key: (index: number) => string | null | undefined;
 	getItem: (key: string) => string | null | undefined;
 	setItem: (key: string, value: string) => void;
+	removeItem: (key: string) => void;
 };
 export function collectBackup(storage: Storage, now: Date): Backup {
 	const data: BackupData = {};
@@ -239,13 +240,15 @@ const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 	})
 };
 // Writes the backup into storage, merging where the data is a collection.
-// Returns how many keys changed.
+// Returns how many keys changed. All or nothing: when the storage is full,
+// everything is as before and the error goes to the caller (Codex review,
+// 12.12.2026).
 export function restoreBackup(storage: Storage, backup: Backup): number {
-	let changed = 0;
+	const before: Array<[key: string, value: string | null]> = [];
 
 	for (const key of Object.keys(backup.data)) {
 		const incoming = backup.data[key];
-		const current = storage.getItem(key);
+		const current = storage.getItem(key) ?? null;
 		let value = incoming;
 		const merge = MERGERS[key];
 
@@ -261,12 +264,21 @@ export function restoreBackup(storage: Storage, backup: Backup): number {
 		}
 
 		if (value !== current) {
-			storage.setItem(key, value);
-			changed++;
+			try {
+				storage.setItem(key, value);
+			} catch (error) {
+				// Step by step back: each of these states fitted before.
+				for (const [written, old] of before.reverse()) {
+					if (old === null) storage.removeItem(written);
+					else storage.setItem(written, old);
+				}
+				throw error;
+			}
+			before.push([key, current]);
 		}
 	}
 
-	return changed;
+	return before.length;
 }
 // What the file holds, in words the viewer can check before restoring.
 export function describeBackup(backup: Backup): BackupSummary {

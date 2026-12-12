@@ -71,11 +71,15 @@ export function isAdjournedGame(
 }
 
 // The address of a record GoTV fetches from KGS's archive, in any spelling -
-// also the absolute one of the same local server (Codex review, 12.12.2026).
+// also the absolute one of a local server (Codex review, 12.12.2026). Another
+// website's address that looks alike is none.
 export function isKgsRecordUrl(url: string | null | undefined): boolean {
 	if (!url) return false;
 	try {
-		return new URL(url.trim(), 'http://127.0.0.1').pathname.includes('/kgs-sgf/');
+		const here = globalThis.location?.origin ?? 'http://127.0.0.1';
+		const { origin, hostname, pathname } = new URL(url.trim(), here);
+		const local = origin === here || ['127.0.0.1', 'localhost', '[::1]'].includes(hostname);
+		return local && pathname.includes('/kgs-sgf/');
 	} catch {
 		return false;
 	}

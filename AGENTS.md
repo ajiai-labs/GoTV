@@ -1489,6 +1489,13 @@ Nachspielen) = Lernen über viele eigene Partien:
   üben“ am Original. „Meine Daten“ verdrängt nie eigene Auswertungen oder Varianten (`mergeEvaluations`,
   `mergeProgress`). „Ausgewertet“ wird zuletzt gespeichert. „Anhalten“ beendet den Worker, wenn sonst nichts
   läuft. „Nächste Aufgabe ›“ steht immer im Kopf der Runde.
+- **Codex und DeepSeek, dritte Runde (12.12.2026):** Beim Umzug auf den Archivschlüssel werden die Varianten
+  beider Stände zusammengeführt (`mergeVariationEntries`, über die Züge, nicht über die Plätze im Baum);
+  wären es zu viele, bleibt der alte Eintrag. Sicherung einspielen: alles oder nichts bei vollem Speicher.
+  „Heute üben“ verwirft späte Antworten übersprungener Aufgaben und merkt sich ein bestätigtes Partieende
+  (`confirmFinished`). Beide Dienste prüfen die Klammern des ganzen SGF. Bewusst offen: zwei Fenster, die im
+  selben Augenblick dieselbe Liste schreiben; ein neuer Lauf wartet auf einen alten Stapel, wenn daneben
+  schon ein Auftrag vom Brett läuft (Sekunden).
 - Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
   Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
 

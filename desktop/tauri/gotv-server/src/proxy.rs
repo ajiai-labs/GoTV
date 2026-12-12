@@ -207,6 +207,9 @@ fn sgf_response(status: u16, data: Vec<u8>) -> Response<std::io::Cursor<Vec<u8>>
             Header::from_bytes("Content-Type", "application/x-go-sgf; charset=utf-8")
                 .expect("valid header"),
         )
+        // A game that can go on must not stay in the browser's cache; the
+        // finished ones are on disk (DeepSeek review, 12.12.2026).
+        .with_header(Header::from_bytes("Cache-Control", "no-store").expect("valid header"))
 }
 
 /// Runs the request, connecting again when KGS does not answer the connection.

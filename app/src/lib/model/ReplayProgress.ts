@@ -35,7 +35,7 @@ export function getSgfTextKey(text: string): string {
 }
 
 function readBookmarks(value: unknown): Array<ReplayBookmark> {
-	const bookmarks = [];
+	const bookmarks: Array<ReplayBookmark> = [];
 
 	if (Array.isArray(value)) {
 		for (const raw of value) {
@@ -53,7 +53,10 @@ function readBookmarks(value: unknown): Array<ReplayBookmark> {
 		}
 	}
 
-	return bookmarks;
+	// One per move (a file can hold anything).
+	return bookmarks.filter(
+		(bookmark, index) => bookmarks.findIndex((other) => other.move === bookmark.move) === index
+	);
 }
 
 // value is parsed JSON, checked field by field.
@@ -161,7 +164,7 @@ export function loadReplayProgress(key: string): ReplayProgress | null | undefin
 }
 // Two states of the same game: the move of the later one, the bookmarks of
 // both (the own note counts), the own variations - the other's only where
-// there are none, their places in the game tree cannot be mixed.
+// there are none: mixing them needs the game itself (renameReplay).
 export function mergeProgress(own: ReplayProgress, other: ReplayProgress): ReplayProgress {
 	const later = other.updatedAt > own.updatedAt ? other : own;
 	const marked = new Set(own.bookmarks.map((bookmark) => bookmark.move));
@@ -197,11 +200,32 @@ export function mergeReplayStores(own: unknown, incoming: unknown): Store {
 	return merged;
 }
 
-// The same game under another key (moveGameData.ts): both states together.
-export function renameReplay(from: string, to: string, url: string) {
+// The same game under another key (moveGameData.ts): both states together,
+// with the variations of both. Nothing is dropped: where they are too many for
+// one game, the old entry stays (Codex review, 12.12.2026).
+export function renameReplay(
+	from: string,
+	to: string,
+	url: string,
+	mergeVariations: (
+		own: Array<VariationEntry>,
+		other: Array<VariationEntry>
+	) => Array<VariationEntry>
+) {
 	const store = readStore();
-	if (!store[from]) return;
-	store[to] = { ...(store[to] ? mergeProgress(store[to], store[from]) : store[from]), url };
+	const old = store[from];
+	if (!old) return;
+	const own = store[to];
+	if (!own) {
+		store[to] = { ...old, url };
+	} else {
+		const merged = { ...mergeProgress(own, old), url };
+		if (own.variations?.length && old.variations?.length) {
+			merged.variations = mergeVariations(own.variations, old.variations);
+			if (merged.variations.length > MAX_VARIATION_MOVES) return;
+		}
+		store[to] = merged;
+	}
 	delete store[from];
 	writeStore(store);
 }

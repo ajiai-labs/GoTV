@@ -540,6 +540,7 @@ fn fetches_kgs_game_records_and_nothing_else() {
     assert_eq!(reply.status, 200);
     assert_eq!(reply.body, "(;GM[1]SZ[19];B[pd])");
     assert!(reply.header("Content-Type").unwrap().contains("go-sgf"));
+    assert_eq!(reply.header("Cache-Control"), Some("no-store"));
     let other = send(
         server.port(),
         "GET",
@@ -626,6 +627,7 @@ fn keeps_finished_games_and_opens_their_folder() {
         assert_eq!(reply.status, 200);
         assert_eq!(reply.body, "(;GM[1]RE[W+12.5];B[pd])");
         assert!(reply.header("Content-Type").unwrap().contains("go-sgf"));
+        assert_eq!(reply.header("Cache-Control"), Some("no-store"));
     }
     assert_eq!(*asked.lock().unwrap(), 1);
     assert!(folder.join("2026-12-09 littlet-andy1975.sgf").is_file());

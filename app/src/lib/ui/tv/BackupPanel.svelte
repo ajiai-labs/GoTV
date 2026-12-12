@@ -146,7 +146,14 @@
 	function onRestore() {
 		const storage = getStorage();
 		if (!pending || !storage) return;
-		const changed = restoreBackup(storage, pending);
+		let changed: number;
+		try {
+			changed = restoreBackup(storage, pending);
+		} catch {
+			pending = null;
+			error = () => t('replay.backup.full');
+			return;
+		}
 		pending = null;
 		message = changed ? () => t('replay.backup.restored') : () => t('replay.backup.nothingNew');
 		if (changed) setTimeout(() => onRestored(), RELOAD_DELAY_MS);

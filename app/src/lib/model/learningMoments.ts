@@ -79,7 +79,13 @@ function isKept(value: unknown): value is KeptMoment {
 }
 
 export function readKeptMoments(value: unknown): Array<KeptMoment> {
-	return Array.isArray(value) ? value.filter(isKept) : [];
+	const list = Array.isArray(value) ? value.filter(isKept) : [];
+	// The same position of the same game only once.
+	const known = new Set<string>();
+	return list.filter((moment) => {
+		const key = `${moment.move} ${moment.game}`;
+		return !known.has(key) && known.add(key);
+	});
 }
 
 export function loadKeptMoments(): Array<KeptMoment> {
@@ -218,6 +224,14 @@ export function repeatMoment(
 }
 
 // Stores the new state of a kept position (its place in the list stays).
+// The game's own record said it is over: kept with every position of it, so
+// another device without the local server knows as well.
+export function confirmFinished(game: string): Array<KeptMoment> {
+	return saveKept(
+		loadKeptMoments().map((kept) => (kept.game === game ? { ...kept, finished: true } : kept))
+	);
+}
+
 export function updateMoment(moment: KeptMoment): Array<KeptMoment> {
 	return saveKept(
 		loadKeptMoments().map((kept) =>

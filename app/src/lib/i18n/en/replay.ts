@@ -303,6 +303,8 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.noStorage': 'This browser does not store any data.',
 	'replay.backup.saved': 'Backup saved: {summary}.',
 	'replay.backup.unreadable': 'Could not read the file.',
+	'replay.backup.full':
+		'This browser’s storage is full. Nothing was restored, your data here is unchanged.',
 	'replay.backup.restored': 'Backup restored. GoTV is reloading …',
 	'replay.backup.nothingNew': 'Nothing to restore – this data is already here.',
 	'replay.backup.title': 'My data',

@@ -1,6 +1,7 @@
 // The positions kept to repeat (Lernmomente), shared by the KataGo panel and
 // the list on the Nachspielen page - both see a change at once.
 import {
+	confirmFinished,
 	forgetMoment,
 	keepMadeMoments,
 	keepMoment,
@@ -36,6 +37,10 @@ class KeptMoments {
 
 	update(moment: KeptMoment) {
 		this.list = updateMoment(moment);
+	}
+
+	confirmFinished(game: string) {
+		this.list = confirmFinished(game);
 	}
 
 	// Reads the storage again.

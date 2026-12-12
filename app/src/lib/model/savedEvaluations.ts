@@ -62,7 +62,10 @@ function isSaved(value: unknown): value is SavedEvaluation {
 }
 
 export function readEvaluations(value: unknown): Array<SavedEvaluation> {
-	return Array.isArray(value) ? value.filter(isSaved) : [];
+	const list = Array.isArray(value) ? value.filter(isSaved) : [];
+	// One per game, the first (latest) one.
+	const games = new Set<string>();
+	return list.filter((saved) => !games.has(saved.game) && games.add(saved.game));
 }
 
 // A backup into what is here: of the same game the later evaluation; games only
@@ -78,15 +81,24 @@ export function mergeEvaluations(
 			const other = theirs.get(saved.game);
 			return other && other.savedAt > saved.savedAt ? other : saved;
 		}),
-		...incoming.filter((saved) => !here.has(saved.game)).slice(0, MAX_GAMES - own.length)
+		...incoming
+			.filter((saved) => !here.has(saved.game))
+			.slice(0, Math.max(0, MAX_GAMES - own.length))
 	].sort((a, b) => b.savedAt - a.savedAt);
 }
 
 // The same game under another key (moveGameData.ts).
 export function renameEvaluation(from: string, to: string) {
 	const list = loadAll();
-	if (!list.some((saved) => saved.game === from) || list.some((saved) => saved.game === to)) return;
-	store(list.map((saved) => (saved.game === from ? { ...saved, game: to } : saved)));
+	const old = list.find((saved) => saved.game === from);
+	if (!old) return;
+	const own = list.find((saved) => saved.game === to);
+	const later = own && own.savedAt >= old.savedAt ? own : { ...old, game: to };
+	store(
+		[...list.filter((saved) => saved !== old && saved !== own), later].sort(
+			(a, b) => b.savedAt - a.savedAt
+		)
+	);
 }
 
 // False: not kept (no storage, or it is full).

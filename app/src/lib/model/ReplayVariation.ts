@@ -608,3 +608,33 @@ export function applyVariationEntries(tree: GameTree, entries: Array<VariationEn
 		computedState: { ...current.computedState, ...tree.computedState }
 	};
 }
+
+// The variations of two states of the same game in one tree: found again by
+// their moves, not by their places (those count only within one state). The own
+// comment stays where both have one. tree: the game without either.
+export function mergeVariationEntries(
+	tree: GameTree,
+	own: Array<VariationEntry>,
+	other: Array<VariationEntry>
+): Array<VariationEntry> {
+	let merged = applyVariationEntries(tree, own);
+	const source = applyVariationEntries(tree, other);
+	const places = new Map(Object.keys(tree.nodes).map((id) => [Number(id), Number(id)]));
+	const stack = [source.rootNode];
+	let nodeId: number | undefined;
+	while ((nodeId = stack.pop()) !== undefined) {
+		const node = source.nodes[nodeId];
+		stack.push(...[...node.children].reverse());
+		if (places.has(nodeId)) continue;
+		const parent = typeof node.parent === 'number' ? places.get(node.parent) : undefined;
+		const move = getNodeMove(source, nodeId);
+		const played = parent === undefined || !move ? null : playVariationMove(merged, parent, move);
+		if (!played) continue;
+		places.set(nodeId, played.nodeId);
+		merged = played.tree;
+		const comment = node.props.find((prop) => prop.name === 'COMMENT') as
+			{ text?: string } | undefined;
+		if (comment?.text) merged = setComment(merged, played.nodeId, comment.text);
+	}
+	return getVariationEntries(merged);
+}

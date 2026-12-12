@@ -18,6 +18,7 @@ function storageFrom(entries) {
 		key: (index) => Array.from(map.keys())[index] || null,
 		getItem: (key) => (map.has(key) ? map.get(key) : null),
 		setItem: (key, value) => map.set(key, value),
+		removeItem: (key) => map.delete(key),
 		map
 	};
 }
@@ -229,6 +230,22 @@ describe('restoreBackup', () => {
 		expect(changed).toBe(0);
 		expect(tablet.getItem('gotv.favorites')).toBe('{"channels":["egf"]}');
 	});
+	it('restores all or nothing when the storage is full (Codex review, 12.12.2026)', () => {
+		const tablet = storageFrom({ 'gotv.design': 'modern' });
+		const before = [...tablet.map];
+		const set = tablet.setItem;
+		tablet.setItem = (key, value) => {
+			if (key === 'gotv.reviewMoments') throw new Error('voll');
+			return set(key, value);
+		};
+		const backup = {
+			createdAt: NOW.toISOString(),
+			data: { 'gotv.design': 'oldschool', 'gotv.tone': 'blue', 'gotv.reviewMoments': '[]' }
+		};
+		expect(() => restoreBackup(tablet, backup)).toThrow('voll');
+		expect([...tablet.map]).toEqual(before);
+	});
+
 	it('joins favourite KGS rooms as a union', () => {
 		const tablet = storageFrom({
 			'gotv.favoriteRooms': JSON.stringify([{ id: 3, name: 'Deutscher Raum' }])

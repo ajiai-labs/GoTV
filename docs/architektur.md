@@ -30,7 +30,8 @@ Stand: 12.12.2026. Überblick für alle, die neu dazukommen. Entscheidungen mit 
 ```
 
 Einen Server im Internet hat GoTV nicht. Der **lokale Dienst** läuft nur auf dem eigenen Rechner. Es gibt ihn
-zweimal mit gleichem Verhalten, in Python und in Rust:
+zweimal, in Python und in Rust. Diese Wege sind gleich (Updates laufen verschieden: das Skript baut neu, die
+Release-Apps verweisen auf den Download):
 
 | Weg | Aufgabe |
 |---|---|
@@ -85,7 +86,8 @@ Die wichtigste Regel: **KataGo nie bei einer Partie, die noch läuft oder fortge
 `model/game/fairPlay.ts` und wird mehrfach geprüft:
 1. am KGS-Kanal (`isRunningMatch`),
 2. in der Archivliste (`hasFinalScore`),
-3. im SGF selbst (`isFinalSgfResult`), egal wie es geöffnet wurde.
+3. im SGF selbst (`isFinishedRecord`), bei jeder Partie aus dem KGS-Archiv. Ältere Aufgaben ohne diese
+   Bestätigung prüft „Heute üben“ am Original; ohne Dienst bleiben sie gesperrt.
 
 ## Wo was gespeichert ist
 
@@ -96,8 +98,10 @@ Die wichtigste Regel: **KataGo nie bei einer Partie, die noch läuft oder fortge
 | Ordner `partien` auf der Platte | geholte, beendete KGS-Partien als SGF; GoTV löscht dort nie etwas |
 | `~/.local/share/gotv/*.log` (Linux-Skript) | KGS-Protokoll und Fehler des Dienstes |
 
-Der Browser-Speicher gehört zu Adresse **und Port**. Darum nimmt der Dienst immer denselben Port. „Meine Daten“
-sichert alle `gotv.*`-Einträge in eine Datei und führt sie beim Einspielen zusammen.
+Der Browser-Speicher gehört zu Adresse **und Port**. Darum nimmt der Dienst möglichst immer denselben Port.
+Ist er bei den Release-Apps belegt, nimmt GoTV einen freien und startet dort ohne die gespeicherten Daten.
+„Meine Daten“ sichert die `gotv.*`-Einträge in eine Datei und führt sie beim Einspielen zusammen. Nicht dabei
+sind rein örtliche Einträge (z. B. schon gemeldete Erinnerungen) und das KataGo-Netz.
 
 Eine beendete KGS-Partie hat überall denselben Schlüssel, `url:/kgs-sgf/games/…`, gefunden über ihren Zeitstempel
 im Archiv (`model/game/recordKey.ts`).
