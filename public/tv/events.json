@@ -327,19 +327,6 @@
       "source": "speedgo"
     },
     {
-      "id": "twitch-egf-2f93eadc-9d9b-485b-9019-39af40543f2f",
-      "name": "Review party with Ali Jabarin 3p | Pandanet Go European Team Championship",
-      "date_start": "2026-10-13",
-      "start": "2026-10-13T20:20:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
       "id": "twitch-egf-1f79f1e7-317c-481e-895e-3f2bfe37bfb5",
       "name": "German Championship 2026 R2 with Andrii Kravets 4p",
       "date_start": "2026-10-22",
@@ -701,6 +688,12 @@
   ],
   "videos": [
     {
+      "channel": "nihonkiin-youtube",
+      "video_id": "BKwf_3Fygqc",
+      "title": "関西囲碁オープントーナメント2026決勝＆大盤解説会",
+      "published": "2026-12-13T07:33:34Z"
+    },
+    {
       "channel": "jupptube-youtube",
       "video_id": "myHoSqHpVFs",
       "title": "3-3 Advent mit Jupp",
@@ -771,12 +764,6 @@
       "video_id": "7TnEIaHz100",
       "title": "Trivial?!",
       "published": "2026-12-04T15:30:39Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "wo4KG7CBbDg",
-      "title": "【有志棋士応援】呉清源杯世界女子囲碁オープン戦【2026/12/4】",
-      "published": "2026-12-04T09:44:50Z"
     },
     {
       "channel": "baduk-tv",
