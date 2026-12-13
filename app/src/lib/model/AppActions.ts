@@ -184,7 +184,8 @@ export class AppActions {
 					return;
 				}
 				this._client.sendMessage(message);
-			}
+			},
+			(gameId) => this._isGameViewed(gameId)
 		);
 	}
 
@@ -692,6 +693,8 @@ export class AppActions {
 		const state = this._store.getState();
 		if (state.watchGameId === gameId || state.playGameId === gameId) return;
 		if (!state.channelMembership[gameId]) return;
+		// A TV board of this window still shows it.
+		if (this._tvGameSubscriptions.observes(gameId)) return;
 		const me = state.currentUser?.name;
 		const game = state.gamesById[gameId];
 		if (game && me && isGamePlayer(me, game.players) && isGamePlaying(game)) return;

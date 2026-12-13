@@ -66,6 +66,11 @@
 				<span class="muted">{roundByPhase.join(' · ')}</span>
 			{/if}
 		</p>
+		{#if repeatSession.notSaved}
+			<p class="small" role="alert">
+				{t('replay.repeat.notSaved', { count: repeatSession.notSaved })}
+			</p>
+		{/if}
 		{#if due}
 			<button type="button" class="button button-primary" onclick={() => onPractise(null)}>
 				{t('replay.repeat.start', { count: Math.min(due, 3) })}

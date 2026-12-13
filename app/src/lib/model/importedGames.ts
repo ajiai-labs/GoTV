@@ -4,7 +4,7 @@
 // service /desktop/imports), in the web version in this browser (IndexedDB).
 // The training's evaluations stay where they are (trainingGames.ts); removing
 // a game from the training and deleting its copy are two separate things.
-import { del, get, set } from 'idb-keyval';
+import { del, get, set, update } from 'idb-keyval';
 import { isDesktop } from '#lib/config.ts';
 import { forgetGameMoments } from './learningMoments.ts';
 import { forgetEvaluation } from './savedEvaluations.ts';
@@ -51,6 +51,12 @@ async function browserList(): Promise<Array<ImportedFile>> {
 	}
 }
 
+async function forgetBrowserEntry(name: string) {
+	await update<Array<ImportedFile> | undefined>(LIST_KEY, (old) =>
+		(Array.isArray(old) ? old : []).filter((file) => file.name !== name)
+	);
+}
+
 export async function listImports(): Promise<Array<ImportedFile>> {
 	if (!isDesktop()) return browserList();
 	try {
@@ -83,15 +89,25 @@ export async function readImportFile(name: string): Promise<string | null> {
 // A copy of the file; the name it got, or null (not stored).
 export async function addImportFile(name: string, text: string): Promise<string | null> {
 	if (!isDesktop()) {
+		// The name is taken in one transaction with the list (two imports at
+		// once never get the same name, Codex review 13.12.2026); then the text.
+		let stored = '';
 		try {
-			const list = await browserList();
-			const stored = freeName(cleanName(name), new Set(list.map((file) => file.name)));
-			await set(FILE_PREFIX + stored, text);
-			const entry = { name: stored, size: text.length, modified: Math.floor(Date.now() / 1000) };
-			await set(LIST_KEY, [entry, ...list]);
-			return stored;
+			await update<Array<ImportedFile> | undefined>(LIST_KEY, (old) => {
+				const list = Array.isArray(old) ? old : [];
+				stored = freeName(cleanName(name), new Set(list.map((file) => file.name)));
+				const entry = { name: stored, size: text.length, modified: Math.floor(Date.now() / 1000) };
+				return [entry, ...list];
+			});
 		} catch {
 			return null; // no IndexedDB (private window)
+		}
+		try {
+			await set(FILE_PREFIX + stored, text);
+			return stored;
+		} catch {
+			await forgetBrowserEntry(stored);
+			return null;
 		}
 	}
 	try {
@@ -112,12 +128,8 @@ export async function addImportFile(name: string, text: string): Promise<string 
 export async function deleteImportFile(name: string): Promise<boolean> {
 	if (!isDesktop()) {
 		try {
-			const list = await browserList();
+			await forgetBrowserEntry(name);
 			await del(FILE_PREFIX + name);
-			await set(
-				LIST_KEY,
-				list.filter((file) => file.name !== name)
-			);
 			return true;
 		} catch {
 			return false;
@@ -140,7 +152,7 @@ export async function openImportFolder(): Promise<boolean> {
 			method: 'POST',
 			headers: IMPORT_HEADER
 		});
-		return response.ok;
+		return response.ok && ((await response.json()) as { ok?: boolean }).ok === true;
 	} catch {
 		return false;
 	}
@@ -149,8 +161,12 @@ export async function openImportFolder(): Promise<boolean> {
 // "Aus dem Training entfernen": the game's line in the statistics, the
 // exercises made from it (with their learning state) and its evaluation.
 // Positions kept by hand stay; the copy and the file elsewhere stay too.
-export function removeFromTraining(key: string) {
-	forgetTrainedGame(key);
+// Per account: the same file can be evaluated for two players on one
+// computer (Codex review, 13.12.2026) - exercises and evaluation are shared
+// by the game and go only with its last evaluation.
+export function removeFromTraining(key: string, me: string) {
+	const left = forgetTrainedGame(key, me);
+	if (left.some((game) => game.url === key)) return;
 	forgetGameMoments(key);
 	forgetEvaluation(key);
 }

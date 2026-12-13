@@ -1669,6 +1669,21 @@ als spätere Idee (ohne Server nur lokal).
   Partien (aus der Kopie). Nachspielen: eine Datei aus „Downloads“ (oder eingefügter Text) zeigt
   „In importierte Partien übernehmen“ (`AdoptImport.svelte`: Meine Partie mit Farbe / Übungsmaterial, vorgewählt
   nach deinen Namen), schon vorhandene „Bereits importiert (Name)“ mit Sprung zur Liste.
+  Nach Codex (13.12.2026): Web-Kopien vergeben Namen in einer IndexedDB-Transaktion mit der Liste (`update`), zwei
+  Importe zugleich überschreiben sich nicht; „Aus dem Training entfernen“ gilt je Konto (`removeFromTraining(key, me)`),
+  Aufgaben und Auswertung gehen erst mit der letzten Auswertung der Partie; Löschen/Ordner öffnen melden Fehlschläge,
+  „Nur übernehmen“ behält nicht abgelegte Dateien in der Vorschau; „Ansehen“ einer Kopie ohne Endergebnis, die nie
+  ausgewertet wurde, sperrt KataGo (`openSgfText(…, {blocked})`); „Zur Partie“ aus einer Aufgabe zählt als „Lösung
+  angesehen“. Dienste: Dateien werden ohne Folgen von Verknüpfungen geöffnet und am offenen Handle geprüft, begrenzt
+  gelesen, temporäre Dateien exklusiv angelegt, halbe Kopien entfernt; Windows-Namen (CON, COM1 …) bekommen „_“,
+  Namen höchstens 200 Byte; kaputte Prozentfolgen/Längen → 400; „+“ in Rust wie in Python ein Leerzeichen; Rust
+  verlangt einen nicht leeren Origin. Stream: `/stream` gibt die KGS-Verbindung an ein neues Hauptfenster ab wie
+  `/partie`; TV-Bretter und Fensteransichten melden eine Partie erst ab, wenn keiner sie mehr zeigt
+  (`TvGameSubscriptions` mit `viewed`, `_releaseGame` fragt `observes`); auch Verzögerung 0 reist mit, das Brett
+  erscheint im Stream-Fenster erst mit dem Video; „In eigenem Fenster laden“ beendet einen Stream in der Seite.
+  Training: Pfeiltasten im Baum springen nicht in verborgene KataGo-Äste, eine nicht bewertbare Antwort sagt
+  „deine eigene Einschätzung“, ein voller Speicher nimmt auch die Kurve zurück und die Runde nennt nicht
+  gespeicherte Antworten; „Heute üben“ plant die Uhr nach einem gekappten Timer neu und startet genau die gezeigte Runde.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

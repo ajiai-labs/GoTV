@@ -92,6 +92,7 @@ function gameOf(entry: RunEntry): Game {
 }
 
 const MOMENTS_KEY = 'gotv.reviewMoments';
+const EVALUATIONS_KEY = 'gotv.gameEvaluations';
 
 // undefined: storage cannot be read at all
 function readStored(key: string): string | null | undefined {
@@ -290,6 +291,7 @@ class TrainingRun {
 		// When the run cannot store everything, the exercises go back to how
 		// they were - new ones must not have pushed old ones out (Codex review).
 		const previous = readStored(MOMENTS_KEY);
+		const previousCurves = readStored(EVALUATIONS_KEY);
 		// A pass cannot be played on the board as an exercise.
 		const made = pickMoments(
 			mine.filter((mistake) => getNodeMove(tree, mistake.nodeId)),
@@ -323,6 +325,8 @@ class TrainingRun {
 		) {
 			this.full = true;
 			if (previous !== undefined) writeStored(MOMENTS_KEY, previous);
+			// the curve too: it must not have pushed out an older one (Codex review)
+			if (previousCurves !== undefined) writeStored(EVALUATIONS_KEY, previousCurves);
 			keptMoments.reload();
 			return false;
 		}

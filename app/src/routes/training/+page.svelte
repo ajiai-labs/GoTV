@@ -75,7 +75,7 @@
 	<p class="intro muted">{t('replay.training.intro')}</p>
 	<div class="page">
 		<div class="column">
-			<TrainingToday onPractise={() => practise(null)} />
+			<TrainingToday onPractise={(round: Array<KeptMoment>) => practise(round)} />
 			{#if desktop}
 				<TrainingMake />
 			{:else}

@@ -13,9 +13,24 @@ export class TvGameSubscriptions {
 	_released: Record<number, boolean> = {};
 	_pendingUnjoins: Record<number, boolean> = {};
 
-	constructor(getState: () => AppState, send: (arg0: KgsMessage) => any) {
+	// Shown in another window as well (AppActions onViewGame, e.g. the stream
+	// window's board): a TV board letting go must not unjoin it (Codex review,
+	// 13.12.2026).
+	_viewed: (gameId: number) => boolean;
+
+	constructor(
+		getState: () => AppState,
+		send: (arg0: KgsMessage) => any,
+		viewed: (gameId: number) => boolean = () => false
+	) {
 		this._getState = getState;
 		this._send = send;
+		this._viewed = viewed;
+	}
+
+	// A TV board observes it (the other way round: windows ask before leaving).
+	observes(gameId: number): boolean {
+		return !!this._entries[gameId];
 	}
 
 	_online(): boolean {
@@ -32,7 +47,10 @@ export class TvGameSubscriptions {
 		const state = this._getState();
 
 		return (
-			state.watchGameId === gameId || state.playGameId === gameId || state.reviewGameId === gameId
+			state.watchGameId === gameId ||
+			state.playGameId === gameId ||
+			state.reviewGameId === gameId ||
+			this._viewed(gameId)
 		);
 	}
 

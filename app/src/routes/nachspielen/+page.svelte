@@ -226,7 +226,8 @@
 				<SgfReplayView
 					initialText={sgfText.text}
 					initialMove={sgfText.move}
-					kataGo
+					kataGo={!sgfText.blocked}
+					kataGoBlocked={sgfText.blocked}
 					ownGameRunning={hasOwnRunningGame(app.state)}
 				/>
 			{:else}

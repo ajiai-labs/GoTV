@@ -104,8 +104,8 @@ export function mergeTrainedGames(
 }
 
 // An imported game removed on request.
-export function forgetTrainedGame(url: string): Array<TrainedGame> {
-	const list = loadTrainedGames().filter((game) => game.url !== url);
+export function forgetTrainedGame(url: string, me: string): Array<TrainedGame> {
+	const list = loadTrainedGames().filter((game) => game.url !== url || game.me !== me);
 	try {
 		localStorage.setItem(STORE_KEY, JSON.stringify(list));
 	} catch {

@@ -60,8 +60,13 @@
 
 	async function read(list: Array<Source>) {
 		reading = true;
+		// Older evaluations have no fingerprint: their copy's counts (Codex review).
+		await importLibrary.ready();
 		const evaluated = new Set(
-			trainingRun.games.flatMap((game) => [game.url, game.imported?.fingerprint ?? game.url])
+			trainingRun.games.flatMap((game) => [
+				game.url,
+				game.imported?.fingerprint ?? importLibrary.find(game.url)?.game.fingerprint ?? game.url
+			])
 		);
 		const seen = new Set<string>();
 		const names = [...loadMyNames(), ...(ownAccount() ? [ownAccount() as string] : [])];
@@ -152,19 +157,26 @@
 		return kept;
 	}
 
+	// Files whose copy could not be stored (full disk or storage): said, and
+	// with "Nur übernehmen" they stay in the preview (Codex review, 13.12.2026).
+	let notKept = $state(0);
+
 	async function start() {
 		const chosen = batch;
-		files = [];
 		const kept = await keep(chosen);
+		notKept = kept.filter((file) => !file.stored).length;
+		files = [];
 		const entries = kept.map((file) => ({ file }));
 		void trainingRun.start(entries, ownAccount() ?? 'local', () => hasOwnRunningGame(app.state));
 	}
 
 	// "Nur übernehmen": copies, the evaluation later.
 	async function takeOver() {
-		const chosen = batch;
-		files = [];
-		await keep(chosen);
+		const kept = await keep(batch);
+		const missing = kept.filter((file) => !file.stored);
+		notKept = missing.length;
+		const done = new Set(kept.filter((file) => file.stored).map((file) => file.fingerprint));
+		files = files.filter((file) => !done.has(file.fingerprint));
 	}
 
 	let folderFailed = $state(false);
@@ -318,6 +330,9 @@
 						</button>
 					</p>
 				{/if}
+			{/if}
+			{#if notKept}
+				<p class="small" role="alert">{t('replay.import.notKept', { count: notKept })}</p>
 			{/if}
 			<TrainingRunResult kind="import" />
 			<ImportedGamesList onPreview={preview} />

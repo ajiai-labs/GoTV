@@ -58,6 +58,9 @@ it('takes the OGS game linked by hand on Live (Codex, 13.12.2026)', async () => 
 	window.localStorage.setItem('gotv.ogsLinks', JSON.stringify({ cup: 99 }));
 	mocked.url = new URL('http://localhost/stream?e=cup');
 	await render(Page);
+	// The board comes with the video (Codex review: before, it ran ahead).
+	expect(observe).not.toHaveBeenCalled();
+	await page.getByRole('button', { name: 'Stream laden' }).click();
 	await expect.poll(() => observe.mock.calls.length).toBeGreaterThan(0);
 	expect(observe.mock.calls[0][0]).toMatchObject({ id: 'cup', ogs_game_id: 99 });
 });

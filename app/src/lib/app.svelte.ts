@@ -105,7 +105,9 @@ class GoTvApp {
 	private localCopySerial = 0;
 	// An imported game opened from its kept copy (importedGames.ts): on
 	// Nachspielen like pasted SGF text, under the same key as its evaluation.
-	sgfText: { text: string; move: number | null; serial: number } | null = $state.raw(null);
+	// `blocked`: a copy without a final result - no KataGo (Codex review).
+	sgfText: { text: string; move: number | null; serial: number; blocked: boolean } | null =
+		$state.raw(null);
 	store: AppStore | null = null;
 	client: KgsClient | null = null;
 	// Reactive, so pages waiting for the start (KgsGate) update once it ran.
@@ -153,11 +155,12 @@ class GoTvApp {
 			.catch(() => this.startOwner(null));
 	}
 
-	// A game window (/partie) or the board overview (/bretter); everything
-	// else is a main window.
+	// A game window (/partie), the board overview (/bretter) or the stream
+	// window (/stream, Codex review 13.12.2026: it held on to the connection
+	// a main window opened again asked for); everything else is a main window.
 	private isChildWindow(): boolean {
 		const path = window.location.pathname;
-		return /\/(partie|bretter)\/?$/.test(path);
+		return /\/(partie|bretter|stream)\/?$/.test(path);
 	}
 
 	// This window talks to KGS; other windows get every change. `mirrored`:
@@ -472,9 +475,9 @@ class GoTvApp {
 		goto(resolve('/nachspielen')).catch(() => {});
 	}
 
-	openSgfText(text: string, move: number | null = null) {
+	openSgfText(text: string, move: number | null = null, options: { blocked?: boolean } = {}) {
 		this.localCopy = null;
-		this.sgfText = { text, move, serial: ++this.localCopySerial };
+		this.sgfText = { text, move, serial: ++this.localCopySerial, blocked: !!options.blocked };
 		goto(resolve('/nachspielen')).catch(() => {});
 	}
 

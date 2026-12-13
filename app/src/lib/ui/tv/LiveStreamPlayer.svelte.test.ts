@@ -164,3 +164,15 @@ it('loads straight into a window of its own - one start, one advertisement (13.1
 	await page.getByRole('button', { name: 'In eigenem Fenster laden' }).click();
 	await expect.poll(player).not.toBeNull();
 });
+
+it('one stream at a time: loading another straight into its window ends the one here (Codex, 13.12.2026)', async () => {
+	const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+	await render(LiveStreamPlayer);
+	await render(StreamEmbed, { event: event() });
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	await expect.poll(player).not.toBeNull();
+	await render(StreamEmbed, { event: event({ id: 'other', name: 'Anderes' }) });
+	await page.getByRole('button', { name: 'In eigenem Fenster laden' }).click();
+	expect(open).toHaveBeenCalled();
+	await expect.poll(player).toBeNull();
+});

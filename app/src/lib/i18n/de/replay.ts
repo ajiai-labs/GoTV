@@ -493,6 +493,18 @@ export const replay = {
 	'replay.train.swingFailed': 'Der Vergleich ging nicht.',
 	'replay.training.roundMix': 'Diese Runde · {parts} – die am längsten fälligen zuerst.',
 	'replay.training.roundPart': '{count}× {phase}',
+	'replay.import.list.deleteFailed': 'Die Kopie ließ sich nicht löschen.',
+	'replay.import.notKept': {
+		one: '1 Datei ließ sich nicht ablegen (Speicher voll?).',
+		other: '{count} Dateien ließen sich nicht ablegen (Speicher voll?).'
+	},
+	'replay.train.unratedSelf':
+		'KataGo konnte nicht bewerten – „Sitzt“ oder „Später wiederholen“ ist jetzt deine eigene Einschätzung.',
+	'replay.repeat.notSaved': {
+		one: '1 Antwort ließ sich nicht speichern (Speicher voll?) – diese Aufgabe kommt wie vorher wieder.',
+		other:
+			'{count} Antworten ließen sich nicht speichern (Speicher voll?) – diese Aufgaben kommen wie vorher wieder.'
+	},
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

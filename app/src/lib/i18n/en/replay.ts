@@ -480,6 +480,18 @@ export const replay: Translation<typeof de> = {
 	'replay.train.swingFailed': 'The comparison failed.',
 	'replay.training.roundMix': 'This round · {parts} – the longest due first.',
 	'replay.training.roundPart': '{count}× {phase}',
+	'replay.import.list.deleteFailed': 'The copy could not be deleted.',
+	'replay.import.notKept': {
+		one: '1 file could not be stored (storage full?).',
+		other: '{count} files could not be stored (storage full?).'
+	},
+	'replay.train.unratedSelf':
+		'KataGo could not rate it – “Sitzt” or “Später wiederholen” is your own judgement now.',
+	'replay.repeat.notSaved': {
+		one: '1 answer could not be stored (storage full?) – that exercise comes back as before.',
+		other:
+			'{count} answers could not be stored (storage full?) – those exercises come back as before.'
+	},
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

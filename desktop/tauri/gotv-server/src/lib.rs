@@ -209,7 +209,9 @@ impl Context {
                 _ => text_response(405, "Method not allowed"),
             },
             Route::Imports(action, name) => {
-                let page = origin.is_some()
+                // A real local Origin (an empty one does not count), checked by
+                // the guard above, and the header (Codex review, 13.12.2026).
+                let page = origin.as_deref().is_some_and(|value| !value.is_empty())
                     && header_value(&request, "X-GoTV-Import").as_deref() == Some("1");
                 self.imports(action, &name, &method, page, &mut request)
             }

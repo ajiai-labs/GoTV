@@ -91,8 +91,13 @@
 	// Leaving for the game keeps where the exercise stood (13.12.2026).
 	let latest: TrainingSnapshot | null = null;
 	function openGame() {
+		// The game shows KataGo: the solution counts as seen (Codex review).
 		repeatSession.left = latest
-			? { serial: repeatSession.serial, index: repeatSession.index, snapshot: latest }
+			? {
+					serial: repeatSession.serial,
+					index: repeatSession.index,
+					snapshot: { ...latest, revealed: true }
+				}
 			: null;
 		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
 		else if (copy && moment) app.openSgfText(copy, moment.move);

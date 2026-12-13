@@ -38,6 +38,20 @@ describe('TV game subscriptions', () => {
 			channelId: 42
 		});
 	});
+	it('keeps a game another window still shows (the stream window, Codex 13.12.2026)', () => {
+		const viewed = new Set();
+		subscriptions = new TvGameSubscriptions(
+			() => state,
+			(message) => sent.push(message),
+			(id) => viewed.has(id)
+		);
+		const release = subscriptions.observe(42);
+		viewed.add(42);
+		expect(subscriptions.observes(42)).toBe(true);
+		release();
+		expect(sent).toEqual([{ type: 'JOIN_REQUEST', channelId: 42 }]);
+		expect(subscriptions.observes(42)).toBe(false);
+	});
 	it('preserves an existing channel subscription', () => {
 		state.channelMembership[42] = {
 			type: 'game',

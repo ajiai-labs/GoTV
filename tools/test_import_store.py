@@ -33,6 +33,10 @@ class NamesTest(unittest.TestCase):
         self.assertEqual(clean_name("..\\..\\evil:name?.sgf"), "evil name.sgf")
         self.assertEqual(clean_name(""), "Partie.sgf")
         self.assertEqual(clean_name("..."), "Partie.sgf")
+        # Windows does not allow these names; long names fit the file system.
+        self.assertEqual(clean_name("CON.sgf"), "_CON.sgf")
+        self.assertEqual(clean_name("com1.notes.sgf"), "_com1.notes.sgf")
+        self.assertLessEqual(len(clean_name("ö" * 150 + ".sgf").encode("utf-8")), 200)
 
 
 class StoreTest(unittest.TestCase):
@@ -134,6 +138,24 @@ class RouteTest(unittest.TestCase):
         self.request("POST", "/desktop/imports?name=a.sgf", GAME)
         self.assertEqual(self.request("POST", "/desktop/imports/remove?name=a.sgf", header=False)[0], 403)
         self.assertTrue(os.path.exists(os.path.join(self.folder, "a.sgf")))
+
+    def test_broken_requests_are_refused(self):
+        self.assertEqual(self.request("GET", "/desktop/imports/file?name=%FF.sgf")[0], 400)
+        headers = {
+            "Host": "127.0.0.1:%d" % self.port,
+            "Origin": "http://127.0.0.1:%d" % self.port,
+            "X-GoTV-Import": "1",
+            "Content-Length": "-5",
+        }
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.putrequest("POST", "/desktop/imports?name=a.sgf", skip_host=True)
+        for key, value in headers.items():
+            conn.putheader(key, value)
+        conn.endheaders()
+        resp = conn.getresponse()
+        resp.read()
+        conn.close()
+        self.assertEqual(resp.status, 400)
 
     def test_no_game_record_is_refused(self):
         self.assertEqual(self.request("POST", "/desktop/imports?name=a.sgf", b"hello")[0], 422)

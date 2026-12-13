@@ -37,6 +37,8 @@ export type RepeatTask = {
 class RepeatSession {
 	queue: Array<KeptMoment> = $state.raw([]);
 	index = $state(0);
+	// answers of this round the browser could not store
+	notSaved = $state(0);
 	// The exercise left for "Zur Partie": its place in the round and state.
 	left: { serial: number; index: number; snapshot: TrainingSnapshot } | null = null;
 	results: Array<RepeatResult> = $state.raw([]);
@@ -68,6 +70,7 @@ class RepeatSession {
 		this.index = 0;
 		this.results = [];
 		this.attempts = [];
+		this.notSaved = 0;
 		this.active = true;
 		this.serial++;
 	}
@@ -90,7 +93,15 @@ class RepeatSession {
 		const kept = keptMoments.list.find(
 			(item) => item.game === moment.game && item.move === moment.move
 		);
-		if (kept) keptMoments.update(repeatMoment(kept, result, now, attempt));
+		if (kept) {
+			const next = repeatMoment(kept, result, now, attempt);
+			keptMoments.update(next);
+			// Not stored (full storage): said in the round's summary (Codex review).
+			const saved = keptMoments.list.find(
+				(item) => item.game === next.game && item.move === next.move
+			);
+			if (!saved || saved.due !== next.due) this.notSaved++;
+		}
 		this.results = [...this.results, result];
 		this.index++;
 	}

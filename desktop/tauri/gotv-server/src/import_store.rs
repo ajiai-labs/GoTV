@@ -15,6 +15,13 @@ use crate::sgf_store::is_game_tree;
 const MAX_FILES: usize = 5000;
 pub const MAX_BYTES: usize = 1024 * 1024;
 const MAX_NAME: usize = 120;
+/// File systems count bytes (ext4: 255); UTF-8 names stay well below that.
+const MAX_NAME_BYTES: usize = 200;
+/// Names Windows does not allow for a file.
+const WINDOWS_RESERVED: &[&str] = &[
+    "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
+    "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+];
 const FORBIDDEN: &[char] = &['/', '\\', ':', '*', '?', '"', '<', '>', '|'];
 
 static TEMP: AtomicU32 = AtomicU32::new(0);
@@ -53,9 +60,17 @@ pub fn clean_name(name: &str) -> String {
         base.truncate(base.len() - 4);
         base = base.trim_matches([' ', '.']).to_string();
     }
-    let base: String = base.chars().take(MAX_NAME - 10).collect();
+    let mut base: String = base.chars().take(MAX_NAME - 10).collect();
+    while base.len() > MAX_NAME_BYTES - 10 {
+        base.pop();
+    }
+    let base = base.trim_matches([' ', '.']).to_string();
     if base.is_empty() {
-        "Partie.sgf".to_string()
+        return "Partie.sgf".to_string();
+    }
+    let first = base.split('.').next().unwrap_or("").to_uppercase();
+    if WINDOWS_RESERVED.contains(&first.as_str()) {
+        format!("_{base}.sgf")
     } else {
         format!("{base}.sgf")
     }
@@ -109,8 +124,23 @@ impl ImportStore {
         files
     }
 
+    /// The file itself, opened without following a link and checked on the
+    /// open handle (Codex review, 13.12.2026); read up to the limit only.
     pub fn read(&self, name: &str) -> Option<Vec<u8>> {
-        let data = fs::read(self.file(name)?).ok()?;
+        let path = self.file(name)?;
+        let mut options = fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.custom_flags(libc_nofollow());
+        }
+        let file = options.open(path).ok()?;
+        if !file.metadata().ok()?.is_file() {
+            return None;
+        }
+        let mut data = Vec::new();
+        io::Read::read_to_end(&mut io::Read::take(file, MAX_BYTES as u64 + 1), &mut data).ok()?;
         (data.len() <= MAX_BYTES).then_some(data)
     }
 
@@ -133,7 +163,8 @@ impl ImportStore {
         let temp = self
             .folder
             .join(format!(".{}-{number}.tmp", std::process::id()));
-        fs::write(&temp, data)?;
+        // Exclusive: never into a file that is there.
+        io::Write::write_all(&mut fs::File::create_new(&temp)?, data)?;
         let stem = &wanted[..wanted.len() - 4];
         let mut stored = None;
         for number in 1..1000 {
@@ -191,10 +222,30 @@ fn publish(temp: &Path, target: &Path) -> io::Result<bool> {
         Ok(()) => Ok(true),
         Err(err) if err.kind() == io::ErrorKind::AlreadyExists => Ok(false),
         Err(_) => match fs::File::create_new(target) {
-            Ok(mut file) => io::copy(&mut fs::File::open(temp)?, &mut file).map(|_| true),
+            // Never a half file under the name: removed again on an error.
+            Ok(mut file) => {
+                match fs::File::open(temp).and_then(|mut source| io::copy(&mut source, &mut file)) {
+                    Ok(_) => Ok(true),
+                    Err(err) => {
+                        drop(file);
+                        let _ = fs::remove_file(target);
+                        Err(err)
+                    }
+                }
+            }
             Err(err) if err.kind() == io::ErrorKind::AlreadyExists => Ok(false),
             Err(err) => Err(err),
         },
+    }
+}
+
+/// O_NOFOLLOW without the libc crate (Linux and macOS values).
+#[cfg(unix)]
+fn libc_nofollow() -> i32 {
+    if cfg!(target_os = "linux") {
+        0o400000
+    } else {
+        0x0100
     }
 }
 
@@ -255,6 +306,9 @@ mod tests {
         );
         assert_eq!(clean_name("..\\..\\evil:name?.sgf"), "evil name.sgf");
         assert_eq!(clean_name("..."), "Partie.sgf");
+        assert_eq!(clean_name("CON.sgf"), "_CON.sgf");
+        assert_eq!(clean_name("com1.notes.sgf"), "_com1.notes.sgf");
+        assert!(clean_name(&format!("{}.sgf", "ö".repeat(150))).len() <= MAX_NAME_BYTES);
     }
 
     #[test]

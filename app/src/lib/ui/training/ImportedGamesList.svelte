@@ -47,6 +47,8 @@
 	);
 	let asking = $state<{ key: string; what: 'training' | 'copy' } | null>(null);
 	let busy = $state(false);
+	// the row whose copy could not be deleted
+	let failed = $state<string | null>(null);
 
 	const colorName = (color: string) =>
 		t(color === 'white' ? 'replay.train.white' : 'replay.train.black');
@@ -78,11 +80,11 @@
 		if (!asking) return;
 		busy = true;
 		if (asking.what === 'training' && row.game) {
-			removeFromTraining(row.game.url);
+			removeFromTraining(row.game.url, row.game.me);
 			trainingRun.games = loadTrainedGames();
 			keptMoments.reload();
 		} else if (asking.what === 'copy' && row.entry) {
-			await importLibrary.delete(row.entry.file.name);
+			failed = (await importLibrary.delete(row.entry.file.name)) ? null : row.key;
 		}
 		asking = null;
 		busy = false;
@@ -113,6 +115,9 @@
 							? ' · ' + t('replay.import.list.exercises', { count: exercises(row.game) })
 							: ''}
 					</div>
+					{#if failed === row.key}
+						<p class="small" role="alert">{t('replay.import.list.deleteFailed')}</p>
+					{/if}
 					{#if asking?.key === row.key}
 						<p class="ask small" role="alert">
 							{#if asking.what === 'training' && row.game}
@@ -142,7 +147,15 @@
 						<div class="actions">
 							{#if row.entry}
 								{@const entry = row.entry}
-								<button type="button" class="button" onclick={() => app.openSgfText(entry.text)}>
+								<button
+									type="button"
+									class="button"
+									onclick={() =>
+										app.openSgfText(entry.text, null, {
+											// without a final result and never confirmed by evaluating it
+											blocked: entry.game.status === 'unfinished' && !row.game
+										})}
+								>
 									{t('replay.import.list.open')}
 								</button>
 								<button type="button" class="button" onclick={() => download(entry)}>

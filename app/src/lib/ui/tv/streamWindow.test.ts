@@ -33,6 +33,10 @@ describe('the stream window (13.12.2026)', () => {
 				'/GoTV'
 			)
 		).toBe('/GoTV/stream?e=cup&b=ogs-7&d=30');
+		// No delay chosen in the card goes along too.
+		expect(
+			streamWindowUrl({ event: { id: 'cup' }, delay: 0, embedUrl: 'x', title: 'Cup' }, '')
+		).toBe('/stream?e=cup&d=0');
 		expect(
 			streamWindowUrl({ embedUrl: 'https://player.twitch.tv/?channel=egf', title: 'EGF' }, '')
 		).toBe('/stream?u=https%3A%2F%2Fplayer.twitch.tv%2F%3Fchannel%3Degf&t=EGF');

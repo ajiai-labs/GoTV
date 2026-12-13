@@ -190,7 +190,8 @@
 		if (!step || !current) return;
 		event.preventDefault();
 		const from = current;
-		const target = layout.cells
+		// Only the cells shown: no jump into a hidden KataGo line (Codex review).
+		const target = shownCells
 			.filter((cell) => cell.col === from.col && Math.sign(cell.row - from.row) === step)
 			.sort((a, b) => Math.abs(a.row - from.row) - Math.abs(b.row - from.row))[0];
 		if (target) onJump(target.id);

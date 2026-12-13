@@ -106,7 +106,9 @@
 		const embedUrl = info.embedUrl;
 		if (!embedUrl) return;
 		const address = streamWindowUrl({ event, embedUrl, title }, config.basePath);
-		if (!openStreamWindow(address)) load();
+		// One stream at a time: one playing here ends (Codex review).
+		if (openStreamWindow(address)) liveStream.close();
+		else load();
 	}
 
 	// Opened by the parent (a board was clicked, "Video zuschalten").

@@ -163,7 +163,11 @@ pub fn query_value(url: &str, key: &str) -> Option<String> {
     let mut out = Vec::with_capacity(bytes.len());
     let mut at = 0;
     while at < bytes.len() {
-        if bytes[at] == b'%' {
+        if bytes[at] == b'+' {
+            // as Python's parse_qs: "+" is a space
+            out.push(b' ');
+            at += 1;
+        } else if bytes[at] == b'%' {
             let hex = std::str::from_utf8(bytes.get(at + 1..at + 3)?).ok()?;
             out.push(u8::from_str_radix(hex, 16).ok()?);
             at += 3;

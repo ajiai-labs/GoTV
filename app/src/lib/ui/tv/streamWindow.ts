@@ -57,7 +57,8 @@ export function streamWindowUrl(
 			? {
 					e: stream.event.id,
 					...(stream.board ? { b: stream.board } : {}),
-					...(stream.delay ? { d: String(stream.delay) } : {})
+					// 0 too: "no delay" chosen in the card (Codex review)
+					...(stream.delay !== undefined ? { d: String(stream.delay) } : {})
 				}
 			: { u: stream.embedUrl, t: stream.title }
 	);

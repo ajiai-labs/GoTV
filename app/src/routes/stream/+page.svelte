@@ -43,8 +43,9 @@
 	let title = $derived(event?.name ?? page.url.searchParams.get('t') ?? t('tv.mini.window'));
 	let withBoard = $state(readBoard());
 	// The card's delay comes along; here it can be set too.
-	const given = Number(page.url.searchParams.get('d'));
-	let delay = $state<number | null>(Number.isFinite(given) && given > 0 ? clampDelay(given) : null);
+	const givenText = page.url.searchParams.get('d');
+	const given = givenText === null || givenText === '' ? NaN : Number(givenText);
+	let delay = $state<number | null>(Number.isFinite(given) ? clampDelay(given) : null);
 	function changeDelay(step: number) {
 		if (!event) return;
 		delay = clampDelay((delay ?? 0) + step);
@@ -130,7 +131,8 @@
 					</div>
 				{/if}
 			</div>
-			{#if hasBoard && withBoard && event}
+			<!-- The board only with the video: before the click it would run ahead. -->
+			{#if hasBoard && withBoard && event && loaded}
 				<aside class="side" aria-label={t('tv.mini.board')}>
 					<MiniStreamBoard {event} {board} delay={delay ?? undefined} />
 				</aside>

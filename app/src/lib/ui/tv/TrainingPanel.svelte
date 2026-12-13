@@ -324,6 +324,9 @@
 		{@const game = answer.gamePoint ? point(answer.gamePoint) : ''}
 		{#if !answer.guess}
 			<p role="status">{t('replay.train.skippedAnswer', { game })}</p>
+		{:else if hit === null && answer.ratingStatus === 'failed'}
+			<!-- KataGo could not rate it: your own verdict counts, as such -->
+			<p class="muted" role="status">{t('replay.train.unratedSelf')}</p>
 		{:else if hit === null}
 			<p class="muted" role="status">{t('replay.train.judging')}</p>
 		{:else if hit}

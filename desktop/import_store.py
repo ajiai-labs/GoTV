@@ -9,6 +9,7 @@ deleted only on the user's "SGF-Kopie löschen".
 """
 
 import os
+import stat
 import subprocess
 import tempfile
 
@@ -17,6 +18,12 @@ from sgf_store import root_results
 MAX_FILES = 5000
 MAX_BYTES = 1024 * 1024
 MAX_NAME = 120
+# File systems count bytes (ext4: 255); UTF-8 names stay well below that.
+MAX_NAME_BYTES = 200
+# Names Windows does not allow for a file (the copies may be moved there).
+WINDOWS_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {"COM%d" % n for n in range(1, 10)} | {
+    "LPT%d" % n for n in range(1, 10)
+}
 
 
 def default_folder():
@@ -42,7 +49,13 @@ def clean_name(name):
     base = "".join(" " if ord(c) < 32 or c in "/\\:*?\"<>|" else c for c in base).strip(" .")
     if base.lower().endswith(".sgf"):
         base = base[:-4].strip(" .")
-    return (base[: MAX_NAME - 10] or "Partie") + ".sgf"
+    base = base[: MAX_NAME - 10]
+    while len(base.encode("utf-8")) > MAX_NAME_BYTES - 10:
+        base = base[:-1]
+    base = base.strip(" .") or "Partie"
+    if base.split(".")[0].upper() in WINDOWS_RESERVED:
+        base = "_" + base
+    return base + ".sgf"
 
 
 def is_game_record(data):
@@ -63,6 +76,22 @@ class ImportStore:
             return None
         return path
 
+    def _open(self, name):
+        """The file itself, opened without following a link (checked on the
+        open file, not on the name - Codex review, 13.12.2026); None if it
+        is not a plain file of the folder."""
+        if not valid_name(name):
+            return None
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        try:
+            fd = os.open(os.path.join(self.folder, name), flags)
+        except OSError:
+            return None
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            os.close(fd)
+            return None
+        return os.fdopen(fd, "rb")
+
     def list(self):
         """[{name, size, modified}] of the SGF files, newest first."""
         try:
@@ -82,12 +111,12 @@ class ImportStore:
         return files[:MAX_FILES]
 
     def read(self, name):
-        path = self._file(name)
-        if path is None:
+        handle = self._open(name)
+        if handle is None:
             return None
         try:
-            with open(path, "rb") as fh:
-                data = fh.read(MAX_BYTES + 1)
+            with handle:
+                data = handle.read(MAX_BYTES + 1)
         except OSError:
             return None
         return data if len(data) <= MAX_BYTES else None
@@ -127,11 +156,20 @@ class ImportStore:
             return False
         except OSError:
             try:
-                with open(temp, "rb") as source, open(target, "xb") as fh:
-                    fh.write(source.read())
-                return True
+                fh = open(target, "xb")
             except FileExistsError:
                 return False
+            # Never a half file under the name: removed again on an error.
+            try:
+                with fh, open(temp, "rb") as source:
+                    fh.write(source.read())
+                return True
+            except OSError:
+                try:
+                    os.unlink(target)
+                except OSError:
+                    pass
+                raise
 
     def remove(self, name):
         path = self._file(name)

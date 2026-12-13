@@ -5,10 +5,12 @@
 	import { onMount } from 'svelte';
 	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
+	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 
-	let { onPractise }: { onPractise: () => unknown } = $props();
+	// The round shown is the round started (Codex review, 13.12.2026).
+	let { onPractise }: { onPractise: (round: Array<KeptMoment>) => unknown } = $props();
 
 	const PHASES: Array<[GamePhase | null, MessageKey]> = [
 		[null, 'replay.training.mixed'],
@@ -25,9 +27,12 @@
 		Math.min(...keptMoments.list.map(dueAt).filter((at) => at > now), Infinity)
 	);
 	$effect(() => {
+		void now; // planned again whenever the clock moved
 		if (!Number.isFinite(nextDue)) return;
 		// setTimeout holds at most about 24 days
 		const wait = Math.min(Math.max(0, nextDue - Date.now()) + 1000, 2 ** 31 - 1);
+		// A capped wait ends before the due time: the clock moves on anyway,
+		// so the timer is planned again (Codex review).
 		const timer = setTimeout(() => (now = Date.now()), wait);
 		return () => clearTimeout(timer);
 	});
@@ -94,7 +99,7 @@
 			</div>
 			{#if chosen}
 				<p>{t('replay.training.roundMix', { parts: roundParts })}</p>
-				<button type="button" class="button button-katago start" onclick={() => onPractise()}>
+				<button type="button" class="button button-katago start" onclick={() => onPractise(round)}>
 					{t('replay.training.startRound')}
 				</button>
 			{:else}

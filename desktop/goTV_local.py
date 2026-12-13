@@ -372,7 +372,16 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if store is None:
             self.send_error(404, "Not found")
             return True
-        name = (urllib.parse.parse_qs(parsed.query).get("name") or [""])[0]
+        try:
+            query = urllib.parse.parse_qs(parsed.query, errors="strict")
+            length = int(self.headers.get("Content-Length") or 0)
+        except (UnicodeDecodeError, ValueError):
+            self.send_error(400, "Bad request")
+            return True
+        if length < 0:
+            self.send_error(400, "Bad request")
+            return True
+        name = (query.get("name") or [""])[0]
         if method == "GET":
             if path == IMPORTS_PATH:
                 self._send_json(200, {"files": store.list()})
@@ -388,7 +397,6 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if not self.headers.get("Origin") or self.headers.get(IMPORT_HEADER) != "1":
             self._deny("Forbidden")
             return True
-        length = int(self.headers.get("Content-Length") or 0)
         if path == IMPORTS_PATH:
             from import_store import MAX_BYTES  # noqa: E402 - next to this file
 
