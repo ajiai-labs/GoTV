@@ -96,7 +96,15 @@ pub fn route(url: &str) -> Route {
             "/open" => ImportAction::Open,
             _ => return Route::Forbidden,
         };
-        return Route::Imports(action, query_value(url, "name").unwrap_or_default());
+        // A name that is there but cannot be read: 400 (as goTV_local.py).
+        let raw = url
+            .split_once('?')
+            .is_some_and(|(_, query)| query.split('&').any(|pair| pair.starts_with("name=")));
+        return match query_value(url, "name") {
+            Some(name) => Route::Imports(action, name),
+            None if raw => Route::BadRequest,
+            None => Route::Imports(action, String::new()),
+        };
     }
     if path == OPEN_RELEASES_PATH {
         return Route::OpenUrl(format!("{RELEASES_URL}/latest"));

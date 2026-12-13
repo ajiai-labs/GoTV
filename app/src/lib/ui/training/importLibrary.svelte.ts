@@ -19,11 +19,16 @@ export type LibraryEntry = { file: ImportedFile; text: string; game: ImportFile 
 class ImportLibrary {
 	entries = $state.raw<Array<LibraryEntry>>([]);
 	loaded = $state(false);
+	failed = $state(false);
 	#loading: Promise<void> | null = null;
 
 	refresh(): Promise<void> {
 		this.#loading = (async () => {
-			const files = (await listImports()).slice(0, SHOWN);
+			const listed = await listImports();
+			// Not readable now: the list stays as it was, and says so.
+			this.failed = listed === null;
+			if (listed === null) return;
+			const files = listed.slice(0, SHOWN);
 			const entries: Array<LibraryEntry> = [];
 			for (const file of files) {
 				const text = await readImportFile(file.name);
@@ -59,10 +64,17 @@ class ImportLibrary {
 
 	// Gone already (the list was older than the folder - user video
 	// 13.12.2026: "ließ sich nicht löschen"): that is done too.
-	async delete(name: string) {
-		const done = await deleteImportFile(name);
+	async delete(file: ImportedFile) {
+		const done = await deleteImportFile(file);
 		await this.refresh();
-		return done || !this.entries.some((entry) => entry.file.name === name);
+		// Gone already counts as done - but only when the list was read.
+		return (
+			done ||
+			(!this.failed &&
+				!this.entries.some(
+					(entry) => entry.file.name === file.name && entry.file.modified === file.modified
+				))
+		);
 	}
 }
 

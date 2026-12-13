@@ -501,7 +501,7 @@ export const replay: Translation<typeof de> = {
 	'replay.train.hintsHide': 'Hide hint',
 	'replay.train.hintsShow': 'Show hint',
 	'replay.train.undo': 'Take back',
-	'replay.train.restart': 'Start the exercise afresh',
+	'replay.train.restart': 'Reset the tries',
 	'replay.train.prevTask': '‹ Previous exercise',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':

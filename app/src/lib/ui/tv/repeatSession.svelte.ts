@@ -110,11 +110,21 @@ class RepeatSession {
 			this.attempts = Object.values(this.#attempts);
 		}
 		// Still kept (it may have been forgotten meanwhile in another place).
-		const kept =
-			earlier?.before ??
+		const current =
 			keptMoments.list.find((item) => item.game === moment.game && item.move === moment.move) ??
 			null;
-		this.#chosen[index] = { result, before: kept, attempt: counted };
+		// Another verdict: from the repetition step before the first one, its
+		// attempt replaced - later entries of the history stay (Codex review).
+		const kept =
+			current && earlier?.before
+				? {
+						...current,
+						box: earlier.before.box,
+						due: earlier.before.due,
+						history: (current.history ?? []).filter((item) => item.at !== earlier.attempt?.at)
+					}
+				: current;
+		this.#chosen[index] = { result, before: earlier?.before ?? current, attempt: counted };
 		if (kept) {
 			const next = repeatMoment(kept, result, now, counted);
 			keptMoments.update(next);

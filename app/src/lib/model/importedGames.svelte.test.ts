@@ -28,7 +28,10 @@ it('two imports at once never share a name or lose a copy', async () => {
 	]);
 	const texts = await Promise.all([readImportFile(a!), readImportFile(b!)]);
 	expect(new Set(texts)).toEqual(new Set(['(;PB[a])', '(;PB[b])']));
-	await Promise.all([deleteImportFile(a!), deleteImportFile(b!)]);
+	const listed = (await listImports())!;
+	// An older list entry (another id) never deletes the copy of that name.
+	expect(await deleteImportFile({ ...listed[0], id: 'stale' })).toBe(false);
+	await Promise.all(listed.map((file) => deleteImportFile(file)));
 	expect(await listImports()).toEqual([]);
 });
 

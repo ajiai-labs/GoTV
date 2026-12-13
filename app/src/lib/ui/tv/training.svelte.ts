@@ -99,13 +99,21 @@ export type TrainHost = {
 	gameKey: () => string | null;
 	// The lab (13.12.2026): a move put on the board as a variation (not
 	// stored with the game), and lab moves taken away again.
-	play?: (from: number, point: Point) => { nodeId: number; color: PlayerColor } | null;
+	// `created`: a new node (false: a move of the game or of a variation the
+	// record had already - never taken off again)
+	play?: (
+		from: number,
+		point: Point
+	) => { nodeId: number; color: PlayerColor; created: boolean } | null;
 	remove?: (nodeIds: Array<number>) => unknown;
 };
 
 // A move of the lab: where, from which position, and what KataGo says.
 export type LabMove = {
+	// this lab move (node numbers come again after "Zug zurück")
+	id: number;
 	nodeId: number;
+	created: boolean;
 	parent: number;
 	point: Point;
 	color: PlayerColor;
@@ -120,6 +128,7 @@ export type TrainingSnapshot = {
 	nodeId: number;
 	// the lab's moves in the order they were played (replayed on return)
 	lab?: Array<{ nodeId: number; parent: number; point: Point; rating: MoveRating | null }>;
+	tried?: number;
 	hintsShown?: boolean;
 	foundTry?: TrainTry | null;
 	answer: TrainAnswer;
@@ -183,6 +192,9 @@ export class Training {
 	// The lab: whole lines after the answer, each move rated (13.12.2026).
 	lab = $state.raw<Array<LabMove>>([]);
 	#labRun = 0;
+	#labId = 0;
+	// every move tried in the question's position, also ones taken away
+	tried = $state(0);
 	// "Züge finden": where each task stood, for going back to it.
 	#taskStates: Record<number, TrainingSnapshot> = {};
 
@@ -241,16 +253,21 @@ export class Training {
 			candidates: this.candidates,
 			hintsShown: this.hintsShown,
 			foundTry: this.foundTry,
-			lab: this.lab
-				.filter((move) => move.status !== 'pending')
-				.map(({ nodeId, parent, point, rating }) => ({ nodeId, parent, point, rating }))
+			tried: this.tried,
+			// every move played (a later one needs its position); one still
+			// being rated comes back as not rated (Codex review)
+			lab: this.lab.map(({ nodeId, parent, point, rating }) => ({
+				nodeId,
+				parent,
+				point,
+				rating
+			}))
 		};
 	}
 
 	restore(snapshot: TrainingSnapshot) {
 		if (!this.question || this.question.nodeId !== snapshot.nodeId) return;
 		this.answer = snapshot.answer;
-		this.answers = snapshot.answers;
 		this.tries = snapshot.tries;
 		this.hints = snapshot.hints;
 		this.revealed = snapshot.revealed;
@@ -266,7 +283,9 @@ export class Training {
 			const played = this.#host.play?.(from, move.point);
 			if (!played) break;
 			lab.push({
+				id: ++this.#labId,
 				nodeId: played.nodeId,
+				created: played.created,
 				parent: from,
 				point: move.point,
 				color: played.color,
@@ -276,11 +295,16 @@ export class Training {
 			ids[move.nodeId] = played.nodeId;
 		}
 		this.lab = lab;
+		this.tried = snapshot.tried ?? snapshot.tries.length;
+		// A restore within the same view (back to a task): the round's count
+		// stays as it is now (Codex review).
+		if (!this.answers.length) this.answers = snapshot.answers;
 		this.#host.jump(snapshot.nodeId);
 	}
 
 	#clearTries() {
 		this.#clearLab();
+		this.tried = 0;
 		this.foundTry = null;
 		this.hintsShown = true;
 		this.tries = [];
@@ -636,12 +660,15 @@ export class Training {
 		if (!engine) return;
 		const afterReveal = this.revealed;
 		const pending: TrainTry = { point, rating: null, status: 'pending', afterReveal };
+		this.tried++;
 		this.tries = [...this.tries, pending];
 		const run = this.#run;
 		const group = `${RATING_GROUP}-${++this.#rating}`;
 		const epoch = engine.getModelEpoch();
 		const settle = (next: TrainTry) => {
 			if (run !== this.#run || this.question !== question) return;
+			// Taken away meanwhile (×, "neu beginnen"): its result is not used.
+			if (!this.tries.some((item) => at(item.point, point))) return;
 			if (engine.getModelEpoch() !== epoch) next = { point, rating: null, status: 'failed' };
 			next = { ...next, afterReveal };
 			if (
@@ -739,11 +766,13 @@ export class Training {
 	#addLab(
 		from: number,
 		point: Point,
-		played: { nodeId: number; color: PlayerColor },
+		played: { nodeId: number; color: PlayerColor; created: boolean },
 		known: MoveRating | null
 	) {
 		const move: LabMove = {
+			id: ++this.#labId,
 			nodeId: played.nodeId,
+			created: played.created,
 			parent: from,
 			point,
 			color: played.color,
@@ -770,18 +799,26 @@ export class Training {
 		const group = `${RATING_GROUP}-lab-${++this.#rating}`;
 		void this.#rateAt(tree, spot, point, group).then(
 			(rating) => {
-				if (run === this.#labRun) this.#settleLab(played.nodeId, rating);
+				if (run === this.#labRun) this.#settleLab(move.id, rating);
 			},
 			() => {
-				if (run === this.#labRun) this.#settleLab(played.nodeId, null);
+				if (run === this.#labRun) this.#settleLab(move.id, null);
 			}
 		);
 	}
 
-	#settleLab(nodeId: number, rating: MoveRating | null) {
+	// By the lab move itself: a later answer never lands on a move that took
+	// its node number after "Zug zurück" (Codex review).
+	#settleLab(id: number, rating: MoveRating | null) {
 		this.lab = this.lab.map((move) =>
-			move.nodeId === nodeId ? { ...move, rating, status: rating ? 'done' : 'failed' } : move
+			move.id === id ? { ...move, rating, status: rating ? 'done' : 'failed' } : move
 		);
+	}
+
+	// Lab nodes go: what KataGo said about their positions goes too (their
+	// numbers come again for other positions).
+	#forget(nodeIds: Array<number>) {
+		for (const id of nodeIds) delete this.#moves[id];
 	}
 
 	// The lab move on the board, if it shows one.
@@ -793,15 +830,29 @@ export class Training {
 	undoLab(node: number) {
 		const here = this.labAt(node);
 		if (!here || this.lab.some((move) => move.parent === here.nodeId)) return;
-		this.#host.remove?.([here.nodeId]);
-		this.lab = this.lab.filter((move) => move.nodeId !== here.nodeId);
+		// Only a node the lab made goes off the board (Codex review: a move of
+		// a variation the record had already stays with it).
+		if (here.created) {
+			this.#host.remove?.([here.nodeId]);
+			this.#forget([here.nodeId]);
+		}
+		this.lab = this.lab.filter((move) => move.id !== here.id);
 		this.#host.jump(here.parent);
 	}
 
 	#clearLab() {
 		this.#labRun++;
-		if (this.lab.length) this.#host.remove?.(this.lab.map((move) => move.nodeId));
+		const made = this.labNodes();
+		if (made.length) {
+			this.#host.remove?.(made);
+			this.#forget(made);
+		}
 		this.lab = [];
+	}
+
+	// The nodes the lab added (taken out of an export or stored variations).
+	labNodes(): Array<number> {
+		return this.lab.filter((move) => move.created).map((move) => move.nodeId);
 	}
 
 	// "Aufgabe neu beginnen": tried moves, lab lines and the hints off the

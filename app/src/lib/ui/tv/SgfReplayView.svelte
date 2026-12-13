@@ -451,7 +451,14 @@
 	}
 
 	function saveVariations(game: GameTree) {
-		if (progressKey) saveReplayVariations(progressKey, getVariationEntries(game));
+		if (progressKey) saveReplayVariations(progressKey, getVariationEntries(withoutLab(game)));
+	}
+
+	// The training's lab moves are this view's only (Codex review): never in
+	// stored variations or an exported file.
+	function withoutLab(game: GameTree): GameTree {
+		const made = training.labNodes();
+		return made.length ? removeNodes(game, made, game.currentNode) : game;
 	}
 
 	// Another tab saved variations of the same game (the storage event comes
@@ -588,8 +595,9 @@
 			const color = getColorToPlay(tree, from);
 			const played = playVariationMove(tree, from, point);
 			if (!played) return null;
+			const created = !tree.nodes[played.nodeId];
 			tree = played.tree;
-			return { nodeId: played.nodeId, color };
+			return { nodeId: played.nodeId, color, created };
 		},
 		remove: (nodeIds: Array<number>) => {
 			if (!tree) return;
@@ -849,7 +857,7 @@
 	// in another Go program.
 	function onExportSgf() {
 		if (!tree) return;
-		const blob = new Blob([writeSgf(tree)], { type: 'application/x-go-sgf' });
+		const blob = new Blob([writeSgf(withoutLab(tree))], { type: 'application/x-go-sgf' });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement('a');
 		link.href = url;

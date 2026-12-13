@@ -87,7 +87,7 @@
 			hints: training.hints,
 			found,
 			revealed: training.revealed && !hit && !found,
-			tries: training.tries.length
+			tries: training.tried
 		};
 	}
 

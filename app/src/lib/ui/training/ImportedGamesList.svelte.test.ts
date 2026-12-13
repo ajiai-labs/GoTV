@@ -18,7 +18,7 @@ let folder: Record<string, string> = {};
 // The local service's import folder, in memory.
 function service(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
 	const url = input instanceof Request ? input.url : input.toString();
-	const name = url.includes('name=') ? decodeURIComponent(url.split('name=')[1]) : '';
+	const name = new URLSearchParams(url.split('?')[1] ?? '').get('name') ?? '';
 	if (url === '/desktop/imports')
 		return Promise.resolve(
 			Response.json({
@@ -155,4 +155,15 @@ it('Nachspielen: takes a game over, or says it is there already', async () => {
 	expect(Object.values(choices)).toEqual(['study-both']);
 	await render(AdoptImport, { text: KYLIE.replace(';W[dp]', '\n;W[dp]') });
 	await expect.element(page.getByText(/^Bereits importiert \(„andy-Kylie\.sgf“\)\./)).toBeVisible();
+});
+
+it('opens a copy without a final result with KataGo locked, whatever its preview said (Codex, 13.12.2026)', async () => {
+	folder = { 'Stellung.sgf': '(;SZ[19]AB[pd][dp]AW[dd])' };
+	await importLibrary.refresh();
+	const { app } = await import('#lib/app.svelte.ts');
+	const open = vi.spyOn(app, 'openSgfText').mockImplementation(() => {});
+	await render(ImportedGamesList, { onPreview: vi.fn() });
+	const row = page.getByRole('listitem').filter({ hasText: 'Stellung.sgf' });
+	await row.getByRole('button', { name: 'Ansehen' }).click();
+	expect(open.mock.lastCall?.[2]).toEqual({ blocked: true });
 });

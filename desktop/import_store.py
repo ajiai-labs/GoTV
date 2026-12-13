@@ -76,6 +76,16 @@ class ImportStore:
             return None
         return path
 
+    def _folder_fd(self):
+        """The folder, opened: names are looked up in it, not along a path
+        that could change meanwhile (Codex review, 13.12.2026)."""
+        if os.open not in os.supports_dir_fd:
+            return None
+        try:
+            return os.open(self.folder, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        except OSError:
+            return None
+
     def _open(self, name):
         """The file itself, opened without following a link (checked on the
         open file, not on the name - Codex review, 13.12.2026); None if it
@@ -83,10 +93,17 @@ class ImportStore:
         if not valid_name(name):
             return None
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        folder = self._folder_fd()
         try:
-            fd = os.open(os.path.join(self.folder, name), flags)
+            if folder is None:
+                fd = os.open(os.path.join(self.folder, name), flags)
+            else:
+                fd = os.open(name, flags, dir_fd=folder)
         except OSError:
             return None
+        finally:
+            if folder is not None:
+                os.close(folder)
         if not stat.S_ISREG(os.fstat(fd).st_mode):
             os.close(fd)
             return None
@@ -171,15 +188,34 @@ class ImportStore:
                     pass
                 raise
 
-    def remove(self, name):
-        path = self._file(name)
-        if path is None:
+    def remove(self, name, size=None, modified=None):
+        """Deletes the file - only the version the list showed when size and
+        modified time are given (an older list never deletes a newer copy of
+        the same name, Codex review)."""
+        if not valid_name(name):
             return False
+        folder = self._folder_fd()
         try:
-            os.unlink(path)
+            if folder is None:
+                info = os.lstat(os.path.join(self.folder, name))
+            else:
+                info = os.stat(name, dir_fd=folder, follow_symlinks=False)
+            if not stat.S_ISREG(info.st_mode):
+                return False
+            if size is not None and info.st_size != size:
+                return False
+            if modified is not None and int(info.st_mtime) != modified:
+                return False
+            if folder is None:
+                os.unlink(os.path.join(self.folder, name))
+            else:
+                os.unlink(name, dir_fd=folder)
             return True
         except OSError:
             return False
+        finally:
+            if folder is not None:
+                os.close(folder)
 
     def open_folder(self):
         try:

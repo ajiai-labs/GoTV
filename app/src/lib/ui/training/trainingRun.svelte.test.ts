@@ -234,6 +234,7 @@ describe('trainingRun', () => {
 				name: 'x.sgf',
 				key: 'sgf:' + text.length + choice.side,
 				fingerprint: 'f' + text.length + choice.side,
+				finished: true,
 				text,
 				black: 'andy1975',
 				white: 'kim',

@@ -135,8 +135,15 @@ impl ImportStore {
             use std::os::unix::fs::OpenOptionsExt;
             options.custom_flags(libc_nofollow());
         }
+        // Windows: the link itself, not where it points (then refused below).
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            options.custom_flags(0x0020_0000); // FILE_FLAG_OPEN_REPARSE_POINT
+        }
         let file = options.open(path).ok()?;
-        if !file.metadata().ok()?.is_file() {
+        let meta = file.metadata().ok()?;
+        if !meta.is_file() || meta.file_type().is_symlink() {
             return None;
         }
         let mut data = Vec::new();
@@ -189,9 +196,27 @@ impl ImportStore {
         Ok(stored)
     }
 
-    pub fn remove(&self, name: &str) -> bool {
-        self.file(name)
-            .is_some_and(|path| fs::remove_file(path).is_ok())
+    /// Deletes the file - only the version the list showed when size and
+    /// modified time are given (an older list never deletes a newer copy of
+    /// the same name, Codex review).
+    pub fn remove(&self, name: &str, version: Option<(u64, u64)>) -> bool {
+        let Some(path) = self.file(name) else {
+            return false;
+        };
+        if let Some((size, modified)) = version {
+            let Ok(meta) = fs::symlink_metadata(&path) else {
+                return false;
+            };
+            let seconds = meta
+                .modified()
+                .ok()
+                .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+                .map_or(0, |since| since.as_secs());
+            if meta.len() != size || seconds != modified {
+                return false;
+            }
+        }
+        fs::remove_file(path).is_ok()
     }
 
     /// The folder, created if needed (to show it in the file manager).
@@ -339,13 +364,15 @@ mod tests {
             .join(format!("gotv-secret-{}.sgf", std::process::id()));
         fs::write(&outside, GAME).unwrap();
         assert_eq!(store.read("../secret.sgf"), None);
-        assert!(!store.remove(&format!(
-            "../{}",
-            outside.file_name().unwrap().to_string_lossy()
-        )));
+        assert!(!store.remove(
+            &format!("../{}", outside.file_name().unwrap().to_string_lossy()),
+            None
+        ));
         assert!(outside.exists());
-        assert!(store.remove("a.sgf"));
-        assert!(!store.remove("a.sgf"));
+        let listed = store.list()[0].clone();
+        assert!(!store.remove("a.sgf", Some((listed.1 + 1, listed.2))));
+        assert!(store.remove("a.sgf", Some((listed.1, listed.2))));
+        assert!(!store.remove("a.sgf", None));
         assert_eq!(store.list(), Vec::new());
         let _ = fs::remove_file(outside);
     }

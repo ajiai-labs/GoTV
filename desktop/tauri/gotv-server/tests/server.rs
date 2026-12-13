@@ -731,6 +731,10 @@ fn keeps_imported_games_in_their_own_folder_and_only_for_the_page() {
 
     let remove = format!("/desktop/imports/remove?name={name}");
     assert_eq!(
+        get(&server, "/desktop/imports/file?name=a%2.sgf").status,
+        400
+    );
+    assert_eq!(
         send(server.port(), "POST", &remove, &page[..2], "").status,
         403
     );

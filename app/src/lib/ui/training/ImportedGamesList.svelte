@@ -13,14 +13,24 @@
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { importLibrary } from './importLibrary.svelte.ts';
 	import type { LibraryEntry } from './importLibrary.svelte.ts';
+	import { ownAccount } from './ownGames.svelte.ts';
 	import { trainingRun } from './trainingRun.svelte.ts';
 
 	let { onPreview }: { onPreview: (entries: Array<LibraryEntry>) => unknown } = $props();
 
 	onMount(() => void importLibrary.ready());
 
+	// Only the account signed in (on a shared computer the other player's
+	// evaluation of the same file is theirs, Codex review).
+	// Not signed in: all of them (each row removes exactly its own evaluation).
+	let me = $derived(ownAccount()?.toLowerCase() ?? null);
+	let mine = $derived(
+		trainingRun.games.filter(
+			(game) => game.imported && (me === null || game.me === me || game.me === 'local')
+		)
+	);
 	const evaluationOf = (entry: LibraryEntry) =>
-		trainingRun.games.find(
+		mine.find(
 			(game) =>
 				game.imported &&
 				(game.url === entry.game.key ||
@@ -37,8 +47,8 @@
 		}));
 		const kept = new Set(withCopy.map((row) => row.game?.url));
 		// Evaluated before GoTV kept copies (or the copy was deleted).
-		const without = trainingRun.games
-			.filter((game) => game.imported && !kept.has(game.url))
+		const without = mine
+			.filter((game) => !kept.has(game.url))
 			.map((game) => ({ key: 'game:' + game.url, entry: null, game }));
 		return [...withCopy, ...without];
 	});
@@ -84,7 +94,7 @@
 			trainingRun.games = loadTrainedGames();
 			keptMoments.reload();
 		} else if (asking.what === 'copy' && row.entry) {
-			failed = (await importLibrary.delete(row.entry.file.name)) ? null : row.key;
+			failed = (await importLibrary.delete(row.entry.file)) ? null : row.key;
 		}
 		asking = null;
 		busy = false;
@@ -153,7 +163,7 @@
 									onclick={() =>
 										app.openSgfText(entry.text, null, {
 											// without a final result and never confirmed by evaluating it
-											blocked: entry.game.status === 'unfinished' && !row.game
+											blocked: !entry.game.finished && !row.game
 										})}
 								>
 									{t('replay.import.list.open')}

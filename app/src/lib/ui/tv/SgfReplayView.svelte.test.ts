@@ -1214,7 +1214,7 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: 'Zug zurück' }).click();
 		await expect.element(page.getByText(/E5 \(Schwarz\)/)).toBeVisible();
 		// From the start again: the lab is gone, the first answer stays.
-		await page.getByRole('button', { name: 'Aufgabe neu beginnen' }).click();
+		await page.getByRole('button', { name: 'Versuche zurücksetzen' }).click();
 		expect(view.container.querySelector('.lab')).toBeNull();
 		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
 		// Nothing of the lab is stored with the game.
@@ -1254,7 +1254,7 @@ describe('SgfReplayView', () => {
 		await expect
 			.poll(() => again.container.querySelectorAll('.tree .node, .tree [data-node]').length)
 			.toBeGreaterThan(0);
-		await page.getByRole('button', { name: 'Aufgabe neu beginnen' }).click();
+		await page.getByRole('button', { name: 'Versuche zurücksetzen' }).click();
 	});
 
 	it('Heute üben: placing the solution after "Lösung zeigen" is not finding it (Codex, 13.12.2026)', async () => {

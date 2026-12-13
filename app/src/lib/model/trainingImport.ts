@@ -29,6 +29,9 @@ export type ImportFile = {
 	result: string;
 	// the name of GoTV's copy (importedGames.ts) when there is one
 	stored?: string;
+	// a final result in the record (or one in Chinese/Japanese/Korean): KataGo
+	// may look at it without asking (Codex review: not by the preview status)
+	finished: boolean;
 	// "Die Partie ist beendet" confirmed for a file without a readable
 	// result: evaluated all the same (the file is yours to judge, as on
 	// Nachspielen; GoTV never offers a running game itself).
@@ -70,6 +73,7 @@ export function largeImport(name: string): ImportFile {
 		name,
 		key: 'large:' + name,
 		fingerprint: 'large:' + name,
+		finished: false,
 		text: '',
 		black: '?',
 		white: '?',
@@ -128,6 +132,7 @@ export function readImport(
 		name,
 		key,
 		fingerprint,
+		finished: false,
 		text,
 		black: '?',
 		white: '?',
@@ -158,6 +163,7 @@ export function readImport(
 	file.result = prop('RE');
 	// A result in Chinese, Japanese or Korean counts as written.
 	file.confirmed = !isFinishedRecord(tree) && ASIAN_RESULT.test(file.result);
+	file.finished = isFinishedRecord(tree) || file.confirmed;
 	// Only a game with moves and its result written in it (as for KGS
 	// records) - a game won without play has nothing to evaluate.
 	// Doubles first: confirming a missing result must not let a copy in

@@ -514,7 +514,7 @@ export const replay = {
 	'replay.train.hintsHide': 'Tipp ausblenden',
 	'replay.train.hintsShow': 'Tipp zeigen',
 	'replay.train.undo': 'Zug zurück',
-	'replay.train.restart': 'Aufgabe neu beginnen',
+	'replay.train.restart': 'Versuche zurücksetzen',
 	'replay.train.prevTask': '‹ Vorige Aufgabe',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':

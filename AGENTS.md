@@ -1659,7 +1659,15 @@ als spätere Idee (ohne Server nur lokal).
   (Antwort, Versuche, Labor, Tipps: `repeatSession.states` je Index, Labor wird nachgespielt); ein zweites „Sitzt“
   ändert nichts, ein anderes Urteil ersetzt das erste (vom Stand davor aus, mit dem ersten Versuch), nichts zählt
   doppelt. „Züge finden“ (Schlüsselzüge) hat „‹ Vorige Aufgabe“ mit demselben Zurückkommen (`Training.prev`,
-  `#taskStates`). Im echten Chromium mit echtem KataGo geprüft (EM-Finale Zug 60). Ideen für später: Gebietskarte im
+  `#taskStates`). Im echten Chromium mit echtem KataGo geprüft (EM-Finale Zug 60).
+  Nach Codex (13.12.2026): Laborzüge, die einen schon vorhandenen Knoten trafen (Partiezug, Variante der Datei),
+  werden nie entfernt (`created`); Laborzüge gehen nie in den SGF-Export oder gespeicherte Varianten (`withoutLab`);
+  Bewertungen landen über eine eigene Kennung je Laborzug, nie am Zug, der nach „Zug zurück“ dieselbe Knotennummer
+  bekam, und der Bewertungs-Cache vergisst entfernte Knoten; ein entfernter oder zurückgesetzter Versuch setzt keine
+  Lösung mehr frei; der Snapshot behält alle Laborzüge (auch unbewertete); „Heute üben“ speichert den Stand je Aufgabe
+  am richtigen Platz (Index im Block je Aufgabe); ein anderes Urteil behält spätere Verlaufseinträge; „Züge finden“
+  verliert beim Zurückblättern keine gezählten Antworten; der Verlauf zählt alle probierten Züge (`tried`), der Knopf
+  heißt „Versuche zurücksetzen“. Ideen für später: Gebietskarte im
   Labor nach der Lösung, Stellung aus dem Labor als neue Aufgabe merken, Notiz/Motiv zur Aufgabe.
 - **Importordner und Verwaltung (13.12.2026, Wunsch des Nutzers nach dem Import der Partie gegen Kylie):** Jede
   importierte Datei bekommt eine Kopie - Desktop im sichtbaren Ordner `~/.local/share/gotv/importierte-partien/`
@@ -1680,7 +1688,12 @@ als spätere Idee (ohne Server nur lokal).
   Training bleibt). Selbst in den Ordner kopierte Dateien erscheinen in der Liste, „N noch nicht ausgewertete
   auswerten …“ holt sie in die Vorschau. Eine früher ausgewertete Datei ohne Kopie steht als „keine Kopie in GoTV“
   da; wählt man sie noch einmal aus, kommt die Kopie dazu, die Auswertung bleibt. Doppelte erkennt GoTV am
-  Fingerabdruck (`normalizedSgf`), der Auswertungsschlüssel bleibt der Texthash wie beim Nachspielen. Die Zuordnung
+  Fingerabdruck (`normalizedSgf`), der Auswertungsschlüssel bleibt der Texthash wie beim Nachspielen. Löschen trifft nur
+  die Kopie, die die Liste zeigte (Desktop: Größe und Zeitstempel, `remove?name=&size=&modified=`; Web: `id` je
+  Kopie); eine nicht lesbare Liste gilt nicht als „schon gelöscht“; angemeldet zeigt die Liste nur das eigene Konto,
+  abgemeldet alle; „Ansehen“ sperrt KataGo für jede Kopie ohne Endergebnis, die nie ausgewertet wurde (`finished`,
+  nicht der Vorschaustatus); Python sucht Dateien über den geöffneten Ordner (`dir_fd`), Rust öffnet unter Windows
+  den Link selbst und lehnt ihn ab; kaputte Prozentfolgen im Namen → 400 in beiden Diensten. Die Zuordnung
   (eigene Partie/Farbe, Übungsmaterial) merkt `gotv.importChoices` je Fingerabdruck. Kennzeichnung „SGF-Import“
   auch in „Partie für Partie“ und an den Aufgaben; „Zur Partie“ geht jetzt auch für Aufgaben aus importierten
   Partien (aus der Kopie). Nachspielen: eine Datei aus „Downloads“ (oder eingefügter Text) zeigt

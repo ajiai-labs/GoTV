@@ -275,7 +275,11 @@ impl Context {
                 }
             }
             (ImportAction::Remove, Method::Post) => {
-                json_response(format!("{{\"ok\":{}}}", store.remove(name)))
+                let number = |key: &str| {
+                    routing::query_value(request.url(), key).and_then(|value| value.parse().ok())
+                };
+                let version = number("size").zip(number("modified"));
+                json_response(format!("{{\"ok\":{}}}", store.remove(name, version)))
             }
             (ImportAction::Open, Method::Post) => {
                 let opened = store

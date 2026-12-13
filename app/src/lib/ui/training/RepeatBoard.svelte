@@ -88,24 +88,24 @@
 		});
 	});
 
-	// Where the exercise stands, kept for its way to the game and for "‹ Vorige
-	// Aufgabe" (13.12.2026).
-	const index = untrack(() => repeatSession.index);
-	function openGame() {
+	// Where each exercise stands, kept for its way to the game and for "‹ Vorige
+	// Aufgabe" (13.12.2026) - by the exercise's own place in the round: the
+	// block below is made anew for each one (Codex review: this script is not).
+	function openGame(index: number) {
 		// The game shows KataGo: the solution counts as seen (Codex review).
 		const state = repeatSession.states[index];
 		if (state) repeatSession.states[index] = { ...state, revealed: true };
 		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
 		else if (copy && moment) app.openSgfText(copy, moment.move);
 	}
-	const onState = (snapshot: TrainingSnapshot | null) => {
+	const keepState = (index: number) => (snapshot: TrainingSnapshot | null) => {
 		if (snapshot) repeatSession.states[index] = snapshot;
 	};
-	const resume = untrack(() => repeatSession.states[index] ?? null);
 </script>
 
 <div bind:this={element}>
 	{#key `${repeatSession.serial}-${repeatSession.index}`}
+		{@const index = untrack(() => repeatSession.index)}
 		<RepeatHeader {onPractise} />
 		{#if moment && needsCheck && !verdict}
 			<p class="muted" role="status">{t('replay.view.loading')}</p>
@@ -121,9 +121,9 @@
 					number: repeatSession.index + 1,
 					total: repeatSession.queue.length,
 					onResult,
-					onOpenGame: moment.url || copy ? openGame : undefined,
-					resume,
-					onState
+					onOpenGame: moment.url || copy ? () => openGame(index) : undefined,
+					resume: untrack(() => repeatSession.states[index] ?? null),
+					onState: keepState(index)
 				}}
 			/>
 		{/if}

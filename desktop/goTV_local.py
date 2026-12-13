@@ -373,8 +373,15 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             self.send_error(404, "Not found")
             return True
         try:
+            # A "%" without two hex digits is broken too (as in gotv-server).
+            if re.search(r"%(?![0-9A-Fa-f]{2})", parsed.query):
+                raise ValueError("broken percent")
             query = urllib.parse.parse_qs(parsed.query, errors="strict")
             length = int(self.headers.get("Content-Length") or 0)
+            size = query.get("size")
+            modified = query.get("modified")
+            size = int(size[0]) if size else None
+            modified = int(modified[0]) if modified else None
         except (UnicodeDecodeError, ValueError):
             self.send_error(400, "Bad request")
             return True
@@ -412,7 +419,7 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if length:
             self.rfile.read(min(length, 4096))
         if path == IMPORTS_PATH + "/remove":
-            self._send_json(200, {"ok": store.remove(name)})
+            self._send_json(200, {"ok": store.remove(name, size, modified)})
         elif path == IMPORTS_PATH + "/open":
             self._send_json(200, {"ok": store.open_folder()})
         else:

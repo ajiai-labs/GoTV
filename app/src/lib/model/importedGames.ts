@@ -10,7 +10,8 @@ import { forgetGameMoments } from './learningMoments.ts';
 import { forgetEvaluation } from './savedEvaluations.ts';
 import { forgetTrainedGame } from './trainingGames.ts';
 
-export type ImportedFile = { name: string; size: number; modified: number };
+// `id`: the web copy itself (a name can come again after a delete).
+export type ImportedFile = { name: string; size: number; modified: number; id?: string };
 
 const LIST_KEY = 'gotv.importedFiles';
 const FILE_PREFIX = 'gotv.importedSgf.';
@@ -42,30 +43,29 @@ export function freeName(wanted: string, taken: Set<string>): string {
 
 const query = (name: string) => '?name=' + encodeURIComponent(name);
 
-async function browserList(): Promise<Array<ImportedFile>> {
-	try {
-		const list: unknown = await get(LIST_KEY);
-		return Array.isArray(list) ? (list as Array<ImportedFile>) : [];
-	} catch {
-		return [];
-	}
-}
-
 async function forgetBrowserEntry(name: string) {
 	await update<Array<ImportedFile> | undefined>(LIST_KEY, (old) =>
 		(Array.isArray(old) ? old : []).filter((file) => file.name !== name)
 	);
 }
 
-export async function listImports(): Promise<Array<ImportedFile>> {
-	if (!isDesktop()) return browserList();
+// null: the list could not be read (not the same as an empty folder).
+export async function listImports(): Promise<Array<ImportedFile> | null> {
+	if (!isDesktop()) {
+		try {
+			const list: unknown = await get(LIST_KEY);
+			return Array.isArray(list) ? (list as Array<ImportedFile>) : [];
+		} catch {
+			return null;
+		}
+	}
 	try {
 		const response = await fetch('/desktop/imports', { cache: 'no-store' });
-		if (!response.ok) return [];
+		if (!response.ok) return null;
 		const data = (await response.json()) as { files?: Array<ImportedFile> };
-		return Array.isArray(data.files) ? data.files : [];
+		return Array.isArray(data.files) ? data.files : null;
 	} catch {
-		return [];
+		return null;
 	}
 }
 
@@ -96,7 +96,12 @@ export async function addImportFile(name: string, text: string): Promise<string 
 			await update<Array<ImportedFile> | undefined>(LIST_KEY, (old) => {
 				const list = Array.isArray(old) ? old : [];
 				stored = freeName(cleanName(name), new Set(list.map((file) => file.name)));
-				const entry = { name: stored, size: text.length, modified: Math.floor(Date.now() / 1000) };
+				const entry = {
+					name: stored,
+					size: text.length,
+					modified: Math.floor(Date.now() / 1000),
+					id: crypto.randomUUID()
+				};
 				return [entry, ...list];
 			});
 		} catch {
@@ -124,19 +129,29 @@ export async function addImportFile(name: string, text: string): Promise<string 
 	}
 }
 
-// "SGF-Kopie löschen": only GoTV's copy; the training keeps its evaluation.
-export async function deleteImportFile(name: string): Promise<boolean> {
+// "SGF-Kopie löschen": only GoTV's copy - exactly the one the list showed
+// (an older list never deletes a newer copy of the same name, Codex review);
+// the training keeps its evaluation.
+export async function deleteImportFile(file: ImportedFile): Promise<boolean> {
 	if (!isDesktop()) {
 		try {
-			await forgetBrowserEntry(name);
-			await del(FILE_PREFIX + name);
-			return true;
+			let found = false;
+			await update<Array<ImportedFile> | undefined>(LIST_KEY, (old) =>
+				(Array.isArray(old) ? old : []).filter((entry) => {
+					const same = entry.name === file.name && entry.id === file.id;
+					found ||= same;
+					return !same;
+				})
+			);
+			if (found) await del(FILE_PREFIX + file.name);
+			return found;
 		} catch {
 			return false;
 		}
 	}
 	try {
-		const response = await fetch('/desktop/imports/remove' + query(name), {
+		const version = `&size=${file.size}&modified=${file.modified}`;
+		const response = await fetch('/desktop/imports/remove' + query(file.name) + version, {
 			method: 'POST',
 			headers: IMPORT_HEADER
 		});

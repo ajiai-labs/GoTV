@@ -74,6 +74,13 @@ class StoreTest(unittest.TestCase):
         self.assertFalse(self.store.remove("link.sgf"))
         self.assertTrue(os.path.exists(outside))
 
+    def test_removes_only_the_version_the_list_showed(self):
+        self.store.add("a.sgf", GAME)
+        listed = self.store.list()[0]
+        self.assertFalse(self.store.remove("a.sgf", listed["size"] + 1, listed["modified"]))
+        self.assertFalse(self.store.remove("a.sgf", listed["size"], listed["modified"] - 100))
+        self.assertTrue(self.store.remove("a.sgf", listed["size"], listed["modified"]))
+
     def test_removes_only_the_named_file(self):
         self.store.add("a.sgf", GAME)
         self.store.add("b.sgf", GAME)
@@ -141,6 +148,7 @@ class RouteTest(unittest.TestCase):
 
     def test_broken_requests_are_refused(self):
         self.assertEqual(self.request("GET", "/desktop/imports/file?name=%FF.sgf")[0], 400)
+        self.assertEqual(self.request("GET", "/desktop/imports/file?name=a%2.sgf")[0], 400)
         headers = {
             "Host": "127.0.0.1:%d" % self.port,
             "Origin": "http://127.0.0.1:%d" % self.port,
