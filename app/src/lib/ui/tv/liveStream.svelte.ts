@@ -24,6 +24,8 @@ export type LiveStream = {
 	event?: TvEvent;
 	// The board chosen in the card (BroadcastCard getGameKey), else the first.
 	board?: string | null;
+	// The card's board delay in seconds (also when the storage is full).
+	delay?: number;
 };
 
 class LiveStreamState {
@@ -41,7 +43,7 @@ class LiveStreamState {
 
 	// Opened with a click. The same stream from another card goes on playing
 	// there; another one takes its place - one stream at a time.
-	start(stream: Omit<LiveStream, 'home' | 'serial' | 'board'>) {
+	start(stream: Omit<LiveStream, 'home' | 'serial' | 'board' | 'delay'>) {
 		this.#key = stream.key;
 		const serial = this.current?.serial ?? 0;
 		const same = this.current?.embedUrl === stream.embedUrl;
@@ -49,7 +51,8 @@ class LiveStreamState {
 			...stream,
 			home: window.location.pathname,
 			serial: same ? serial : serial + 1,
-			board: same ? this.current?.board : null
+			board: same ? this.current?.board : null,
+			delay: same ? this.current?.delay : undefined
 		};
 	}
 
@@ -57,6 +60,13 @@ class LiveStreamState {
 	pickBoard(key: string, board: string | null) {
 		if (this.#key === key && this.current && this.current.board !== board) {
 			this.current = { ...this.current, board };
+		}
+	}
+
+	// The card's board delay, for the small window and the stream window.
+	pickDelay(key: string, delay: number) {
+		if (this.#key === key && this.current && this.current.delay !== delay) {
+			this.current = { ...this.current, delay };
 		}
 	}
 

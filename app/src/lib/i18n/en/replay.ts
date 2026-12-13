@@ -312,6 +312,7 @@ export const replay: Translation<typeof de> = {
 		'Favourites, replayed games with bookmarks and variations, settings – only in this browser. With a backup file you can take them to another device.',
 	'replay.backup.save': 'Save backup',
 	'replay.backup.load': 'Restore backup …',
+	'replay.backup.skipped': 'Not taken over (damaged or too large): {keys}',
 	'replay.backup.pending': 'Backup from {date}: {summary}.',
 	'replay.backup.restoreHint':
 		'Restoring only adds: what is already stored here stays; for the same game the newer state wins.',
@@ -428,6 +429,9 @@ export const replay: Translation<typeof de> = {
 	'replay.import.confirm': 'The game is over – evaluate it anyway',
 	'replay.import.limit':
 		'The first {count} of {total} are evaluated – just choose the files again afterwards, GoTV skips the ones done.',
+	'replay.import.large': '{count} too large',
+	'replay.import.unread': '{count} not read (at most 200 at once)',
+	'replay.import.why.large': 'too large for a game (over 1 MB)',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

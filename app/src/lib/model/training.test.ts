@@ -84,6 +84,10 @@ describe('Züge finden', () => {
 		expect(answerHit(onGame, 'game')).toBe(true);
 		expect(answerHit(onGame, 'either')).toBe(true);
 		expect(answerHit(onGame, 'kataGo')).toBeNull(); // still rating
+		// KataGo could not rate it: open, not a miss (Codex, 13.12.2026).
+		const failed = answer({ guess: { x: 5, y: 5 }, ratingStatus: 'failed' });
+		expect(answerHit(failed, 'kataGo')).toBeNull();
+		expect(answerHit(failed, 'game')).toBe(false);
 		const skipped = answer({ guess: null });
 		expect(trainSummary([onKataGo, onGame, skipped], 'either')).toEqual({
 			hits: 2,

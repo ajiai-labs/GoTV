@@ -343,6 +343,10 @@
 		const key = selectedGame ? getGameKey(selectedGame) : null;
 		if (streamLoaded) untrack(() => liveStream.pickBoard('event:' + event.id, key));
 	});
+	$effect(() => {
+		const seconds = delaySeconds;
+		if (streamLoaded) untrack(() => liveStream.pickDelay('event:' + event.id, seconds));
+	});
 
 	// The delay timer only runs while boards are open and delayed.
 	let delayNeeded = $derived(!recordingUrl && streamLoaded && delaySeconds > 0);

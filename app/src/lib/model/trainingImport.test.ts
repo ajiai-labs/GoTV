@@ -48,7 +48,8 @@ describe('imported games (13.12.2026)', () => {
 			twice: 1,
 			unfinished: 1,
 			empty: 0,
-			broken: 1
+			broken: 1,
+			large: 0
 		});
 	});
 
@@ -77,5 +78,26 @@ describe('imported games (13.12.2026)', () => {
 			status: 'ready',
 			confirmed: true
 		});
+	});
+
+	it('the same game twice with other line breaks; doubles before the result check (Codex, 13.12.2026)', () => {
+		const seen = new Set<string>();
+		const read = (text: string) => readImport('x.sgf', text, new Set(), seen, []);
+		const one = read('(;SZ[19]PB[a]PW[b];B[pd];W[dp])');
+		const two = read('(;SZ[19]\r\nPB[a]PW[b]\r\n;B[pd]\n;W[dp]\n)');
+		expect(one.status).toBe('unfinished');
+		expect(two.status).toBe('twice');
+		expect(two.key).toBe(one.key);
+		// A space inside a value is part of the game.
+		expect(read('(;SZ[19]PB[a b]PW[b];B[pd];W[dp])').key).not.toBe(one.key);
+		// Evaluated already (after a confirmed missing result): done, not to confirm again.
+		const done = readImport(
+			'y.sgf',
+			'(;SZ[19]PB[a]PW[b];B[pd];W[dp])',
+			new Set([one.key]),
+			new Set(),
+			[]
+		);
+		expect(done.status).toBe('done');
 	});
 });

@@ -10,7 +10,7 @@ import { getSgfRootProp, parseSgf } from './sgf.ts';
 
 export type ImportSide = 'black' | 'white' | 'both';
 export type ImportChoice = { mine: boolean; side: ImportSide };
-export type ImportStatus = 'ready' | 'done' | 'unfinished' | 'empty' | 'broken' | 'twice';
+export type ImportStatus = 'ready' | 'done' | 'unfinished' | 'empty' | 'broken' | 'twice' | 'large';
 
 export type ImportFile = {
 	name: string;
@@ -34,6 +34,48 @@ export type ImportFile = {
 // At most so many files in one run - each takes the graphics card a while
 // (user, 13.12.2026); the others come next time, done ones are known.
 export const IMPORT_RUN_LIMIT = 20;
+// At most so many files are read for the preview at once (a large folder
+// would hold the page up); the others are named as not read.
+export const IMPORT_READ_LIMIT = 200;
+
+// The same game exported twice differs in line breaks and spaces between the
+// properties: those do not make another game (Codex review, 13.12.2026).
+export function normalizedSgf(text: string): string {
+	let out = '';
+	let inValue = false;
+	for (let i = 0; i < text.length; i++) {
+		const char = text[i];
+		if (inValue) {
+			if (char === '\\' && i + 1 < text.length) {
+				out += char + text[++i];
+				continue;
+			}
+			if (char === ']') inValue = false;
+			if (char !== '\r') out += char;
+		} else if (!/\s/.test(char)) {
+			if (char === '[') inValue = true;
+			out += char;
+		}
+	}
+	return out;
+}
+
+// A file too large to be a game record: named, not read.
+export function largeImport(name: string): ImportFile {
+	return {
+		name,
+		key: 'large:' + name,
+		text: '',
+		black: '?',
+		white: '?',
+		date: '',
+		size: 19,
+		status: 'large',
+		choice: { mine: false, side: 'both' },
+		result: '',
+		confirmed: false
+	};
+}
 
 // A result as Fox or Asian programs write it ("黑中盘胜", "白勝", "흑 불계승").
 const ASIAN_RESULT = /[胜勝승]/;
@@ -73,7 +115,7 @@ export function readImport(
 	seen: Set<string>,
 	myNames: Array<string>
 ): ImportFile {
-	const key = getSgfTextKey(text);
+	const key = getSgfTextKey(normalizedSgf(text));
 	const file: ImportFile = {
 		name,
 		key,
@@ -106,16 +148,18 @@ export function readImport(
 	file.confirmed = !isFinishedRecord(tree) && ASIAN_RESULT.test(file.result);
 	// Only a game with moves and its result written in it (as for KGS
 	// records) - a game won without play has nothing to evaluate.
+	// Doubles first: confirming a missing result must not let a copy in
+	// (Codex review, 13.12.2026).
 	if (tree.currentLine.length < 2) file.status = 'empty';
-	else if (!isFinishedRecord(tree) && !file.confirmed) file.status = 'unfinished';
 	else if (seen.has(key)) file.status = 'twice';
 	else if (evaluated.has(key)) file.status = 'done';
+	else if (!isFinishedRecord(tree) && !file.confirmed) file.status = 'unfinished';
 	seen.add(key);
 	return file;
 }
 
 export function importCounts(files: Array<ImportFile>): Record<ImportStatus, number> {
-	const counts = { ready: 0, done: 0, unfinished: 0, empty: 0, broken: 0, twice: 0 };
+	const counts = { ready: 0, done: 0, unfinished: 0, empty: 0, broken: 0, twice: 0, large: 0 };
 	for (const file of files) counts[file.status]++;
 	return counts;
 }

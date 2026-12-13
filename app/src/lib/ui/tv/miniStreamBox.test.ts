@@ -48,4 +48,10 @@ describe('the small livestream window', () => {
 		expect(boardFits(PC)).toBe(true);
 		expect(boardFits({ width: 390, height: 844 })).toBe(false);
 	});
+
+	it('never below the 400 px Twitch asks for, also with the board (Codex, 13.12.2026)', () => {
+		expect(
+			clampBox({ right: 8, bottom: 8, width: 419 }, { width: 716, height: 900 }, true).width
+		).toBe(400);
+	});
 });

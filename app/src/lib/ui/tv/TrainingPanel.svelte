@@ -217,6 +217,7 @@
 							type="button"
 							class="small-button"
 							class:primary={!hit}
+							disabled={answer.ratingStatus === 'pending'}
 							onclick={() => repeat.onResult('again', attempt())}
 						>
 							{t('replay.repeat.again')}
@@ -225,6 +226,7 @@
 							type="button"
 							class="small-button"
 							class:primary={hit}
+							disabled={answer.ratingStatus === 'pending'}
 							onclick={() => repeat.onResult('known', attempt())}
 						>
 							{t('replay.repeat.known')}

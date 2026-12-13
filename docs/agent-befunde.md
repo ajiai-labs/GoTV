@@ -70,3 +70,9 @@ Auf dem Tablet selten (Touch), mit Tastatur verwirrend. Nicht behoben.
 ## 12.12.2026 - Twitch-Termine ohne Dauer
 Der Import übernimmt `DTEND` nicht, eine Übertragung gilt deshalb vier Stunden als laufend. Bei zwei Runden am
 selben Tag (Velika Gorica, 15:00 und 18:00) stehen ab 17:45 beide auf Live.
+
+## Brett ohne Tastatur (Codex, 13.12.2026)
+
+Am Brett lassen sich Züge nur mit Maus/Touch setzen (`Board.svelte`, Felder ohne Fokus). Für „Züge finden“,
+„Heute üben“ und Nachspielen fehlt ein fokussierbarer Cursor (Pfeiltasten, Enter). Größerer Umbau, nicht begonnen.
+

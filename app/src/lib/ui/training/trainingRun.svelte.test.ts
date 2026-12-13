@@ -163,7 +163,12 @@ describe('trainingRun', () => {
 				set.call(this, key, value);
 			});
 			await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
-			expect(trainingRun).toMatchObject({ full: true, finished: false, added: 0 });
+			expect({
+				broken,
+				full: trainingRun.full,
+				finished: trainingRun.finished,
+				added: trainingRun.added
+			}).toEqual({ broken, full: true, finished: false, added: 0 });
 			// Offered again, whatever did not fit.
 			expect(trainingRun.games).toEqual([]);
 			expect(entries([1, 2])).toHaveLength(2);

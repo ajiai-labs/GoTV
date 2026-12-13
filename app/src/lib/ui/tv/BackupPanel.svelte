@@ -73,6 +73,7 @@
 	const uid = $props.id();
 
 	let pending = $state.raw<Backup | null>(null);
+	let skipped = $state.raw<Array<string>>([]);
 	// Messages are built when shown, so they follow a language switch.
 	let message: (() => string) | null = $state(null);
 	let error: (() => string) | null = $state(null);
@@ -128,6 +129,7 @@
 			const result = parseBackup(typeof reader.result === 'string' ? reader.result : '');
 			if (result.ok) {
 				pending = result.backup;
+				skipped = result.skipped;
 				error = null;
 				message = null;
 			} else {
@@ -188,6 +190,11 @@
 						summary: formatSummary(describeBackup(pending))
 					})}
 				</p>
+				{#if skipped.length}
+					<p class="BackupPanel-hint" role="alert">
+						{t('replay.backup.skipped', { keys: skipped.join(', ') })}
+					</p>
+				{/if}
 				<p class="BackupPanel-hint">
 					{t('replay.backup.restoreHint')}
 				</p>

@@ -123,8 +123,44 @@ describe('parseBackup', () => {
 		const backup = collectBackup(storageFrom(DESKTOP), NOW);
 		expect(parseBackup(JSON.stringify(backup))).toEqual({
 			ok: true,
-			backup
+			backup,
+			skipped: []
 		});
+	});
+	it('takes 300 exercises with their attempts and names what it leaves out (Codex, 13.12.2026)', () => {
+		const attempt = { at: 1, hit: true, hints: 0, found: false, revealed: false, tries: 3 };
+		const moments = Array.from({ length: 300 }, (_, move) => ({
+			game: 'url:/kgs-sgf/games/2026/12/1/a-b.sgf',
+			url: '/kgs-sgf/games/2026/12/1/a-b.sgf',
+			title: 'a – b',
+			move,
+			color: 'black',
+			pointsLost: 4.5,
+			savedAt: 1,
+			sgf: '(;SZ[19]' + ';B[pd]'.repeat(400) + ')',
+			history: Array.from({ length: 20 }, (_, at) => ({ ...attempt, at }))
+		}));
+		const value = JSON.stringify(moments);
+		expect(value.length).toBeGreaterThan(1024 * 1024);
+		const file = {
+			format: 'gotv-backup',
+			version: 1,
+			createdAt: '',
+			data: { 'gotv.reviewMoments': value, 'gotv.broken': 7 }
+		};
+		const parsed = parseBackup(JSON.stringify(file));
+		expect(parsed.ok && Object.keys(parsed.backup.data)).toEqual(['gotv.reviewMoments']);
+		expect(parsed.ok && parsed.skipped).toEqual(['gotv.broken']);
+	});
+	it('joins your names of both devices, each once (Codex, 13.12.2026)', () => {
+		const target = storageFrom({ 'gotv.myNames': JSON.stringify(['Andy', 'fox_me']) });
+		restoreBackup(target, {
+			format: 'gotv-backup',
+			version: 1,
+			createdAt: '',
+			data: { 'gotv.myNames': JSON.stringify(['andy', 'ogs-me']) }
+		});
+		expect(JSON.parse(target.getItem('gotv.myNames'))).toEqual(['Andy', 'fox_me', 'ogs-me']);
 	});
 	it('refuses foreign files with a readable message', () => {
 		expect(parseBackup('not json').error).toContain('keine GoTV-Sicherung');

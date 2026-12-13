@@ -10,7 +10,9 @@
 	import { estimateMinutes } from '#lib/model/trainingGames.ts';
 	import {
 		CHOICES,
+		IMPORT_READ_LIMIT,
 		IMPORT_RUN_LIMIT,
+		largeImport,
 		choiceOf,
 		choiceValue,
 		importCounts,
@@ -33,6 +35,8 @@
 
 	let files = $state.raw<Array<ImportFile>>([]);
 	let reading = $state(false);
+	// files beyond IMPORT_READ_LIMIT, not read
+	let unread = $state(0);
 	let dragging = $state(false);
 	let counts = $derived(importCounts(files));
 	let ready = $derived(files.filter((file) => file.status === 'ready'));
@@ -51,8 +55,13 @@
 		const seen = new Set<string>();
 		const names = [...loadMyNames(), ...(ownAccount() ? [ownAccount() as string] : [])];
 		const next: Array<ImportFile> = [];
-		for (const file of list) {
-			if (!/\.sgf$/i.test(file.name) || file.size > MAX_FILE_BYTES) continue;
+		const games = list.filter((file) => /\.sgf$/i.test(file.name));
+		unread = Math.max(0, games.length - IMPORT_READ_LIMIT);
+		for (const file of games.slice(0, IMPORT_READ_LIMIT)) {
+			if (file.size > MAX_FILE_BYTES) {
+				next.push(largeImport(file.name));
+				continue;
+			}
 			try {
 				next.push(readImport(file.name, await file.text(), evaluated, seen, names));
 			} catch {
@@ -139,12 +148,12 @@
 			<p class="row">
 				<label class="button">
 					{t('replay.import.files')}
-					<input type="file" accept=".sgf" multiple class="hidden" onchange={pick} />
+					<input type="file" accept=".sgf" multiple class="picker" onchange={pick} />
 				</label>
 				{#if folders}
 					<label class="button">
 						{t('replay.import.folder')}
-						<input type="file" webkitdirectory class="hidden" onchange={pick} />
+						<input type="file" webkitdirectory class="picker" onchange={pick} />
 					</label>
 				{/if}
 				<span class="muted">{t('replay.import.drop')}</span>
@@ -162,6 +171,8 @@
 						})}{/if}
 					{#if counts.empty}· {t('replay.import.empty', { count: counts.empty })}{/if}
 					{#if counts.broken}· {t('replay.import.broken', { count: counts.broken })}{/if}
+					{#if counts.large}· {t('replay.import.large', { count: counts.large })}{/if}
+					{#if unread}· {t('replay.import.unread', { count: unread })}{/if}
 				</p>
 				{#if skipped.length}
 					<ul class="files skipped" aria-label={t('replay.import.skippedList')}>
@@ -261,8 +272,23 @@
 		gap: 8px 12px;
 	}
 
-	.hidden {
-		display: none;
+	/* Hidden, but reachable with Tab: the label shows the focus (Codex review). */
+	label:has(.picker) {
+		position: relative;
+	}
+
+	label:has(.picker:focus-visible) {
+		outline: 2px solid var(--focus, var(--accent));
+		outline-offset: 2px;
+	}
+
+	.picker {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	.files {

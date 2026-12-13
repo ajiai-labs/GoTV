@@ -1098,7 +1098,7 @@
 			mistakes={mistakeNodes}
 			bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
 			fitHeight={treeFit}
-			hideKataGoLines={kataGoBlocked}
+			hideKataGoLines={kataGoBlocked || hidesSolution}
 		/>
 	{/if}
 {/snippet}

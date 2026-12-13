@@ -1482,6 +1482,12 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
   dem Hauptfenster. Blockiert der Browser das Fenster, bleibt der Stream, wo er war. Im echten Chromium geprüft
   (zweites Fenster mit Video und Brett, Hauptfenster ohne Player). Tauri: `on_new_window` macht daraus ein App-Fenster
   (ungeprüft).
+  Nach Codex (13.12.2026): Im Folgefenster meldet das Brett die KGS-Partie über `app.viewGame` an (das Abo endet nicht
+  mit der Karte); die Verzögerung der Karte reist mit (`liveStream.pickDelay`, `?d=`) und ist im Fenster mit −5/+5 s
+  einstellbar; ein von Hand zugeordneter OGS-Link gilt auch dort (`applyOgsLinks`); die Player-Adresse wird aus Kanal
+  oder Video neu gebaut (`officialPlayer`, keine anderen Seiten der Hosts), und ein Aufruf von außen (kein GoTV-Fenster
+  als `opener`) zeigt erst „Stream laden“. Bleibt offen: pausiert das Video oder zeigt der Player nach dem Neustart
+  Werbung, läuft das Brett weiter - das merkt GoTV nicht.
 - Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
   `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
 - Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →
@@ -1611,6 +1617,15 @@ als spätere Idee (ohne Server nur lokal).
   vom Nutzer beigebracht wie beim Nachspielen); Ergebnisse auf Chinesisch/Japanisch/Koreanisch (胜/勝/승) zählen;
   höchstens 20 Dateien je Lauf (`IMPORT_RUN_LIMIT`, Nutzer: „sonst rechnet die Grafikkarte sehr lange“), den Rest
   wählt man danach noch einmal, schon ausgewertete werden übersprungen.
+  Nach Codex (13.12.2026): Doppelte werden vor der Ergebnisprüfung erkannt, der Schlüssel ignoriert Zeilenumbrüche
+  und Leerraum zwischen den Eigenschaften (`normalizedSgf`); höchstens 200 Dateien je Vorschau, zu große werden
+  genannt; Dateiauswahl per Tastatur erreichbar. Training: Antworten, die KataGo nicht bewerten konnte, zählen
+  nirgends (`answerHit` → null), „Sitzt“/„Später wiederholen“ warten auf die Bewertung, „Gefunden“ erst nach der
+  tieferen Nachprüfung, ein Zug nach „Lösung zeigen“ zählt nicht als gefunden (`afterReveal`), gespeicherte
+  KataGo-Äste im Baum bleiben bis zur Lösung verborgen, der Trainer-Hinweis lässt Übungsmaterial aus. Sicherung:
+  bis 4 MB je Eintrag, Ausgelassenes wird vor dem Einspielen genannt, Versuche derselben Aufgabe und `gotv.myNames`
+  werden zusammengeführt; ein voller Speicher täuscht keinen Lernstand vor, ein gescheiterter Lauf nimmt seine
+  Aufgaben zurück. Offen: Züge am Brett per Tastatur setzen (Befunde-Datei).
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

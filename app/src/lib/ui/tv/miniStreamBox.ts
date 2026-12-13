@@ -33,7 +33,8 @@ export function clampBox(box: MiniBox, viewport: Viewport, board = false): MiniB
 	const most = Math.max(Math.min(room, highest), Math.min(room, MIN_WIDTH));
 	let width = Math.round(Math.min(Math.max(box.width, MIN_WIDTH), most));
 	const side = (w: number) => (board ? sizeOf({ ...box, width: w }, viewport).height : 0);
-	while (board && width > MIN_WIDTH && width + side(width) > room) width -= 4;
+	while (board && width > MIN_WIDTH && width + side(width) > room)
+		width = Math.max(MIN_WIDTH, width - 4);
 	const total = width + side(width);
 	const height = sizeOf({ ...box, width }, viewport).height + BAR_HEIGHT;
 	const within = (value: number, most: number) =>

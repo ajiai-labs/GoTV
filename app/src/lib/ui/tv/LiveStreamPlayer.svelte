@@ -202,7 +202,7 @@
 			{#if small && withBoard && stream.event}
 				<div class="side" style:width="{size.height}px">
 					{#key stream.event.id}
-						<MiniStreamBoard event={stream.event} board={stream.board} />
+						<MiniStreamBoard event={stream.event} board={stream.board} delay={stream.delay} />
 					{/key}
 				</div>
 			{/if}

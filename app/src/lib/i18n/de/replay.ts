@@ -322,6 +322,7 @@ export const replay = {
 		'Favoriten, nachgespielte Partien mit Lesezeichen und Varianten, Einstellungen – nur in diesem Browser. Mit einer Sicherungsdatei nimmst du sie auf ein anderes Gerät mit.',
 	'replay.backup.save': 'Sicherung speichern',
 	'replay.backup.load': 'Sicherung einspielen …',
+	'replay.backup.skipped': 'Nicht übernommen (beschädigt oder zu groß): {keys}',
 	'replay.backup.pending': 'Sicherung vom {date}: {summary}.',
 	'replay.backup.restoreHint':
 		'Einspielen ergänzt nur: Was hier schon gespeichert ist, bleibt erhalten; bei derselben Partie gilt der neuere Stand.',
@@ -440,6 +441,9 @@ export const replay = {
 	'replay.import.confirm': 'Die Partie ist beendet – trotzdem auswerten',
 	'replay.import.limit':
 		'Ausgewertet werden die ersten {count} von {total} – wähle die Dateien danach einfach noch einmal, schon ausgewertete überspringt GoTV.',
+	'replay.import.large': '{count} zu groß',
+	'replay.import.unread': '{count} nicht gelesen (höchstens 200 auf einmal)',
+	'replay.import.why.large': 'zu groß für eine Partie (über 1 MB)',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

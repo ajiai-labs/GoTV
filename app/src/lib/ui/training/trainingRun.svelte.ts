@@ -10,7 +10,12 @@ import {
 	getKataGoEngine,
 	type GameMistake
 } from '#lib/model/KataGoEngine.ts';
-import { loadKeptMoments, MOMENT_COUNT, pickMoments } from '#lib/model/learningMoments.ts';
+import {
+	isMomentKept,
+	loadKeptMoments,
+	MOMENT_COUNT,
+	pickMoments
+} from '#lib/model/learningMoments.ts';
 import { ownMistakeCandidates } from '#lib/model/myGames.ts';
 import { positionSgf } from '#lib/model/positionSgf.ts';
 import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
@@ -84,6 +89,26 @@ function gameOf(entry: RunEntry): Game {
 		confirmed: false,
 		save: (me, net, mine, now) => trainedGame(entry, me, net, mine, now)
 	};
+}
+
+const MOMENTS_KEY = 'gotv.reviewMoments';
+
+// undefined: storage cannot be read at all
+function readStored(key: string): string | null | undefined {
+	try {
+		return localStorage.getItem(key);
+	} catch {
+		return undefined;
+	}
+}
+
+function writeStored(key: string, value: string | null) {
+	try {
+		if (value === null) localStorage.removeItem(key);
+		else localStorage.setItem(key, value);
+	} catch {
+		// nothing more to do
+	}
 }
 
 class TrainingRun {
@@ -262,30 +287,33 @@ class TrainingRun {
 		const key = entry.key;
 		const now = Date.now();
 		const before = keptMoments.list.length;
-		keptMoments.addMade(
-			// A pass cannot be played on the board as an exercise.
-			pickMoments(
-				mine.filter((mistake) => getNodeMove(tree, mistake.nodeId)),
-				entry.side,
-				MOMENT_COUNT
-			).map((mistake) => ({
-				game: key,
-				url: entry.url,
-				title: entry.title,
-				move: mistake.move - 1,
-				color: mistake.color,
-				pointsLost: mistake.pointsLost,
-				savedAt: now,
-				sgf: positionSgf(tree, mistake.move - 1),
-				finished: true,
-				...(entry.material ? { material: true } : {})
-			}))
-		);
+		// When the run cannot store everything, the exercises go back to how
+		// they were - new ones must not have pushed old ones out (Codex review).
+		const previous = readStored(MOMENTS_KEY);
+		// A pass cannot be played on the board as an exercise.
+		const made = pickMoments(
+			mine.filter((mistake) => getNodeMove(tree, mistake.nodeId)),
+			entry.side,
+			MOMENT_COUNT
+		).map((mistake) => ({
+			game: key,
+			url: entry.url,
+			title: entry.title,
+			move: mistake.move - 1,
+			color: mistake.color,
+			pointsLost: mistake.pointsLost,
+			savedAt: now,
+			sgf: positionSgf(tree, mistake.move - 1),
+			finished: true,
+			...(entry.material ? { material: true } : {})
+		}));
+		keptMoments.addMade(made);
 		const added = Math.max(0, keptMoments.list.length - before);
 		// "Ausgewertet" comes last, when exercises and curve are stored - the
 		// browser's storage can be full (Codex review, 12.12.2026).
+		const kept = loadKeptMoments();
 		const stored =
-			JSON.stringify(loadKeptMoments()) === JSON.stringify(keptMoments.list) &&
+			made.every((moment) => isMomentKept(kept, moment.game, moment.move)) &&
 			// The same evaluation opens with the game on Nachspielen.
 			saveEvaluation(key, tree, net.name, { evals, confirmed, checked: verified.length });
 		if (stored) saveTrainedGame(entry.save(me, net, mine, now));
@@ -294,6 +322,7 @@ class TrainingRun {
 			!this.games.some((game) => game.url === (entry.url ?? entry.key) && game.evaluatedAt === now)
 		) {
 			this.full = true;
+			if (previous !== undefined) writeStored(MOMENTS_KEY, previous);
 			keptMoments.reload();
 			return false;
 		}

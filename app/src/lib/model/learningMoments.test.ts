@@ -179,6 +179,26 @@ describe('learning moments', () => {
 		expect(mergeMoments(many('own').slice(0, 99), many('file')).at(-1)?.game).toBe('file');
 	});
 
+	it('joins the attempts of the same exercise from both devices (Codex, 13.12.2026)', () => {
+		const attempt = (at: number) => ({
+			at,
+			hit: true,
+			hints: 0,
+			found: false,
+			revealed: false,
+			tries: 1
+		});
+		const own = [{ game: 'g', move: 5, history: [attempt(1), attempt(3)] } as KeptMoment];
+		const file = [
+			{ game: 'g', move: 5, history: [attempt(3), attempt(2)] } as KeptMoment,
+			{ game: 'g', move: 9 } as KeptMoment
+		];
+		const merged = mergeMoments(own, file);
+		expect(merged.map((moment) => moment.move)).toEqual([5, 9]);
+		expect(merged[0].history?.map((a) => a.at)).toEqual([1, 2, 3]);
+		expect(mergeMoments([{ game: 'g', move: 5 } as KeptMoment], file)[0].history).toHaveLength(2);
+	});
+
 	it('keeps every attempt and names the weakest part of the game (13.12.2026)', () => {
 		const at = (hit: boolean) => ({
 			at: 1,
@@ -212,6 +232,8 @@ describe('learning moments', () => {
 			withHistory(93, [true])
 		];
 		expect(weakestPhase(list)).toEqual({ phase: 'middle', practised: 4, hits: 1 });
+		// Study material is someone else's play (Codex, 13.12.2026).
+		expect(weakestPhase(list.map((moment) => ({ ...moment, material: true })))).toBeNull();
 		expect(
 			weakestPhase([withHistory(5, [true, true, true]), withHistory(90, [false, false, false])])
 		).toBeNull();

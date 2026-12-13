@@ -132,13 +132,15 @@ export function loadKeptMoments(): Array<KeptMoment> {
 	}
 }
 
+// What is stored afterwards: with full storage the old list, so the page
+// never shows a learning state that is not kept (Codex review, 13.12.2026).
 function saveKept(list: Array<KeptMoment>): Array<KeptMoment> {
 	try {
 		localStorage.setItem(STORE_KEY, JSON.stringify(list));
+		return list;
 	} catch {
-		// not kept without storage
+		return loadKeptMoments();
 	}
-	return list;
 }
 
 // Newest first; the same position of the same game only once.
@@ -168,8 +170,19 @@ export function mergeMoments(
 	own: Array<KeptMoment>,
 	incoming: Array<KeptMoment>
 ): Array<KeptMoment> {
+	const theirs = (moment: KeptMoment) =>
+		incoming.find((item) => item.game === moment.game && item.move === moment.move);
 	return limited([
-		...own,
+		// The same exercise on both: its attempts from both, each once.
+		...own.map((moment) => {
+			const other = theirs(moment);
+			if (!other?.history?.length) return moment;
+			const history = [...(moment.history ?? []), ...other.history]
+				.filter((attempt, index, all) => all.findIndex((a) => a.at === attempt.at) === index)
+				.sort((a, b) => a.at - b.at)
+				.slice(-MAX_HISTORY);
+			return { ...moment, history };
+		}),
 		...incoming.filter((moment) => !isMomentKept(own, moment.game, moment.move))
 	]);
 }
@@ -312,6 +325,8 @@ export function phaseRecord(
 		endgame: { practised: 0, hits: 0 }
 	};
 	for (const moment of list) {
+		// Study material is someone else's play, not your weakness.
+		if (moment.material) continue;
 		const last = (moment.history ?? []).filter(isRated).at(-1);
 		if (!last) continue;
 		const phase = record[phaseOfMoment(moment)];

@@ -163,7 +163,7 @@ export class Training {
 	// Found while trying (not with the answer).
 	get foundByTrying(): TrainTry | null {
 		if (findsSolution(this.answer?.rating ?? null)) return null;
-		return this.tries.find((item) => findsSolution(item.rating)) ?? null;
+		return this.tries.find((item) => !item.afterReveal && findsSolution(item.rating)) ?? null;
 	}
 
 	get hintArea() {
@@ -518,7 +518,8 @@ export class Training {
 		if (this.tries.some((item) => at(item.point, point))) return;
 		const engine = this.#host.blocked() ? null : getKataGoEngine();
 		if (!engine) return;
-		const pending: TrainTry = { point, rating: null, status: 'pending' };
+		const afterReveal = this.revealed;
+		const pending: TrainTry = { point, rating: null, status: 'pending', afterReveal };
 		this.tries = [...this.tries, pending];
 		const run = this.#run;
 		const group = `${RATING_GROUP}-${++this.#rating}`;
@@ -526,16 +527,22 @@ export class Training {
 		const settle = (next: TrainTry) => {
 			if (run !== this.#run || this.question !== question) return;
 			if (engine.getModelEpoch() !== epoch) next = { point, rating: null, status: 'failed' };
+			next = { ...next, afterReveal };
 			this.tries = this.tries.map((item) => (at(item.point, point) ? next : item));
 		};
 		void this.#rateAt(tree, question, point, group).then(
 			async (rating) => {
 				// Better than KataGo's best? Two quick searches can disagree:
 				// both again, deeper, before praising it.
+				// Until then it stays "being rated": no "Gefunden" that the deeper
+				// search takes back (Codex review, 13.12.2026).
 				if (rating.behindBest <= 0.05 && !at(rating.point, rating.best)) {
-					settle({ point, rating, status: 'done' });
 					const deeper = await this.#recheck(tree, question, rating, group).catch(() => null);
-					if (deeper) settle({ point, rating: deeper, status: 'done', checked: true });
+					settle(
+						deeper
+							? { point, rating: deeper, status: 'done', checked: true }
+							: { point, rating, status: 'done' }
+					);
 					return;
 				}
 				settle({ point, rating, status: 'done' });

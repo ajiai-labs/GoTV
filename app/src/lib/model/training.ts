@@ -87,6 +87,8 @@ export type TrainTry = {
 	status: 'pending' | 'done' | 'failed';
 	// looked better than KataGo's best, so both were searched again deeper
 	checked?: boolean;
+	// tried after "Lösung zeigen": placing the solution is not finding it
+	afterReveal?: boolean;
 };
 
 // A move this close to KataGo's best (or better) found the solution.
@@ -126,8 +128,10 @@ export function answerHit(answer: TrainAnswer, target: TrainTarget): boolean | n
 	const gameHit = !!answer.gamePoint && at(answer.guess, answer.gamePoint);
 	if (target === 'game') return gameHit;
 	if (target === 'either' && gameHit) return true;
-	if (answer.ratingStatus === 'pending') return null;
-	return !!answer.rating && answer.rating.behindBest <= KATAGO_HIT;
+	// Not rated (yet, or KataGo could not): neither a hit nor a miss - the
+	// same rule everywhere (Codex review, 13.12.2026).
+	if (answer.ratingStatus !== 'done' || !answer.rating) return null;
+	return answer.rating.behindBest <= KATAGO_HIT;
 }
 
 export function trainSummary(

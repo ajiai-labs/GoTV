@@ -8,10 +8,12 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { clampDelay, DELAY_STEP_SECONDS, loadDelay, saveDelay } from '#lib/model/BoardDelay.ts';
+	import { applyOgsLinks, loadOgsLinks } from '#lib/model/OgsLinks.ts';
 	import { fetchTvEvents, getEmbedUrlForEvent, hasLinkedBoard } from '#lib/model/tv.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import MiniStreamBoard from '#lib/ui/tv/MiniStreamBoard.svelte';
-	import { isOfficialPlayer } from '#lib/ui/tv/streamWindow.ts';
+	import { officialPlayer } from '#lib/ui/tv/streamWindow.ts';
 
 	const BOARD_KEY = 'gotv.streamWindowBoard';
 
@@ -24,7 +26,9 @@
 		if (!eventId) return;
 		fetchTvEvents().then(
 			(events) => {
-				event = events.find((item) => item.id === eventId) ?? null;
+				// With the OGS game linked by hand on Live (Codex review).
+				event = applyOgsLinks(events, loadOgsLinks()).find((item) => item.id === eventId) ?? null;
+				if (event && delay === null) delay = loadDelay(event);
 				missing = !event;
 			},
 			() => (missing = true)
@@ -34,10 +38,30 @@
 	let src = $derived.by(() => {
 		if (event) return getEmbedUrlForEvent(event, window.location.hostname, new Date()) ?? null;
 		const given = page.url.searchParams.get('u');
-		return given && isOfficialPlayer(given) ? given : null;
+		return given ? officialPlayer(given, window.location.hostname) : null;
 	});
 	let title = $derived(event?.name ?? page.url.searchParams.get('t') ?? t('tv.mini.window'));
 	let withBoard = $state(readBoard());
+	// The card's delay comes along; here it can be set too.
+	const given = Number(page.url.searchParams.get('d'));
+	let delay = $state<number | null>(Number.isFinite(given) && given > 0 ? clampDelay(given) : null);
+	function changeDelay(step: number) {
+		if (!event) return;
+		delay = clampDelay((delay ?? 0) + step);
+		saveDelay(event, delay);
+	}
+	// Opened by GoTV itself (a click there): the stream plays at once. A link
+	// from elsewhere first shows the button, like every stream in GoTV.
+	let loaded = $state(openedByGoTv());
+	function openedByGoTv(): boolean {
+		try {
+			const opener = window.opener as Window | null;
+			return !!opener && opener.location.origin === window.location.origin;
+		} catch {
+			return false;
+		}
+	}
+	let platform = $derived(src?.includes('twitch.tv') ? 'Twitch' : 'YouTube');
 	let hasBoard = $derived(!!event && hasLinkedBoard(event));
 
 	function readBoard(): boolean {
@@ -65,6 +89,22 @@
 <div class="window">
 	<header class="bar">
 		<h1 class="title">{title}</h1>
+		{#if hasBoard && withBoard}
+			<span class="delay">
+				<button
+					type="button"
+					class="button"
+					disabled={!delay}
+					onclick={() => changeDelay(-DELAY_STEP_SECONDS)}
+				>
+					{t('tv.mini.delayLess')}
+				</button>
+				<span class="muted small">{t('tv.mini.delay', { seconds: delay ?? 0 })}</span>
+				<button type="button" class="button" onclick={() => changeDelay(DELAY_STEP_SECONDS)}>
+					{t('tv.mini.delayMore')}
+				</button>
+			</span>
+		{/if}
 		{#if hasBoard}
 			<button type="button" class="button" aria-pressed={withBoard} onclick={toggleBoard}>
 				{t('tv.mini.board')}
@@ -74,16 +114,25 @@
 	{#if src}
 		<div class="body">
 			<div class="video">
-				<iframe
-					{src}
-					{title}
-					allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-					allowfullscreen
-				></iframe>
+				{#if loaded}
+					<iframe
+						{src}
+						{title}
+						allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+						allowfullscreen
+					></iframe>
+				{:else}
+					<div class="placeholder">
+						<p>{t('tv.mini.loadHint', { platform })}</p>
+						<button type="button" class="button button-primary" onclick={() => (loaded = true)}>
+							{t('tv.mini.load')}
+						</button>
+					</div>
+				{/if}
 			</div>
 			{#if hasBoard && withBoard && event}
 				<aside class="side" aria-label={t('tv.mini.board')}>
-					<MiniStreamBoard {event} {board} />
+					<MiniStreamBoard {event} {board} delay={delay ?? undefined} />
 				</aside>
 			{/if}
 		</div>
@@ -151,6 +200,25 @@
 		flex: none;
 		width: min(45%, calc(100dvh - 44px - 26px));
 		border-left: 1px solid var(--rule);
+	}
+
+	.delay {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+	}
+
+	.placeholder {
+		display: flex;
+		position: absolute;
+		inset: 0;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		padding: 20px;
+		color: #ffffff;
+		text-align: center;
 	}
 
 	.notice {

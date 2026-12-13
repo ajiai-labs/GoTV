@@ -27,7 +27,9 @@ const LOCAL_ONLY_KEYS = [
 	'gotv.miniStream',
 	'gotv.miniStreamBoard'
 ];
-const MAX_VALUE_LENGTH = 1024 * 1024;
+// Large collections (300 exercises with their attempts) pass; a browser keeps
+// about 5 MB in all, so nothing larger can come from a GoTV backup.
+const MAX_VALUE_LENGTH = 4 * 1024 * 1024;
 const MAX_KEYS = 100;
 export type BackupData = Record<string, string>;
 export type Backup = {
@@ -104,6 +106,8 @@ export type ParsedBackup =
 	| {
 			ok: true;
 			backup: Backup;
+			// keys of the file that were left out (shown before restoring)
+			skipped: Array<string>;
 	  }
 	| {
 			ok: false;
@@ -154,6 +158,7 @@ export function parseBackup(text: string): ParsedBackup {
 	}
 
 	const checked: BackupData = {};
+	const skipped: Array<string> = [];
 
 	for (const key of keys) {
 		const value = data[key];
@@ -164,7 +169,9 @@ export function parseBackup(text: string): ParsedBackup {
 			typeof value !== 'string' ||
 			value.length > MAX_VALUE_LENGTH
 		) {
-			continue; // foreign or broken entries are left out, not trusted
+			// foreign or broken entries are left out, not trusted - and said
+			if (!LOCAL_ONLY_KEYS.includes(key)) skipped.push(key);
+			continue;
 		}
 
 		checked[key] = value;
@@ -177,7 +184,8 @@ export function parseBackup(text: string): ParsedBackup {
 			version: raw.version,
 			createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : '',
 			data: checked
-		}
+		},
+		skipped
 	};
 }
 
@@ -237,6 +245,21 @@ const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 		mergeMoments(readKeptMoments(own), readKeptMoments(incoming)),
 	'gotv.gameEvaluations': (own, incoming) =>
 		mergeEvaluations(readEvaluations(own), readEvaluations(incoming)),
+	// Your names elsewhere: both lists, each name once (any case).
+	'gotv.myNames': (own, incoming) => {
+		const names: Array<string> = [];
+		for (const name of [
+			...(Array.isArray(own) ? own : []),
+			...(Array.isArray(incoming) ? incoming : [])
+		]) {
+			if (
+				typeof name === 'string' &&
+				!names.some((known) => known.toLowerCase() === name.toLowerCase())
+			)
+				names.push(name);
+		}
+		return names;
+	},
 	'gotv.boardDelays': (own, incoming) => ({
 		...(isPlainObject(own) ? own : {}),
 		...(isPlainObject(incoming) ? incoming : {})

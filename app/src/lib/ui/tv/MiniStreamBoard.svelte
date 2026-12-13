@@ -19,7 +19,16 @@
 	const TICK_MS = 500;
 	const GAME_TYPES = ['ranked', 'free', 'tournament'];
 
-	let { event, board }: { event: TvEvent; board?: string | null } = $props();
+	let {
+		event,
+		board,
+		delay: delaySeconds
+	}: {
+		event: TvEvent;
+		board?: string | null;
+		// seconds; without it the delay remembered for the channel
+		delay?: number;
+	} = $props();
 
 	const keyOf = (game: GameChannel) => (game.tvSource || 'kgs') + '-' + String(game.id);
 
@@ -56,6 +65,13 @@
 	$effect(() => {
 		const id = kgsId;
 		if (id === null || !app.started) return;
+		// Another window holds the KGS connection (the stream window next to
+		// the main window): registered there like a game window, so the game
+		// stays observed when the card closes (Codex review, 13.12.2026).
+		if (app.role === 'follower') {
+			untrack(() => app.viewGame(id));
+			return () => untrack(() => app.unviewGame(id));
+		}
 		return untrack(() => app.actions.onObserveTvGame(id));
 	});
 	let live = $derived.by(() => {
@@ -64,10 +80,11 @@
 	});
 
 	// As it was delay seconds ago; nothing before that.
-	const delay = untrack(() => loadDelay(event)) * 1000;
+	const remembered = untrack(() => loadDelay(event));
+	let delay = $derived((delaySeconds ?? remembered) * 1000);
 	const buffer = new DelayBuffer<GameChannel>();
 	let now = $state(Date.now());
-	onMount(() => {
+	$effect(() => {
 		if (!delay) return;
 		const timer = setInterval(() => (now = Date.now()), TICK_MS);
 		return () => clearInterval(timer);
