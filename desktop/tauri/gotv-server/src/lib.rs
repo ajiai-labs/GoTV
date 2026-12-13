@@ -57,6 +57,8 @@ pub struct Config {
     pub port: Option<u16>,
     /// Where fetched finished games are kept; None: nowhere.
     pub sgf_folder: Option<PathBuf>,
+    /// KataGo's strong net (tests use another address).
+    pub katago_net_url: String,
     /// The folder of imported games; None: none (the page keeps copies in
     /// the browser then).
     pub import_folder: Option<PathBuf>,
@@ -67,6 +69,7 @@ impl Default for Config {
         Self {
             upstream_url: KGS_UPSTREAM_URL.to_string(),
             files_url: proxy::FILES_URL.to_string(),
+            katago_net_url: proxy::KATAGO_NET_URL.to_string(),
             open_url: Arc::new(open::open_in_browser),
             port: Some(PREFERRED_PORT),
             sgf_folder: sgf_store::default_folder(),
@@ -121,6 +124,7 @@ impl Server {
             resolver,
             proxy: proxy::Proxy::new(config.upstream_url)
                 .with_files_url(config.files_url)
+                .with_katago_net_url(config.katago_net_url)
                 .with_sgf_store(config.sgf_folder.map(sgf_store::SgfStore::new)),
             open_url: config.open_url,
             imports: config.import_folder.map(import_store::ImportStore::new),
@@ -215,6 +219,14 @@ impl Context {
                     && header_value(&request, "X-GoTV-Import").as_deref() == Some("1");
                 self.imports(action, &name, &method, page, &mut request)
             }
+            // The header: a page elsewhere cannot set it.
+            Route::KataGoNet => match method {
+                Method::Get if header_value(&request, "X-GoTV-Net").as_deref() == Some("1") => {
+                    return self.proxy.pass_katago_net(request);
+                }
+                Method::Get => text_response(403, "Forbidden"),
+                _ => text_response(405, "Method not allowed"),
+            },
             Route::KgsSgf(path) => match method {
                 Method::Get => self.proxy.fetch_sgf(&path),
                 _ => text_response(405, "Method not allowed"),

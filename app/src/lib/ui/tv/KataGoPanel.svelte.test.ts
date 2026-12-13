@@ -7,7 +7,7 @@ import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameMistake, KataGoAnalysis, PositionEval } from '#lib/model/KataGoEngine.ts';
 import KataGoPanel from './KataGoPanel.svelte';
 import { kataGoBoardValues, kataGoContinue, kataGoSwing } from './kataGoBoardValues.svelte.ts';
-import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+import { chooseKataGoNet, resetKataGoNetForTests, removeKataGoNet } from './kataGoNet.svelte.ts';
 import { loadSavedNet } from '#lib/model/kataGoNet.ts';
 import { kataGoCache } from '#lib/model/kataGoCache.ts';
 
@@ -177,9 +177,9 @@ describe('KataGoPanel', () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		window.localStorage.removeItem('gotv.netTipClosed');
 		resetKataGoNetForTests();
-		await useSmallKataGoNet();
+		await removeKataGoNet('own');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
-		const tip = page.getByRole('complementary', { name: /starken Netz/ });
+		const tip = page.getByRole('complementary', { name: /starken Modell/ });
 
 		const slow = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
 		await expect.element(page.getByText(/100 Visits = Rechentiefe, Prozessor/)).toBeVisible();
@@ -190,8 +190,9 @@ describe('KataGoPanel', () => {
 		engine.analyze.mockResolvedValue({ ...ANALYSIS, backend: 'webgpu' });
 		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
 		await expect.element(page.getByText(/100 Visits = Rechentiefe, Grafikkarte/)).toBeVisible();
+		// The web version: the file by hand (StrongNetGet).
 		await expect
-			.element(tip.getByRole('link', { name: /Netz herunterladen/ }))
+			.element(tip.getByRole('link', { name: '1. Herunterladen (98 MB)' }))
 			.toHaveAttribute(
 				'href',
 				expect.stringMatching(/^https:\/\/media\.katagotraining\.org\/.*b18/)
@@ -204,28 +205,43 @@ describe('KataGoPanel', () => {
 	it('keeps a chosen net for the next start, until the small one is chosen (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		resetKataGoNetForTests();
-		await useSmallKataGoNet();
+		await removeKataGoNet('own');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
 		const first = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
 		const file = new File([new Uint8Array([1, 2, 3])], 'b18.bin.gz');
-		const input = first.container.querySelector<HTMLInputElement>('input[type="file"]')!;
+		const input = first.container.querySelector<HTMLInputElement>(
+			'.row:last-of-type input[type="file"]'
+		)!;
 		const files = new DataTransfer();
 		files.items.add(file);
 		input.files = files.files;
 		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await expect.element(page.getByText(/Netz: b18\.bin\.gz/)).toBeVisible();
-		await expect.element(page.getByText('(bleibt in diesem Browser gespeichert)')).toBeVisible();
+		const status = page.getByText(/^Aktiv: /);
+		await expect
+			.element(status)
+			.toHaveTextContent('Aktiv: b18.bin.gz · Prozessor · auf diesem Gerät gespeichert');
 		await first.unmount();
 
 		// A new page: the net is there again, and the analysis uses it.
 		resetKataGoNetForTests();
 		engine.setModelUrl.mockClear();
 		await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
-		await expect.element(page.getByText(/Netz: b18\.bin\.gz/)).toBeVisible();
+		await expect
+			.element(status)
+			.toHaveTextContent('Aktiv: b18.bin.gz · Prozessor · auf diesem Gerät gespeichert');
 		expect(engine.setModelUrl.mock.calls[0]?.[0]).toMatch(/^blob:/);
 
-		await page.getByRole('button', { name: 'Kleines Netz verwenden' }).click();
-		await expect.element(page.getByText(/Netz: klein \(b6/)).toBeVisible();
+		// The small one: the file stays and is one click away (13.12.2026).
+		await page.getByRole('radio', { name: /^Standard \(b6\)/ }).click();
+		await expect.element(status).toHaveTextContent('Aktiv: Standard (b6) · Prozessor');
+		expect((await loadSavedNet())?.name).toBe('b18.bin.gz');
+		await page.getByRole('radio', { name: /^Eigene Datei b18\.bin\.gz/ }).click();
+		await expect
+			.element(status)
+			.toHaveTextContent('Aktiv: b18.bin.gz · Prozessor · auf diesem Gerät gespeichert');
+		await page.getByRole('button', { name: 'Eigene Datei vom Gerät löschen' }).click();
+		await expect.element(status).toHaveTextContent('Aktiv: Standard (b6) · Prozessor');
+		await expect.element(page.getByRole('radio', { name: /^Eigene Datei/ })).toBeDisabled();
 		expect(await loadSavedNet()).toBeNull();
 	});
 
@@ -491,7 +507,7 @@ describe('KataGoPanel', () => {
 			.element(page.getByRole('button', { name: 'Ganze Partie auswerten' }))
 			.toBeVisible();
 		expect(page.getByText(/^Bestätigte Fehler/).query()).toBeNull();
-		await useSmallKataGoNet();
+		await removeKataGoNet('own');
 		resetKataGoNetForTests();
 	});
 
@@ -537,7 +553,9 @@ describe('KataGoPanel', () => {
 		await expect
 			.element(page.getByRole('slider', { name: 'Gewinnchance Schwarz über die ganze Partie' }))
 			.toBeVisible();
-		await expect.element(page.getByText(/Auswertung vom .* · Netz: klein/)).toBeVisible();
+		await expect
+			.element(page.getByText(/Auswertung vom .* · Modell: Standard \(b6\)/))
+			.toBeVisible();
 		await expect
 			.element(
 				page.getByRole('button', { name: 'Zug 2 · Weiß G3: −25 % · −4,2 Punkte', exact: true })

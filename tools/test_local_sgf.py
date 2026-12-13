@@ -5,6 +5,7 @@ year/month/day/white-black(-N).sgf pattern, only GET, never another address.
 """
 
 import http.client
+import io
 import os
 import sys
 import tempfile
@@ -144,6 +145,75 @@ class SgfRouteTest(LocalServerTest):
         self.assertEqual(resp.status, 403)
         self.assertEqual(FakeConnection.requests, [])
 
+
+
+class FakeNetConnection:
+    requests = []
+    status = 200
+    data = b"netz" * 100000
+    length = None
+
+    def __init__(self, host, timeout=None):
+        self.host = host
+
+    def request(self, method, path, headers=None):
+        FakeNetConnection.requests.append((self.host, method, path))
+
+    def getresponse(self):
+        resp = io.BytesIO(self.data)
+        resp.status = self.status
+        resp.getheader = lambda name: str(self.length or len(self.data))
+        return resp
+
+    def close(self):
+        pass
+
+
+class KataGoNetTest(LocalServerTest):
+    """The strong net through the local server (13.12.2026): one fixed file,
+    only for GoTV's own page."""
+
+    def setUp(self):
+        super().setUp()
+        FakeNetConnection.requests = []
+        patcher = mock.patch.object(goTV_local.http.client, "HTTPSConnection", FakeNetConnection)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        log = mock.patch.object(goTV_local.server_log, "write")
+        log.start()
+        self.addCleanup(log.stop)
+
+    def ask(self, path="/desktop/katago-net", **headers):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request("GET", path, headers={"Host": "127.0.0.1:%d" % self.port, **headers})
+        resp = conn.getresponse()
+        body = resp.read()
+        conn.close()
+        return resp.status, body, resp.getheader("Content-Length")
+
+    def test_passes_on_exactly_the_one_file(self):
+        status, body, length = self.ask(
+            "/desktop/katago-net?url=https://evil.example/x", **{"X-GoTV-Net": "1"}
+        )
+        self.assertEqual((status, body), (200, FakeNetConnection.data))
+        self.assertEqual(length, str(len(body)))
+        self.assertEqual(
+            FakeNetConnection.requests,
+            [("media.katagotraining.org", "GET", goTV_local.KATAGO_NET_FILE)],
+        )
+
+    def test_only_for_the_page_itself(self):
+        self.assertEqual(self.ask()[0], 403)
+        self.assertEqual(
+            self.ask(**{"X-GoTV-Net": "1", "Origin": "https://evil.example"})[0], 403
+        )
+        self.assertEqual(FakeNetConnection.requests, [])
+
+    def test_an_error_there_is_an_error_here(self):
+        with mock.patch.object(FakeNetConnection, "status", 404):
+            self.assertEqual(self.ask(**{"X-GoTV-Net": "1"})[0], 502)
+        with mock.patch.object(FakeNetConnection, "length", 10**10):
+            self.assertEqual(self.ask(**{"X-GoTV-Net": "1"})[0], 502)
 
 
 class UpstreamErrorTest(unittest.TestCase):

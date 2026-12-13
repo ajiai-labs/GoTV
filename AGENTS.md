@@ -1549,6 +1549,21 @@ Nachspielen) = Lernen über viele eigene Partien:
   importierte Partien. Die nächste Partie wird geholt, während KataGo noch rechnet (nur eine voraus, nie zwei Anfragen
   zugleich, 1 s Pause dazwischen); Importe warten nicht mehr. Beide Dienste notieren je geholter Partie, wie lange KGS
   brauchte, ohne Namen: `server.log` „game record from KGS: HTTP 200, 3817 bytes in 3.2 s (connecting 0.4 s)“.
+- **KataGo-Modell** (13.12.2026, Nutzer: „Stärkeres Netz laden …“ war nicht zu verstehen, wollte den Download in GoTV):
+  ein Feld für Training (`TrainingModel.svelte`, eigener Kasten, klappt von selbst auf, wo b18 lohnt und fehlt) und
+  Nachspielen (`KataGoSettings`): `ui/tv/KataGoModel.svelte` mit Standard (b6) / Stark (b18) / Eigene Datei, darunter
+  „Aktiv: Stark (b18) · Grafikkarte · auf diesem Gerät gespeichert“. Bewusst nur dieses eine b18 (`STRONG_NET` in
+  `model/kataGoNet.ts`: Adresse, Größe, SHA-256), keine Liste. Desktop: „Herunterladen und verwenden“
+  (`strongNet.svelte.ts`) über `GET /desktop/katago-net` in beiden Diensten - immer diese eine Datei von
+  media.katagotraining.org, nichts aus der Anfrage, nur mit Kopfzeile `X-GoTV-Net: 1`, durchgereicht ohne Ablage; die
+  Seite prüft SHA-256, erst dann gilt es. Web (kein CORS) und nach einem Fehler: „1. Herunterladen / 2. Datei
+  auswählen“; b18 wird am Inhalt erkannt, egal wie die Datei heißt. b18 und eigene Datei liegen nebeneinander
+  (IndexedDB `gotv.katagoNetStrong` / `gotv.katagoNet`, Wahl `gotv.katagoModel`, nicht in „Meine Daten“); das
+  Standardmodell zu wählen löscht nichts mehr („Vom Gerät löschen“ eigens), ein früher gespeichertes b18 zieht um.
+  „N Partien mit Stark (b18) neu auswerten“ nur auf Klick und nie zurück zum kleinen. Im echten Chromium geprüft:
+  Download 40 s, nach Neuladen sofort da, b18 im Schnitt 47 s je Partie (b6: 1,9 s; `STRONG_SLOWER` schätzt vor dem
+  ersten Lauf). Dabei gefunden: „gespeichert“ stand da, bevor der Browser fertig geschrieben hatte - jetzt „wird
+  gespeichert – Fenster offen lassen“. Release-Apps ungeprüft.
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst

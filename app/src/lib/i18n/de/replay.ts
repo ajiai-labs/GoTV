@@ -36,7 +36,7 @@ export const replay = {
 	'replay.winBar.white': 'Weiß',
 	'replay.winBar.lead': '{leader} +{points}',
 	'replay.winBar.label': 'Schwarz {black} %, Weiß {white} % – {leader} führt mit {points} Punkten',
-	'replay.katago.settings': 'Einstellungen (Visits, Netz, Anzeige)',
+	'replay.katago.settings': 'Einstellungen (Visits, Modell, Anzeige)',
 	'replay.mode.label': 'Ansicht',
 	'replay.mode.analysis': 'Analyse',
 	'replay.mode.training': 'Züge finden',
@@ -109,26 +109,45 @@ export const replay = {
 		'KataGo rechnet an der gezeigten Stellung immer weiter (bis 12.800 Visits), die Werte werden genauer. Hält den Rechner beschäftigt.',
 	'replay.katago.continuing': 'rechnet weiter …',
 	'replay.katago.continuePaused': 'pausiert, solange GoTV im Hintergrund ist',
-	'replay.katago.networkKept': '(bleibt in diesem Browser gespeichert)',
-	'replay.katago.networkNotKept': '(konnte nicht gespeichert werden – gilt bis zum Schließen)',
-	'replay.katago.useSmallNetwork': 'Kleines Netz verwenden',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.visitsExplain':
 		'Rechentiefe: so viele Stellungen rechnet KataGo durch – mehr ist genauer, dauert länger',
-	'replay.katago.netTipTitle': 'Besser urteilen mit dem starken Netz.',
+	'replay.katago.netTipTitle': 'Besser urteilen mit dem starken Modell.',
 	'replay.katago.netTip':
-		'KataGo rechnet auf deiner Grafikkarte. Das Netz b18 sieht deutlich mehr als das mitgelieferte, vor allem in Kämpfen. Einmal herunterladen, dann hier auswählen – GoTV merkt es sich.',
-	'replay.katago.netTipDownload': '1. Netz herunterladen (98 MB)',
-	'replay.katago.netTipChoose': '2. Datei auswählen …',
+		'KataGo rechnet auf deiner Grafikkarte. Das Modell b18 sieht deutlich mehr als das mitgelieferte, vor allem in Kämpfen.',
 	'replay.katago.netTipClose': 'Nicht mehr zeigen',
 	'replay.katago.onGpu': 'Grafikkarte',
 	'replay.katago.onCpu': 'Prozessor',
 	'replay.katago.visitCountTotal': '{visits} Visits = Rechentiefe',
 	'replay.katago.visitsHint':
 		'So oft hat KataGo diesen Zug durchgerechnet – je mehr, desto verlässlicher die Werte',
-	'replay.katago.network': 'Netz: {name}',
-	'replay.katago.smallNetwork': 'klein (b6, mitgeliefert)',
+	'replay.model.title': 'KataGo-Modell',
+	'replay.model.small': 'Standard (b6)',
+	'replay.model.smallHint': 'mitgeliefert, schnell',
+	'replay.model.strong': 'Stark (b18)',
+	'replay.model.strongHint': 'urteilt genauer, vor allem in Kämpfen – rechnet länger',
+	'replay.model.strongSlow': 'genauer, aber ohne Grafikkarte sehr langsam',
+	'replay.model.own': 'Eigene Datei',
+	'replay.model.ownHint': 'ein KataGo-Netz, das du schon hast',
+	'replay.model.chooseOwn': 'Datei auswählen …',
+	'replay.model.get': 'Herunterladen und verwenden · {size} MB',
+	'replay.model.loading': 'Modell wird heruntergeladen',
+	'replay.model.received': '{done} von {total} MB',
+	'replay.model.cancel': 'Abbrechen',
+	'replay.model.failed':
+		'Das Herunterladen hat nicht geklappt. Versuch es noch einmal oder lade die Datei von Hand:',
+	'replay.model.download': '1. Herunterladen ({size} MB)',
+	'replay.model.choose': '2. Datei auswählen …',
+	'replay.model.active': 'Aktiv: {what}',
+	'replay.model.kept': 'auf diesem Gerät gespeichert',
+	'replay.model.saving': 'wird gespeichert – Fenster offen lassen …',
+	'replay.model.opening': 'Gespeichertes Modell wird geöffnet …',
+	'replay.model.notKept': 'nicht gespeichert – gilt bis zum Schließen',
+	'replay.model.remove': 'Vom Gerät löschen',
+	'replay.model.removeThis': '{name} vom Gerät löschen',
+	'replay.model.change': 'Modell ändern',
+	'replay.model.fold': 'Zuklappen',
 	'replay.swing.toggle': 'Wo gehen die Punkte verloren?',
 	'replay.swing.running': 'KataGo vergleicht die Gebiete …',
 	'replay.swing.failed': 'Der Vergleich ist nicht gelungen.',
@@ -140,9 +159,8 @@ export const replay = {
 	'replay.swing.updating': '(wird mit der tieferen Suche aktualisiert …)',
 	'replay.swing.same':
 		'Die Partie spielte KataGos erste Wahl – hier gibt es nichts zu vergleichen.',
-	'replay.katago.savedEvaluation': 'Auswertung vom {date} · Netz: {net}',
+	'replay.katago.savedEvaluation': 'Auswertung vom {date} · Modell: {net}',
 	'replay.katago.evaluateAgain': 'Neu auswerten',
-	'replay.katago.loadNetwork': 'Stärkeres Netz laden …',
 	'replay.katago.offHint':
 		'rechnet im Browser, nichts wird verschickt; zeigt Bewertung und bessere Züge erst nach dem Einschalten',
 	'replay.katago.evaluating': 'Partie wird ausgewertet … Zug {done} von {total}',
@@ -542,7 +560,7 @@ export const replay = {
 	'replay.training.stoppedOwnGame': 'Angehalten, weil deine eigene Partie begonnen hat.',
 	'replay.training.ownGame': 'Während deiner eigenen Partie rechnet KataGo nicht.',
 	'replay.training.netHint':
-		'Jede Partie wird einmal ausgewertet. Mit dem starken Netz b18 findet KataGo deine Fehler verlässlicher – lade es am besten vorher.',
+		'Jede Partie wird einmal ausgewertet. Das starke Modell findet deine Fehler verlässlicher – lade es am besten vorher.',
 	'replay.training.folder': 'Ordner öffnen',
 	'replay.training.folderHint': 'Hier liegen deine geholten Partien als SGF-Dateien.',
 	'replay.training.folderFailed': 'Der Ordner ließ sich nicht öffnen.',
@@ -559,8 +577,8 @@ export const replay = {
 		other: '{count} neue Partien auswerten'
 	},
 	'replay.training.otherNet': {
-		one: '1 Partie mit dem jetzigen Netz neu auswerten',
-		other: '{count} Partien mit dem jetzigen Netz neu auswerten'
+		one: '1 Partie mit {net} neu auswerten',
+		other: '{count} Partien mit {net} neu auswerten'
 	},
 	'replay.training.added': { one: '1 neue Aufgabe.', other: '{count} neue Aufgaben.' },
 	'replay.training.statsOf': {
@@ -592,7 +610,7 @@ export const replay = {
 	'replay.training.newsDue': { one: '1 Aufgabe fällig', other: '{count} Aufgaben fällig' },
 	'replay.training.phaseTasks': 'Aufgaben: {phase} ({count})',
 	'replay.training.cpuHint':
-		'KataGo rechnet hier auf dem Prozessor. Bleib beim kleinen Netz – b18 wäre viel zu langsam.',
+		'KataGo rechnet hier auf dem Prozessor. Bleib beim Standardmodell – b18 wäre viel zu langsam.',
 	'replay.training.full':
 		'Der Speicher des Browsers ist voll. Diese Partie ist nicht gespeichert, die vorigen sind es. Lösche alte Aufgaben oder sichere deine Daten.',
 	'replay.repeat.skip': 'Nächste Aufgabe ›',

@@ -50,9 +50,17 @@ pub const FILES_URL: &str = "https://files.gokgs.com";
 /// Largest game record read.
 const MAX_SGF_BODY: u64 = 2 * 1024 * 1024;
 
+/// KataGo's strong net b18: this one file only (as in goTV_local.py and
+/// STRONG_NET in the app). The page checks it (SHA-256).
+pub const KATAGO_NET_URL: &str = "https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz";
+const MAX_KATAGO_NET: u64 = 200 * 1024 * 1024;
+/// 98 MB over a slow line.
+const KATAGO_NET_TIMEOUT: Duration = Duration::from_secs(60 * 60);
+
 pub struct Proxy {
     upstream_url: String,
     files_url: String,
+    katago_net_url: String,
     /// Finished games kept on disk.
     sgf_store: Option<SgfStore>,
     /// For GET: KGS keeps the request open until messages arrive.
@@ -66,6 +74,7 @@ impl Proxy {
         Self {
             upstream_url,
             files_url: FILES_URL.to_string(),
+            katago_net_url: KATAGO_NET_URL.to_string(),
             sgf_store: None,
             long_poll: agent(CONNECT_TIMEOUT, None),
             short: agent(CONNECT_TIMEOUT, Some(REQUEST_TIMEOUT)),
@@ -75,6 +84,12 @@ impl Proxy {
     /// Another host for the game records (tests).
     pub fn with_files_url(mut self, url: String) -> Self {
         self.files_url = url;
+        self
+    }
+
+    /// Another address for the net (tests).
+    pub fn with_katago_net_url(mut self, url: String) -> Self {
+        self.katago_net_url = url;
         self
     }
 
@@ -130,6 +145,45 @@ impl Proxy {
                     began.elapsed().as_secs_f32()
                 );
                 crate::text_response(502, "KGS file error")
+            }
+        }
+    }
+
+    /// The net, passed on as it comes - nothing from the request is used.
+    pub fn pass_katago_net(&self, request: Request) {
+        let upstream = agent(CONNECT_TIMEOUT, Some(KATAGO_NET_TIMEOUT))
+            .get(&self.katago_net_url)
+            .header("User-Agent", "GoTV")
+            .call()
+            .map_err(|e| e.to_string())
+            .and_then(|upstream| match upstream.status().as_u16() {
+                200 => Ok(upstream),
+                status => Err(format!("HTTP {status}")),
+            });
+        match upstream {
+            Ok(upstream) => {
+                let body = upstream.into_body();
+                let length = body
+                    .content_length()
+                    .and_then(|bytes| usize::try_from(bytes).ok());
+                let reader = body.into_with_config().limit(MAX_KATAGO_NET).reader();
+                let headers = vec![
+                    Header::from_bytes("Content-Type", "application/octet-stream")
+                        .expect("valid header"),
+                    Header::from_bytes("Cache-Control", "no-store").expect("valid header"),
+                ];
+                // An error here: "Abbrechen", or the window was closed.
+                let _ = request.respond(Response::new(
+                    StatusCode(200),
+                    headers,
+                    reader,
+                    length,
+                    None,
+                ));
+            }
+            Err(err) => {
+                eprintln!("gotv-server KataGo net error: {err}");
+                let _ = request.respond(crate::text_response(502, "KataGo net error"));
             }
         }
     }

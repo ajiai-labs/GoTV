@@ -12,9 +12,8 @@
 		TRAINING_COUNTS,
 		type TrainingEntry
 	} from '#lib/model/trainingGames.ts';
-	import { hasGraphicsCard } from '#lib/model/gpu.ts';
 	import { kataGoNet, restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
-	import NetFileButton from '#lib/ui/tv/NetFileButton.svelte';
+	import { netLabel } from '#lib/ui/tv/kataGoNetLabel.ts';
 	import { ownAccount, ownEntries, trainingCount } from './ownGames.svelte.ts';
 	import { aboutTime } from './duration.ts';
 	import TrainingRunProgress from './TrainingRunProgress.svelte';
@@ -26,17 +25,16 @@
 
 	// The kept net has to be known before the first click: a game is
 	// evaluated once, with this net.
-	onMount(() => {
-		void restoreKataGoNet();
-		void hasGraphicsCard().then((found) => (graphicsCard = found));
-	});
-	let graphicsCard: boolean | null = $state(null);
+	onMount(() => void restoreKataGoNet());
 
 	let me = $derived(ownAccount());
 	let ownGame = $derived(hasOwnRunningGame(app.state));
 	let entries = $derived(ownEntries(trainingCount.current));
 	let fresh = $derived(entries.filter(({ state }) => state === 'new'));
-	let withOtherNet = $derived(entries.filter(({ state }) => state === 'otherNet'));
+	// Offered for a net you chose, never to go back to the small one.
+	let withOtherNet = $derived(
+		kataGoNet.name ? entries.filter(({ state }) => state === 'otherNet') : []
+	);
 	let done = $derived(entries.length - fresh.length);
 	let lastAt = $derived(
 		Math.max(
@@ -130,8 +128,11 @@
 			{#if withOtherNet.length}
 				{@const all = seconds(withOtherNet.length)}
 				<p>
-					<button type="button" class="link" disabled={ownGame} onclick={() => run(withOtherNet)}>
-						{t('replay.training.otherNet', { count: withOtherNet.length })}
+					<button type="button" class="button" disabled={ownGame} onclick={() => run(withOtherNet)}>
+						{t('replay.training.otherNet', {
+							count: withOtherNet.length,
+							net: netLabel(kataGoNet.name)
+						})}
 					</button>
 					{#if all}<span class="muted">{aboutTime(all)}</span>{/if}
 				</p>
@@ -142,19 +143,6 @@
 		<TrainingRunResult kind="kgs" />
 
 		<div class="foot">
-			<p>
-				{t('replay.katago.network', {
-					name: kataGoNet.name || t('replay.katago.smallNetwork')
-				})}
-				{#if !trainingRun.running}
-					<NetFileButton label={t('replay.katago.loadNetwork')} />
-				{/if}
-			</p>
-			{#if graphicsCard === false}
-				<p class="muted">{t('replay.training.cpuHint')}</p>
-			{:else if graphicsCard && !kataGoNet.name}
-				<p class="muted">{t('replay.training.netHint')}</p>
-			{/if}
 			<p>
 				<button type="button" class="button" onclick={openFolder}>
 					{t('replay.training.folder')}
@@ -218,18 +206,6 @@
 		font-size: 0.94em;
 	}
 
-	.link {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--accent);
-		font: inherit;
-		text-align: left;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-
-	.link:disabled,
 	.button:disabled {
 		opacity: 0.5;
 		cursor: default;

@@ -89,8 +89,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitsExplain': '読みの深さ: KataGoが調べる局面の数 – 多いほど正確、時間がかかる',
 	'replay.katago.visitCountTotal': '探索数 {visits} = 読みの深さ',
 	'replay.katago.visitsHint': 'KataGoがこの手を調べた回数 – 多いほど値が信頼できる',
-	'replay.katago.network': 'ネットワーク: {name}',
-	'replay.katago.smallNetwork': '小（b6、同梱）',
 	'replay.swing.toggle': 'どこで目を損したか？',
 	'replay.swing.running': 'KataGoが地を比較しています …',
 	'replay.swing.failed': '比較に失敗しました。',
@@ -102,7 +100,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.same': '対局はKataGoの第一候補を打ちました – ここでは比較するものがありません。',
 	'replay.katago.savedEvaluation': '{date}の評価 · ネット: {net}',
 	'replay.katago.evaluateAgain': '再評価',
-	'replay.katago.loadNetwork': 'より強いネットワークを読み込む …',
 	'replay.katago.offHint':
 		'ブラウザ内で動作し、何も送信されません。オンにしたときだけ評価とより良い手を表示します',
 	'replay.katago.evaluating': '対局を評価中 … {total}手中 {done}手',
@@ -332,9 +329,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'表示中の局面を KataGo が計算し続けます (最大 12,800 visits)。数値がより正確になります。コンピューターに負荷がかかります。',
 	'replay.katago.continuing': '計算中 …',
 	'replay.katago.continuePaused': 'GoTVがバックグラウンドの間は一時停止',
-	'replay.katago.networkKept': '(このブラウザーに保存)',
-	'replay.katago.networkNotKept': '(保存できませんでした – ページを閉じるまで有効)',
-	'replay.katago.useSmallNetwork': '小さいネットを使う',
 	'replay.graph.summary': {
 		one: 'ミス {count} 回、合計 {points} 目',
 		other: 'ミス {count} 回、合計 {points} 目'

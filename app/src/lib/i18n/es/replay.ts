@@ -95,8 +95,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCountTotal': '{visits} visitas = profundidad de cálculo',
 	'replay.katago.visitsHint':
 		'Cuántas veces examinó KataGo esta jugada – cuantas más, más fiables los valores',
-	'replay.katago.network': 'Red: {name}',
-	'replay.katago.smallNetwork': 'pequeña (b6, incluida)',
 	'replay.swing.toggle': '¿Dónde se pierden los puntos?',
 	'replay.swing.running': 'KataGo compara los territorios …',
 	'replay.swing.failed': 'La comparación ha fallado.',
@@ -110,7 +108,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'La partida jugó la primera opción de KataGo: aquí no hay nada que comparar.',
 	'replay.katago.savedEvaluation': 'Evaluación del {date} · red: {net}',
 	'replay.katago.evaluateAgain': 'Evaluar de nuevo',
-	'replay.katago.loadNetwork': 'Cargar una red más fuerte …',
 	'replay.katago.offHint':
 		'funciona en el navegador, no se envía nada; muestra la evaluación y mejores jugadas solo cuando está activado',
 	'replay.katago.evaluating': 'Evaluando la partida … jugada {done} de {total}',
@@ -354,9 +351,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo sigue analizando la posición mostrada (hasta 12 800 visitas); los valores se vuelven más precisos. Mantiene ocupado el ordenador.',
 	'replay.katago.continuing': 'sigue calculando …',
 	'replay.katago.continuePaused': 'en pausa mientras GoTV está en segundo plano',
-	'replay.katago.networkKept': '(guardada en este navegador)',
-	'replay.katago.networkNotKept': '(no se pudo guardar – válida hasta cerrar la página)',
-	'replay.katago.useSmallNetwork': 'Usar la red pequeña',
 	'replay.graph.summary': {
 		one: '{count} error, {points} puntos en total',
 		other: '{count} errores, {points} puntos en total'

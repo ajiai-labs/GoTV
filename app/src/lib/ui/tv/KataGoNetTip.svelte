@@ -2,18 +2,15 @@
 	// KataGo runs on the graphics card, but with the small net (12.12.2026):
 	// there the strong b18 net is fast enough - 100 visits in about 4 s on an
 	// RX 7600, 35 s and more on the processor, so it is only offered here.
-	// The file comes from the KataGo project itself; a page cannot fetch it
-	// from there (no CORS), so: download once, then pick it.
+	// Not once it is on this device: then the small one was chosen on purpose.
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { loadFold, saveFold } from '#lib/ui/media.svelte.ts';
 	import { kataGoNet } from './kataGoNet.svelte.ts';
-	import NetFileButton from './NetFileButton.svelte';
+	import StrongNetGet from './StrongNetGet.svelte';
 
 	let { backend }: { backend: string | null | undefined } = $props();
 
 	const CLOSED_KEY = 'gotv.netTipClosed';
-	const NET_URL =
-		'https://media.katagotraining.org/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz';
 	let closed = $state(loadFold(CLOSED_KEY));
 
 	function close() {
@@ -22,17 +19,14 @@
 	}
 </script>
 
-{#if backend === 'webgpu' && !kataGoNet.name && !closed}
+{#if backend === 'webgpu' && !kataGoNet.name && !kataGoNet.strong && !closed}
 	<aside class="tip" aria-label={t('replay.katago.netTipTitle')}>
 		<p>
 			<strong>{t('replay.katago.netTipTitle')}</strong>
 			{t('replay.katago.netTip')}
 		</p>
 		<p class="steps">
-			<a href={NET_URL} target="_blank" rel="noopener noreferrer">
-				{t('replay.katago.netTipDownload')}
-			</a>
-			<NetFileButton label={t('replay.katago.netTipChoose')} />
+			<StrongNetGet />
 			<button type="button" class="later" onclick={close}>{t('replay.katago.netTipClose')}</button>
 		</p>
 	</aside>

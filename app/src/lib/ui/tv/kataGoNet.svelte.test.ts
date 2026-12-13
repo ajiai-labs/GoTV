@@ -1,24 +1,62 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import { loadSavedNet, saveNet } from '#lib/model/kataGoNet.ts';
+import {
+	isStrongNet,
+	loadSavedNet,
+	netFingerprint,
+	saveNet,
+	STRONG_NET,
+	storedNets
+} from '#lib/model/kataGoNet.ts';
 import {
 	chooseKataGoNet,
 	kataGoNet,
+	removeKataGoNet,
 	resetKataGoNetForTests,
 	restoreKataGoNet,
+	useKeptKataGoNet,
 	useSmallKataGoNet
 } from './kataGoNet.svelte.ts';
+import { strongNet } from './strongNet.svelte.ts';
 
 const net = (name: string) => new File([new Uint8Array(200_000)], name);
 
-describe('the kept KataGo net when choices overtake each other (Codex, 05.12.2026)', () => {
-	afterEach(async () => {
-		await useSmallKataGoNet();
-		resetKataGoNetForTests();
+// A small file in the place of the 98 MB.
+const REAL = { ...STRONG_NET };
+const STRONG = new Uint8Array(150_000).map((_, at) => (at * 7) % 251);
+async function pretendStrong() {
+	const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', STRONG));
+	Object.assign(STRONG_NET, {
+		size: STRONG.length,
+		sha256: [...hash].map((byte) => byte.toString(16).padStart(2, '0')).join(''),
+		id: await netFingerprint(new Blob([STRONG]), 'x')
 	});
+}
 
+// The page opened again.
+async function restart() {
+	resetKataGoNetForTests();
+	await restoreKataGoNet();
+}
+
+beforeEach(async () => {
+	await pretendStrong();
+	resetKataGoNetForTests();
+});
+
+afterEach(async () => {
+	vi.restoreAllMocks();
+	strongNet.cancel();
+	strongNet.failed = false;
+	await removeKataGoNet('own');
+	await removeKataGoNet('strong');
+	localStorage.clear();
+	resetKataGoNetForTests();
+	Object.assign(STRONG_NET, REAL);
+});
+
+describe('the kept KataGo net when choices overtake each other (Codex, 05.12.2026)', () => {
 	it('keeps the last of two quick choices', async () => {
-		resetKataGoNetForTests();
 		const first = chooseKataGoNet(net('a.bin.gz'));
 		const second = chooseKataGoNet(net('b.bin.gz'));
 		await Promise.all([first, second]);
@@ -26,22 +64,25 @@ describe('the kept KataGo net when choices overtake each other (Codex, 05.12.202
 		expect(kataGoNet.name).toBe('b.bin.gz');
 	});
 
-	it('keeps nothing when the small net was chosen while saving', async () => {
-		resetKataGoNetForTests();
+	it('stays with the small net chosen while a file was saved, also after a restart', async () => {
 		const choosing = chooseKataGoNet(net('a.bin.gz'));
-		const small = useSmallKataGoNet();
-		await Promise.all([choosing, small]);
-		expect(await loadSavedNet()).toBeNull();
-		expect(kataGoNet.name).toBeNull();
+		await vi.waitFor(() => expect(kataGoNet.name).toBe('a.bin.gz'));
+		useSmallKataGoNet();
+		await choosing;
+		expect(kataGoNet).toMatchObject({ name: null, choice: 'small', own: 'a.bin.gz' });
+		await restart();
+		expect(kataGoNet).toMatchObject({ name: null, choice: 'small', own: 'a.bin.gz' });
 	});
 
 	it('does not bring a kept net back that was given up while it was read', async () => {
-		await saveNet(net('old.bin.gz'));
-		resetKataGoNetForTests();
+		await saveNet('old.bin.gz', net('old.bin.gz'));
 		const reading = restoreKataGoNet();
-		const small = useSmallKataGoNet();
-		await Promise.all([reading, small]);
+		useSmallKataGoNet();
+		await reading;
 		expect(kataGoNet.name).toBeNull();
+		// Still known, and the small one stays after a restart.
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'small', own: 'old.bin.gz' });
 	});
 
 	it('counts every change of the net, also back to the same address', () => {
@@ -63,7 +104,96 @@ describe('the kept KataGo net when choices overtake each other (Codex, 05.12.202
 		expect(kataGoNet.id).not.toBe(first);
 		await chooseKataGoNet(file([1, 2, 3], 'renamed.bin.gz'));
 		expect(kataGoNet.id).toBe(first);
-		await useSmallKataGoNet();
+		useSmallKataGoNet();
 		expect(kataGoNet.id).toBeNull();
+	});
+});
+
+describe('the strong net and a file of your own side by side (13.12.2026)', () => {
+	it('keeps both, whatever is in use, and changes between them', async () => {
+		// Recognised by its content, whatever it is called.
+		await chooseKataGoNet(new File([STRONG], 'download (1).gz'));
+		expect(kataGoNet).toMatchObject({ choice: 'strong', name: STRONG_NET.file, strong: true });
+		await chooseKataGoNet(net('mine.bin.gz'));
+		expect(kataGoNet).toMatchObject({ choice: 'own', strong: true, own: 'mine.bin.gz' });
+		await useKeptKataGoNet('strong');
+		expect(kataGoNet).toMatchObject({ choice: 'strong', id: STRONG_NET.id });
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'strong', strong: true, own: 'mine.bin.gz' });
+
+		// Deleted: the small one takes over, the own file stays.
+		await removeKataGoNet('strong');
+		expect(kataGoNet).toMatchObject({ choice: 'small', name: null, strong: false });
+		expect(await storedNets()).toEqual(['own']);
+	});
+
+	it('takes over the one net kept before: b18 gets its place, another stays your own', async () => {
+		await saveNet('kata1-b18.bin.gz', new Blob([STRONG]));
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'strong', strong: true, own: null });
+		expect(await storedNets()).toEqual(['strong']);
+
+		await removeKataGoNet('strong');
+		localStorage.clear();
+		await saveNet('b28.bin.gz', net('b28.bin.gz'));
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'own', name: 'b28.bin.gz', strong: false });
+	});
+});
+
+describe('Herunterladen und verwenden (13.12.2026)', () => {
+	const answer = (data: Uint8Array<ArrayBuffer>, type = 'application/octet-stream') =>
+		vi
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(new Response(data, { headers: { 'Content-Type': type } }));
+
+	it('fetches the strong net through the local service, keeps and uses it', async () => {
+		const fetch = answer(STRONG);
+		await strongNet.start();
+		expect(fetch).toHaveBeenCalledWith(
+			'/desktop/katago-net',
+			expect.objectContaining({ headers: { 'X-GoTV-Net': '1' } })
+		);
+		expect(strongNet).toMatchObject({ running: false, failed: false, received: STRONG.length });
+		expect(kataGoNet).toMatchObject({ choice: 'strong', strong: true, notSaved: false });
+		await restart();
+		expect(kataGoNet.choice).toBe('strong');
+	});
+
+	it('uses nothing that is not exactly this file', async () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const changed = STRONG.slice();
+		changed[70_000] ^= 1;
+		for (const [data, type] of [
+			[changed],
+			[STRONG.slice(1)],
+			[new Uint8Array(STRONG.length + 1)],
+			// an older local service answers with the start page
+			[STRONG, 'text/html']
+		] as Array<[Uint8Array<ArrayBuffer>, string?]>) {
+			answer(data, type);
+			await strongNet.start();
+			expect(strongNet).toMatchObject({ running: false, failed: true });
+		}
+		expect(kataGoNet).toMatchObject({ choice: 'small', strong: false });
+		expect(await isStrongNet(changed.buffer)).toBe(false);
+	});
+
+	it('stops on "Abbrechen" without an error', async () => {
+		let signal: AbortSignal | null | undefined;
+		vi.spyOn(globalThis, 'fetch').mockImplementation(
+			(_url, options) =>
+				new Promise((_done, fail) => {
+					signal = options?.signal;
+					signal?.addEventListener('abort', () => fail(new Error('aborted')));
+				})
+		);
+		const run = strongNet.start();
+		expect(strongNet.running).toBe(true);
+		strongNet.cancel();
+		await run;
+		expect(signal?.aborted).toBe(true);
+		expect(strongNet).toMatchObject({ running: false, failed: false });
+		expect(kataGoNet.choice).toBe('small');
 	});
 });

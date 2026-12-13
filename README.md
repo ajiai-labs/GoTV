@@ -204,7 +204,7 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   moves on the board, and how the game's move compares ("Die Partie
   spielte F3: laut KataGo 1,2 Punkte schlechter als C17"). It runs on the graphics
   card (WebGPU) or the processor (WASM), on any device and without a server; the
-  panel says which. A stronger network such as b18 can be loaded from disk - GoTV
+  panel says which. The strong b18 model comes with one click in the desktop apps ("KataGo-Modell"), in the web version from a file - GoTV
   recommends it only where a graphics card computes. More tools: territory map, "Zug
   bewerten", search in one region, "Wo gehen die Punkte verloren?" and a game tree.
   Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)
@@ -306,7 +306,7 @@ can be practised in the browser version too.
 5. **See where your points go:** by part of the game and game by game, with the loss of a
    typical game lately against before.
 
-**Tip:** with a graphics card, load the strong b18 net first ("Stärkeres Netz laden …"). On
+**Tip:** with a graphics card, get the strong b18 model first ("KataGo-Modell" → "Herunterladen und verwenden"). On
 the processor stay with the small one. "Ordner öffnen" shows the fetched games as SGF files;
 GoTV never deletes anything there.
 

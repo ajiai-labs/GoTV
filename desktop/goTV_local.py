@@ -124,6 +124,14 @@ OPEN_SGF_FOLDER_PATH = "/desktop/open-sgf-folder"
 # open. Adding and removing need the local Origin and this header.
 IMPORTS_PATH = "/desktop/imports"
 IMPORT_HEADER = "X-GoTV-Import"
+# KataGo's strong net: this one file only (same as STRONG_NET in the app).
+KATAGO_NET_PATH = "/desktop/katago-net"
+KATAGO_NET_HEADER = "X-GoTV-Net"
+KATAGO_NET_HOST = "media.katagotraining.org"
+KATAGO_NET_FILE = (
+    "/uploaded/networks/models/kata1/kata1-b18c384nbt-s9996604416-d4316597426.bin.gz"
+)
+MAX_KATAGO_NET_BYTES = 200 * 1024 * 1024
 
 
 
@@ -179,6 +187,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if self._maybe_sgf():
             return
         if self._maybe_imports("GET"):
+            return
+        if self._maybe_katago_net():
             return
         if self._maybe_update("GET"):
             return
@@ -437,6 +447,48 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, {"ok": store.open_folder()})
         else:
             self.send_error(404, "Not found")
+        return True
+
+    def _maybe_katago_net(self):
+        """KataGo's strong net b18 from the KataGo project, passed on as it
+        comes (98 MB; their server sends no CORS). GET only, always this one
+        file - nothing from the request is used - and only with the header
+        X-GoTV-Net: 1, which a page elsewhere cannot set. The page checks the
+        file (SHA-256) and keeps it in the browser's storage."""
+        if urllib.parse.urlparse(self.path).path != KATAGO_NET_PATH:
+            return False
+        if self.headers.get(KATAGO_NET_HEADER) != "1":
+            self._deny("Forbidden")
+            return True
+        conn = None
+        try:
+            conn = http.client.HTTPSConnection(KATAGO_NET_HOST, timeout=30)
+            conn.request("GET", KATAGO_NET_FILE, headers={"User-Agent": "GoTV"})
+            resp = conn.getresponse()
+            length = int(resp.getheader("Content-Length") or 0)
+            if resp.status != 200 or not 0 < length <= MAX_KATAGO_NET_BYTES:
+                raise OSError("HTTP %d, %d bytes" % (resp.status, length))
+        except (OSError, ValueError, http.client.HTTPException) as err:
+            server_log.write("gotv-local KataGo net error: %s" % err)
+            if conn:
+                conn.close()
+            self.send_error(502, "KataGo net error")
+            return True
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(length))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            while chunk := resp.read(256 * 1024):
+                self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # "Abbrechen", or the window was closed
+        except (OSError, http.client.HTTPException) as err:
+            # The page sees a file that is too short and says so.
+            server_log.write("gotv-local KataGo net broke off: %s" % err)
+        finally:
+            conn.close()
         return True
 
     def _maybe_open_sgf_folder(self):

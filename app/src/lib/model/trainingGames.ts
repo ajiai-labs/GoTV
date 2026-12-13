@@ -3,6 +3,7 @@
 // go, how it develops. The games themselves stay with the local server
 // (/kgs-sgf/ keeps finished ones on disk), the curves in savedEvaluations.
 // Only in this browser (gotv.trainingGames), part of "Meine Daten".
+import { STRONG_NET } from './kataGoNet.ts';
 import { gamePhase, localSgfUrl, recentOwnGames, type GamePhase } from './myGames.ts';
 import type { GameMistake } from './KataGoEngine.ts';
 import type { GameSummary, PlayerColor } from './types.ts';
@@ -166,6 +167,9 @@ export function trainingEntryOf(
 // included: measured per move in the last run, only here (not in "Meine Daten" - another computer differs).
 const PACE_KEY = 'gotv.trainingPace';
 const TYPICAL_MOVES = 200;
+// Before its first game: the strong net against the small one (measured
+// 13.12.2026 on an RX 7600, six games: 47 s against 1.9 s each).
+const STRONG_SLOWER = 25;
 
 function loadPaces(): Record<string, number> {
 	try {
@@ -188,7 +192,10 @@ export function savePace(net: Net, ms: number, moves: number) {
 
 // Seconds for so many games (also parts of one); null before the first measurement.
 export function estimateSeconds(net: Net, games: number): number | null {
-	const pace = loadPaces()[net.id ?? 'small'];
+	const paces = loadPaces();
+	const pace =
+		paces[net.id ?? 'small'] ??
+		(net.id === STRONG_NET.id ? paces.small * STRONG_SLOWER : undefined);
 	if (typeof pace !== 'number' || !(pace > 0)) return null;
 	return (pace * TYPICAL_MOVES * games) / 1000;
 }

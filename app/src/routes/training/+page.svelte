@@ -19,6 +19,7 @@
 	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
 	import TrainingMake from '#lib/ui/training/TrainingMake.svelte';
+	import TrainingModel from '#lib/ui/training/TrainingModel.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
 	import TrainingToday from '#lib/ui/training/TrainingToday.svelte';
 	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
@@ -76,6 +77,7 @@
 	<div class="page">
 		<div class="column">
 			<TrainingToday onPractise={(round: Array<KeptMoment>) => practise(round)} />
+			<TrainingModel />
 			{#if desktop}
 				<TrainingMake />
 			{:else}

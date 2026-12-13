@@ -1,19 +1,37 @@
 // The KataGo net in use, shared by every KataGo panel of the page (the
-// engine is one per page). A stronger net chosen from disk is kept in this
-// browser and used again after a restart (lib/model/kataGoNet.ts).
+// engine is one per page): the small one that comes with GoTV, the strong b18
+// or a file of your own. The latter two stay on this device and are there
+// after a restart (lib/model/kataGoNet.ts).
 import { DEFAULT_MODEL_URL, getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import { forgetSavedNet, loadSavedNet, netFingerprint, saveNet } from '#lib/model/kataGoNet.ts';
+import {
+	forgetSavedNet,
+	loadNetChoice,
+	loadSavedNet,
+	netFingerprint,
+	saveNet,
+	saveNetChoice,
+	storedNets,
+	STRONG_NET,
+	type NetChoice,
+	type NetSlot
+} from '#lib/model/kataGoNet.ts';
 
 class KataGoNetState {
 	// null: the small net that comes with GoTV
 	name: string | null = $state(null);
 	// which net it is, by the file's content (netFingerprint); null: the small one
 	id: string | null = $state(null);
+	choice: NetChoice = $state('small');
 	// counts every change of the net - two files can have the same name
 	revision: number = $state(0);
-	// kept for the next start / the browser refused to keep it
-	saved: boolean = $state(false);
+	// kept on this device, in use or not; own: the file's name
+	strong: boolean = $state(false);
+	own: string | null = $state(null);
+	// the one in use is being written / the browser refused to keep it
+	saving: boolean = $state(false);
 	notSaved: boolean = $state(false);
+	// a kept one is being read (98 MB take a moment)
+	loading: boolean = $state(false);
 }
 
 export const kataGoNet = new KataGoNetState();
@@ -21,12 +39,14 @@ export const kataGoNet = new KataGoNetState();
 let objectUrl: string | null = null;
 let restoring: Promise<void> | null = null;
 
-function use(name: string, data: Blob, id: string) {
+function use(slot: NetSlot, name: string, data: Blob, id: string) {
 	if (objectUrl) URL.revokeObjectURL(objectUrl);
 	objectUrl = URL.createObjectURL(data);
 	getKataGoEngine().setModelUrl(objectUrl);
 	kataGoNet.name = name;
 	kataGoNet.id = id;
+	kataGoNet.choice = slot;
+	kataGoNet.saving = kataGoNet.notSaved = false;
 	kataGoNet.revision++;
 }
 
@@ -41,58 +61,131 @@ function inOrder<T>(job: () => Promise<T>): Promise<T> {
 	return next;
 }
 
-// Once per page: the kept net, if there is one - unless a net was chosen
-// (or the small one) while it was read.
+const remember = () => saveNetChoice(kataGoNet.choice, kataGoNet.own);
+
+function noteStored(slot: NetSlot, name: string | null) {
+	if (slot === 'strong') kataGoNet.strong = name !== null;
+	else kataGoNet.own = name;
+}
+
+// Before 13.12.2026 there was one net, whatever it was: b18 gets its place.
+async function takeOverOldNet(): Promise<{ choice: NetChoice; own: string | null }> {
+	const net = await loadSavedNet('own');
+	if (!net) return { choice: 'small', own: null };
+	if ((await netFingerprint(net.data, net.name)) !== STRONG_NET.id) {
+		return { choice: 'own', own: net.name };
+	}
+	// Not enough room for a moment with both: it stays where it is.
+	if (!(await saveNet(STRONG_NET.file, net.data, 'strong'))) {
+		return { choice: 'own', own: net.name };
+	}
+	await forgetSavedNet('own');
+	return { choice: 'strong', own: null };
+}
+
+// Once per page: what is kept, and the net used last - unless another was
+// chosen while it was read.
 export function restoreKataGoNet(): Promise<void> {
 	// A net chosen already: nothing to read, the analysis need not wait for
 	// its save (Codex, 05.12.2026).
 	if (choice > 0 || kataGoNet.name) return Promise.resolve();
 	const at = choice;
-	restoring ??= inOrder(loadSavedNet).then(async (net) => {
-		if (!net) return;
-		const id = await netFingerprint(net.data, net.name);
-		if (kataGoNet.name || choice !== at) return;
-		use(net.name, net.data, id);
-		kataGoNet.saved = true;
-	});
+	restoring ??= inOrder(async () => {
+		const known = loadNetChoice();
+		const last = known ?? (await takeOverOldNet());
+		const stored = await storedNets();
+		kataGoNet.strong = stored.includes('strong');
+		kataGoNet.own = stored.includes('own')
+			? (last.own ?? (await loadSavedNet('own'))?.name ?? null)
+			: null;
+		// Another net chosen meanwhile did not know what is kept here.
+		if (choice !== at) remember();
+		else if (!known && stored.length) saveNetChoice(last.choice, kataGoNet.own);
+		if (last.choice === 'small' || !stored.includes(last.choice)) return null;
+		if (choice === at) kataGoNet.loading = true;
+		return { slot: last.choice, net: await loadSavedNet(last.choice) };
+	})
+		.then(async (found) => {
+			if (!found?.net) return;
+			const { slot, net } = found;
+			const id = await netFingerprint(net.data, net.name);
+			if (kataGoNet.name || choice !== at) return;
+			use(slot, net.name, net.data, id);
+		})
+		.finally(() => {
+			if (choice === at) kataGoNet.loading = false;
+		});
 	return restoring;
 }
 
+// A file from the disk or just downloaded: used at once, kept for later. The
+// strong net is recognised by its content, whatever the file is called.
 export async function chooseKataGoNet(file: File): Promise<void> {
 	const mine = ++choice;
 	const id = await netFingerprint(file, file.name);
 	if (mine !== choice) return; // another choice was quicker
-	use(file.name, file, id);
-	kataGoNet.saved = false;
-	kataGoNet.notSaved = false;
-	const saved = await inOrder(() => saveNet(file));
-	if (mine !== choice) return; // a newer choice decides what is kept
-	kataGoNet.saved = saved;
-	kataGoNet.notSaved = !saved;
+	const slot: NetSlot = id === STRONG_NET.id ? 'strong' : 'own';
+	const name = slot === 'strong' ? STRONG_NET.file : file.name;
+	use(slot, name, file, id);
+	kataGoNet.loading = false;
+	kataGoNet.saving = true;
+	const saved = await inOrder(async () => {
+		const done = await saveNet(name, file, slot);
+		if (done) noteStored(slot, name);
+		return done;
+	});
+	if (mine === choice) {
+		kataGoNet.saving = false;
+		kataGoNet.notSaved = !saved;
+	}
+	if (saved) remember();
 }
 
-export async function useSmallKataGoNet(): Promise<void> {
-	choice++;
+// One kept before; it stays with the net in use if it cannot be read.
+export async function useKeptKataGoNet(slot: NetSlot): Promise<void> {
+	if (kataGoNet.choice === slot) return;
+	const mine = ++choice;
+	kataGoNet.loading = true;
+	const net = await inOrder(() => loadSavedNet(slot));
+	if (!net) noteStored(slot, null);
+	const id = net && (await netFingerprint(net.data, net.name));
+	if (mine !== choice) return;
+	kataGoNet.loading = false;
+	if (!net || !id) return;
+	use(slot, net.name, net.data, id);
+	remember();
+}
+
+function small() {
 	if (objectUrl) URL.revokeObjectURL(objectUrl);
 	objectUrl = null;
 	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);
 	kataGoNet.name = null;
 	kataGoNet.id = null;
+	kataGoNet.choice = 'small';
+	kataGoNet.saving = kataGoNet.notSaved = kataGoNet.loading = false;
+}
+
+// The other nets stay on the device.
+export function useSmallKataGoNet() {
+	choice++;
+	small();
 	kataGoNet.revision++;
-	kataGoNet.saved = false;
-	kataGoNet.notSaved = false;
-	await inOrder(forgetSavedNet);
+	remember();
+}
+
+// "vom Gerät löschen": 98 MB free again.
+export async function removeKataGoNet(slot: NetSlot): Promise<void> {
+	if (kataGoNet.choice === slot) useSmallKataGoNet();
+	if (await inOrder(() => forgetSavedNet(slot))) noteStored(slot, null);
+	remember();
 }
 
 // Tests: start again as a fresh page.
 export function resetKataGoNetForTests() {
 	restoring = null;
 	choice = 0;
-	if (objectUrl) URL.revokeObjectURL(objectUrl);
-	objectUrl = null;
-	getKataGoEngine().setModelUrl(DEFAULT_MODEL_URL);
-	kataGoNet.name = null;
-	kataGoNet.id = null;
-	kataGoNet.saved = false;
-	kataGoNet.notSaved = false;
+	small();
+	kataGoNet.strong = false;
+	kataGoNet.own = null;
 }

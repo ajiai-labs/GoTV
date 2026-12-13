@@ -30,6 +30,10 @@
 - KataGo-Training: Beim Auswerten steht da, worauf GoTV wartet („wird von KGS geholt“ oder „KataGo rechnet“), der
   Balken läuft auch innerhalb einer Partie, die Restzeit steht in Sekunden. Die nächste Partie wird schon geholt,
   während KataGo noch rechnet.
+- **Neu: KataGo-Modell wählen.** Im Training und beim Nachspielen dasselbe Feld: Standard (b6), Stark (b18) oder eine
+  eigene Datei. In der Desktop-App holt ein Knopf das starke Modell und schaltet es ein („Herunterladen und
+  verwenden“, 98 MB, mit Fortschritt). Beim Wechsel bleibt es gespeichert; alte Partien wertest du auf Klick damit neu
+  aus.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

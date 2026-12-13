@@ -92,8 +92,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCountTotal': 'визитов: {visits} = глубина расчёта',
 	'replay.katago.visitsHint':
 		'Сколько раз KataGo просчитал этот ход – чем больше, тем надёжнее значения',
-	'replay.katago.network': 'Сеть: {name}',
-	'replay.katago.smallNetwork': 'маленькая (b6, встроенная)',
 	'replay.swing.toggle': 'Где теряются очки?',
 	'replay.swing.running': 'KataGo сравнивает территории …',
 	'replay.swing.failed': 'Сравнение не удалось.',
@@ -106,7 +104,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.same': 'В партии сыграли первый выбор KataGo – здесь нечего сравнивать.',
 	'replay.katago.savedEvaluation': 'Оценка от {date} · сеть: {net}',
 	'replay.katago.evaluateAgain': 'Оценить заново',
-	'replay.katago.loadNetwork': 'Загрузить более сильную сеть …',
 	'replay.katago.offHint':
 		'работает в браузере, ничего не отправляется; оценку и лучшие ходы показывает только после включения',
 	'replay.katago.evaluating': 'Оценка партии … ход {done} из {total}',
@@ -370,9 +367,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo продолжает анализировать показанную позицию (до 12 800 визитов); значения становятся точнее. Нагружает компьютер.',
 	'replay.katago.continuing': 'считает дальше …',
 	'replay.katago.continuePaused': 'на паузе, пока GoTV в фоне',
-	'replay.katago.networkKept': '(сохранена в этом браузере)',
-	'replay.katago.networkNotKept': '(не удалось сохранить – до закрытия страницы)',
-	'replay.katago.useSmallNetwork': 'Использовать малую сеть',
 	'replay.graph.summary': {
 		one: '{count} ошибка, всего {points} очк.',
 		few: '{count} ошибки, всего {points} очк.',

@@ -92,8 +92,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCountTotal': 'візитів: {visits} = глибина розрахунку',
 	'replay.katago.visitsHint':
 		'Скільки разів KataGo прорахував цей хід – що більше, то надійніші значення',
-	'replay.katago.network': 'Мережа: {name}',
-	'replay.katago.smallNetwork': 'мала (b6, у комплекті)',
 	'replay.swing.toggle': 'Де втрачаються очки?',
 	'replay.swing.running': 'KataGo порівнює території …',
 	'replay.swing.failed': 'Порівняння не вдалося.',
@@ -106,7 +104,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.same': 'У партії зіграли перший вибір KataGo – тут нема чого порівнювати.',
 	'replay.katago.savedEvaluation': 'Оцінка від {date} · мережа: {net}',
 	'replay.katago.evaluateAgain': 'Оцінити знову',
-	'replay.katago.loadNetwork': 'Завантажити сильнішу мережу …',
 	'replay.katago.offHint':
 		'працює в браузері, нічого не надсилається; оцінку й кращі ходи показує лише після увімкнення',
 	'replay.katago.evaluating': 'Оцінювання партії … хід {done} з {total}',
@@ -368,9 +365,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo далі аналізує показану позицію (до 12 800 візитів); значення стають точнішими. Навантажує комп’ютер.',
 	'replay.katago.continuing': 'рахує далі …',
 	'replay.katago.continuePaused': 'на паузі, поки GoTV у фоні',
-	'replay.katago.networkKept': '(збережено в цьому браузері)',
-	'replay.katago.networkNotKept': '(не вдалося зберегти – до закриття сторінки)',
-	'replay.katago.useSmallNetwork': 'Використати малу мережу',
 	'replay.graph.summary': {
 		one: '{count} помилка, разом {points} оч.',
 		few: '{count} помилки, разом {points} оч.',

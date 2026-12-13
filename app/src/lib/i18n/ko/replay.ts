@@ -89,8 +89,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'읽기 깊이: KataGo가 살펴보는 국면 수 – 많을수록 정확하지만 오래 걸림',
 	'replay.katago.visitCountTotal': '탐색 {visits}회 = 읽기 깊이',
 	'replay.katago.visitsHint': 'KataGo가 이 수를 살펴본 횟수 – 많을수록 값이 믿을 만함',
-	'replay.katago.network': '신경망: {name}',
-	'replay.katago.smallNetwork': '작은 신경망(b6, 기본 포함)',
 	'replay.swing.toggle': '어디서 집을 잃었나?',
 	'replay.swing.running': 'KataGo가 집을 비교하는 중 …',
 	'replay.swing.failed': '비교에 실패했습니다.',
@@ -103,7 +101,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.same': '실전은 KataGo의 첫 번째 선택을 두었습니다 – 여기서는 비교할 것이 없습니다.',
 	'replay.katago.savedEvaluation': '{date} 평가 · 네트워크: {net}',
 	'replay.katago.evaluateAgain': '다시 평가',
-	'replay.katago.loadNetwork': '더 강한 신경망 불러오기 …',
 	'replay.katago.offHint':
 		'브라우저에서 실행되며 아무것도 전송하지 않습니다. 켰을 때만 형세와 더 좋은 수를 보여 줍니다',
 	'replay.katago.evaluating': '대국 분석 중 … {total}수 중 {done}수',
@@ -329,9 +326,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo가 표시된 국면을 계속 분석합니다 (최대 12,800 방문). 수치가 더 정확해집니다. 컴퓨터를 계속 사용합니다.',
 	'replay.katago.continuing': '계속 계산 중 …',
 	'replay.katago.continuePaused': 'GoTV가 백그라운드에 있는 동안 일시 중지',
-	'replay.katago.networkKept': '(이 브라우저에 저장됨)',
-	'replay.katago.networkNotKept': '(저장할 수 없음 – 페이지를 닫을 때까지 유효)',
-	'replay.katago.useSmallNetwork': '작은 네트워크 사용',
 	'replay.graph.summary': {
 		one: '실수 {count}개, 합계 {points}집',
 		other: '실수 {count}개, 합계 {points}집'

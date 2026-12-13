@@ -5,6 +5,7 @@
 	import type { Snippet } from 'svelte';
 	import type { KeptMoment, MomentSide } from '#lib/model/learningMoments.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
+	import { netLabel } from './kataGoNetLabel.ts';
 	import { formatPoints } from './kataGoText.ts';
 	import type { GameState } from './kataGoPanel.ts';
 
@@ -42,7 +43,7 @@
 
 	const MOMENT_SIDES: Array<MomentSide> = ['black', 'white', 'both'];
 
-	// "Auswertung vom 07.12.2026, 14:03 · Netz: klein"
+	// "Auswertung vom 07.12.2026, 14:03 · Modell: Standard (b6)"
 	let savedText = $derived.by(() => {
 		const saved = game.saved;
 		if (!saved) return null;
@@ -52,7 +53,7 @@
 		});
 		return t('replay.katago.savedEvaluation', {
 			date,
-			net: saved.net || t('replay.katago.smallNetwork')
+			net: netLabel(saved.net)
 		});
 	});
 </script>

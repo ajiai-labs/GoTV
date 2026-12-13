@@ -37,6 +37,9 @@ const OPEN_SGF_FOLDER_PATH: &str = "/desktop/open-sgf-folder";
 /// The folder of imported games (import_store.rs), like goTV_local.py.
 const IMPORTS_PATH: &str = "/desktop/imports";
 
+/// KataGo's strong net from the KataGo project, like goTV_local.py.
+const KATAGO_NET_PATH: &str = "/desktop/katago-net";
+
 /// What is asked of the folder of imported games.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ImportAction {
@@ -66,6 +69,8 @@ pub enum Route {
     /// `/desktop/imports...` - the folder of imported games; the `name`
     /// from the query, decoded (checked by import_store::valid_name).
     Imports(ImportAction, String),
+    /// `/desktop/katago-net` - the one fixed net file (GET from the page only).
+    KataGoNet,
     /// `/kgs-sgf/...` - this path fetched from files.gokgs.com (GET only).
     KgsSgf(String),
     /// A file of the build; the relative path ("" = the start page).
@@ -87,6 +92,9 @@ pub fn route(url: &str) -> Route {
     }
     if path == OPEN_SGF_FOLDER_PATH {
         return Route::OpenSgfFolder;
+    }
+    if path == KATAGO_NET_PATH {
+        return Route::KataGoNet;
     }
     if let Some(rest) = path.strip_prefix(IMPORTS_PATH) {
         let action = match rest {

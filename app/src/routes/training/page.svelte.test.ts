@@ -8,7 +8,9 @@ import { resetGraphicsCardForTests } from '#lib/model/gpu.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameSummary } from '#lib/model/types.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
-import { resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
+import { STRONG_NET } from '#lib/model/kataGoNet.ts';
+import { strongNet } from '#lib/ui/tv/strongNet.svelte.ts';
+import { kataGoNet, resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
 import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 import { trainingCount, trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
 import TrainGameButton from '#lib/ui/training/TrainGameButton.svelte';
@@ -269,8 +271,8 @@ describe('KataGo-Training', () => {
 		);
 		for (const [adapter, text] of [
 			[{ info: { vendor: 'amd' } }, /lade es am besten vorher/],
-			[{ info: { vendor: 'google' } }, /Bleib beim kleinen Netz/],
-			[null, /Bleib beim kleinen Netz/]
+			[{ info: { vendor: 'google' } }, /Bleib beim Standardmodell/],
+			[null, /Bleib beim Standardmodell/]
 		] as const) {
 			resetGraphicsCardForTests();
 			gpu.mockResolvedValue(adapter);
@@ -280,6 +282,39 @@ describe('KataGo-Training', () => {
 		}
 		vi.unstubAllGlobals();
 		resetGraphicsCardForTests();
+	});
+
+	it('gets the strong model with one click and offers the old games again (13.12.2026)', async () => {
+		store([], [trained(1, []), trained(2, []), trained(3, [])]);
+		vi.spyOn(globalThis, 'fetch').mockImplementation(library());
+		const get = vi.spyOn(strongNet, 'start').mockResolvedValue();
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+		await render(Page);
+		await expect.element(page.getByText(/^Aktiv: Standard \(b6\)/)).toBeVisible();
+		await page.getByRole('button', { name: 'Modell ändern' }).click();
+		await expect.element(page.getByRole('radio', { name: /^Stark \(b18\)/ })).toBeDisabled();
+		await page.getByRole('button', { name: 'Herunterladen und verwenden · 98 MB' }).click();
+		expect(get).toHaveBeenCalledOnce();
+		expect(page.getByRole('button', { name: /neu auswerten/ }).query()).toBeNull();
+
+		Object.assign(strongNet, { running: true, received: 49_000_000 });
+		await expect.element(page.getByText('49 von 98 MB')).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Abbrechen' })).toBeVisible();
+		Object.assign(strongNet, { running: false, received: 0 });
+
+		// In use: never by itself, one click evaluates the old games again.
+		Object.assign(kataGoNet, {
+			name: STRONG_NET.file,
+			id: STRONG_NET.id,
+			choice: 'strong',
+			strong: true
+		});
+		await expect
+			.element(page.getByText(/^Aktiv: Stark \(b18\) · .*auf diesem Gerät gespeichert$/))
+			.toBeVisible();
+		expect(start).not.toHaveBeenCalled();
+		await page.getByRole('button', { name: '3 Partien mit Stark (b18) neu auswerten' }).click();
+		expect(start.mock.calls[0][0]).toHaveLength(3);
 	});
 
 	it('practises exactly the position picked in the list, also one that is not due', async () => {

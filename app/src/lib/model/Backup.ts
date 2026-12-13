@@ -23,6 +23,7 @@ const LOCAL_ONLY_KEYS = [
 	'gotv.homeHintDismissed',
 	'gotv.kgsChannels',
 	'gotv.trainingPace',
+	'gotv.katagoModel',
 	'gotv.twitchSchedule',
 	'gotv.miniStream',
 	'gotv.miniStreamBoard'

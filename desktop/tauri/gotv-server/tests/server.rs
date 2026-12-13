@@ -101,6 +101,7 @@ fn start(upstream_url: &str) -> Server {
             files_url: "http://127.0.0.1:9".to_string(),
             port: None,
             sgf_folder: None,
+            katago_net_url: "http://127.0.0.1:9".to_string(),
             import_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
@@ -454,6 +455,7 @@ fn opens_a_known_installer_in_the_browser_on_post_only() {
             files_url: "http://127.0.0.1:9".to_string(),
             port: None,
             sgf_folder: None,
+            katago_net_url: "http://127.0.0.1:9".to_string(),
             import_folder: None,
             open_url: Arc::new(move |url: &str| {
                 record.lock().unwrap().push(url.to_string());
@@ -526,6 +528,7 @@ fn fetches_kgs_game_records_and_nothing_else() {
             files_url: format!("http://127.0.0.1:{port}"),
             port: None,
             sgf_folder: None,
+            katago_net_url: "http://127.0.0.1:9".to_string(),
             import_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
@@ -566,6 +569,56 @@ fn fetches_kgs_game_records_and_nothing_else() {
     );
 }
 
+/// "Herunterladen und verwenden" (13.12.2026): the one fixed file, only for
+/// GoTV's own page.
+#[test]
+fn passes_on_the_katago_net_and_only_to_the_page() {
+    let nets = tiny_http::Server::http("127.0.0.1:0").unwrap();
+    let port = nets.server_addr().to_ip().unwrap().port();
+    let asked: Arc<Mutex<Vec<String>>> = Arc::default();
+    let log = Arc::clone(&asked);
+    thread::spawn(move || {
+        for (index, request) in nets.incoming_requests().enumerate() {
+            log.lock().unwrap().push(request.url().to_string());
+            let _ = request.respond(if index == 0 {
+                tiny_http::Response::from_string("NETZ")
+            } else {
+                tiny_http::Response::from_string("weg").with_status_code(404)
+            });
+        }
+    });
+    let server = Server::start(
+        Config {
+            upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+            files_url: "http://127.0.0.1:9".to_string(),
+            port: None,
+            sgf_folder: None,
+            katago_net_url: format!("http://127.0.0.1:{port}/b18.bin.gz"),
+            import_folder: None,
+            open_url: Arc::new(|_url: &str| Ok(())),
+        },
+        files(),
+    )
+    .unwrap();
+    let host = format!("127.0.0.1:{}", server.port());
+    let ask = |method: &str, headers: &[(&str, &str)]| {
+        let headers = [&[("Host", host.as_str())], headers].concat();
+        let path = "/desktop/katago-net?url=http://evil.example/x";
+        send(server.port(), method, path, &headers, "")
+    };
+    assert_eq!(ask("GET", &[]).status, 403);
+    assert_eq!(ask("POST", &[("X-GoTV-Net", "1")]).status, 405);
+    assert!(asked.lock().unwrap().is_empty());
+    let reply = ask("GET", &[("X-GoTV-Net", "1")]);
+    assert_eq!((reply.status, reply.body.as_str()), (200, "NETZ"));
+    assert_eq!(
+        reply.header("Content-Type"),
+        Some("application/octet-stream")
+    );
+    assert_eq!(ask("GET", &[("X-GoTV-Net", "1")]).status, 502);
+    assert_eq!(*asked.lock().unwrap(), ["/b18.bin.gz", "/b18.bin.gz"]);
+}
+
 /// The page's storage belongs to its address: the same port at every start,
 /// a second GoTV gets a free one.
 #[test]
@@ -578,6 +631,7 @@ fn takes_the_wanted_port_again_and_a_free_one_if_it_is_taken() {
                 files_url: "http://127.0.0.1:9".to_string(),
                 port: Some(wanted),
                 sgf_folder: None,
+                katago_net_url: "http://127.0.0.1:9".to_string(),
                 import_folder: None,
                 open_url: Arc::new(|_url: &str| Ok(())),
             },
@@ -618,6 +672,7 @@ fn keeps_finished_games_and_opens_their_folder() {
             files_url: format!("http://127.0.0.1:{records_port}"),
             port: None,
             sgf_folder: Some(folder.clone()),
+            katago_net_url: "http://127.0.0.1:9".to_string(),
             import_folder: None,
             open_url: Arc::new(move |url: &str| {
                 log.lock().unwrap().push(url.to_string());
@@ -663,6 +718,7 @@ fn keeps_imported_games_in_their_own_folder_and_only_for_the_page() {
             files_url: "http://127.0.0.1:9".to_string(),
             port: None,
             sgf_folder: None,
+            katago_net_url: "http://127.0.0.1:9".to_string(),
             import_folder: Some(folder.clone()),
             open_url: Arc::new(|_url: &str| Ok(())),
         },

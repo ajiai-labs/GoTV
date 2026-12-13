@@ -5,7 +5,7 @@ import { parseSgf } from '#lib/model/sgf.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
-import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
+import { chooseKataGoNet, resetKataGoNetForTests, removeKataGoNet } from './kataGoNet.svelte.ts';
 import { media } from '#lib/ui/media.svelte.ts';
 import {
 	getMainLine,
@@ -654,7 +654,7 @@ describe('SgfReplayView', () => {
 		await expect.poll(() => container.querySelectorAll('.label').length).toBeGreaterThan(0);
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		expect(container.querySelectorAll('.label-rated')).toHaveLength(0);
-		await useSmallKataGoNet();
+		await removeKataGoNet('own');
 		resetKataGoNetForTests();
 	});
 

@@ -8,8 +8,8 @@
 		kataGoContinue,
 		kataGoOwnershipMap
 	} from './kataGoBoardValues.svelte.ts';
-	import { kataGoNet, useSmallKataGoNet } from './kataGoNet.svelte.ts';
-	import NetFileButton from './NetFileButton.svelte';
+	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
+	import KataGoModel from './KataGoModel.svelte';
 
 	let {
 		visits,
@@ -66,23 +66,11 @@
 			/>
 			{t('replay.katago.ownership')}
 		</label>
-		<span class="model">
-			{t('replay.katago.network', {
-				name: kataGoNet.name || t('replay.katago.smallNetwork')
-			})}
-			{#if kataGoNet.saved}
-				<span class="muted">{t('replay.katago.networkKept')}</span>
-			{:else if kataGoNet.notSaved}
-				<span class="muted">{t('replay.katago.networkNotKept')}</span>
-			{/if}
-			<NetFileButton label={t('replay.katago.loadNetwork')} />
-			{#if kataGoNet.name}
-				<button type="button" class="small-button" onclick={() => void useSmallKataGoNet()}>
-					{t('replay.katago.useSmallNetwork')}
-				</button>
-			{/if}
-		</span>
 	</span>
+	<div class="model">
+		<h3>{t('replay.model.title')}</h3>
+		<KataGoModel disabled={trainingRun.running} />
+	</div>
 </details>
 
 <style>
@@ -117,26 +105,11 @@
 	}
 
 	.model {
-		display: inline-flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 6px;
+		flex-basis: 100%;
 	}
 
-	.small-button {
-		display: inline-flex;
-		align-items: center;
-		padding: 4px 12px;
-		border: var(--button-border);
-		border-radius: var(--radius-pill);
-		background: var(--button-bg);
-		color: var(--ink);
-		font-size: 0.9em;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	:global([data-design='oldschool']) .small-button {
-		padding: 2px 8px;
+	.model h3 {
+		margin: 4px 0 6px;
+		font-size: 1em;
 	}
 </style>

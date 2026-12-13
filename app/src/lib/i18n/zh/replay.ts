@@ -83,8 +83,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitsExplain': '计算深度：KataGo 计算的局面数 – 越多越准确，但更慢',
 	'replay.katago.visitCountTotal': '{visits} 次访问 = 计算深度',
 	'replay.katago.visitsHint': 'KataGo 计算这一手的次数 – 越多，数值越可靠',
-	'replay.katago.network': '网络：{name}',
-	'replay.katago.smallNetwork': '小型（b6，内置）',
 	'replay.swing.toggle': '哪里丢了目？',
 	'replay.swing.running': 'KataGo 正在比较地域 …',
 	'replay.swing.failed': '比较失败。',
@@ -96,7 +94,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.same': '实战下了 KataGo 的首选 – 这里没有可比较的。',
 	'replay.katago.savedEvaluation': '{date} 的评估 · 网络：{net}',
 	'replay.katago.evaluateAgain': '重新评估',
-	'replay.katago.loadNetwork': '加载更强的网络……',
 	'replay.katago.offHint': '在浏览器中运行，不发送任何数据；开启后才显示形势评估和更好的着手',
 	'replay.katago.evaluating': '正在分析对局……第 {done} 手，共 {total} 手',
 	'replay.katago.checking': '正在用 KataGo 搜索检查可疑着手……{done} / {total}',
@@ -314,9 +311,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo 持续分析当前局面（最多 12,800 次访问），数值会更准确。会占用电脑。',
 	'replay.katago.continuing': '继续计算中 …',
 	'replay.katago.continuePaused': 'GoTV 在后台时暂停',
-	'replay.katago.networkKept': '（已保存在此浏览器中）',
-	'replay.katago.networkNotKept': '（无法保存 – 关闭页面前有效）',
-	'replay.katago.useSmallNetwork': '使用小网络',
 	'replay.graph.summary': {
 		one: '{count} 个错误，共 {points} 目',
 		other: '{count} 个错误，共 {points} 目'
