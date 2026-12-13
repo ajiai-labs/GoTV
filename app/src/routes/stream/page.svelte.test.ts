@@ -73,3 +73,16 @@ it('only the official players, nothing else', async () => {
 	expect(document.querySelector('iframe')).toBeNull();
 	await expect.element(page.getByText('Diese Übertragung gibt es nicht mehr.')).toBeVisible();
 });
+
+it('keeps the title readable in a narrow window, the buttons go below it (CI, 13.12.2026)', async () => {
+	await page.viewport(360, 700);
+	mocked.url = new URL('http://localhost/stream?e=cup&d=30');
+	await render(Page);
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	const title = page.getByRole('heading', { name: 'Herbstpokal' });
+	await expect.element(title).toBeVisible();
+	const heading = title.element();
+	expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+	expect(document.querySelector('.bar')!.scrollWidth).toBeLessThanOrEqual(360);
+	await page.viewport(414, 896);
+});

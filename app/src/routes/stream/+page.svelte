@@ -158,13 +158,15 @@
 	.bar {
 		display: flex;
 		align-items: center;
+		flex-wrap: wrap;
 		gap: 8px;
 		padding: 6px 10px;
 	}
 
+	/* In a narrow window a line of its own: the buttons pushed it to nothing. */
 	.title {
-		flex: 1;
-		min-width: 0;
+		flex: 1 1 180px;
+		min-width: min(180px, 100%);
 		margin: 0;
 		overflow: hidden;
 		font-size: 0.95em;

@@ -31,7 +31,13 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (09.12.2026)
+## Letzter Stand (13.12.2026)
+
+**Erledigt (13.12.):** Desktop-Release **0.4.15** (Wunsch des Nutzers: „Kommitten, pushen und taggen“): KataGo-Labor
+und Lehrer, importierte Partien mit Ordner, Stream in eigenem Fenster mit Zugleiste, KataGo-Modell-Feld (b18 per
+Knopf), Grafikspeicher-Absturz behoben. Codex hat die Commits ab `561f7e5` noch nicht geprüft. Die CI war den ganzen Tag rot,
+unbemerkt (Titel im schmalen Stream-Fenster auf Breite 0, nur mit den breiteren CI-Schriften; die Web-Version wurde
+so lange nicht veröffentlicht): **nach jedem Push `gh run list --workflow ci.yml` ansehen.**
 
 **Erledigt (09.12.):** KataGo-Sperre bei „Lokal betrachten“ einer beendeten Archivpartie behoben, neue
 Liste „Meine Partien auf KGS“ unter Nachspielen (Analyse ohne Chat) - Abschnitt „Eigene Partien

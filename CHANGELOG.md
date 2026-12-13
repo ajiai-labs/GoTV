@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.15 (13.12.2026)
+
+Änderungen seit `desktop-v0.4.14`:
 
 - **KataGo-Training:** Nach deiner Antwort probierst du beliebig viele weitere Züge, KataGo bewertet jeden. Die
   Lösung bleibt verdeckt, bis du sie findest oder „Lösung zeigen“ klickst, vorher gibt es zwei Tipps. Gezählt wird

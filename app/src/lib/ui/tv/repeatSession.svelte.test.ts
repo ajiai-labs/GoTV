@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { keptMoments } from './keptMoments.svelte.ts';
 import { repeatSession } from './repeatSession.svelte.ts';
 import type { KeptMoment } from '#lib/model/learningMoments.ts';
@@ -18,6 +18,11 @@ const moment = (move: number, due: number): KeptMoment => ({
 });
 
 describe('repeatSession', () => {
+	// Nothing another test file left behind (CI, 13.12.2026).
+	beforeEach(() => {
+		localStorage.clear();
+		keptMoments.reload();
+	});
 	afterEach(() => {
 		repeatSession.end();
 		localStorage.clear();
