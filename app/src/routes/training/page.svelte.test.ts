@@ -150,11 +150,18 @@ describe('KataGo-Training', () => {
 	it('practises the due exercises of the chosen part of the game', async () => {
 		store([moment(2), moment(90), moment(95), moment(160, { due: Date.now() + 1e9 })], []);
 		await render(Page);
-		await expect.element(page.getByRole('button', { name: '3 Aufgaben üben' })).toBeVisible();
+		// What the round holds, in words (user, 13.12.2026).
+		await expect.element(page.getByText(/^Spielphase/)).toBeVisible();
+		await expect
+			.element(page.getByText('Diese Runde: 3 fällige Aufgaben aus allen Phasen.'))
+			.toBeVisible();
 		await page.getByRole('button', { name: /^Endspiel/ }).click();
 		await expect.element(page.getByText('Hier ist heute nichts fällig.')).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel/ }).click();
-		await page.getByRole('button', { name: '2 Aufgaben üben' }).click();
+		await expect
+			.element(page.getByText('Diese Runde: 2 fällige Mittelspielaufgaben.'))
+			.toBeVisible();
+		await page.getByRole('button', { name: 'Übung starten' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
 	});
@@ -263,6 +270,31 @@ describe('KataGo-Training', () => {
 		await expect.element(page.getByText('Der Ordner ließ sich nicht öffnen.')).toBeVisible();
 	});
 
+	it('shows the learning state of every exercise and practises a selection (13.12.2026)', async () => {
+		const later = Date.now() + 3 * 86_400_000;
+		store(
+			[
+				moment(20),
+				moment(90, { box: 0, due: Date.now() - 1 }),
+				moment(95, { box: 2, due: later }),
+				moment(160, { box: 1, due: later })
+			],
+			[]
+		);
+		await render(Page);
+		const list = page.getByRole('region', { name: 'Alle Aufgaben' });
+		const states = list.getByRole('group', { name: 'Lernstand' });
+		await expect.element(states.getByRole('button', { name: 'Alle 4' })).toBeVisible();
+		await expect.element(states.getByRole('button', { name: 'Neu 1' })).toBeVisible();
+		await expect.element(states.getByRole('button', { name: 'Wiederholen 1' })).toBeVisible();
+		await expect.element(states.getByRole('button', { name: 'Sitzt 2' })).toBeVisible();
+		await expect.element(list.getByText(/^Sitzt · wieder am/).first()).toBeVisible();
+		await states.getByRole('button', { name: 'Sitzt 2' }).click();
+		await list.getByRole('button', { name: 'Diese 2 Aufgaben üben' }).click();
+		expect(repeatSession.queue.map((item) => item.move).sort()).toEqual([160, 95]);
+		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+	});
+
 	it('asks to log in, and in the web version offers only the kept positions', async () => {
 		app.state = getInitialState({ status: 'loggedOut', network: 'online', retryTimes: 0 });
 		const desktop = await render(Page);
@@ -273,7 +305,7 @@ describe('KataGo-Training', () => {
 		store([moment(2)], []);
 		await render(Page);
 		await expect.element(page.getByText(/gibt es in der Desktop-App/)).toBeVisible();
-		await expect.element(page.getByRole('button', { name: '1 Aufgabe üben' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Übung starten' })).toBeVisible();
 		expect(page.getByRole('button', { name: 'Ordner öffnen' }).query()).toBeNull();
 	});
 

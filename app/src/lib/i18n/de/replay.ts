@@ -364,11 +364,39 @@ export const replay = {
 	'replay.moments.keptTitle': 'Zum Wiederholen gemerkt:',
 	'replay.moments.keptEntry': 'Zug {move} · {color} · −{points}',
 	'replay.moments.forget': 'Zug {move} nicht mehr merken',
+	'replay.training.dueCounts': 'die Zahlen: heute fällig',
+	'replay.training.startRound': 'Übung starten',
+	'replay.training.roundAll': {
+		one: 'Diese Runde: 1 fällige Aufgabe aus allen Phasen.',
+		other: 'Diese Runde: {count} fällige Aufgaben aus allen Phasen.'
+	},
+	'replay.training.roundOpening': {
+		one: 'Diese Runde: 1 fällige Eröffnungsaufgabe.',
+		other: 'Diese Runde: {count} fällige Eröffnungsaufgaben.'
+	},
+	'replay.training.roundMiddle': {
+		one: 'Diese Runde: 1 fällige Mittelspielaufgabe.',
+		other: 'Diese Runde: {count} fällige Mittelspielaufgaben.'
+	},
+	'replay.training.roundEndgame': {
+		one: 'Diese Runde: 1 fällige Endspielaufgabe.',
+		other: 'Diese Runde: {count} fällige Endspielaufgaben.'
+	},
+	'replay.training.stateLabel': 'Lernstand',
+	'replay.training.state.all': 'Alle',
+	'replay.training.state.new': 'Neu',
+	'replay.training.state.repeat': 'Wiederholen',
+	'replay.training.state.known': 'Sitzt',
+	'replay.training.dueOn': 'wieder am {day}',
+	'replay.training.practiseSelection': {
+		one: 'Diese Aufgabe üben',
+		other: 'Diese {count} Aufgaben üben'
+	},
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',
-	'replay.training.mixed': 'Gemischt',
-	'replay.training.phase': 'Teil der Partie',
+	'replay.training.mixed': 'Alle Phasen',
+	'replay.training.phase': 'Spielphase',
 	'replay.training.noTasks':
 		'Noch keine Aufgaben. Erstelle sie aus deinen Partien oder merke dir beim Nachspielen eine Stellung zum Wiederholen.',
 	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',

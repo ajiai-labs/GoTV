@@ -22,6 +22,15 @@
 		phase ? due.filter((moment) => phaseOfMoment(moment) === phase).length : due.length
 	);
 	let chosen = $derived(dueIn(repeatSession.phase));
+	let roundSize = $derived(Math.min(chosen, REPEAT_COUNT));
+	// What this round holds, in words (user, 13.12.2026: "3 Aufgaben üben"
+	// left open whether it meant three of each part of the game).
+	const ROUND: Record<string, MessageKey> = {
+		all: 'replay.training.roundAll',
+		opening: 'replay.training.roundOpening',
+		middle: 'replay.training.roundMiddle',
+		endgame: 'replay.training.roundEndgame'
+	};
 </script>
 
 <section class="today panel panel-katago" aria-labelledby="{uid}-title">
@@ -30,7 +39,10 @@
 		{#if !keptMoments.list.length}
 			<p>{t('replay.training.noTasks')}</p>
 		{:else}
-			<div class="phases" role="group" aria-label={t('replay.training.phase')}>
+			<p class="label" id="{uid}-phase">
+				{t('replay.training.phase')} <span class="muted">· {t('replay.training.dueCounts')}</span>
+			</p>
+			<div class="phases" role="group" aria-labelledby="{uid}-phase">
 				{#each PHASES as [phase, label] (label)}
 					<button
 						type="button"
@@ -43,8 +55,9 @@
 				{/each}
 			</div>
 			{#if chosen}
+				<p>{t(ROUND[repeatSession.phase ?? 'all'], { count: roundSize })}</p>
 				<button type="button" class="button button-katago start" onclick={() => onPractise()}>
-					{t('replay.repeat.start', { count: Math.min(chosen, REPEAT_COUNT) })}
+					{t('replay.training.startRound')}
 				</button>
 			{:else}
 				<p role="status">
@@ -67,6 +80,15 @@
 
 	p {
 		margin: 0;
+	}
+
+	.label {
+		font-weight: 600;
+	}
+
+	.label .muted {
+		font-weight: normal;
+		font-size: 0.9em;
 	}
 
 	.phases {

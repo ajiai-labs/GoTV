@@ -352,10 +352,38 @@ export const replay: Translation<typeof de> = {
 	'replay.moments.keptTitle': 'Kept to repeat:',
 	'replay.moments.keptEntry': 'Move {move} · {color} · −{points}',
 	'replay.moments.forget': 'Stop keeping move {move}',
+	'replay.training.dueCounts': 'the numbers: due today',
+	'replay.training.startRound': 'Start practising',
+	'replay.training.roundAll': {
+		one: 'This round: 1 task due, from all phases.',
+		other: 'This round: {count} tasks due, from all phases.'
+	},
+	'replay.training.roundOpening': {
+		one: 'This round: 1 opening task due.',
+		other: 'This round: {count} opening tasks due.'
+	},
+	'replay.training.roundMiddle': {
+		one: 'This round: 1 middle game task due.',
+		other: 'This round: {count} middle game tasks due.'
+	},
+	'replay.training.roundEndgame': {
+		one: 'This round: 1 endgame task due.',
+		other: 'This round: {count} endgame tasks due.'
+	},
+	'replay.training.stateLabel': 'Learning state',
+	'replay.training.state.all': 'All',
+	'replay.training.state.new': 'New',
+	'replay.training.state.repeat': 'Repeat',
+	'replay.training.state.known': 'Got it',
+	'replay.training.dueOn': 'again on {day}',
+	'replay.training.practiseSelection': {
+		one: 'Practise this task',
+		other: 'Practise these {count} tasks'
+	},
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',
-	'replay.training.mixed': 'Mixed',
+	'replay.training.mixed': 'All phases',
 	'replay.training.phase': 'Part of the game',
 	'replay.training.noTasks':
 		'No exercises yet. Make some from your games, or keep a position to repeat while replaying.',

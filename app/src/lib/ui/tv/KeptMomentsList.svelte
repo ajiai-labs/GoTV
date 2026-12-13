@@ -3,18 +3,28 @@
 	// across games. A click opens the position as a question (07.12.2026,
 	// with its own SGF or the game's address). On KataGo-Training, under "Heute
 	// üben"; also the exercises made from the own games (12.12.2026).
-	import { canRepeat, phaseOfMoment, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import {
+		canRepeat,
+		dueLater,
+		momentStatus,
+		phaseOfMoment,
+		type KeptMoment,
+		type MomentStatus
+	} from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
 	let {
 		onPractise,
+		onPractiseSelection,
 		phase = null,
 		phaseName = ''
 	}: {
 		// This position as a question.
 		onPractise: (only: KeptMoment) => unknown;
+		// The positions of the overview's selection, one after the other.
+		onPractiseSelection?: (list: Array<KeptMoment>) => unknown;
 		// Only the exercises of this part of the game (chosen under "Heute
 		// üben"), with its name for the title; null: all.
 		phase?: GamePhase | null;
@@ -24,10 +34,25 @@
 	const MAX_SHOWN = 8;
 	const uid = $props.id();
 
+	const STATUSES: Array<MomentStatus | null> = [null, 'new', 'repeat', 'known'];
 	let allOpen = $state(false);
-	let list = $derived(
+	// The learning state (13.12.2026): new, to repeat, sits.
+	let status: MomentStatus | null = $state(null);
+	let inPhase = $derived(
 		phase ? keptMoments.list.filter((item) => phaseOfMoment(item) === phase) : keptMoments.list
 	);
+	let countOf = $derived((wanted: MomentStatus | null) =>
+		wanted ? inPhase.filter((item) => momentStatus(item) === wanted).length : inPhase.length
+	);
+	let list = $derived(status ? inPhase.filter((item) => momentStatus(item) === status) : inPhase);
+	let playable = $derived(list.filter(canRepeat));
+	let now = Date.now();
+	const day = (time: number) =>
+		new Date(time).toLocaleDateString(locale(), {
+			weekday: 'short',
+			day: 'numeric',
+			month: 'short'
+		});
 	let shown = $derived(allOpen ? list : list.slice(0, MAX_SHOWN));
 
 	function points(value: number): string {
@@ -35,13 +60,39 @@
 	}
 </script>
 
-{#if shown.length}
+{#if inPhase.length}
 	<section class="kept panel" aria-labelledby="{uid}-title">
 		<h2 id="{uid}-title" class="panel-title">
 			{phase
-				? t('replay.training.phaseTasks', { phase: phaseName, count: list.length })
+				? t('replay.training.phaseTasks', { phase: phaseName, count: inPhase.length })
 				: t('replay.moments.listTitle')}
 		</h2>
+		{#if onPractiseSelection}
+			<div class="filter">
+				<div class="states" role="group" aria-label={t('replay.training.stateLabel')}>
+					{#each STATUSES as option (option ?? 'all')}
+						<button
+							type="button"
+							class="state"
+							aria-pressed={status === option}
+							onclick={() => (status = option)}
+						>
+							{t(option ? `replay.training.state.${option}` : 'replay.training.state.all')}
+							<span class="count">{countOf(option)}</span>
+						</button>
+					{/each}
+				</div>
+				{#if playable.length}
+					<button
+						type="button"
+						class="button button-katago"
+						onclick={() => onPractiseSelection(playable)}
+					>
+						{t('replay.training.practiseSelection', { count: playable.length })}
+					</button>
+				{/if}
+			</div>
+		{/if}
 		<ul>
 			{#each shown as moment (moment.game + ':' + moment.move)}
 				<li>
@@ -57,6 +108,15 @@
 						}}
 					>
 						<span class="name">{moment.title}</span>
+						{#if onPractiseSelection}
+							{@const state = momentStatus(moment)}
+							{@const later = dueLater(moment, now)}
+							<span class="badge badge-{state}">
+								{t(`replay.training.state.${state}`)}{later
+									? ' · ' + t('replay.training.dueOn', { day: day(later) })
+									: ''}
+							</span>
+						{/if}
 						<span class="muted">
 							{t('replay.moments.keptEntry', {
 								move: moment.move + 1,
@@ -94,6 +154,61 @@
 {/if}
 
 <style>
+	.filter {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 10px 16px 4px;
+	}
+
+	.states {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.state {
+		padding: 3px 10px;
+		border: var(--button-border);
+		border-radius: var(--radius-pill);
+		background: var(--button-bg);
+		color: var(--ink);
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+
+	.state[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
+	}
+
+	.state .count {
+		color: var(--ink-soft);
+	}
+
+	.badge {
+		padding: 0 8px;
+		border-radius: var(--radius-pill);
+		background: var(--surface-sunk, rgba(0, 0, 0, 0.06));
+		font-size: 0.8em;
+		white-space: nowrap;
+	}
+
+	.badge-known {
+		color: var(--tone-good, #2e8b57);
+	}
+
+	.badge-repeat {
+		color: var(--tone-poor, #c0462f);
+	}
+
+	:global([data-design='oldschool']) .state,
+	:global([data-design='oldschool']) .badge {
+		border-radius: 0;
+	}
+
 	.all {
 		margin: 0;
 		padding: 0 16px 12px;

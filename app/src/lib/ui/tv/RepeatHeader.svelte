@@ -2,15 +2,23 @@
 	// "Heute üben" (07.12.2026): which kept position of the round is shown,
 	// at the end what sits and what comes again (repeatSession.svelte.ts).
 	import { resolve } from '$app/paths';
-	import type { KeptMoment } from '#lib/model/learningMoments.ts';
+	import { phaseOfMoment, type KeptMoment } from '#lib/model/learningMoments.ts';
+	import type { GamePhase } from '#lib/model/myGames.ts';
+	import type { MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { repeatSession } from './repeatSession.svelte.ts';
 
 	let {
 		onPractise
 	}: {
-		onPractise: (only: KeptMoment | null) => unknown;
+		onPractise: (only: KeptMoment | Array<KeptMoment> | null) => unknown;
 	} = $props();
+
+	const PHASE_NAMES: Record<GamePhase, MessageKey> = {
+		opening: 'chat.myGames.opening',
+		middle: 'chat.myGames.middle',
+		endgame: 'chat.myGames.endgame'
+	};
 
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.length - known);
@@ -26,6 +34,7 @@
 				number: repeatSession.index + 1,
 				total: repeatSession.queue.length
 			})}
+			· {t(PHASE_NAMES[phaseOfMoment(repeatSession.current)])}
 		</p>
 		<button type="button" class="button" onclick={() => repeatSession.skip()}>
 			{t('replay.repeat.skip')}

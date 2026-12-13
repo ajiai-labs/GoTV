@@ -47,7 +47,7 @@
 	let account = $derived(me?.toLowerCase() ?? trainingRun.games[0]?.me);
 	let evaluated = $derived(trainingRun.games.filter((game) => game.me === account));
 
-	function practise(only: KeptMoment | null) {
+	function practise(only: KeptMoment | Array<KeptMoment> | null) {
 		repeatSession.start(only);
 		const target = new URL(resolve('/training'), window.location.href);
 		target.searchParams.set('ueben', '1');
@@ -87,6 +87,7 @@
 			/>
 			<KeptMomentsList
 				onPractise={practise}
+				onPractiseSelection={practise}
 				phase={repeatSession.phase}
 				phaseName={repeatSession.phase ? t(PHASE_NAMES[repeatSession.phase]) : ''}
 			/>

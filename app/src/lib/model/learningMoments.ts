@@ -205,6 +205,20 @@ export function dueMoments(list: Array<KeptMoment>, now: number): Array<KeptMome
 		.sort((a, b) => dueAt(a) - dueAt(b));
 }
 
+// The state of an exercise for the overview (13.12.2026): never answered,
+// "Später wiederholen" last time, or "Sitzt" last time.
+export type MomentStatus = 'new' | 'repeat' | 'known';
+
+export function momentStatus(moment: KeptMoment): MomentStatus {
+	if (moment.box === undefined) return 'new';
+	return moment.box >= 1 ? 'known' : 'repeat';
+}
+
+// When it is due again; null: now (or never answered).
+export function dueLater(moment: KeptMoment, now: number): number | null {
+	return typeof moment.due === 'number' && moment.due > now ? moment.due : null;
+}
+
 // One position of every game first (a round of three mistakes from the same
 // game would show nearly the same board three times), each in its order.
 export function fromDifferentGames(moments: Array<KeptMoment>): Array<KeptMoment> {

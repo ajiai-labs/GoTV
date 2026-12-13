@@ -5,6 +5,8 @@
 - **KataGo-Training:** Nach deiner Antwort probierst du beliebig viele weitere Züge, KataGo bewertet jeden. Die
   Lösung bleibt verdeckt, bis du sie findest oder „Lösung zeigen“ klickst, vorher gibt es zwei Tipps. Gezählt wird
   nur die erste Antwort. „Nochmal“ heißt jetzt „Später wiederholen“.
+- **KataGo-Training:** Jede Aufgabe zeigt ihren Lernstand (Neu, Wiederholen, Sitzt), filterbar und als Auswahl
+  zu üben. „Heute üben“ sagt jetzt, was in der Runde ist („3 fällige Mittelspielaufgaben“).
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

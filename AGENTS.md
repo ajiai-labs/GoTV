@@ -1563,6 +1563,13 @@ als spätere Idee (ohne Server nur lokal).
   Versuch besser aus als KataGos bester, rechnet GoTV beide mit vierfacher Rechentiefe nach (`#recheck`, „mit mehr
   Rechentiefe nachgeprüft“). „Zur Ausgangsstellung“, wenn das Brett woanders steht. „Nochmal“ heißt jetzt „Später
   wiederholen“. Gilt für „Heute üben“, „Züge finden“ und die vorbereiteten Aufgaben.
+- **Schritt 3 (gebaut):** Lernstand je Aufgabe (`momentStatus`: Neu = nie beantwortet, Wiederholen = zuletzt „Später
+  wiederholen“, Sitzt = zuletzt „Sitzt“; aus `box`, kein neuer Speicher) in „Alle Aufgaben“ mit Filter und Anzahl,
+  kombinierbar mit der Spielphase, Termin „wieder am …“, „Diese N Aufgaben üben“ (`repeatSession.start` mit Liste).
+  „Heute üben“ (Nutzer: „3 Aufgaben üben“ war missverständlich): sichtbar „Spielphase · die Zahlen: heute fällig“,
+  „Alle Phasen“ statt „Gemischt“, ein Satz „Diese Runde: 3 fällige Aufgaben aus allen Phasen“ bzw. „… 2 fällige
+  Mittelspielaufgaben“, Knopf „Übung starten“; in der Runde „Aufgabe 1 von 3 · Mittelspiel“. „Alle Phasen“ heißt
+  weiter: die am längsten fälligen, aus jeder Phase (nicht eine je Phase - offen, Frage an den Nutzer).
 
 ## Nicht beendete Partien öffnen und schließen (12.12.2026)
 

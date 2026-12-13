@@ -46,9 +46,14 @@ class RepeatSession {
 		);
 	}
 
-	// The due positions (or the one picked in the list) as this round.
-	start(only: KeptMoment | null = null, now: number = Date.now()) {
-		this.queue = only ? [only] : fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
+	// The due positions as this round - or the one picked in the list, or a
+	// selection from the overview (all of it, in this order).
+	start(only: KeptMoment | Array<KeptMoment> | null = null, now: number = Date.now()) {
+		this.queue = Array.isArray(only)
+			? fromDifferentGames(only)
+			: only
+				? [only]
+				: fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
 		this.index = 0;
 		this.results = [];
 		this.active = true;

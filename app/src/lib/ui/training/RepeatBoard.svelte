@@ -17,7 +17,8 @@
 	// The record of an older exercise: longer than that is not worth waiting.
 	const CHECK_MS = 15_000;
 
-	let { onPractise }: { onPractise: (only: KeptMoment | null) => unknown } = $props();
+	let { onPractise }: { onPractise: (only: KeptMoment | Array<KeptMoment> | null) => unknown } =
+		$props();
 
 	let moment = $derived(repeatSession.current);
 	let tree = $derived.by(() => {

@@ -1041,7 +1041,7 @@ describe('SgfReplayView', () => {
 			.mockImplementation((_tree, _node, point, visits) =>
 				Promise.resolve(
 					point.x === 6
-						? candidate(6, 6, visits > 100 ? 5 : 6, 0.62)
+						? candidate(6, 6, (visits ?? 0) > 100 ? 5 : 6, 0.62)
 						: candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4)
 				)
 			);
@@ -1055,7 +1055,7 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug C7/)).toBeVisible();
 		clickPoint(view.container, 6, 6);
 		await expect.element(page.getByText(/^Gefunden: G3 – mit mehr Rechentiefe/)).toBeVisible();
-		expect(rate.mock.calls.some(([, , , visits]) => visits > 100)).toBe(true);
+		expect(rate.mock.calls.some(([, , , visits]) => (visits ?? 0) > 100)).toBe(true);
 		// Its line, and the way back to the position.
 		await page.getByRole('button', { name: /^G3/ }).click();
 		await page.getByRole('button', { name: /^G3/ }).click();
