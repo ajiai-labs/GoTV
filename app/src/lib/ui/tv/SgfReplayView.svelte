@@ -640,7 +640,11 @@
 		const question = training.question;
 		const answer = training.answer;
 		if (!question || !answer || currentNode !== question.nodeId) return [];
-		return getTrainingLabels(question, answer);
+		return getTrainingLabels(question, answer, {
+			tries: training.tries,
+			solution: training.solutionShown,
+			candidates: training.hints >= 2 ? training.candidates : []
+		});
 	});
 
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
@@ -650,8 +654,16 @@
 			if (training.open) {
 				moveNotice = null;
 				if (!color) training.guess(loc);
-			} else if (training.answer) moveNotice = 'replay.train.pressNext';
-			else if (!training.waiting && !training.finished) moveNotice = 'replay.train.noQuestion';
+			} else if (training.answer) {
+				// After the answer: more moves in the same position (user,
+				// 13.12.2026), rated by KataGo - the first answer still counts.
+				if (currentNode !== training.question?.nodeId) moveNotice = 'replay.train.backFirst';
+				else if (!color && tree) {
+					const moveError = getMoveError(tree, currentNode, loc);
+					moveNotice = moveError ? MOVE_NOTICE[moveError] : null;
+					if (!moveError) training.explore(loc);
+				}
+			} else if (!training.waiting && !training.finished) moveNotice = 'replay.train.noQuestion';
 			return;
 		}
 		if (!color && tapPreview(loc)) return;
@@ -953,7 +965,8 @@
 		const first = getColorToPlay(tree, currentNode);
 		const other = first === 'black' ? 'white' : 'black';
 		const trainPoints =
-			training.compare && training.question?.nodeId === currentNode
+			(training.compare || training.compareTry !== null) &&
+			training.question?.nodeId === currentNode
 				? training.comparePoints()
 				: null;
 		const points = trainPoints
@@ -1151,7 +1164,7 @@
 			board={position.board}
 			markup={position.markup}
 			labels={training.running
-				? training.compare
+				? training.compare || training.compareTry !== null
 					? []
 					: trainingLabels
 				: preview.length
@@ -1161,8 +1174,8 @@
 			swing={!training.running && kataGoSwingMap?.nodeId === currentNode
 				? kataGoSwingMap.squares
 				: []}
-			preview={training.running && !training.compare ? [] : preview}
-			region={regionShown}
+			preview={training.running && !training.compare && training.compareTry === null ? [] : preview}
+			region={training.running ? training.hintArea : regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
 			zoomable
@@ -1277,6 +1290,7 @@
 										kept={trainingKept}
 										onKeep={progressKey && !repeat ? keepTraining : null}
 										{repeat}
+										atQuestion={training.question?.nodeId === currentNode}
 									/>
 									{@render treeBox()}
 								{/if}

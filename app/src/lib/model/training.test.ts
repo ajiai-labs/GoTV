@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	answerHit,
+	hintRegion,
 	keyMoveTask,
 	loadDoneMoves,
 	markMoveDone,
@@ -139,5 +140,11 @@ describe('prepared key moves in a new order (06.12.2026)', () => {
 		markMoveDone('url:a.sgf', 24, [22, 24]);
 		expect(loadDoneMoves('url:a.sgf')).toEqual([]);
 		window.localStorage.clear();
+	});
+
+	it('a hint shows the area of the best move, inside the board (13.12.2026)', () => {
+		expect(hintRegion({ x: 0, y: 18 }, 19)).toEqual({ xMin: 0, xMax: 6, yMin: 12, yMax: 18 });
+		expect(hintRegion({ x: 9, y: 9 }, 19)).toEqual({ xMin: 6, xMax: 12, yMin: 6, yMax: 12 });
+		expect(hintRegion({ x: 3, y: 3 }, 5)).toEqual({ xMin: 0, xMax: 4, yMin: 0, yMax: 4 });
 	});
 });

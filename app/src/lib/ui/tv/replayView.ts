@@ -10,7 +10,7 @@ import {
 	type MoveLabel,
 	type MoveTone
 } from '#lib/model/kataGoLabels.ts';
-import type { TrainAnswer } from '#lib/model/training.ts';
+import type { TrainAnswer, TrainTry } from '#lib/model/training.ts';
 import type { GameTree, PlayerColor, Point } from '#lib/model/types.ts';
 import { locale, t } from '#lib/i18n/index.svelte.ts';
 import { formatPoints } from './kataGoText.ts';
@@ -138,8 +138,15 @@ export function getWinBar(
 // game's move ringed, KataGo's best in blue.
 export function getTrainingLabels(
 	question: { color: PlayerColor; gamePoint: Point | null },
-	answer: TrainAnswer
+	answer: TrainAnswer,
+	// after the answer: moves tried, whether KataGo's best may show, hints
+	extra: {
+		tries?: Array<TrainTry>;
+		solution?: boolean;
+		candidates?: Array<Point>;
+	} = {}
 ): Array<MoveLabel> {
+	const { tries = [], solution = true, candidates = [] } = extra;
 	const same = (a: Point | null, b: Point | null) => !!a && !!b && a.x === b.x && a.y === b.y;
 	const black = question.color === 'black';
 	const value = (move: KataGoMove) => ({
@@ -152,12 +159,14 @@ export function getTrainingLabels(
 	const out: Array<MoveLabel> = [];
 	if (rating) {
 		const { best, game, own: mine } = rating.moves;
-		out.push({
-			...rating.best,
-			...value(best),
-			tone: 'best',
-			ring: same(rating.best, question.gamePoint)
-		});
+		if (solution || same(rating.best, answer.guess)) {
+			out.push({
+				...rating.best,
+				...value(best),
+				tone: 'best',
+				ring: same(rating.best, question.gamePoint)
+			});
+		}
 		if (game && question.gamePoint && !same(rating.best, question.gamePoint)) {
 			const behind = pointsBehind(best, game, question.color);
 			out.push({ ...question.gamePoint, ...value(game), tone: moveTone(1, behind), ring: true });
@@ -165,11 +174,36 @@ export function getTrainingLabels(
 		if (!same(rating.point, rating.best) && !same(rating.point, question.gamePoint)) {
 			out.push({ ...rating.point, ...value(mine), tone: moveTone(1, rating.behindBest) });
 		}
+		// The candidates hint: three points, no order and no values.
+		if (!solution) {
+			for (const point of candidates) {
+				if (
+					!out.some((label) => same(label, point)) &&
+					!tries.some((item) => same(item.point, point))
+				)
+					out.push({ ...point, text: '?' });
+			}
+		}
 	} else {
 		if (question.gamePoint) out.push({ ...question.gamePoint, text: '•', ring: true });
 		if (answer.guess && !same(answer.guess, question.gamePoint)) {
 			out.push({ ...answer.guess, text: answer.ratingStatus === 'pending' ? '…' : '' });
 		}
+	}
+	// The moves tried after the answer: see-through stones with their values.
+	for (const item of tries) {
+		if (out.some((label) => same(label, item.point))) continue;
+		const tried = item.rating;
+		out.push(
+			tried
+				? {
+						...item.point,
+						...value(tried.moves.own),
+						tone: moveTone(tried.behindBest <= 0.05 ? 0 : 1, tried.behindBest),
+						own: question.color
+					}
+				: { ...item.point, text: item.status === 'pending' ? '…' : '×', own: question.color }
+		);
 	}
 	return out.map(own);
 }

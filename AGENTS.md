@@ -1549,6 +1549,21 @@ Nachspielen) = Lernen über viele eigene Partien:
 - Geprüft: Übungs-KGS im echten Chromium mit Grafikkarte (12 Klassiker als eigene Partien: 29 s, 32
   Aufgaben, Übung, „Zur Partie“, zurück). An echtem KGS und in den Release-Apps noch nicht.
 
+## KataGo-Trainingscamp (13.12.2026)
+
+Wunsch des Nutzers: ein richtiges Trainingswerkzeug („so viele Züge durchtesten wie möglich … wenn man es gerafft
+hat, das nächste Problem“), wie ein Lehrer. Vier Schritte, Plan im Gespräch vom 13.12.; Bestenliste/Wettbewerb nur
+als spätere Idee (ohne Server nur lokal).
+- **Schritt 1+2 (gebaut):** Nach der ersten Antwort bleibt das Brett offen (`Training.explore`): jeder weitere Zug in
+  der Stellung der Aufgabe wird bewertet (`#rateAt`, dieselbe Bewertung wie die Antwort) und steht unter „Deine
+  Züge“ (Punkte hinter KataGos bestem, ✓, „besser als die Partie“; Klick zeigt die Folge, `compareTry`). Gezählt
+  wird nur die erste Antwort (Trefferquote, Wiederholung). KataGos bester Zug bleibt verdeckt, bis die Antwort oder
+  ein Versuch ihn findet (`findsSolution`, ≤ 0,5 Punkte) oder „Lösung zeigen“; davor „Tipp: Bereich“ (7×7 um den
+  besten Zug, `hintRegion`, als Rahmen auf dem Brett) und „Tipp: drei Kandidaten“ („?“, ohne Reihenfolge). Sieht ein
+  Versuch besser aus als KataGos bester, rechnet GoTV beide mit vierfacher Rechentiefe nach (`#recheck`, „mit mehr
+  Rechentiefe nachgeprüft“). „Zur Ausgangsstellung“, wenn das Brett woanders steht. „Nochmal“ heißt jetzt „Später
+  wiederholen“. Gilt für „Heute üben“, „Züge finden“ und die vorbereiteten Aufgaben.
+
 ## Nicht beendete Partien öffnen und schließen (12.12.2026)
 
 Video des Nutzers 11:29 (`kgs-protocol.log` 11:30-11:31): Er öffnet eine nicht beendete Partie, um zu sehen, ob

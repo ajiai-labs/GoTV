@@ -427,7 +427,7 @@ export const replay: Translation<typeof de> = {
 	'replay.repeat.ask':
 		'Task {number} of {total}: move {move}, {color} to play – can you find a better move than the game?',
 	'replay.repeat.how': 'How did it go?',
-	'replay.repeat.again': 'Again',
+	'replay.repeat.again': 'Repeat later',
 	'replay.repeat.known': 'Got it',
 	'replay.repeat.start': {
 		one: 'Practise {count} task',
@@ -509,6 +509,22 @@ export const replay: Translation<typeof de> = {
 	'replay.train.eta': '· about {minutes} min left',
 	'replay.train.noQuestion':
 		'No task yet – KataGo is still searching (progress in “Find the moves”). To guess right away, choose “Every move”.',
+	'replay.train.backFirst':
+		'Try more moves in the position of the exercise – “Back to the position”.',
+	'replay.train.tryMore':
+		'Try more moves on the board: KataGo rates each. Only your first answer counts.',
+	'replay.train.tries': 'Your moves',
+	'replay.train.tryLine': 'Show this move’s line',
+	'replay.train.tryBetterThanGame': 'better than the game',
+	'replay.train.found': 'Found: {point} is as good as KataGo’s best move.',
+	'replay.train.foundChecked':
+		'Found: {point} – checked again with more depth, as good as KataGo’s best move or better.',
+	'replay.train.hintArea': 'Hint: area',
+	'replay.train.hintCandidates': 'Hint: three candidates',
+	'replay.train.reveal': 'Show the solution',
+	'replay.train.backToQuestion': 'Back to the position',
+	'replay.train.ratingHidden':
+		'Your move {point}: win chance {win} % ({drop} percentage points less), {points} points behind KataGo’s best move.',
 	'replay.train.pressNext': 'The button in “Find the moves” takes you to the next question.',
 	'replay.train.concealed':
 		'While you practise, KataGo stays hidden, so nothing gives the answer away.',

@@ -678,8 +678,26 @@ describe('SgfReplayView', () => {
 			await expect.element(page.getByText('Getroffen – A9 ist der Partiezug!')).toBeVisible();
 			// After the answer it is back.
 			expect(container.querySelector('.tree')).not.toBeNull();
-			await expect.element(page.getByText(/2,0 Punkte hinter KataGos bestem Zug E5/)).toBeVisible();
+			// KataGo's best stays hidden until found or asked for (13.12.2026).
+			await expect.element(page.getByText(/2,0 Punkte hinter KataGos bestem Zug\./)).toBeVisible();
 			expect(container.querySelector('.label-own')).not.toBeNull();
+			expect(page.getByRole('button', { name: 'KataGo', exact: true }).query()).toBeNull();
+			// Hints: first the area, then three candidates.
+			await page.getByRole('button', { name: 'Tipp: Bereich' }).click();
+			expect(container.querySelector('.region')).not.toBeNull();
+			await page.getByRole('button', { name: 'Tipp: drei Kandidaten' }).click();
+			await expect
+				.poll(() => [...container.querySelectorAll('.label text')].map((node) => node.textContent))
+				.toContain('?');
+			// More moves in the same position, rated, never counted.
+			clickPoint(container, 2, 2);
+			await expect.element(page.getByRole('button', { name: /^C7 −2,0/ })).toBeVisible();
+			clickPoint(container, 4, 4);
+			await expect
+				.element(page.getByText('Gefunden: E5 ist so gut wie KataGos bester Zug.'))
+				.toBeVisible();
+			// Now the solution shows.
+			await expect.element(page.getByText(/2,0 Punkte hinter KataGos bestem Zug E5/)).toBeVisible();
 			await page.getByRole('button', { name: 'Weiter', exact: true }).click();
 			// White's move plays by itself.
 			await vi.advanceTimersByTimeAsync(800);
@@ -983,7 +1001,7 @@ describe('SgfReplayView', () => {
 		window.localStorage.removeItem('gotv.reviewMoments');
 	});
 
-	it('Heute üben: a kept position as a question, then "Nochmal" or "Sitzt" (07.12.2026)', async () => {
+	it('Heute üben: a kept position as a question, then "Später wiederholen" or "Sitzt" (07.12.2026)', async () => {
 		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])');
 		const engine = getKataGoEngine();
 		vi.spyOn(engine, 'analyze').mockResolvedValue(
@@ -1007,8 +1025,41 @@ describe('SgfReplayView', () => {
 			.not.toBeInTheDocument();
 		await page.getByRole('button', { name: 'Sitzt' }).click();
 		expect(onResult).toHaveBeenCalledWith('known');
-		await page.getByRole('button', { name: 'Nochmal' }).click();
+		await page.getByRole('button', { name: 'Später wiederholen' }).click();
 		expect(onResult).toHaveBeenLastCalledWith('again');
+	});
+
+	it('Heute üben: the solution on request, back to the position, a better move checked deeper (13.12.2026)', async () => {
+		const tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		// G3 looks better than C7 at first; deeper both are equal.
+		const rate = vi
+			.spyOn(engine, 'evaluateMove')
+			.mockImplementation((_tree, _node, point, visits) =>
+				Promise.resolve(
+					point.x === 6
+						? candidate(6, 6, visits > 100 ? 5 : 6, 0.62)
+						: candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4)
+				)
+			);
+		const view = await render(SgfReplayView, {
+			initialTree: tree,
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn() }
+		});
+		clickPoint(view.container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug C7/)).toBeVisible();
+		clickPoint(view.container, 6, 6);
+		await expect.element(page.getByText(/^Gefunden: G3 – mit mehr Rechentiefe/)).toBeVisible();
+		expect(rate.mock.calls.some(([, , , visits]) => visits > 100)).toBe(true);
+		// Its line, and the way back to the position.
+		await page.getByRole('button', { name: /^G3/ }).click();
+		await page.getByRole('button', { name: /^G3/ }).click();
+		expect(page.getByRole('button', { name: 'Später wiederholen' })).toBeTruthy();
 	});
 
 	it('shows the territory map when switched on (05.12.2026)', async () => {

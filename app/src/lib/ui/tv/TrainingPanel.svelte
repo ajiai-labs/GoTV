@@ -23,7 +23,8 @@
 		ownGame,
 		kept,
 		onKeep,
-		repeat = null
+		repeat = null,
+		atQuestion = true
 	}: {
 		training: Training;
 		size: number;
@@ -36,6 +37,8 @@
 		onKeep: (() => unknown) | null;
 		// "Meine Fehler wiederholen": a kept position, "Nochmal" / "Sitzt".
 		repeat?: RepeatTask | null;
+		// the question's position is on the board (for "Zur Ausgangsstellung")
+		atQuestion?: boolean;
 	} = $props();
 
 	const uid = $props.id();
@@ -189,6 +192,7 @@
 			{:else if question && answer}
 				{@render verdict()}
 				{@render ratingText()}
+				{@render tryMore()}
 				{#if repeat}
 					<p class="row" role="group" aria-label={t('replay.repeat.how')}>
 						<span class="choice">{t('replay.repeat.how')}</span>
@@ -316,7 +320,8 @@
 			<p class="miss" role="status">
 				{round.target !== 'game' &&
 				rating &&
-				!(answer.gamePoint && samePoint(answer.gamePoint, rating.best))
+				!(answer.gamePoint && samePoint(answer.gamePoint, rating.best)) &&
+				training.solutionShown
 					? t('replay.train.missKataGo', { best: point(rating.best), game })
 					: t('replay.train.miss', { game })}
 			</p>
@@ -342,14 +347,21 @@
 							point: point(rating.point),
 							win: percent(rating.winRate)
 						})
-					: t('replay.train.rating', {
-							point: point(rating.point),
-							win: percent(rating.winRate),
-							drop: percent(rating.bestWinRate - rating.winRate),
-							points: points(rating.behindBest),
-							best: point(rating.best)
-						})}
-				{#if rating.vsGame !== null && answer.gamePoint && !samePoint(answer.gamePoint, rating.point) && !samePoint(answer.gamePoint, rating.best)}
+					: training.solutionShown
+						? t('replay.train.rating', {
+								point: point(rating.point),
+								win: percent(rating.winRate),
+								drop: percent(rating.bestWinRate - rating.winRate),
+								points: points(rating.behindBest),
+								best: point(rating.best)
+							})
+						: t('replay.train.ratingHidden', {
+								point: point(rating.point),
+								win: percent(rating.winRate),
+								drop: percent(rating.bestWinRate - rating.winRate),
+								points: points(rating.behindBest)
+							})}
+				{#if rating.vsGame !== null && answer.gamePoint && !samePoint(answer.gamePoint, rating.point) && (!training.solutionShown || !samePoint(answer.gamePoint, rating.best))}
 					{@const game = point(answer.gamePoint)}
 					<strong class:better={rating.vsGame >= EQUAL} class:worse={rating.vsGame <= -EQUAL}>
 						{rating.vsGame >= EQUAL
@@ -363,12 +375,15 @@
 			<p class="row" role="group" aria-label={t('replay.train.showLine')}>
 				<span class="choice">{t('replay.train.showLine')}</span>
 				{#each ['own', 'game', 'best'] as const as line (line)}
-					{#if line !== 'game' || rating.moves.game}
+					{#if (line !== 'game' || rating.moves.game) && (line !== 'best' || training.solutionShown)}
 						<button
 							type="button"
 							class="small-button"
 							aria-pressed={training.compare === line}
-							onclick={() => (training.compare = training.compare === line ? null : line)}
+							onclick={() => {
+								training.compareTry = null;
+								training.compare = training.compare === line ? null : line;
+							}}
 						>
 							{t(`replay.train.line.${line}`)}
 						</button>
@@ -380,7 +395,86 @@
 	{/if}
 {/snippet}
 
+{#snippet tryMore()}
+	{#if answer && rating !== undefined && answer.ratingStatus !== 'pending'}
+		{@const tries = training.tries}
+		{@const found = training.foundByTrying}
+		<div class="tries">
+			<p class="muted small">{t('replay.train.tryMore')}</p>
+			{#if tries.length}
+				<p class="row" role="group" aria-label={t('replay.train.tries')}>
+					<span class="choice">{t('replay.train.tries')}</span>
+					{#each tries as item, index (index)}
+						{@const tried = item.rating}
+						<button
+							type="button"
+							class="small-button"
+							class:better={!!tried && tried.behindBest <= 0.5}
+							aria-pressed={training.compareTry === index}
+							disabled={!tried}
+							title={tried ? t('replay.train.tryLine') : undefined}
+							onclick={() => {
+								training.compare = null;
+								training.compareTry = training.compareTry === index ? null : index;
+							}}
+						>
+							{point(item.point)}
+							{#if item.status === 'pending'}
+								…
+							{:else if !tried}
+								✕
+							{:else if tried.behindBest <= 0.05}
+								✓
+							{:else}
+								−{points(tried.behindBest)}
+							{/if}
+							{#if tried && tried.vsGame !== null && tried.vsGame >= EQUAL}
+								· {t('replay.train.tryBetterThanGame')}
+							{/if}
+						</button>
+					{/each}
+				</p>
+			{/if}
+			{#if found?.rating}
+				<p class="hit" role="status">
+					{found.checked
+						? t('replay.train.foundChecked', { point: point(found.point) })
+						: t('replay.train.found', { point: point(found.point) })}
+				</p>
+			{/if}
+			<p class="row">
+				{#if !training.solutionShown && rating}
+					<button
+						type="button"
+						class="small-button"
+						disabled={training.hints >= 2}
+						onclick={() => training.hint()}
+					>
+						{training.hints === 0 ? t('replay.train.hintArea') : t('replay.train.hintCandidates')}
+					</button>
+					<button type="button" class="small-button" onclick={() => training.reveal()}>
+						{t('replay.train.reveal')}
+					</button>
+				{/if}
+				{#if !atQuestion}
+					<button type="button" class="small-button" onclick={() => training.backToQuestion()}>
+						{t('replay.train.backToQuestion')}
+					</button>
+				{/if}
+			</p>
+		</div>
+	{/if}
+{/snippet}
+
 <style>
+	.tries {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding-top: 6px;
+		border-top: 1px solid var(--rule);
+	}
+
 	.body {
 		display: flex;
 		flex-direction: column;

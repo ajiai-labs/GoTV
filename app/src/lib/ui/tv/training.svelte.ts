@@ -22,8 +22,12 @@ import {
 	markMoveDone,
 	orderPrepared,
 	phaseMoves,
+	findsSolution,
+	hintRegion,
 	rateMove,
+	type MoveRating,
 	type TrainAnswer,
+	type TrainTry,
 	type TrainSide,
 	type TrainSource,
 	type TrainTarget,
@@ -125,6 +129,15 @@ export class Training {
 	taskIndex = $state<number | null>(null);
 	// "Folge zeigen": a line after the answer (yours, the game's, KataGo's)
 	compare = $state<'own' | 'game' | 'best' | null>(null);
+	// After the answer: more moves tried in the same position, the line of one
+	// of them, the hints taken (1: the area, 2: candidates) and whether
+	// KataGo's best move is shown (found, or "Lösung zeigen").
+	tries = $state.raw<Array<TrainTry>>([]);
+	compareTry = $state<number | null>(null);
+	hints = $state(0);
+	revealed = $state(false);
+	// KataGo's list of the question's position (for the candidates hint)
+	candidates = $state.raw<Array<Point>>([]);
 
 	#host: TrainHost;
 	#timer: ReturnType<typeof setTimeout> | null = null;
@@ -135,6 +148,35 @@ export class Training {
 
 	constructor(host: TrainHost) {
 		this.#host = host;
+	}
+
+	// KataGo's best move may show: the answer or a tried move found it, or
+	// you asked for it.
+	get solutionShown(): boolean {
+		return (
+			this.revealed ||
+			findsSolution(this.answer?.rating ?? null) ||
+			this.tries.some((item) => findsSolution(item.rating))
+		);
+	}
+
+	// Found while trying (not with the answer).
+	get foundByTrying(): TrainTry | null {
+		if (findsSolution(this.answer?.rating ?? null)) return null;
+		return this.tries.find((item) => findsSolution(item.rating)) ?? null;
+	}
+
+	get hintArea() {
+		const best = this.answer?.rating?.best;
+		return best && this.hints >= 1 ? hintRegion(best, this.#host.size()) : null;
+	}
+
+	#clearTries() {
+		this.tries = [];
+		this.compareTry = null;
+		this.hints = 0;
+		this.revealed = false;
+		this.candidates = [];
 	}
 
 	// A question waits for its answer: the board stays (no navigation).
@@ -230,6 +272,7 @@ export class Training {
 			};
 			this.answer = null;
 			this.compare = null;
+			this.#clearTries();
 			return;
 		}
 		this.waiting = true;
@@ -355,6 +398,7 @@ export class Training {
 		};
 		this.answer = null;
 		this.compare = null;
+		this.#clearTries();
 	}
 
 	// A click on the board (a point) or "Überspringen" (null).
@@ -391,31 +435,11 @@ export class Training {
 		const group = `${RATING_GROUP}-${++this.#rating}`;
 		const run = this.#run;
 		const epoch = engine.getModelEpoch();
-		const known = question.task?.moves.length
-			? question.task.moves
-			: this.#host.shownMoves(question.nodeId);
 		let result: TrainAnswer;
 		try {
-			const moves = known?.length
-				? known
-				: (await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group })).moves;
-			const best = moves.find((m) => !m.pass);
-			if (!best) throw new Error('no moves');
-			const find = (p: Point) => moves.find((m) => !m.pass && at(m, p));
-			const own =
-				find(point) ??
-				(await engine.evaluateMove(tree, question.nodeId, point, DEFAULT_VISITS, group));
-			const gamePoint = question.gamePoint;
-			const game = !gamePoint
-				? null
-				: at(gamePoint, point)
-					? own
-					: (find(gamePoint) ??
-						(await engine.evaluateMove(tree, question.nodeId, gamePoint, DEFAULT_VISITS, group)));
-			if (!own) throw new Error('not rated');
 			result = {
 				...answer,
-				rating: rateMove(best, game, own, question.color),
+				rating: await this.#rateAt(tree, question, point, group),
 				ratingStatus: 'done'
 			};
 		} catch {
@@ -430,6 +454,48 @@ export class Training {
 		if (this.answer && sameAnswer(this.answer, answer)) this.answer = result;
 	}
 
+	// KataGo's list of the position (from the task, the panel, or its own
+	// search), the move and the game's rated on their own if not in it.
+	// (a cache, not shown: nothing reacts to it)
+	#moves: Record<number, Array<KataGoMove>> = {};
+	async #rateAt(
+		tree: GameTree,
+		question: TrainQuestion,
+		point: Point,
+		group: string
+	): Promise<MoveRating> {
+		const engine = getKataGoEngine();
+		if (!engine) throw new Error('no engine');
+		const known = question.task?.moves.length
+			? question.task.moves
+			: (this.#moves[question.nodeId] ?? this.#host.shownMoves(question.nodeId));
+		const moves = known?.length
+			? known
+			: (await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group })).moves;
+		this.#moves[question.nodeId] = moves;
+		if (this.question === question) {
+			this.candidates = moves
+				.filter((m) => !m.pass)
+				.slice(0, 3)
+				.map(({ x, y }) => ({ x, y }));
+		}
+		const best = moves.find((m) => !m.pass);
+		if (!best) throw new Error('no moves');
+		const find = (p: Point) => moves.find((m) => !m.pass && at(m, p));
+		const own =
+			find(point) ??
+			(await engine.evaluateMove(tree, question.nodeId, point, DEFAULT_VISITS, group));
+		const gamePoint = question.gamePoint;
+		const game = !gamePoint
+			? null
+			: at(gamePoint, point)
+				? own
+				: (find(gamePoint) ??
+					(await engine.evaluateMove(tree, question.nodeId, gamePoint, DEFAULT_VISITS, group)));
+		if (!own) throw new Error('not rated');
+		return rateMove(best, game, own, question.color);
+	}
+
 	// "Erneut bewerten" after a failed rating.
 	retryRating() {
 		const question = this.question;
@@ -442,12 +508,86 @@ export class Training {
 		void this.#rate(tree, question, pending);
 	}
 
+	// Another move in the question's position, after the answer: rated, never
+	// counted. The same point twice is rated once.
+	explore(point: Point) {
+		const question = this.question;
+		const tree = this.#host.tree();
+		if (!question || !this.answer || !tree || this.#host.node() !== question.nodeId) return;
+		if (this.answer.guess && at(this.answer.guess, point)) return;
+		if (this.tries.some((item) => at(item.point, point))) return;
+		const engine = this.#host.blocked() ? null : getKataGoEngine();
+		if (!engine) return;
+		const pending: TrainTry = { point, rating: null, status: 'pending' };
+		this.tries = [...this.tries, pending];
+		const run = this.#run;
+		const group = `${RATING_GROUP}-${++this.#rating}`;
+		const epoch = engine.getModelEpoch();
+		const settle = (next: TrainTry) => {
+			if (run !== this.#run || this.question !== question) return;
+			if (engine.getModelEpoch() !== epoch) next = { point, rating: null, status: 'failed' };
+			this.tries = this.tries.map((item) => (at(item.point, point) ? next : item));
+		};
+		void this.#rateAt(tree, question, point, group).then(
+			async (rating) => {
+				// Better than KataGo's best? Two quick searches can disagree:
+				// both again, deeper, before praising it.
+				if (rating.behindBest <= 0.05 && !at(rating.point, rating.best)) {
+					settle({ point, rating, status: 'done' });
+					const deeper = await this.#recheck(tree, question, rating, group).catch(() => null);
+					if (deeper) settle({ point, rating: deeper, status: 'done', checked: true });
+					return;
+				}
+				settle({ point, rating, status: 'done' });
+			},
+			() => settle({ point, rating: null, status: 'failed' })
+		);
+	}
+
+	// A tried move and KataGo's best, searched again with four times the visits.
+	async #recheck(
+		tree: GameTree,
+		question: TrainQuestion,
+		rating: MoveRating,
+		group: string
+	): Promise<MoveRating | null> {
+		const engine = getKataGoEngine();
+		if (!engine) return null;
+		const deep = DEFAULT_VISITS * 4;
+		const own = await engine.evaluateMove(tree, question.nodeId, rating.point, deep, group);
+		const best = await engine.evaluateMove(tree, question.nodeId, rating.best, deep, group);
+		if (!own || !best) return null;
+		// The better of the two is KataGo's best now.
+		const sign = question.color === 'black' ? 1 : -1;
+		const top = sign * own.scoreLead > sign * best.scoreLead ? own : best;
+		return rateMove(top, rating.moves.game, own, question.color);
+	}
+
+	// "Tipp": first the area of KataGo's best move, then three candidates.
+	hint() {
+		if (this.answer?.rating) this.hints = Math.min(2, this.hints + 1);
+	}
+
+	reveal() {
+		if (this.answer?.rating) this.revealed = true;
+	}
+
+	// "Zur Ausgangsstellung": the question's position again.
+	backToQuestion() {
+		const question = this.question;
+		if (!question) return;
+		this.compare = null;
+		this.compareTry = null;
+		this.#host.jump(question.nodeId);
+	}
+
 	// "Weiter": the game's move on the board and on to the next question.
 	next() {
 		const question = this.question;
 		const tree = this.#host.tree();
 		if (!question || !this.answer || !tree || !this.round) return;
 		this.compare = null;
+		this.#clearTries();
 		if (this.round.source === 'every') {
 			const after = getMainLine(tree)[question.move];
 			this.question = null;
@@ -469,6 +609,10 @@ export class Training {
 
 	// The line after the answer (numbered stones from the position).
 	comparePoints(): Array<Point> {
+		if (this.compareTry !== null) {
+			const tried = this.tries[this.compareTry]?.rating;
+			return tried ? getPvPoints(tried.moves.own, this.#host.size()) : [];
+		}
 		const rating = this.answer?.rating;
 		if (!rating || !this.compare) return [];
 		const move =
@@ -506,6 +650,8 @@ export class Training {
 		this.tasks = [];
 		this.taskIndex = null;
 		this.compare = null;
+		this.#clearTries();
+		this.#moves = {};
 	}
 
 	// Your own game began (e.g. the automatic opponent search found one).

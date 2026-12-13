@@ -445,7 +445,7 @@ export const replay = {
 	'replay.repeat.ask':
 		'Aufgabe {number} von {total}: Zug {move}, {color} ist am Zug – findest du einen besseren Zug als in der Partie?',
 	'replay.repeat.how': 'Wie war es?',
-	'replay.repeat.again': 'Nochmal',
+	'replay.repeat.again': 'Später wiederholen',
 	'replay.repeat.known': 'Sitzt',
 	'replay.repeat.start': {
 		one: '{count} Aufgabe üben',
@@ -528,6 +528,22 @@ export const replay = {
 	'replay.train.eta': '· noch etwa {minutes} Min.',
 	'replay.train.noQuestion':
 		'Noch keine Aufgabe – KataGo sucht noch (Fortschritt im Feld „Züge finden“). Sofort raten geht mit „Jeden Zug“.',
+	'replay.train.backFirst':
+		'Weitere Züge probierst du in der Stellung der Aufgabe – „Zur Ausgangsstellung“.',
+	'replay.train.tryMore':
+		'Probier weitere Züge auf dem Brett: KataGo bewertet jeden. Gezählt wird nur deine erste Antwort.',
+	'replay.train.tries': 'Deine Züge',
+	'replay.train.tryLine': 'Folge dieses Zugs zeigen',
+	'replay.train.tryBetterThanGame': 'besser als die Partie',
+	'replay.train.found': 'Gefunden: {point} ist so gut wie KataGos bester Zug.',
+	'replay.train.foundChecked':
+		'Gefunden: {point} – mit mehr Rechentiefe nachgeprüft, so gut wie KataGos bester Zug oder besser.',
+	'replay.train.hintArea': 'Tipp: Bereich',
+	'replay.train.hintCandidates': 'Tipp: drei Kandidaten',
+	'replay.train.reveal': 'Lösung zeigen',
+	'replay.train.backToQuestion': 'Zur Ausgangsstellung',
+	'replay.train.ratingHidden':
+		'Dein Zug {point}: Gewinnchance {win} % ({drop} Prozentpunkte weniger), {points} Punkte hinter KataGos bestem Zug.',
 	'replay.train.pressNext': 'Zur nächsten Frage geht es mit dem Knopf im Feld „Züge finden“.',
 	'replay.train.concealed': 'Beim Üben bleibt KataGo verdeckt, damit nichts die Antwort verrät.',
 	'replay.drill.start': 'Fehler als Aufgaben üben ({count})',

@@ -78,6 +78,35 @@ export function rateMove(
 	};
 }
 
+// A move tried after the answer (user, 13.12.2026: "so viele Züge durchtesten
+// wie möglich"): rated like the answer, never counted - only the first move
+// counts for the score and the repetition.
+export type TrainTry = {
+	point: Point;
+	rating: MoveRating | null;
+	status: 'pending' | 'done' | 'failed';
+	// looked better than KataGo's best, so both were searched again deeper
+	checked?: boolean;
+};
+
+// A move this close to KataGo's best (or better) found the solution.
+export function findsSolution(rating: MoveRating | null): boolean {
+	return !!rating && rating.behindBest <= KATAGO_HIT;
+}
+
+// The area around KataGo's best move, as a first hint: 7 x 7 points, inside
+// the board.
+export function hintRegion(
+	best: Point,
+	size: number
+): { xMin: number; xMax: number; yMin: number; yMax: number } {
+	const span = Math.min(7, size);
+	const from = (value: number) => Math.max(0, Math.min(size - span, value - Math.floor(span / 2)));
+	const x = from(best.x);
+	const y = from(best.y);
+	return { xMin: x, xMax: x + span - 1, yMin: y, yMax: y + span - 1 };
+}
+
 export type TrainAnswer = {
 	// the move to guess and the position before it
 	move: number;
