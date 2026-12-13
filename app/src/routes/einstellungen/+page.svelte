@@ -4,6 +4,7 @@
 	import { FONTS, designFont, font } from '#lib/ui/font.svelte.ts';
 	import { TONES, tone } from '#lib/ui/tone.svelte.ts';
 	import { loadGameWindows, saveGameWindows } from '#lib/gameWindows.ts';
+	import { loadStreamOnLeave, saveStreamOnLeave } from '#lib/ui/tv/liveStream.svelte.ts';
 	import {
 		DEFAULT_SOUND_PREFS,
 		loadSoundPrefs,
@@ -74,6 +75,8 @@
 
 	// KGS games in their own windows (gameWindows.ts).
 	let gameWindows = $state(typeof localStorage === 'undefined' ? true : loadGameWindows());
+	// A livestream when leaving its page (liveStream.svelte.ts).
+	let streamOnLeave = $state(loadStreamOnLeave());
 
 	// Sounds of an own game (gameSounds.ts), each with a short sample.
 	const SOUND_KINDS: Array<GameSoundKind> = ['stones', 'gameStart', 'countdown', 'messages'];
@@ -243,6 +246,28 @@
 		</label>
 	</fieldset>
 {/if}
+
+<fieldset class="windows">
+	<legend>{t('settings.streamOnLeave')}</legend>
+	<p class="muted">{t('settings.streamOnLeave.hint')}</p>
+	{#each ['window', 'mini'] as const as choice (choice)}
+		<label class="sound-switch">
+			<input
+				type="radio"
+				name="stream-on-leave"
+				checked={streamOnLeave === choice}
+				onchange={() => {
+					streamOnLeave = choice;
+					saveStreamOnLeave(choice);
+				}}
+			/>
+			<span>
+				<span class="name">{t(`settings.streamOnLeave.${choice}`)}</span>
+				<span class="muted">{t(`settings.streamOnLeave.${choice}.description`)}</span>
+			</span>
+		</label>
+	{/each}
+</fieldset>
 
 <fieldset>
 	<legend>{t('settings.design')}</legend>

@@ -89,6 +89,15 @@ export const settings: Translation<typeof de> = {
 	'settings.sounds.variant.twoBowls': 'Two bowls',
 	'settings.sounds.variant.drop': 'Drop',
 	'settings.sounds.sample': 'Listen',
+	'settings.streamOnLeave': 'Livestream when changing the page',
+	'settings.streamOnLeave.hint':
+		'What happens to a running livestream when you change the page in the bar at the top.',
+	'settings.streamOnLeave.window': 'In a window of its own',
+	'settings.streamOnLeave.window.description':
+		'A window of its own with video and board that you can arrange or move to another screen. The player starts once more.',
+	'settings.streamOnLeave.mini': 'Small window in GoTV',
+	'settings.streamOnLeave.mini.description':
+		'Goes on without a break in a corner of GoTV and returns into its card on its page.',
 	'settings.gameWindows': 'Game windows',
 	'settings.gameWindows.name': 'Open games in their own window',
 	'settings.gameWindows.description':

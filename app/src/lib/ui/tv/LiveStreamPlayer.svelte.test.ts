@@ -25,6 +25,8 @@ const small = () => document.querySelector('.stream.small');
 beforeEach(async () => {
 	await page.viewport(1000, 800);
 	window.localStorage.clear();
+	// The small window inside GoTV (the setting; the default is a window of its own).
+	window.localStorage.setItem('gotv.streamOnLeave', 'mini');
 	goto.mockClear();
 });
 afterEach(async () => {
@@ -126,4 +128,26 @@ it('goes into a window of its own and ends here (13.12.2026)', async () => {
 	await page.getByRole('button', { name: 'Stream laden' }).click();
 	await page.getByRole('button', { name: 'In eigenem Fenster' }).click();
 	expect(player()).not.toBeNull();
+});
+
+it('by default goes into a window of its own when the page changes (user, 13.12.2026)', async () => {
+	window.localStorage.removeItem('gotv.streamOnLeave');
+	const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+	await render(LiveStreamPlayer);
+	const card = await render(StreamEmbed, { event: event() });
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	await expect.poll(player).not.toBeNull();
+	liveStream.leavingPage = true;
+	await card.unmount();
+	liveStream.leavingPage = false;
+	expect(open).toHaveBeenCalledWith('/stream?e=cup', 'gotv-stream', 'popup,width=1100,height=560');
+	await expect.poll(player).toBeNull();
+	// The browser kept the window shut: the small window, as before.
+	open.mockReturnValue(null);
+	const again = await render(StreamEmbed, { event: event() });
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	liveStream.leavingPage = true;
+	await again.unmount();
+	liveStream.leavingPage = false;
+	await expect.poll(small).not.toBeNull();
 });

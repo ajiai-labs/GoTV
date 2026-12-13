@@ -1488,6 +1488,10 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
   oder Video neu gebaut (`officialPlayer`, keine anderen Seiten der Hosts), und ein Aufruf von außen (kein GoTV-Fenster
   als `opener`) zeigt erst „Stream laden“. Bleibt offen: pausiert das Video oder zeigt der Player nach dem Neustart
   Werbung, läuft das Brett weiter - das merkt GoTV nicht.
+  Seitenwechsel (Nutzer 13.12.2026, wollte das Stream-Fenster unter GNOME kacheln): Einstellungen → „Livestream beim
+  Seitenwechsel“ (`gotv.streamOnLeave`): Vorgabe „In eigenem Fenster“ - wer oben in der Leiste wechselt, bekommt den
+  Stream in `/stream` (der Klick erlaubt das Fenster; `liveStream.undock` → `popOut`); „Kleines Fenster in GoTV“ wie
+  bisher. Blockiert der Browser das Fenster, wird es das kleine Fenster. Im echten Chromium geprüft (Live → Kalender).
 - Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
   `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
 - Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →

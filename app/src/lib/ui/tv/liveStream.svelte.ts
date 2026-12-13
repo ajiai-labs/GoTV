@@ -28,6 +28,28 @@ export type LiveStream = {
 	delay?: number;
 };
 
+// Leaving the page with a livestream (user, 13.12.2026): a window of its own
+// that the desktop can arrange (starts the player once more), or the small
+// window inside GoTV (goes on without a break).
+export type StreamOnLeave = 'window' | 'mini';
+const ON_LEAVE_KEY = 'gotv.streamOnLeave';
+
+export function loadStreamOnLeave(): StreamOnLeave {
+	try {
+		return localStorage.getItem(ON_LEAVE_KEY) === 'mini' ? 'mini' : 'window';
+	} catch {
+		return 'window';
+	}
+}
+
+export function saveStreamOnLeave(choice: StreamOnLeave) {
+	try {
+		localStorage.setItem(ON_LEAVE_KEY, choice);
+	} catch {
+		// not remembered without storage
+	}
+}
+
 class LiveStreamState {
 	// The layout shows the player. Without it (a card alone, as in tests) a
 	// card keeps its own.
@@ -93,8 +115,10 @@ class LiveStreamState {
 		if (this.#element !== element) return;
 		this.slot = this.#element = null;
 		if (this.#key !== key) return;
-		if (this.#leavingPage) this.#small = true;
-		else this.close();
+		if (!this.#leavingPage) this.close();
+		// The page change came from a click: the browser lets the window open.
+		// Kept shut anyway: the small window, as before.
+		else if (loadStreamOnLeave() === 'mini' || !this.popOut()) this.#small = true;
 	}
 
 	// "In eigenem Fenster": the stream goes into a window of its own (it

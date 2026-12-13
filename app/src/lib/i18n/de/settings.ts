@@ -88,6 +88,15 @@ export const settings = {
 	'settings.sounds.variant.twoBowls': 'Doppelschale',
 	'settings.sounds.variant.drop': 'Tropfen',
 	'settings.sounds.sample': 'Anhören',
+	'settings.streamOnLeave': 'Livestream beim Seitenwechsel',
+	'settings.streamOnLeave.hint':
+		'Was mit einem laufenden Livestream passiert, wenn du oben in der Leiste die Seite wechselst.',
+	'settings.streamOnLeave.window': 'In eigenem Fenster',
+	'settings.streamOnLeave.window.description':
+		'Ein eigenes Fenster mit Video und Brett, das du anordnen oder auf einen anderen Bildschirm schieben kannst. Der Player startet dabei einmal neu.',
+	'settings.streamOnLeave.mini': 'Kleines Fenster in GoTV',
+	'settings.streamOnLeave.mini.description':
+		'Läuft ohne Unterbrechung in einer Ecke von GoTV weiter und kehrt auf seiner Seite in die Karte zurück.',
 	'settings.gameWindows': 'Partiefenster',
 	'settings.gameWindows.name': 'Partien in eigenem Fenster öffnen',
 	'settings.gameWindows.description':
