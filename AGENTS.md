@@ -1492,6 +1492,12 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
   Seitenwechsel“ (`gotv.streamOnLeave`): Vorgabe „In eigenem Fenster“ - wer oben in der Leiste wechselt, bekommt den
   Stream in `/stream` (der Klick erlaubt das Fenster; `liveStream.undock` → `popOut`); „Kleines Fenster in GoTV“ wie
   bisher. Blockiert der Browser das Fenster, wird es das kleine Fenster. Im echten Chromium geprüft (Live → Kalender).
+  Zugleiste (Nutzer 13.12.2026: „hat die Buttons für das Brett nicht, dass man vor- und zurückspielen kann“): unter
+  dem Brett in `/stream` dieselbe `GameBoardNav` wie am Partiebrett (`MiniStreamBoard nav`), auch Pfeiltasten.
+  Zurückgespielt bleibt das Brett stehen, darunter „Partie bei Zug N“; ⏭ folgt wieder der Partie. Nie weiter als der
+  verzögerte Stand, die nächste Partie einer Serie beginnt beim neuesten Zug. Das kleine Fenster in GoTV hat sie
+  bewusst nicht: seine Pfeiltasten würden das Brett der Seite dahinter mitbewegen. Brett und Leiste stehen mittig
+  neben dem Video; die Schrift auf dem dunklen Grund war unlesbar (`--ink-soft` dort = `--stage-ink`).
   Werbung (Nutzer 13.12.2026: beim Verschieben startet sie neu - ein Iframe lädt beim Umzug in ein anderes Fenster
   immer neu): an der Streamkarte „In eigenem Fenster laden“ (`StreamEmbed.loadInWindow`) - der Stream startet gleich
   dort, nur einmal Werbung; blockiert der Browser, lädt er wie „Stream laden“ in der Karte.

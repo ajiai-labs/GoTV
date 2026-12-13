@@ -72,3 +72,39 @@ it('lags behind like the card, so the board never shows a move before the video'
 	vi.advanceTimersByTime(31_000);
 	await expect.element(page.getByText('anna – bert · Zug 3')).toBeVisible();
 });
+
+it('steps back and forward in the stream window, staying there while new moves arrive', async () => {
+	await render(MiniStreamBoard, { event, nav: true });
+	listener?.(ogsGame(2), null);
+	const back = page.getByRole('button', { name: 'Ein Zug zurück' });
+	await expect.element(page.getByText('Zug 2', { exact: true })).toBeVisible();
+	await back.click();
+	await expect.element(page.getByText('Zug 1', { exact: true })).toBeVisible();
+	expect(document.querySelectorAll('.mini-board .stone').length).toBe(1);
+	// The game goes on; the board stays where it was put and says so.
+	listener?.(ogsGame(3), null);
+	await expect.element(page.getByText('Zug 1', { exact: true })).toBeVisible();
+	await expect.element(page.getByText('anna – bert · Partie bei Zug 3')).toBeVisible();
+	// To the end: follows the game again.
+	await page.getByRole('button', { name: 'Zum aktuellen Zug' }).click();
+	await expect.element(page.getByText('Zug 3', { exact: true })).toBeVisible();
+	await expect.element(page.getByText('anna – bert', { exact: true })).toBeVisible();
+});
+
+it('never steps past the newest move shown, and starts afresh with the next game', async () => {
+	await render(MiniStreamBoard, { event, nav: true });
+	// The record already has three moves, the board is at the second.
+	listener?.(ogsGame(2), null);
+	await expect.element(page.getByRole('button', { name: 'Ein Zug vor' })).toBeDisabled();
+	await page.getByRole('button', { name: 'Zum Anfang' }).click();
+	await expect.element(page.getByText('Zug 0', { exact: true })).toBeVisible();
+	listener?.({ ...ogsGame(3), id: 8 }, null);
+	await expect.element(page.getByText('Zug 3', { exact: true })).toBeVisible();
+});
+
+it('has no move bar in the small window, its arrow keys belong to the page behind it', async () => {
+	await render(MiniStreamBoard, { event });
+	listener?.(ogsGame(2), null);
+	await expect.element(page.getByText('anna – bert · Zug 2')).toBeVisible();
+	expect(document.querySelector('.mini-board .nav')).toBeNull();
+});

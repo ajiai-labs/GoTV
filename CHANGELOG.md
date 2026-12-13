@@ -21,6 +21,7 @@
   Partien“ siehst du jede mit Herkunft („SGF-Import“), kannst sie ansehen, aus dem Training nehmen oder die Kopie
   löschen. Eine im Nachspielen geöffnete Datei lässt sich direkt übernehmen.
 - Streams lassen sich gleich im eigenen Fenster laden – die Werbung läuft dann nur einmal.
+- Stream in eigenem Fenster: Unter dem Brett stehen jetzt die Knöpfe zum Vor- und Zurückspielen (auch Pfeiltasten).
 - **Neu: KataGo-Labor.** Nach deiner Antwort spielst du ganze Folgen mit beiden Farben, KataGo bewertet jeden Zug;
   Versuche lassen sich einzeln entfernen, Züge zurücknehmen, die Aufgabe neu beginnen, Tipps ein- und ausblenden. In
   „Heute üben“ und „Züge finden“ blätterst du zur vorigen Aufgabe zurück, sie ist so, wie du sie verlassen hast.

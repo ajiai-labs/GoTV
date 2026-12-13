@@ -109,6 +109,7 @@ export const tv = {
 	'tv.mini.window': 'Stream',
 	'tv.mini.windowGone': 'Diese Übertragung gibt es nicht mehr.',
 	'tv.mini.delay': 'Brett {seconds} s hinter dem Server',
+	'tv.mini.gameAt': 'Partie bei Zug {move}',
 	'tv.mini.delayLess': '−5 s',
 	'tv.mini.delayMore': '+5 s',
 	'tv.mini.load': 'Stream laden',

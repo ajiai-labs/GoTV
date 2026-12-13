@@ -134,7 +134,7 @@
 			<!-- The board only with the video: before the click it would run ahead. -->
 			{#if hasBoard && withBoard && event && loaded}
 				<aside class="side" aria-label={t('tv.mini.board')}>
-					<MiniStreamBoard {event} {board} delay={delay ?? undefined} />
+					<MiniStreamBoard {event} {board} delay={delay ?? undefined} nav />
 				</aside>
 			{/if}
 		</div>
@@ -197,14 +197,18 @@
 		border: 0;
 	}
 
-	/* The board: a square as high as the window allows, at most 45 % wide. */
+	/* The board: a square as high as the window allows with its move bar and
+	   the names below, at most 45 % wide. */
 	.side {
 		flex: none;
-		width: min(45%, calc(100dvh - 44px - 26px));
+		width: min(45%, calc(100dvh - 44px - 100px));
 		border-left: 1px solid var(--rule);
 	}
 
 	.delay {
+		/* On the dark ground of the video. */
+		--ink-soft: var(--stage-ink);
+
 		display: flex;
 		align-items: center;
 		gap: 6px;

@@ -103,6 +103,7 @@ export const tv: Translation<typeof de> = {
 	'tv.mini.window': 'Stream',
 	'tv.mini.windowGone': 'This broadcast is gone.',
 	'tv.mini.delay': 'Board {seconds} s behind the server',
+	'tv.mini.gameAt': 'game at move {move}',
 	'tv.mini.delayLess': '−5 s',
 	'tv.mini.delayMore': '+5 s',
 	'tv.mini.load': 'Load stream',

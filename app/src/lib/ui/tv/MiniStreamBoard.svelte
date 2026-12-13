@@ -15,6 +15,7 @@
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import type { GameChannel } from '#lib/model/types.ts';
 	import BoardContainer from '#lib/ui/game/BoardContainer.svelte';
+	import GameBoardNav from '#lib/ui/game/GameBoardNav.svelte';
 
 	const TICK_MS = 500;
 	const GAME_TYPES = ['ranked', 'free', 'tournament'];
@@ -22,12 +23,16 @@
 	let {
 		event,
 		board,
-		delay: delaySeconds
+		delay: delaySeconds,
+		nav = false
 	}: {
 		event: TvEvent;
 		board?: string | null;
 		// seconds; without it the delay remembered for the channel
 		delay?: number;
+		// The move bar under the board (the stream's own window). Not in the
+		// small window: its arrow keys would step the board of the page behind.
+		nav?: boolean;
 	} = $props();
 
 	const keyOf = (game: GameChannel) => (game.tvSource || 'kgs') + '-' + String(game.id);
@@ -95,34 +100,53 @@
 		if (buffer.latest() !== live) buffer.push(live, Date.now());
 		return buffer.get(now, delay, true) ?? null;
 	});
-	// The newest move, whatever the board was showing before.
-	let atLatest = $derived.by(() => {
+	// The moves up to the newest one shown: the record may already have more.
+	let newest = $derived(shown?.tree?.activeNode);
+	let line = $derived.by(() => {
 		const tree = shown?.tree;
-		if (!shown || !tree || typeof tree.activeNode !== 'number') return null;
-		return {
-			...shown,
-			tree: {
-				...tree,
-				currentNode: tree.activeNode,
-				currentLine: getGameLine(tree, tree.activeNode)
-			}
-		};
+		if (!tree || typeof newest !== 'number') return null;
+		const whole = getGameLine(tree, newest);
+		return whole.slice(0, whole.indexOf(newest) + 1);
 	});
-	// The line goes on past the newest move where the game record already has more.
-	let moves = $derived(
-		atLatest ? Math.max(0, atLatest.tree.currentLine.indexOf(atLatest.tree.currentNode)) : 0
+	// Stepped back with the move bar; null follows the newest move. Belongs to
+	// one game: the next one of a series starts at its newest move.
+	let stepped = $state.raw<{ game: string; node: number } | null>(null);
+	let current = $derived(
+		stepped && shown && line && stepped.game === keyOf(shown) && line.includes(stepped.node)
+			? stepped.node
+			: newest
 	);
+	function goTo(node: number) {
+		stepped = shown && node !== newest ? { game: keyOf(shown), node } : null;
+	}
+	let atMove = $derived.by(() => {
+		if (!shown?.tree || !line || typeof current !== 'number') return null;
+		return { ...shown, tree: { ...shown.tree, currentNode: current, currentLine: line } };
+	});
+	let moves = $derived(line ? line.length - 1 : 0);
 	let names = $derived(
-		atLatest
-			? `${atLatest.players.black?.name ?? '?'} – ${atLatest.players.white?.name ?? '?'}`
-			: ''
+		atMove ? `${atMove.players.black?.name ?? '?'} – ${atMove.players.white?.name ?? '?'}` : ''
 	);
 </script>
 
 <div class="mini-board">
-	{#if atLatest}
-		<div class="board"><BoardContainer game={atLatest} /></div>
-		<p class="line">{names} · {t('tv.status.move', { move: moves })}</p>
+	{#if atMove}
+		<div class="board"><BoardContainer game={atMove} /></div>
+		{#if nav}
+			<div class="moves">
+				<GameBoardNav
+					nodeId={current}
+					currentLine={line}
+					onChangeCurrentNode={goTo}
+					live={!atMove.over}
+				/>
+			</div>
+			<p class="line names">
+				{current === newest ? names : `${names} · ${t('tv.mini.gameAt', { move: moves })}`}
+			</p>
+		{:else}
+			<p class="line">{names} · {t('tv.status.move', { move: moves })}</p>
+		{/if}
 	{:else}
 		<p class="wait">{live ? t('tv.mini.boardDelayed') : t('tv.mini.boardWaiting')}</p>
 	{/if}
@@ -132,16 +156,27 @@
 	.mini-board {
 		display: flex;
 		flex-direction: column;
+		justify-content: center;
 		width: 100%;
 		height: 100%;
+		container-type: size;
 		background: var(--stage);
 		color: var(--stage-ink);
 	}
 
-	/* As large as the square beside the video allows (BoardContainer). */
+	/* A square as wide as the place beside the video, smaller where the height
+	   is missing (BoardContainer); what stands below follows right under it. */
 	.board {
-		flex: 1;
+		flex: 0 1 100cqw;
 		min-height: 0;
+	}
+
+	/* On the dark ground of the video. */
+	.moves {
+		--ink-soft: var(--stage-ink);
+
+		flex: none;
+		padding: 0 8px;
 	}
 
 	.line,
@@ -152,6 +187,10 @@
 		font-size: 0.78em;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.names {
+		text-align: center;
 	}
 
 	.wait {
