@@ -13,6 +13,7 @@
 		type MomentStatus
 	} from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
+	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 
@@ -48,6 +49,11 @@
 	// Own games or study material from imported games (13.12.2026).
 	let source: 'own' | 'material' | null = $state(null);
 	let hasMaterial = $derived(keptMoments.list.some((item) => item.material));
+	// From an SGF file (13.12.2026): where it came from, apart from whose
+	// moves are trained.
+	let importedGames = $derived(
+		new Set(trainingRun.games.filter((game) => game.imported).map((game) => game.url))
+	);
 	let bySource = $derived(
 		source ? inPhase.filter((item) => !!item.material === (source === 'material')) : inPhase
 	);
@@ -138,6 +144,9 @@
 									? ' · ' + t('replay.training.dueOn', { day: day(later) })
 									: ''}
 							</span>
+							{#if importedGames.has(moment.game)}
+								<span class="badge">{t('replay.import.source')}</span>
+							{/if}
 							{#if record.practised}
 								<span class="muted record">
 									{t('replay.training.record', {

@@ -62,7 +62,9 @@
 	let linkedMove = $derived(sgfUrl ? parseMoveParam(page.url.searchParams.get('zug')) : null);
 	// "Lokal betrachten" of a watched game (app.openLocalCopy).
 	let localCopy = $derived(sgfUrl ? null : app.localCopy);
-	let replayGameId = $derived(localCopy ? null : (app.state.tvReplayGameId ?? null));
+	// An imported game from its kept copy (app.openSgfText).
+	let sgfText = $derived(sgfUrl || localCopy ? null : app.sgfText);
+	let replayGameId = $derived(localCopy || sgfText ? null : (app.state.tvReplayGameId ?? null));
 	let replayGame = $derived(
 		!sgfUrl && replayGameId ? (app.state.gamesById[replayGameId] ?? null) : null
 	);
@@ -99,14 +101,16 @@
 			? 'url:' + sgfUrl + (linkedMove === null ? '' : '@' + String(linkedMove))
 			: localCopy
 				? 'local-' + String(localCopy.serial)
-				: replayTree
-					? 'game-' + String(replayGameId)
-					: 'manual'
+				: sgfText
+					? 'text-' + String(sgfText.serial)
+					: replayTree
+						? 'game-' + String(replayGameId)
+						: 'manual'
 	);
 
 	// A game is open: the layout hides the top bar, this page shows the
 	// small logo and "Zurück" instead.
-	let boardOpen = $derived(!!sgfUrl || !!replayTree || !!localCopy);
+	let boardOpen = $derived(!!sgfUrl || !!replayTree || !!localCopy || !!sgfText);
 	// "Zurück" returns to where the game was opened from (calendar, game,
 	// list); opened directly from a link, it goes to the Nachspielen lists.
 	let cameFromApp = false;
@@ -216,6 +220,13 @@
 					recordUrl={localCopy.running ? null : recordOf(app.state.gamesById[localCopy.gameId])}
 					initialMove={localCopy.move}
 					kataGoBlocked={localCopy.running}
+					ownGameRunning={hasOwnRunningGame(app.state)}
+				/>
+			{:else if sgfText}
+				<SgfReplayView
+					initialText={sgfText.text}
+					initialMove={sgfText.move}
+					kataGo
 					ownGameRunning={hasOwnRunningGame(app.state)}
 				/>
 			{:else}

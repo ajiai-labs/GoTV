@@ -107,10 +107,11 @@
 			</h3>
 			<ul>
 				{#each rows as { game, points, mistakes } (game.url)}
-					{@const name = t('replay.training.gameRow', {
-						date: day(game.timestamp),
-						name: game.opponent
-					})}
+					{@const name =
+						t('replay.training.gameRow', {
+							date: day(game.timestamp),
+							name: game.opponent
+						}) + (game.imported ? ' · ' + t('replay.import.source') : '')}
 					<li>
 						{#if onOpen}
 							<button type="button" class="row open" onclick={() => onOpen(game.url)}>

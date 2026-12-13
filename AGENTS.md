@@ -92,7 +92,7 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -1633,6 +1633,31 @@ als spätere Idee (ohne Server nur lokal).
   bis 4 MB je Eintrag, Ausgelassenes wird vor dem Einspielen genannt, Versuche derselben Aufgabe und `gotv.myNames`
   werden zusammengeführt; ein voller Speicher täuscht keinen Lernstand vor, ein gescheiterter Lauf nimmt seine
   Aufgaben zurück. Offen: Züge am Brett per Tastatur setzen (Befunde-Datei).
+- **Importordner und Verwaltung (13.12.2026, Wunsch des Nutzers nach dem Import der Partie gegen Kylie):** Jede
+  importierte Datei bekommt eine Kopie - Desktop im sichtbaren Ordner `~/.local/share/gotv/importierte-partien/`
+  (Windows `%LOCALAPPDATA%\GoTV\importierte-partien`, macOS `~/Library/Application Support/GoTV/importierte-partien`),
+  getrennt vom Ordner `partien` der geholten KGS-Partien; Web-Version im Browser (IndexedDB). Dienste:
+  `desktop/import_store.py` + `/desktop/imports` in `goTV_local.py`, Rust `import_store.rs` + `Route::Imports`:
+  `GET /desktop/imports` (Liste), `GET …/file?name=`, `POST /desktop/imports?name=` (Kopie, nie überschreiben,
+  sonst „x (2).sgf“), `POST …/remove?name=`, `POST …/open`; POST nur mit lokalem Origin und `X-GoTV-Import: 1`; ein
+  Name ist genau ein Dateiname im Ordner (kein „/“, „..“, keine versteckten Dateien, keine Verknüpfungen); nur
+  ganze SGF-Bäume bis 1 MB. App: `model/importedGames.ts` (beide Speicher), `ui/training/importLibrary.svelte.ts`
+  (gemeinsame Liste, bis 200 neueste). Unter „Importierte Partien“: „Importordner öffnen“, Vorschau mit „N Partien
+  auswerten“ (legt erst die Kopien ab) oder „Nur übernehmen“, darunter die Liste „Importierte Partien (N)“
+  (`ImportedGamesList.svelte`): Spieler, Datum, „Eigene Partie (Schwarz) · SGF-Import“ / „Übungsmaterial ·
+  SGF-Import“ / „Noch nicht ausgewertet“, Dateiname, Anzahl Aufgaben; „Ansehen“ (`app.openSgfText` → Nachspielen
+  mit der Kopie, Schlüssel wie eingefügter Text, also mit der Auswertung), „SGF speichern“, getrennt „Aus dem
+  Training entfernen …“ (Statistik-Eintrag, die erzeugten Aufgaben samt Lernstand, Auswertung - von Hand gemerkte
+  Stellungen, Kopie und Originaldatei bleiben; `removeFromTraining`) und „SGF-Kopie löschen …“ (nur die Kopie, das
+  Training bleibt). Selbst in den Ordner kopierte Dateien erscheinen in der Liste, „N noch nicht ausgewertete
+  auswerten …“ holt sie in die Vorschau. Eine früher ausgewertete Datei ohne Kopie steht als „keine Kopie in GoTV“
+  da; wählt man sie noch einmal aus, kommt die Kopie dazu, die Auswertung bleibt. Doppelte erkennt GoTV am
+  Fingerabdruck (`normalizedSgf`), der Auswertungsschlüssel bleibt der Texthash wie beim Nachspielen. Die Zuordnung
+  (eigene Partie/Farbe, Übungsmaterial) merkt `gotv.importChoices` je Fingerabdruck. Kennzeichnung „SGF-Import“
+  auch in „Partie für Partie“ und an den Aufgaben; „Zur Partie“ geht jetzt auch für Aufgaben aus importierten
+  Partien (aus der Kopie). Nachspielen: eine Datei aus „Downloads“ (oder eingefügter Text) zeigt
+  „In importierte Partien übernehmen“ (`AdoptImport.svelte`: Meine Partie mit Farbe / Übungsmaterial, vorgewählt
+  nach deinen Namen), schon vorhandene „Bereits importiert (Name)“ mit Sprung zur Liste.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

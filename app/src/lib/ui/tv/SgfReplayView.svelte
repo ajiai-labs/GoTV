@@ -68,6 +68,7 @@
 	import ReplayComments from './ReplayComments.svelte';
 	import ReplayToolbar from './ReplayToolbar.svelte';
 	import ReplayProgress from './ReplayProgress.svelte';
+	import AdoptImport from '#lib/ui/training/AdoptImport.svelte';
 	import ReplaySources from './ReplaySources.svelte';
 	import ReplayWinRow from './ReplayWinRow.svelte';
 	import { kataGoBoardValues, kataGoOwnershipMap } from './kataGoBoardValues.svelte.ts';
@@ -92,6 +93,7 @@
 	let {
 		initialUrl = null,
 		initialTree = null,
+		initialText = null,
 		replayKey = null,
 		recordUrl = null,
 		initialMove = null,
@@ -108,6 +110,8 @@
 	}: {
 		initialUrl?: string | null;
 		initialTree?: GameTree | null;
+		// SGF text handed over (an imported game's kept copy): like pasted text.
+		initialText?: string | null;
 		// Remembers progress and bookmarks of an initialTree game (e.g. a KGS
 		// game id); an URL or pasted text names itself.
 		replayKey?: string | null;
@@ -262,6 +266,9 @@
 	let loadCount = 0;
 	let prevTree: GameTree | null | undefined;
 	let prevUrl: string | null | undefined;
+	let prevText: string | null | undefined;
+	// A game from a file or pasted text: "In importierte Partien übernehmen".
+	let adoptable = $state<{ text: string; name: string } | null>(null);
 	let initialMoveUsed = false;
 	let kataGoUsed = false;
 	let copiedTimer: ReturnType<typeof setTimeout> | null = null;
@@ -276,14 +283,19 @@
 	$effect(() => {
 		const nextTree = initialTree;
 		const nextUrl = initialUrl;
+		const nextText = initialText;
 		untrack(() => {
 			if (nextTree && nextTree !== prevTree) {
 				applyTree(nextTree);
 			} else if (nextUrl && nextUrl !== prevUrl) {
 				loadUrl(nextUrl);
+			} else if (nextText && nextText !== prevText) {
+				loadSgf(nextText);
+				adoptable = { text: nextText, name: '' };
 			}
 			prevTree = nextTree;
 			prevUrl = nextUrl;
+			prevText = nextText;
 		});
 	});
 
@@ -298,6 +310,7 @@
 	// no fetch, no SGF (re-)parsing. Always starts the replay at the root,
 	// regardless of where the live view's currentNode happened to be.
 	function applyTree(game: GameTree) {
+		adoptable = null;
 		loadCount++;
 		loading = false;
 		// A finished KGS game known from the archive: the key and address of
@@ -320,7 +333,7 @@
 		// between its compact board and the analysis (same game, same move).
 		if (initialMoveUsed) return null;
 		// A shared link (initialUrl) or a local copy (initialTree) only.
-		if (url ? url !== initialUrl : !initialTree) return null;
+		if (url ? url !== initialUrl : !initialTree && !initialText) return null;
 		initialMoveUsed = true;
 		const move = initialMove;
 		return typeof move === 'number' && Number.isInteger(move) && move >= 0 && move < moves
@@ -385,6 +398,7 @@
 	}
 
 	function loadUrl(url: string) {
+		adoptable = null;
 		const count = ++loadCount;
 		status = 'empty';
 		error = null;
@@ -1034,6 +1048,9 @@
 		{boardSize}
 		{large}
 	/>
+	{#if adoptable && !compact && !embedded && !repeat && status === 'ready'}
+		<AdoptImport text={adoptable.text} name={adoptable.name} />
+	{/if}
 {/snippet}
 
 {#snippet captures()}
@@ -1138,7 +1155,14 @@
 {/snippet}
 
 {#snippet sources()}
-	<ReplaySources ready={status === 'ready'} bind:input onLoad={(text: string) => loadSgf(text)} />
+	<ReplaySources
+		ready={status === 'ready'}
+		bind:input
+		onLoad={(text: string, name?: string) => {
+			loadSgf(text);
+			if (status === 'ready') adoptable = { text, name: name ?? '' };
+		}}
+	/>
 {/snippet}
 
 {#snippet board(position: NonNullable<typeof computed>)}

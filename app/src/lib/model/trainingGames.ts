@@ -36,7 +36,9 @@ export type TrainedGame = {
 	mistakes: Array<{ move: number; points: number }>;
 	// From an SGF file (13.12.2026): its players; study material (not your
 	// game, or both colours) never counts in your statistics.
-	imported?: { black: string; white: string };
+	// `file`: its name; `fingerprint`: the game without line breaks
+	// (trainingImport normalizedSgf), to know it again in another export.
+	imported?: { black: string; white: string; file?: string; fingerprint?: string };
 	material?: boolean;
 };
 
@@ -99,6 +101,17 @@ export function mergeTrainedGames(
 	return [...byGame.values()]
 		.sort((x, y) => y.timestamp.localeCompare(x.timestamp))
 		.slice(0, MAX_STORED);
+}
+
+// An imported game removed on request.
+export function forgetTrainedGame(url: string): Array<TrainedGame> {
+	const list = loadTrainedGames().filter((game) => game.url !== url);
+	try {
+		localStorage.setItem(STORE_KEY, JSON.stringify(list));
+	} catch {
+		// removing never needs more room; without storage nothing was kept
+	}
+	return list;
 }
 
 export function saveTrainedGame(game: TrainedGame): Array<TrainedGame> {
@@ -208,7 +221,15 @@ export function trainedGame(
 // An imported file, evaluated: kept like an own game, as study material
 // unless it is yours.
 export function importedGame(
-	file: { key: string; black: string; white: string; date: string; size: number },
+	file: {
+		key: string;
+		black: string;
+		white: string;
+		date: string;
+		size: number;
+		name?: string;
+		fingerprint?: string;
+	},
 	choice: { mine: boolean; side: 'black' | 'white' | 'both' },
 	me: string,
 	net: Net,
@@ -230,7 +251,12 @@ export function importedGame(
 			move,
 			points: Number(pointsLost.toFixed(1))
 		})),
-		imported: { black: file.black, white: file.white },
+		imported: {
+			black: file.black,
+			white: file.white,
+			...(file.name ? { file: file.name } : {}),
+			...(file.fingerprint ? { fingerprint: file.fingerprint } : {})
+		},
 		...(material ? { material: true } : {})
 	};
 }

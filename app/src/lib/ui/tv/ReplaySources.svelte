@@ -11,7 +11,8 @@
 		ready: boolean;
 		// The pasted text (kept while the loader is closed).
 		input?: string;
-		onLoad: (text: string) => unknown;
+		// `name`: the file's name (none for pasted text)
+		onLoad: (text: string, name?: string) => unknown;
 	} = $props();
 
 	const uid = $props.id();
@@ -22,7 +23,7 @@
 		if (!file) return;
 		const reader = new FileReader();
 		reader.onload = () => {
-			onLoad(typeof reader.result === 'string' ? reader.result : '');
+			onLoad(typeof reader.result === 'string' ? reader.result : '', file.name);
 		};
 		reader.readAsText(file);
 		// Reset so selecting the same file again triggers onchange again

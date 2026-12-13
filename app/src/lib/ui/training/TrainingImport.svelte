@@ -7,6 +7,8 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
+	import { isDesktop } from '#lib/config.ts';
+	import { openImportFolder } from '#lib/model/importedGames.ts';
 	import { estimateMinutes } from '#lib/model/trainingGames.ts';
 	import {
 		CHOICES,
@@ -14,6 +16,7 @@
 		IMPORT_RUN_LIMIT,
 		largeImport,
 		choiceOf,
+		saveImportChoice,
 		choiceValue,
 		importCounts,
 		loadMyNames,
@@ -25,6 +28,9 @@
 	} from '#lib/model/trainingImport.ts';
 	import { kataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import { ownAccount } from './ownGames.svelte.ts';
+	import ImportedGamesList from './ImportedGamesList.svelte';
+	import { importLibrary } from './importLibrary.svelte.ts';
+	import type { LibraryEntry } from './importLibrary.svelte.ts';
 	import TrainingRunResult from './TrainingRunResult.svelte';
 	import { trainingRun } from './trainingRun.svelte.ts';
 
@@ -43,15 +49,20 @@
 	// One run evaluates at most IMPORT_RUN_LIMIT; the rest next time.
 	let batch = $derived(ready.slice(0, IMPORT_RUN_LIMIT));
 	let skipped = $derived(files.filter((file) => file.status !== 'ready'));
-	let imported = $derived(trainingRun.games.filter((game) => game.imported).length);
 	let ownGame = $derived(hasOwnRunningGame(app.state));
 	let minutes = $derived(
 		batch.length ? (void trainingRun.games, estimateMinutes(kataGoNet, batch.length)) : null
 	);
 
-	async function read(list: Array<File>) {
+	// Files and texts alike: chosen files, or copies already in the
+	// library ("Noch nicht ausgewertete auswerten").
+	type Source = { name: string; size: number; text: () => Promise<string>; stored?: string };
+
+	async function read(list: Array<Source>) {
 		reading = true;
-		const evaluated = new Set(trainingRun.games.map((game) => game.url));
+		const evaluated = new Set(
+			trainingRun.games.flatMap((game) => [game.url, game.imported?.fingerprint ?? game.url])
+		);
 		const seen = new Set<string>();
 		const names = [...loadMyNames(), ...(ownAccount() ? [ownAccount() as string] : [])];
 		const next: Array<ImportFile> = [];
@@ -63,7 +74,15 @@
 				continue;
 			}
 			try {
-				next.push(readImport(file.name, await file.text(), evaluated, seen, names));
+				const text = await file.text();
+				const read = readImport(file.name, text, evaluated, seen, names);
+				const stored = file.stored ?? importLibrary.find(read.fingerprint)?.file.name;
+				// Evaluated before GoTV kept copies: chosen again, the copy is
+				// added, the evaluation stays.
+				if (read.status === 'done' && !stored) {
+					await importLibrary.add(file.name, text, read.fingerprint, read.choice);
+				}
+				next.push(stored ? { ...read, stored } : read);
 			} catch {
 				// a file that cannot be read is left out
 			}
@@ -72,18 +91,36 @@
 		reading = false;
 	}
 
+	// The ones not evaluated yet from the list below, into the preview.
+	function preview(entries: Array<LibraryEntry>) {
+		void read(
+			entries.map((entry) => ({
+				name: entry.file.name,
+				size: entry.file.size,
+				text: () => Promise.resolve(entry.text),
+				stored: entry.file.name
+			}))
+		);
+	}
+
+	const fromFile = (file: File): Source => ({
+		name: file.name,
+		size: file.size,
+		text: () => file.text()
+	});
+
 	function pick(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		// Copied first: clearing the input empties its list while it is read.
 		const chosen = [...(input.files ?? [])];
 		input.value = '';
-		void read(chosen);
+		void read(chosen.map(fromFile));
 	}
 
 	function drop(event: DragEvent) {
 		event.preventDefault();
 		dragging = false;
-		void read([...(event.dataTransfer?.files ?? [])]);
+		void read([...(event.dataTransfer?.files ?? [])].map(fromFile));
 	}
 
 	function choose(file: ImportFile, value: ChoiceValue) {
@@ -97,14 +134,42 @@
 		);
 	}
 
-	function start() {
-		// "Das ist meine Partie": that name is yours next time too.
-		for (const file of batch) {
+	// A copy of each in the library (the import folder on the desktop), with
+	// what it is; the name it got there.
+	async function keep(list: Array<ImportFile>): Promise<Array<ImportFile>> {
+		const kept: Array<ImportFile> = [];
+		for (const file of list) {
+			// "Das ist meine Partie": that name is yours next time too.
 			if (file.choice.mine) rememberMyName(file.choice.side === 'white' ? file.white : file.black);
+			if (file.stored) {
+				saveImportChoice(file.fingerprint, file.choice);
+				kept.push(file);
+				continue;
+			}
+			const stored = await importLibrary.add(file.name, file.text, file.fingerprint, file.choice);
+			kept.push(stored ? { ...file, stored, name: stored } : file);
 		}
-		const entries = batch.map((file) => ({ file }));
+		return kept;
+	}
+
+	async function start() {
+		const chosen = batch;
 		files = [];
+		const kept = await keep(chosen);
+		const entries = kept.map((file) => ({ file }));
 		void trainingRun.start(entries, ownAccount() ?? 'local', () => hasOwnRunningGame(app.state));
+	}
+
+	// "Nur übernehmen": copies, the evaluation later.
+	async function takeOver() {
+		const chosen = batch;
+		files = [];
+		await keep(chosen);
+	}
+
+	let folderFailed = $state(false);
+	async function openFolder() {
+		folderFailed = !(await openImportFolder());
 	}
 </script>
 
@@ -158,6 +223,17 @@
 				{/if}
 				<span class="muted">{t('replay.import.drop')}</span>
 			</p>
+			{#if isDesktop()}
+				<p class="row">
+					<button type="button" class="button" onclick={() => void openFolder()}>
+						{t('replay.import.openFolder')}
+					</button>
+					<span class="muted small">{t('replay.import.folderHint')}</span>
+				</p>
+				{#if folderFailed}
+					<p class="muted small" role="alert">{t('replay.import.folderFailed')}</p>
+				{/if}
+			{/if}
 			{#if reading}
 				<p class="muted" role="status">{t('replay.import.reading')}</p>
 			{:else if files.length}
@@ -231,6 +307,9 @@
 						>
 							{t('replay.import.start', { count: batch.length })}
 						</button>
+						<button type="button" class="button" onclick={() => void takeOver()}>
+							{t('replay.import.takeOver', { count: batch.length })}
+						</button>
 						{#if minutes}<span class="muted">
 								{t('replay.training.minutes', { count: minutes })}
 							</span>{/if}
@@ -241,9 +320,7 @@
 				{/if}
 			{/if}
 			<TrainingRunResult kind="import" />
-			{#if imported}
-				<p class="muted small">{t('replay.import.evaluated', { count: imported })}</p>
-			{/if}
+			<ImportedGamesList onPreview={preview} />
 		{/if}
 	</div>
 </section>

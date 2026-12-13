@@ -444,6 +444,41 @@ export const replay = {
 	'replay.import.large': '{count} zu groß',
 	'replay.import.unread': '{count} nicht gelesen (höchstens 200 auf einmal)',
 	'replay.import.why.large': 'zu groß für eine Partie (über 1 MB)',
+	'replay.import.source': 'SGF-Import',
+	'replay.import.list.title': 'Importierte Partien ({count})',
+	'replay.import.list.own': 'Eigene Partie ({color}) · SGF-Import',
+	'replay.import.list.material': 'Übungsmaterial · SGF-Import',
+	'replay.import.list.open': 'Ansehen',
+	'replay.import.list.save': 'SGF speichern',
+	'replay.import.list.noCopy':
+		'Keine Kopie in GoTV – wähle die Datei noch einmal aus, dann kommt sie dazu.',
+	'replay.import.list.remove': 'Aus dem Training entfernen …',
+	'replay.import.list.removeWhat':
+		'Entfernt werden {count} Aufgaben aus dieser Partie samt Lernstand, ihre Auswertung und der Eintrag in „Wo deine Punkte bleiben“. Von Hand gemerkte Stellungen, GoTVs Kopie und die Datei auf deinem Rechner bleiben.',
+	'replay.import.list.removeYes': 'Entfernen',
+	'replay.import.takeOver': { one: 'Nur übernehmen', other: 'Nur übernehmen ({count})' },
+	'replay.import.openFolder': 'Importordner öffnen',
+	'replay.import.folderHint':
+		'Hier liegen deine importierten Partien. Kopierst du selbst SGF-Dateien hinein, erscheinen sie unten in der Liste.',
+	'replay.import.folderFailed': 'Der Ordner ließ sich nicht öffnen.',
+	'replay.import.list.notYet': 'Noch nicht ausgewertet · SGF-Import',
+	'replay.import.list.noCopyShort': 'keine Kopie in GoTV',
+	'replay.import.list.exercises': { one: '1 Aufgabe', other: '{count} Aufgaben' },
+	'replay.import.list.evaluateNew': {
+		one: '1 noch nicht ausgewertete Partie auswerten …',
+		other: '{count} noch nicht ausgewertete Partien auswerten …'
+	},
+	'replay.import.list.delete': 'SGF-Kopie löschen …',
+	'replay.import.list.deleteWhat':
+		'GoTVs Kopie dieser Partie wird gelöscht. Auswertung und Aufgaben bleiben im Training; eine Datei anderswo auf deinem Rechner bleibt auch.',
+	'replay.import.list.deleteYes': 'Kopie löschen',
+	'replay.import.adopt.button': 'In importierte Partien übernehmen',
+	'replay.import.adopt.what': 'Was ist das für eine Partie?',
+	'replay.import.adopt.confirm': 'Übernehmen',
+	'replay.import.adopt.done': 'Übernommen als „{name}“.',
+	'replay.import.adopt.already': 'Bereits importiert („{name}“).',
+	'replay.import.adopt.toList': 'Zu den importierten Partien',
+	'replay.import.adopt.failed': 'Die Kopie ließ sich nicht speichern.',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

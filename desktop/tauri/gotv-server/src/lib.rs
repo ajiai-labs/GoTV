@@ -8,6 +8,7 @@
 //! Tauri app can serve its embedded assets and tests can use a map - this
 //! crate has no Tauri dependency.
 
+mod import_store;
 mod open;
 mod proxy;
 pub mod routing;
@@ -56,6 +57,9 @@ pub struct Config {
     pub port: Option<u16>,
     /// Where fetched finished games are kept; None: nowhere.
     pub sgf_folder: Option<PathBuf>,
+    /// The folder of imported games; None: none (the page keeps copies in
+    /// the browser then).
+    pub import_folder: Option<PathBuf>,
 }
 
 impl Default for Config {
@@ -66,6 +70,7 @@ impl Default for Config {
             open_url: Arc::new(open::open_in_browser),
             port: Some(PREFERRED_PORT),
             sgf_folder: sgf_store::default_folder(),
+            import_folder: import_store::default_folder(),
         }
     }
 }
@@ -118,6 +123,7 @@ impl Server {
                 .with_files_url(config.files_url)
                 .with_sgf_store(config.sgf_folder.map(sgf_store::SgfStore::new)),
             open_url: config.open_url,
+            imports: config.import_folder.map(import_store::ImportStore::new),
         });
 
         let server = Arc::clone(&http);
@@ -166,10 +172,11 @@ struct Context {
     resolver: Resolver,
     proxy: proxy::Proxy,
     open_url: Opener,
+    imports: Option<import_store::ImportStore>,
 }
 
 impl Context {
-    fn handle(&self, request: Request) {
+    fn handle(&self, mut request: Request) {
         let host = header_value(&request, "Host");
         let origin = header_value(&request, "Origin");
         if let Err(reason) = routing::check_guard(host.as_deref(), origin.as_deref(), self.port) {
@@ -201,6 +208,11 @@ impl Context {
                 Method::Post => text_response(403, "Forbidden"),
                 _ => text_response(405, "Method not allowed"),
             },
+            Route::Imports(action, name) => {
+                let page = origin.is_some()
+                    && header_value(&request, "X-GoTV-Import").as_deref() == Some("1");
+                self.imports(action, &name, &method, page, &mut request)
+            }
             Route::KgsSgf(path) => match method {
                 Method::Get => self.proxy.fetch_sgf(&path),
                 _ => text_response(405, "Method not allowed"),
@@ -215,6 +227,62 @@ impl Context {
         };
         // tiny_http leaves out the body for HEAD itself.
         let _ = request.respond(response);
+    }
+
+    /// The folder of imported games. Adding, removing and opening only from
+    /// the page itself: local Origin and the header X-GoTV-Import.
+    fn imports(
+        &self,
+        action: routing::ImportAction,
+        name: &str,
+        method: &Method,
+        page: bool,
+        request: &mut Request,
+    ) -> Response<io::Cursor<Vec<u8>>> {
+        use routing::ImportAction;
+        let Some(store) = &self.imports else {
+            return text_response(404, "Not found");
+        };
+        match (action, method) {
+            (ImportAction::Collection, Method::Get) => json_response(store.list_json()),
+            (ImportAction::File, Method::Get) => match store.read(name) {
+                Some(data) => Response::from_data(data).with_header(header(
+                    "Content-Type",
+                    "application/x-go-sgf; charset=utf-8",
+                )),
+                None => text_response(404, "Not found"),
+            },
+            (_, Method::Post) if !page => text_response(403, "Forbidden"),
+            (ImportAction::Collection, Method::Post) => {
+                let mut body = Vec::new();
+                let limit = import_store::MAX_BYTES as u64 + 1;
+                if io::Read::read_to_end(&mut io::Read::take(request.as_reader(), limit), &mut body)
+                    .is_err()
+                {
+                    return text_response(400, "Bad request");
+                }
+                if body.len() > import_store::MAX_BYTES {
+                    return text_response(413, "Too large");
+                }
+                match store.add(name, &body) {
+                    Some(stored) => json_response(format!(
+                        "{{\"name\":{}}}",
+                        import_store::json_string(&stored)
+                    )),
+                    None => text_response(422, "Not stored"),
+                }
+            }
+            (ImportAction::Remove, Method::Post) => {
+                json_response(format!("{{\"ok\":{}}}", store.remove(name)))
+            }
+            (ImportAction::Open, Method::Post) => {
+                let opened = store
+                    .folder()
+                    .and_then(|folder| (self.open_url)(&folder.to_string_lossy()));
+                json_response(format!("{{\"ok\":{}}}", opened.is_ok()))
+            }
+            _ => text_response(405, "Method not allowed"),
+        }
     }
 
     fn open_sgf_folder(&self) -> Response<io::Cursor<Vec<u8>>> {
@@ -252,6 +320,12 @@ fn header_value(request: &Request, name: &str) -> Option<String> {
 
 fn header(name: &str, value: &str) -> Header {
     Header::from_bytes(name.as_bytes(), value.as_bytes()).expect("valid header")
+}
+
+fn json_response(body: String) -> Response<io::Cursor<Vec<u8>>> {
+    Response::from_string(body)
+        .with_header(header("Content-Type", "application/json; charset=utf-8"))
+        .with_header(header("Cache-Control", "no-store"))
 }
 
 pub(crate) fn text_response(status: u16, text: &str) -> Response<io::Cursor<Vec<u8>>> {

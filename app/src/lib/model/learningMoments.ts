@@ -234,6 +234,12 @@ export function forgetMoment(game: string, move: number): Array<KeptMoment> {
 	return saveKept(loadKeptMoments().filter((kept) => kept.game !== game || kept.move !== move));
 }
 
+// The exercises made from one game (an imported game removed); positions
+// kept by hand stay.
+export function forgetGameMoments(game: string): Array<KeptMoment> {
+	return saveKept(loadKeptMoments().filter((kept) => kept.game !== game || !kept.made));
+}
+
 export function isMomentKept(list: Array<KeptMoment>, game: string, move: number): boolean {
 	return list.some((kept) => kept.game === game && kept.move === move);
 }

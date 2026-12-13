@@ -17,6 +17,10 @@
   Wechselst du oben in der Leiste die Seite, geht der Stream jetzt von selbst in dieses Fenster (Einstellungen →
   „Livestream beim Seitenwechsel“, umschaltbar auf das kleine Fenster in GoTV).
 - Importierte Partien: GoTV sagt, warum eine Datei ausgelassen wird, und wertet höchstens 20 auf einmal aus.
+- **Neu: Importordner.** Importierte Partien liegen auf dem Desktop in einem eigenen Ordner; unter „Importierte
+  Partien“ siehst du jede mit Herkunft („SGF-Import“), kannst sie ansehen, aus dem Training nehmen oder die Kopie
+  löschen. Eine im Nachspielen geöffnete Datei lässt sich direkt übernehmen.
+- Streams lassen sich gleich im eigenen Fenster laden – die Werbung läuft dann nur einmal.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

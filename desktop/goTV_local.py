@@ -119,6 +119,10 @@ SGF_UPSTREAM_HOST = "files.gokgs.com"
 MAX_SGF_BYTES = 2 * 1024 * 1024
 # "Ordner öffnen": the folder with the kept game records (sgf_store.py).
 OPEN_SGF_FOLDER_PATH = "/desktop/open-sgf-folder"
+# The folder of imported games (import_store.py): list, read, add, remove,
+# open. Adding and removing need the local Origin and this header.
+IMPORTS_PATH = "/desktop/imports"
+IMPORT_HEADER = "X-GoTV-Import"
 
 
 
@@ -163,6 +167,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
     protocol_log = None
     # sgf_store.SgfStore: finished games kept on disk (set in main()).
     sgf_store = None
+    # import_store.ImportStore: the imported games (set in main()).
+    import_store = None
 
     def do_GET(self):
         if not self._request_allowed():
@@ -170,6 +176,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if self._maybe_proxy("GET"):
             return
         if self._maybe_sgf():
+            return
+        if self._maybe_imports("GET"):
             return
         if self._maybe_update("GET"):
             return
@@ -183,6 +191,8 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         if self._maybe_update("POST"):
             return
         if self._maybe_open_sgf_folder():
+            return
+        if self._maybe_imports("POST"):
             return
         if self._sgf_method_not_allowed():
             return
@@ -345,6 +355,61 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
         except BrokenPipeError:
             pass
+
+    def _maybe_imports(self, method):
+        """The folder of imported games; True if the path was one of it.
+
+        GET /desktop/imports: the list. GET …/file?name=N: one file.
+        POST /desktop/imports?name=N (body: the SGF): a copy, under a free
+        name. POST …/remove?name=N: deletes that file. POST …/open: shows the
+        folder. A POST needs the local Origin and X-GoTV-Import: 1.
+        """
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        if path != IMPORTS_PATH and not path.startswith(IMPORTS_PATH + "/"):
+            return False
+        store = type(self).import_store
+        if store is None:
+            self.send_error(404, "Not found")
+            return True
+        name = (urllib.parse.parse_qs(parsed.query).get("name") or [""])[0]
+        if method == "GET":
+            if path == IMPORTS_PATH:
+                self._send_json(200, {"files": store.list()})
+            elif path == IMPORTS_PATH + "/file":
+                data = store.read(name)
+                if data is None:
+                    self.send_error(404, "Not found")
+                else:
+                    self._send_sgf(200, data)
+            else:
+                self.send_error(404, "Not found")
+            return True
+        if not self.headers.get("Origin") or self.headers.get(IMPORT_HEADER) != "1":
+            self._deny("Forbidden")
+            return True
+        length = int(self.headers.get("Content-Length") or 0)
+        if path == IMPORTS_PATH:
+            from import_store import MAX_BYTES  # noqa: E402 - next to this file
+
+            if length > MAX_BYTES:
+                self.send_error(413, "Too large")
+                return True
+            stored = store.add(name, self.rfile.read(length) if length else b"")
+            if stored is None:
+                self.send_error(422, "Not stored")
+            else:
+                self._send_json(200, {"name": stored})
+            return True
+        if length:
+            self.rfile.read(min(length, 4096))
+        if path == IMPORTS_PATH + "/remove":
+            self._send_json(200, {"ok": store.remove(name)})
+        elif path == IMPORTS_PATH + "/open":
+            self._send_json(200, {"ok": store.open_folder()})
+        else:
+            self.send_error(404, "Not found")
+        return True
 
     def _maybe_open_sgf_folder(self):
         """POST only, from the page itself (local Origin required): shows the
@@ -530,6 +595,11 @@ def main(argv=None):
     from sgf_store import SgfStore, default_folder  # noqa: E402 - next to this file
 
     GoTvHandler.sgf_store = SgfStore(os.environ.get("GOTV_SGF_DIR") or default_folder())
+    import import_store  # noqa: E402 - next to this file
+
+    GoTvHandler.import_store = import_store.ImportStore(
+        os.environ.get("GOTV_IMPORT_DIR") or import_store.default_folder()
+    )
     GoTvHandler.updater = ScriptUpdater(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         on_restart=restart,

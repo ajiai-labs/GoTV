@@ -34,6 +34,21 @@ const OPEN_DOWNLOAD_PREFIX: &str = "/desktop/open-download/";
 const KGS_SGF_PREFIX: &str = "/kgs-sgf/";
 const OPEN_RELEASES_PATH: &str = "/desktop/open-releases";
 const OPEN_SGF_FOLDER_PATH: &str = "/desktop/open-sgf-folder";
+/// The folder of imported games (import_store.rs), like goTV_local.py.
+const IMPORTS_PATH: &str = "/desktop/imports";
+
+/// What is asked of the folder of imported games.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ImportAction {
+    /// `/desktop/imports`: GET the list, POST a copy (body: the SGF).
+    Collection,
+    /// `/desktop/imports/file?name=N`: GET one file.
+    File,
+    /// `/desktop/imports/remove?name=N`: POST, deletes that file.
+    Remove,
+    /// `/desktop/imports/open`: POST, shows the folder.
+    Open,
+}
 
 /// Where a request goes.
 #[derive(Debug, PartialEq, Eq)]
@@ -48,6 +63,9 @@ pub enum Route {
     /// `/desktop/open-sgf-folder` - shows the folder of the kept games in the
     /// file manager (POST from the page only).
     OpenSgfFolder,
+    /// `/desktop/imports...` - the folder of imported games; the `name`
+    /// from the query, decoded (checked by import_store::valid_name).
+    Imports(ImportAction, String),
     /// `/kgs-sgf/...` - this path fetched from files.gokgs.com (GET only).
     KgsSgf(String),
     /// A file of the build; the relative path ("" = the start page).
@@ -69,6 +87,16 @@ pub fn route(url: &str) -> Route {
     }
     if path == OPEN_SGF_FOLDER_PATH {
         return Route::OpenSgfFolder;
+    }
+    if let Some(rest) = path.strip_prefix(IMPORTS_PATH) {
+        let action = match rest {
+            "" => ImportAction::Collection,
+            "/file" => ImportAction::File,
+            "/remove" => ImportAction::Remove,
+            "/open" => ImportAction::Open,
+            _ => return Route::Forbidden,
+        };
+        return Route::Imports(action, query_value(url, "name").unwrap_or_default());
     }
     if path == OPEN_RELEASES_PATH {
         return Route::OpenUrl(format!("{RELEASES_URL}/latest"));
@@ -123,6 +151,28 @@ pub fn kgs_sgf_path(path: &str) -> Option<String> {
         return None;
     }
     Some(format!("/games/{year}/{month}/{day}/{name}.sgf"))
+}
+
+/// A query value, percent-decoded (UTF-8); None if missing or not decodable.
+pub fn query_value(url: &str, key: &str) -> Option<String> {
+    let query = url.split_once('?')?.1.split('#').next()?;
+    let raw = query
+        .split('&')
+        .find_map(|pair| pair.strip_prefix(key)?.strip_prefix('='))?;
+    let bytes = raw.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] == b'%' {
+            let hex = std::str::from_utf8(bytes.get(at + 1..at + 3)?).ok()?;
+            out.push(u8::from_str_radix(hex, 16).ok()?);
+            at += 3;
+        } else {
+            out.push(bytes[at]);
+            at += 1;
+        }
+    }
+    String::from_utf8(out).ok()
 }
 
 fn is_safe_path_char(c: char) -> bool {

@@ -13,6 +13,7 @@
 	import RepeatHeader from '#lib/ui/tv/RepeatHeader.svelte';
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import { repeatSession, type RepeatResult } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { importLibrary } from './importLibrary.svelte.ts';
 
 	// The record of an older exercise: longer than that is not worth waiting.
 	const CHECK_MS = 15_000;
@@ -75,8 +76,20 @@
 
 	// The whole game at this position; "Zurück" there comes back to the
 	// exercise.
+	// An exercise from an imported game: the game from GoTV's copy.
+	let copy = $state<string | null>(null);
+	$effect(() => {
+		const game = moment?.url ? null : moment?.game;
+		copy = null;
+		if (!game) return;
+		void importLibrary.ready().then(() => {
+			if (moment?.game === game) copy = importLibrary.find(game)?.text ?? null;
+		});
+	});
+
 	function openGame() {
 		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
+		else if (copy && moment) app.openSgfText(copy, moment.move);
 	}
 </script>
 
@@ -97,7 +110,7 @@
 					number: repeatSession.index + 1,
 					total: repeatSession.queue.length,
 					onResult,
-					onOpenGame: moment.url ? openGame : undefined
+					onOpenGame: moment.url || copy ? openGame : undefined
 				}}
 			/>
 		{/if}

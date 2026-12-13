@@ -103,6 +103,9 @@ class GoTvApp {
 		serial: number;
 	} | null = $state.raw(null);
 	private localCopySerial = 0;
+	// An imported game opened from its kept copy (importedGames.ts): on
+	// Nachspielen like pasted SGF text, under the same key as its evaluation.
+	sgfText: { text: string; move: number | null; serial: number } | null = $state.raw(null);
 	store: AppStore | null = null;
 	client: KgsClient | null = null;
 	// Reactive, so pages waiting for the start (KgsGate) update once it ran.
@@ -458,6 +461,7 @@ class GoTvApp {
 		const mainLine = getMainLine(tree);
 		const index = tree.currentLine.indexOf(tree.currentNode);
 		const move = index >= 0 ? index : mainLine.length - 1;
+		this.sgfText = null;
 		this.localCopy = {
 			tree,
 			gameId: game.id,
@@ -468,10 +472,17 @@ class GoTvApp {
 		goto(resolve('/nachspielen')).catch(() => {});
 	}
 
+	openSgfText(text: string, move: number | null = null) {
+		this.localCopy = null;
+		this.sgfText = { text, move, serial: ++this.localCopySerial };
+		goto(resolve('/nachspielen')).catch(() => {});
+	}
+
 	// "Zurück" on the Nachspielen board: forget the handed-over KGS game, so
 	// Nachspielen opens with its lists again.
 	closeReplay() {
 		this.localCopy = null;
+		this.sgfText = null;
 		const id = this.state.tvReplayGameId;
 		this.store?.dispatch({ type: 'TV_REPLAY_GAME', gameId: null });
 		// A game loaded from the archive only for Nachspielen: leave KGS's

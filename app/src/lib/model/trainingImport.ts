@@ -21,10 +21,14 @@ export type ImportFile = {
 	white: string;
 	date: string;
 	size: number;
+	// the game without line breaks and spaces between properties (doubles)
+	fingerprint: string;
 	status: ImportStatus;
 	choice: ImportChoice;
 	// RE as written in the file ('' when there is none)
 	result: string;
+	// the name of GoTV's copy (importedGames.ts) when there is one
+	stored?: string;
 	// "Die Partie ist beendet" confirmed for a file without a readable
 	// result: evaluated all the same (the file is yours to judge, as on
 	// Nachspielen; GoTV never offers a running game itself).
@@ -65,6 +69,7 @@ export function largeImport(name: string): ImportFile {
 	return {
 		name,
 		key: 'large:' + name,
+		fingerprint: 'large:' + name,
 		text: '',
 		black: '?',
 		white: '?',
@@ -115,10 +120,14 @@ export function readImport(
 	seen: Set<string>,
 	myNames: Array<string>
 ): ImportFile {
-	const key = getSgfTextKey(normalizedSgf(text));
+	// The key as on Nachspielen (pasted text): the same game opens there with
+	// its evaluation; doubles go by the fingerprint.
+	const key = getSgfTextKey(text);
+	const fingerprint = getSgfTextKey(normalizedSgf(text));
 	const file: ImportFile = {
 		name,
 		key,
+		fingerprint,
 		text,
 		black: '?',
 		white: '?',
@@ -143,6 +152,9 @@ export function readImport(
 	const own = new Set(myNames.map((known) => known.toLowerCase()));
 	if (own.has(file.black.toLowerCase())) file.choice = { mine: true, side: 'black' };
 	else if (own.has(file.white.toLowerCase())) file.choice = { mine: true, side: 'white' };
+	// Chosen before (taken over from Nachspielen, or evaluated): as then.
+	const chosen = loadImportChoices()[fingerprint];
+	if (chosen) file.choice = choiceOf(chosen);
 	file.result = prop('RE');
 	// A result in Chinese, Japanese or Korean counts as written.
 	file.confirmed = !isFinishedRecord(tree) && ASIAN_RESULT.test(file.result);
@@ -151,10 +163,10 @@ export function readImport(
 	// Doubles first: confirming a missing result must not let a copy in
 	// (Codex review, 13.12.2026).
 	if (tree.currentLine.length < 2) file.status = 'empty';
-	else if (seen.has(key)) file.status = 'twice';
-	else if (evaluated.has(key)) file.status = 'done';
+	else if (seen.has(fingerprint)) file.status = 'twice';
+	else if (evaluated.has(key) || evaluated.has(fingerprint)) file.status = 'done';
 	else if (!isFinishedRecord(tree) && !file.confirmed) file.status = 'unfinished';
-	seen.add(key);
+	seen.add(fingerprint);
 	return file;
 }
 
@@ -178,6 +190,33 @@ export const CHOICES: Array<ChoiceValue> = [
 export function choiceValue(choice: ImportChoice): ChoiceValue {
 	if (choice.mine) return choice.side === 'white' ? 'mine-white' : 'mine-black';
 	return `study-${choice.side}`;
+}
+
+// The choice per game (by fingerprint), so a game taken over now is
+// evaluated later as what it was taken over as.
+const CHOICES_KEY = 'gotv.importChoices';
+
+export function loadImportChoices(): Record<string, ChoiceValue> {
+	try {
+		const data: unknown = JSON.parse(localStorage.getItem(CHOICES_KEY) || '{}');
+		if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+		return Object.fromEntries(
+			Object.entries(data as Record<string, unknown>).filter(
+				(entry): entry is [string, ChoiceValue] => CHOICES.includes(entry[1] as ChoiceValue)
+			)
+		);
+	} catch {
+		return {};
+	}
+}
+
+export function saveImportChoice(fingerprint: string, choice: ImportChoice) {
+	try {
+		const all = { ...loadImportChoices(), [fingerprint]: choiceValue(choice) };
+		localStorage.setItem(CHOICES_KEY, JSON.stringify(all));
+	} catch {
+		// asked again next time
+	}
 }
 
 export function choiceOf(value: ChoiceValue): ImportChoice {

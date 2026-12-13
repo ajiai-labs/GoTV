@@ -48,6 +48,7 @@ RESTART_FILES = (
     "desktop/kgs_log.py",
     "desktop/launch-gotv",
     "desktop/sgf_store.py",
+    "desktop/import_store.py",
 )
 
 

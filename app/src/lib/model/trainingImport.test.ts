@@ -87,9 +87,11 @@ describe('imported games (13.12.2026)', () => {
 		const two = read('(;SZ[19]\r\nPB[a]PW[b]\r\n;B[pd]\n;W[dp]\n)');
 		expect(one.status).toBe('unfinished');
 		expect(two.status).toBe('twice');
-		expect(two.key).toBe(one.key);
+		expect(two.fingerprint).toBe(one.fingerprint);
+		// The key stays as on Nachspielen (the text), so it opens there with its evaluation.
+		expect(two.key).not.toBe(one.key);
 		// A space inside a value is part of the game.
-		expect(read('(;SZ[19]PB[a b]PW[b];B[pd];W[dp])').key).not.toBe(one.key);
+		expect(read('(;SZ[19]PB[a b]PW[b];B[pd];W[dp])').fingerprint).not.toBe(one.fingerprint);
 		// Evaluated already (after a confirmed missing result): done, not to confirm again.
 		const done = readImport(
 			'y.sgf',

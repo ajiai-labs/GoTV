@@ -110,6 +110,11 @@ fn publish(temp: &Path, target: &Path) -> io::Result<()> {
     }
 }
 
+/// One whole game tree (every bracket and value closed) - an imported file.
+pub(crate) fn is_game_tree(data: &[u8]) -> bool {
+    root_results(data).is_some()
+}
+
 /// Whole record, exactly one result, a final one.
 fn has_final_result(data: &[u8]) -> bool {
     let Some(results) = root_results(data) else {

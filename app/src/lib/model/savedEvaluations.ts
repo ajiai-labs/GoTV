@@ -88,6 +88,11 @@ export function mergeEvaluations(
 }
 
 // The same game under another key (moveGameData.ts).
+export function forgetEvaluation(game: string) {
+	const list = loadAll();
+	if (list.some((saved) => saved.game === game)) store(list.filter((saved) => saved.game !== game));
+}
+
 export function renameEvaluation(from: string, to: string) {
 	const list = loadAll();
 	const old = list.find((saved) => saved.game === from);

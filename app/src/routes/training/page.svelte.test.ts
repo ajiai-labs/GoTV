@@ -68,6 +68,19 @@ function store(moments: Array<unknown>, games: Array<unknown>) {
 	trainingRun.reset();
 }
 
+// The local service's import folder, empty, taking every copy.
+function library() {
+	return (input: RequestInfo | URL, init?: RequestInit) => {
+		const url = input instanceof Request ? input.url : input.toString();
+		if (init?.method === 'POST' && url.startsWith('/desktop/imports?name=')) {
+			const name = decodeURIComponent(url.split('name=')[1]);
+			return Promise.resolve(Response.json({ name }));
+		}
+		if (url === '/desktop/imports') return Promise.resolve(Response.json({ files: [] }));
+		return Promise.resolve(new Response('', { status: 404 }));
+	};
+}
+
 describe('KataGo-Training', () => {
 	const apiUrl = config.apiUrl;
 
@@ -97,13 +110,16 @@ describe('KataGo-Training', () => {
 
 	it('never starts by itself; the button evaluates the new games only', async () => {
 		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
-		const fetch = vi.spyOn(globalThis, 'fetch');
+		const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(library());
 		const first = await render(Page);
 		await expect.element(page.getByText(/Noch keine Aufgaben/)).toBeVisible();
 		const make = page.getByRole('button', { name: 'Aufgaben aus meinen Partien erstellen' });
 		await expect.element(make).toBeEnabled();
 		expect(start).not.toHaveBeenCalled();
-		expect(fetch).not.toHaveBeenCalled();
+		// Only the list of imported copies, nothing from KGS or files.gokgs.com.
+		expect(
+			fetch.mock.calls.map(([url]) => (url instanceof Request ? url.url : url.toString()))
+		).toEqual(['/desktop/imports']);
 		await make.click();
 		expect(start.mock.calls[0][0]).toHaveLength(3);
 		await first.unmount();
@@ -299,6 +315,7 @@ describe('KataGo-Training', () => {
 
 	it('imports SGF files with a preview, apart from the own KGS games (13.12.2026)', async () => {
 		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue(undefined);
+		const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(library());
 		window.localStorage.setItem('gotv.myNames', JSON.stringify(['Ponnuki']));
 		await render(Page);
 		const section = page.getByRole('region', { name: 'Importierte Partien' });
@@ -331,11 +348,19 @@ describe('KataGo-Training', () => {
 			'study-both'
 		]);
 		await section.getByRole('button', { name: '2 Partien auswerten' }).click();
-		const entries = start.mock.calls[0][0] as Array<{ file: { white: string; choice: unknown } }>;
-		expect(entries.map(({ file }) => [file.white, file.choice])).toEqual([
-			['Ponnuki', { mine: true, side: 'white' }],
-			['Bert', { mine: false, side: 'both' }]
+		await expect.poll(() => start.mock.calls.length).toBe(1);
+		const entries = start.mock.calls[0][0] as Array<{
+			file: { white: string; choice: unknown; stored?: string };
+		}>;
+		expect(entries.map(({ file }) => [file.white, file.choice, file.stored])).toEqual([
+			['Ponnuki', { mine: true, side: 'white' }, 'Ponnuki.sgf'],
+			['Bert', { mine: false, side: 'both' }, 'Bert.sgf']
 		]);
+		// A copy of each went into the import folder first.
+		const posted = fetch.mock.calls
+			.filter(([, init]) => init?.method === 'POST')
+			.map(([url]) => (url instanceof Request ? url.url : url.toString()));
+		expect(posted).toEqual(['/desktop/imports?name=Ponnuki.sgf', '/desktop/imports?name=Bert.sgf']);
 	});
 
 	it('asks to log in, and in the web version offers only the kept positions', async () => {

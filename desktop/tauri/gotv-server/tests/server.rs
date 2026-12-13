@@ -101,6 +101,7 @@ fn start(upstream_url: &str) -> Server {
             files_url: "http://127.0.0.1:9".to_string(),
             port: None,
             sgf_folder: None,
+            import_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
         files(),
@@ -453,6 +454,7 @@ fn opens_a_known_installer_in_the_browser_on_post_only() {
             files_url: "http://127.0.0.1:9".to_string(),
             port: None,
             sgf_folder: None,
+            import_folder: None,
             open_url: Arc::new(move |url: &str| {
                 record.lock().unwrap().push(url.to_string());
                 Ok(())
@@ -524,6 +526,7 @@ fn fetches_kgs_game_records_and_nothing_else() {
             files_url: format!("http://127.0.0.1:{port}"),
             port: None,
             sgf_folder: None,
+            import_folder: None,
             open_url: Arc::new(|_url: &str| Ok(())),
         },
         files(),
@@ -575,6 +578,7 @@ fn takes_the_wanted_port_again_and_a_free_one_if_it_is_taken() {
                 files_url: "http://127.0.0.1:9".to_string(),
                 port: Some(wanted),
                 sgf_folder: None,
+                import_folder: None,
                 open_url: Arc::new(|_url: &str| Ok(())),
             },
             files(),
@@ -614,6 +618,7 @@ fn keeps_finished_games_and_opens_their_folder() {
             files_url: format!("http://127.0.0.1:{records_port}"),
             port: None,
             sgf_folder: Some(folder.clone()),
+            import_folder: None,
             open_url: Arc::new(move |url: &str| {
                 log.lock().unwrap().push(url.to_string());
                 Ok(())
@@ -646,4 +651,94 @@ fn keeps_finished_games_and_opens_their_folder() {
         vec![folder.to_string_lossy().to_string()]
     );
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn keeps_imported_games_in_their_own_folder_and_only_for_the_page() {
+    let folder = std::env::temp_dir().join(format!("gotv-server-imports-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    let server = Server::start(
+        Config {
+            upstream_url: "http://127.0.0.1:9/json/access".to_string(),
+            files_url: "http://127.0.0.1:9".to_string(),
+            port: None,
+            sgf_folder: None,
+            import_folder: Some(folder.clone()),
+            open_url: Arc::new(|_url: &str| Ok(())),
+        },
+        files(),
+    )
+    .unwrap();
+    let host = format!("127.0.0.1:{}", server.port());
+    let origin = format!("http://{host}");
+    let page = [
+        ("Host", host.as_str()),
+        ("Origin", origin.as_str()),
+        ("X-GoTV-Import", "1"),
+    ];
+    let game = "(;GM[1]SZ[19]PB[andy1975]PW[Kylie]RE[W+3.5];B[pd];W[dp])";
+    let name = "Partie%20gegen%20J%C3%B6rg.sgf";
+
+    // Not from the page: nothing is stored.
+    let without = send(
+        server.port(),
+        "POST",
+        &format!("/desktop/imports?name={name}"),
+        &page[..2],
+        game,
+    );
+    assert_eq!(without.status, 403);
+    assert_eq!(get(&server, "/desktop/imports").body, "{\"files\":[]}");
+
+    let added = send(
+        server.port(),
+        "POST",
+        &format!("/desktop/imports?name={name}"),
+        &page,
+        game,
+    );
+    assert_eq!(
+        (added.status, added.body.as_str()),
+        (200, "{\"name\":\"Partie gegen Jörg.sgf\"}")
+    );
+    let again = send(
+        server.port(),
+        "POST",
+        &format!("/desktop/imports?name={name}"),
+        &page,
+        game,
+    );
+    assert_eq!(again.body, "{\"name\":\"Partie gegen Jörg (2).sgf\"}");
+    assert!(get(&server, "/desktop/imports")
+        .body
+        .contains("\"Partie gegen Jörg.sgf\""));
+    assert_eq!(
+        get(&server, &format!("/desktop/imports/file?name={name}")).body,
+        game
+    );
+    assert_eq!(
+        get(&server, "/desktop/imports/file?name=..%2Fsecret.sgf").status,
+        404
+    );
+    let refused = send(
+        server.port(),
+        "POST",
+        "/desktop/imports?name=x.sgf",
+        &page,
+        "<html>",
+    );
+    assert_eq!(refused.status, 422);
+
+    let remove = format!("/desktop/imports/remove?name={name}");
+    assert_eq!(
+        send(server.port(), "POST", &remove, &page[..2], "").status,
+        403
+    );
+    assert!(folder.join("Partie gegen Jörg.sgf").is_file());
+    assert_eq!(
+        send(server.port(), "POST", &remove, &page, "").body,
+        "{\"ok\":true}"
+    );
+    assert!(!folder.join("Partie gegen Jörg.sgf").exists());
+    let _ = std::fs::remove_dir_all(&folder);
 }
