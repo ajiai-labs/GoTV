@@ -8,7 +8,7 @@
 	import { app } from '#lib/app.svelte.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import {
-		estimateMinutes,
+		estimateSeconds,
 		TRAINING_COUNTS,
 		type TrainingEntry
 	} from '#lib/model/trainingGames.ts';
@@ -16,6 +16,8 @@
 	import { kataGoNet, restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import NetFileButton from '#lib/ui/tv/NetFileButton.svelte';
 	import { ownAccount, ownEntries, trainingCount } from './ownGames.svelte.ts';
+	import { aboutTime } from './duration.ts';
+	import TrainingRunProgress from './TrainingRunProgress.svelte';
 	import TrainingRunResult from './TrainingRunResult.svelte';
 	import { trainingRun } from './trainingRun.svelte.ts';
 
@@ -45,9 +47,9 @@
 		)
 	);
 	// trainingRun.games: a finished game brings a new measurement.
-	let minutes = $derived((games: number) => {
+	let seconds = $derived((games: number) => {
 		void trainingRun.games;
-		return games ? estimateMinutes(kataGoNet, games) : null;
+		return games ? estimateSeconds(kataGoNet, games) : null;
 	});
 
 	function run(list: Array<TrainingEntry>) {
@@ -79,32 +81,7 @@
 	<h2 id="{uid}-title" class="panel-title">{t('replay.training.makeTitle')}</h2>
 	<div class="body">
 		{#if trainingRun.running && trainingRun.kind === 'kgs'}
-			{@const left = minutes(trainingRun.total - Math.max(0, trainingRun.current - 1))}
-			<p role="status">
-				<span class="katago-stones" aria-hidden="true"></span>
-				{#if trainingRun.stopped}
-					{t('replay.training.stopping')}
-				{:else}
-					{t('replay.training.running', {
-						game: trainingRun.current || 1,
-						total: trainingRun.total,
-						name: trainingRun.opponent || '…'
-					})}
-					{#if left}<span class="muted">{t('replay.training.left', { count: left })}</span>{/if}
-				{/if}
-			</p>
-			<progress max={trainingRun.total} value={Math.max(0, trainingRun.current - 1)}></progress>
-			<p>
-				<button
-					type="button"
-					class="button"
-					disabled={!!trainingRun.stopped}
-					onclick={() => trainingRun.stop()}
-				>
-					{t('replay.training.stop')}
-				</button>
-				<span class="muted">{t('replay.training.stopHint')}</span>
-			</p>
+			<TrainingRunProgress />
 		{:else if !me}
 			<p>{t('replay.training.login')}</p>
 		{:else}
@@ -141,9 +118,9 @@
 								: t('replay.training.make')}
 					</button>
 					{#if fresh.length}
-						{@const all = minutes(fresh.length)}
+						{@const all = seconds(fresh.length)}
 						<span class="muted">
-							{all ? t('replay.training.minutes', { count: all }) : t('replay.training.noPace')}
+							{all ? aboutTime(all) : t('replay.training.noPace')}
 						</span>
 					{/if}
 				</p>
@@ -151,12 +128,12 @@
 				<p>{t('replay.training.noGames')}</p>
 			{/if}
 			{#if withOtherNet.length}
-				{@const all = minutes(withOtherNet.length)}
+				{@const all = seconds(withOtherNet.length)}
 				<p>
 					<button type="button" class="link" disabled={ownGame} onclick={() => run(withOtherNet)}>
 						{t('replay.training.otherNet', { count: withOtherNet.length })}
 					</button>
-					{#if all}<span class="muted">{t('replay.training.minutes', { count: all })}</span>{/if}
+					{#if all}<span class="muted">{aboutTime(all)}</span>{/if}
 				</p>
 			{/if}
 			{#if ownGame}<p class="muted">{t('replay.training.ownGame')}</p>{/if}
@@ -229,11 +206,6 @@
 		border-color: var(--katago-edge);
 		background: color-mix(in srgb, var(--katago) 30%, var(--surface));
 		font-weight: 600;
-	}
-
-	progress {
-		width: 100%;
-		accent-color: var(--katago);
 	}
 
 	.foot {

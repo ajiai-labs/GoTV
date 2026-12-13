@@ -94,6 +94,7 @@ impl Proxy {
             return sgf_response(200, data);
         }
         let url = format!("{}{path}", self.files_url);
+        let began = std::time::Instant::now();
         let result = self
             .short
             .get(&url)
@@ -112,13 +113,22 @@ impl Proxy {
             });
         match result {
             Ok((status, data)) => {
+                // Each game once, no names - as goTV_local.py (13.12.2026).
+                eprintln!(
+                    "gotv-server game record from KGS: HTTP {status}, {} bytes in {:.1} s",
+                    data.len(),
+                    began.elapsed().as_secs_f32()
+                );
                 if let (200, Some(store)) = (status, &self.sgf_store) {
                     store.keep(path, &data);
                 }
                 sgf_response(status, data)
             }
             Err(err) => {
-                eprintln!("gotv-server sgf error: {err}");
+                eprintln!(
+                    "gotv-server sgf error after {:.1} s: {err}",
+                    began.elapsed().as_secs_f32()
+                );
                 crate::text_response(502, "KGS file error")
             }
         }

@@ -4,7 +4,8 @@ launch-gotv sends the server's output to ~/.local/share/gotv/server.log
 (`>>`). Before, every request landed there (each KGS poll, each file):
 76,000 lines in two weeks, 40 of them useful. Now:
 
-- successful requests (HTTP below 400) are not written (`should_log`),
+- successful requests (HTTP below 400) are not written (`should_log`) - only
+  how long KGS took for a game record (once per game, 13.12.2026),
 - every line carries date and time (`write`),
 - the file the output goes to is renamed to `.1` once it is bigger than
   MAX_BYTES and a new one begins (`rotate_if_big`), also while the server

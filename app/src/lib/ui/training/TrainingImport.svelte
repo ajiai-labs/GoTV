@@ -9,7 +9,7 @@
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import { isDesktop } from '#lib/config.ts';
 	import { openImportFolder } from '#lib/model/importedGames.ts';
-	import { estimateMinutes } from '#lib/model/trainingGames.ts';
+	import { estimateSeconds } from '#lib/model/trainingGames.ts';
 	import {
 		CHOICES,
 		IMPORT_READ_LIMIT,
@@ -31,6 +31,8 @@
 	import ImportedGamesList from './ImportedGamesList.svelte';
 	import { importLibrary } from './importLibrary.svelte.ts';
 	import type { LibraryEntry } from './importLibrary.svelte.ts';
+	import { aboutTime } from './duration.ts';
+	import TrainingRunProgress from './TrainingRunProgress.svelte';
 	import TrainingRunResult from './TrainingRunResult.svelte';
 	import { trainingRun } from './trainingRun.svelte.ts';
 
@@ -50,8 +52,8 @@
 	let batch = $derived(ready.slice(0, IMPORT_RUN_LIMIT));
 	let skipped = $derived(files.filter((file) => file.status !== 'ready'));
 	let ownGame = $derived(hasOwnRunningGame(app.state));
-	let minutes = $derived(
-		batch.length ? (void trainingRun.games, estimateMinutes(kataGoNet, batch.length)) : null
+	let seconds = $derived(
+		batch.length ? (void trainingRun.games, estimateSeconds(kataGoNet, batch.length)) : null
 	);
 
 	// Files and texts alike: chosen files, or copies already in the
@@ -199,27 +201,7 @@
 	<h2 id="{uid}-title" class="panel-title">{t('replay.import.title')}</h2>
 	<div class="body">
 		{#if trainingRun.running && trainingRun.kind === 'import'}
-			<p role="status">
-				<span class="katago-stones" aria-hidden="true"></span>
-				{trainingRun.stopped
-					? t('replay.training.stopping')
-					: t('replay.import.running', {
-							game: trainingRun.current || 1,
-							total: trainingRun.total,
-							name: trainingRun.opponent || '…'
-						})}
-			</p>
-			<progress max={trainingRun.total} value={Math.max(0, trainingRun.current - 1)}></progress>
-			<p>
-				<button
-					type="button"
-					class="button"
-					disabled={!!trainingRun.stopped}
-					onclick={() => trainingRun.stop()}
-				>
-					{t('replay.training.stop')}
-				</button>
-			</p>
+			<TrainingRunProgress />
 		{:else}
 			<p class="muted">{t('replay.import.hint')}</p>
 			<p class="row">
@@ -325,9 +307,7 @@
 						<button type="button" class="button" onclick={() => void takeOver()}>
 							{t('replay.import.takeOver', { count: batch.length })}
 						</button>
-						{#if minutes}<span class="muted">
-								{t('replay.training.minutes', { count: minutes })}
-							</span>{/if}
+						{#if seconds}<span class="muted">{aboutTime(seconds)}</span>{/if}
 						<button type="button" class="link" onclick={() => (files = [])}>
 							{t('replay.import.cancel')}
 						</button>
@@ -423,9 +403,5 @@
 		color: var(--accent);
 		text-decoration: underline;
 		cursor: pointer;
-	}
-
-	progress {
-		width: 100%;
 	}
 </style>

@@ -162,8 +162,8 @@ export function trainingEntryOf(
 	);
 }
 
-// How long a game takes with this net on this computer: measured per move in
-// the last run, only here (not in "Meine Daten" - another computer differs).
+// How long a game takes with this net on this computer, waiting for its record
+// included: measured per move in the last run, only here (not in "Meine Daten" - another computer differs).
 const PACE_KEY = 'gotv.trainingPace';
 const TYPICAL_MOVES = 200;
 
@@ -186,11 +186,11 @@ export function savePace(net: Net, ms: number, moves: number) {
 	}
 }
 
-// Minutes for so many games, at least 1; null before the first measurement.
-export function estimateMinutes(net: Net, games: number): number | null {
+// Seconds for so many games (also parts of one); null before the first measurement.
+export function estimateSeconds(net: Net, games: number): number | null {
 	const pace = loadPaces()[net.id ?? 'small'];
 	if (typeof pace !== 'number' || !(pace > 0)) return null;
-	return Math.max(1, Math.round((pace * TYPICAL_MOVES * games) / 60000));
+	return (pace * TYPICAL_MOVES * games) / 1000;
 }
 
 export function trainedGame(

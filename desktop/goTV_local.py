@@ -32,6 +32,7 @@ import os
 import re
 import socketserver
 import sys
+import time
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -327,16 +328,28 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             self._send_sgf(200, kept, final=True)
             return True
         upstream = "/games/%s/%s/%s/%s.sgf" % match.groups()
+        # How long KGS takes for a game, written down (user, 13.12.2026: three
+        # games took over a minute, nothing said where the time went). Each
+        # game once - it stays in the folder. No names in the log.
+        began = connected = time.monotonic()
         try:
             conn = http.client.HTTPSConnection(SGF_UPSTREAM_HOST, timeout=20)
+            conn.connect()
+            connected = time.monotonic()
             conn.request("GET", upstream, headers={"User-Agent": "GoTV"})
             resp = conn.getresponse()
             data = resp.read(MAX_SGF_BYTES + 1)
             conn.close()
         except Exception as err:
-            server_log.write("gotv-local sgf error: %s" % err)
+            server_log.write(
+                "gotv-local sgf error after %.1f s: %s" % (time.monotonic() - began, err)
+            )
             self.send_error(502, "KGS file error")
             return True
+        server_log.write(
+            "gotv-local game record from KGS: HTTP %d, %d bytes in %.1f s (connecting %.1f s)"
+            % (resp.status, len(data), time.monotonic() - began, connected - began)
+        )
         if len(data) > MAX_SGF_BYTES:
             self.send_error(502, "KGS file too big")
             return True

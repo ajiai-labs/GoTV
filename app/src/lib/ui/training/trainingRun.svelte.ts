@@ -40,6 +40,9 @@ const MIN_POINTS = 2;
 export const PAUSE_MS = 1000;
 // A record is a few KB; the local server itself gives up after 20 s.
 const FETCH_TIMEOUT_MS = 30000;
+// The curve of the whole game is quick, the searches after it take most of a
+// game's time (measured 13.12.2026, graphics card: 0.3 s against 1.6 s).
+const CURVE_SHARE = 0.15;
 // Not "training…": a training round that ends cancels those groups.
 const GROUP = 'own-games';
 
@@ -122,6 +125,11 @@ class TrainingRun {
 	total = $state(0);
 	opponent = $state('');
 	url: string | null = $state(null);
+	// what it is at: waiting for KGS's record, or KataGo (user, 13.12.2026:
+	// "das dauert so lange" - nothing said why)
+	phase: 'fetch' | 'evaluate' = $state('evaluate');
+	// how much of the current game is done, 0 to 1
+	fraction = $state(0);
 	// exercises added by this run
 	added = $state(0);
 	failed: Array<string> = $state.raw([]);
@@ -137,6 +145,13 @@ class TrainingRun {
 	kind: 'kgs' | 'import' = $state('kgs');
 
 	#abort = new AbortController();
+	// when the current game began, its record included
+	#began = 0;
+
+	// games of this run done, the current one in part
+	get done(): number {
+		return Math.max(0, this.current - 1) + this.fraction;
+	}
 
 	constructor() {
 		globalThis.window?.addEventListener('storage', (event) => {
@@ -181,6 +196,7 @@ class TrainingRun {
 		this.added = 0;
 		this.failed = [];
 		this.current = 0;
+		this.fraction = 0;
 		this.opponent = '';
 		this.url = null;
 		this.total = entries.length;
@@ -196,6 +212,8 @@ class TrainingRun {
 			console.warn('[training] KataGo failed:', err);
 			this.error = err instanceof Error ? err.message : String(err);
 		} finally {
+			// a record still on its way for a run that ended early
+			this.#abort.abort();
 			this.running = false;
 			this.url = null;
 		}
@@ -210,10 +228,14 @@ class TrainingRun {
 	): Promise<void> {
 		const { signal } = this.#abort;
 		await restoreKataGoNet();
+		// The next record comes while KataGo is at the current game. Still one
+		// request after the other, with a pause between them.
+		let ahead: Promise<string | null> | null = null;
 		for (const [index, entry] of entries.entries()) {
-			if (index) await pause(pauseMs, signal);
 			if (stop()) return;
 			this.current = index + 1;
+			this.fraction = 0;
+			this.#began = performance.now();
 			if (isImport(entry)) {
 				this.url = entry.file.key;
 				this.opponent = `${entry.file.black} – ${entry.file.white}`;
@@ -223,8 +245,14 @@ class TrainingRun {
 			this.url = entry.url;
 			this.opponent =
 				entry.summary.players[entry.color === 'black' ? 'white' : 'black']?.name ?? '?';
-			const text = await fetchRecord(entry.url, signal, timeoutMs);
+			this.phase = 'fetch';
+			const text: string | null = await (ahead ?? fetchRecord(entry.url, signal, timeoutMs));
 			if (stop()) return;
+			const next = entries[index + 1];
+			ahead =
+				next && !isImport(next)
+					? pause(pauseMs, signal).then(() => fetchRecord(next.url, signal, timeoutMs))
+					: null;
 			if (text === null) this.failed = [...this.failed, entry.url];
 			else if (!(await this.#evaluate(gameOf(entry), me, text, stop))) return;
 		}
@@ -245,11 +273,16 @@ class TrainingRun {
 			this.failed = [...this.failed, entry.key];
 			return true;
 		}
+		this.phase = 'evaluate';
 		const engine = getKataGoEngine();
 		const net = { name: kataGoNet.name, id: kataGoNet.id };
 		const revision = kataGoNet.revision;
-		const began = performance.now();
-		const evals = await engine.evaluateGame(tree, () => {}, stop, GROUP);
+		const evals = await engine.evaluateGame(
+			tree,
+			(done, total) => (this.fraction = (CURVE_SHARE * done) / total),
+			stop,
+			GROUP
+		);
 		if (!evals) return false;
 		// The most striking moves of the game, as "Ganze Partie auswerten" does,
 		// and the own ones - an opponent's mistakes must not push those out.
@@ -268,14 +301,18 @@ class TrainingRun {
 		const verified = await engine.verifyMistakes(
 			tree,
 			candidates,
-			() => {},
+			(done, total) => (this.fraction = CURVE_SHARE + ((1 - CURVE_SHARE) * done) / total),
 			stop,
 			undefined,
 			GROUP
 		);
 		if (!verified || stop()) return false;
 		// Another net chosen meanwhile: the result would be a mix of both.
-		if (kataGoNet.revision !== revision) return this.#evaluate(entry, me, text, stop);
+		if (kataGoNet.revision !== revision) {
+			this.fraction = 0;
+			this.#began = performance.now();
+			return this.#evaluate(entry, me, text, stop);
+		}
 		// Moves that did not get their search: not a finished evaluation.
 		if (verified.length < candidates.length) {
 			this.failed = [...this.failed, entry.key];
@@ -331,7 +368,7 @@ class TrainingRun {
 			return false;
 		}
 		this.added += added;
-		savePace(net, performance.now() - began, evals.length);
+		savePace(net, performance.now() - this.#began, evals.length);
 		return true;
 	}
 
@@ -345,7 +382,8 @@ class TrainingRun {
 		this.full = false;
 		this.failed = [];
 		this.url = null;
-		this.current = this.total = this.added = 0;
+		this.current = this.total = this.added = this.fraction = 0;
+		this.phase = 'evaluate';
 		this.games = loadTrainedGames();
 	}
 }
@@ -383,6 +421,7 @@ async function fetchRecord(
 	signal: AbortSignal,
 	timeoutMs: number
 ): Promise<string | null> {
+	if (signal.aborted) return null;
 	const abort = new AbortController();
 	const end = () => abort.abort();
 	const timer = setTimeout(end, timeoutMs);

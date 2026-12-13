@@ -34,6 +34,9 @@ class FakeConnection:
     def __init__(self, host, timeout=None):
         self.host = host
 
+    def connect(self):
+        pass
+
     def request(self, method, path, headers=None):
         FakeConnection.requests.append((self.host, method, path))
         self.path = path
@@ -89,6 +92,19 @@ class SgfRouteTest(LocalServerTest):
             FakeConnection.requests,
             [("files.gokgs.com", "GET", "/games/2026/11/30/andy1975-kim.sgf")],
         )
+
+    def test_writes_down_how_long_kgs_took_without_names(self):
+        # 13.12.2026: three games took over a minute, nothing said where.
+        with mock.patch.object(goTV_local.server_log, "write") as write:
+            self.get("/kgs-sgf/games/2026/11/30/andy1975-kim.sgf")
+            with mock.patch.object(FakeConnection, "connect", side_effect=TimeoutError("zu")):
+                self.assertEqual(self.get("/kgs-sgf/games/2026/11/30/kim-andy1975.sgf")[0], 502)
+        lines = [call.args[0] for call in write.call_args_list]
+        self.assertRegex(
+            lines[0], r"record from KGS: HTTP 200, 20 bytes in \d+\.\d s \(connecting \d+\.\d s\)$"
+        )
+        self.assertRegex(lines[1], r"sgf error after \d+\.\d s: zu$")
+        self.assertNotIn("andy1975", "".join(lines))
 
     def test_passes_on_a_missing_record(self):
         status, _, _ = self.get("/kgs-sgf/games/2026/11/30/missing.sgf")

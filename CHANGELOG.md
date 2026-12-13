@@ -27,6 +27,9 @@
 - KataGo-Training: nach der Lösung die Folgen Zug für Zug und „Wo bringt der bessere Zug Gebiet?“; nach „Zur Partie“
   geht die Aufgabe dort weiter, wo du warst; „Heute üben“ nennt die Runde („2× Mittelspiel, 1× Endspiel“) und
   aktualisiert sich von selbst.
+- KataGo-Training: Beim Auswerten steht da, worauf GoTV wartet („wird von KGS geholt“ oder „KataGo rechnet“), der
+  Balken läuft auch innerhalb einer Partie, die Restzeit steht in Sekunden. Die nächste Partie wird schon geholt,
+  während KataGo noch rechnet.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

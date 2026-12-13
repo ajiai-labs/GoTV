@@ -165,6 +165,33 @@ describe('KataGo-Training', () => {
 		trainingCount.set(20);
 	});
 
+	it('says what the run waits for and how long it still takes, in seconds (13.12.2026)', async () => {
+		window.localStorage.setItem('gotv.trainingPace', JSON.stringify({ small: 12 }));
+		vi.spyOn(globalThis, 'fetch').mockImplementation(library());
+		await render(Page);
+		await expect.element(page.getByText('etwa 10 Sekunden', { exact: true })).toBeVisible();
+		Object.assign(trainingRun, {
+			running: true,
+			kind: 'kgs',
+			total: 3,
+			current: 2,
+			fraction: 0,
+			opponent: 'kim',
+			phase: 'fetch'
+		});
+		await expect
+			.element(page.getByText('Partie 2 von 3: gegen kim – wird von KGS geholt …'))
+			.toBeVisible();
+		await expect.element(page.getByText('noch etwa 5 Sekunden')).toBeVisible();
+		Object.assign(trainingRun, { phase: 'evaluate', fraction: 0.5 });
+		await expect
+			.element(page.getByText('Partie 2 von 3: gegen kim – KataGo rechnet …'))
+			.toBeVisible();
+		await expect
+			.element(page.getByRole('progressbar', { name: 'Partie 2 von 3: gegen kim' }))
+			.toHaveAttribute('value', '1.5');
+	});
+
 	it('practises the due exercises of the chosen part of the game', async () => {
 		store([moment(2), moment(90), moment(95), moment(160, { due: Date.now() + 1e9 })], []);
 		await render(Page);

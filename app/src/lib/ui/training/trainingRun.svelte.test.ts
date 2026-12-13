@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { getKataGoEngine, type GameMistake, type PositionEval } from '#lib/model/KataGoEngine.ts';
 import { getMainLine } from '#lib/model/ReplayVariation.ts';
 import { evaluatedGames } from '#lib/model/savedEvaluations.ts';
-import { estimateMinutes, trainingEntries } from '#lib/model/trainingGames.ts';
+import { estimateSeconds, trainingEntries } from '#lib/model/trainingGames.ts';
 import type { GameSummary, GameTree } from '#lib/model/types.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
@@ -89,6 +89,57 @@ describe('trainingRun', () => {
 		await trainingRun.start(entries([1, 2, 3]), 'andy1975', () => false, 0);
 		expect(vi.mocked(globalThis.fetch).mock.calls.map((call) => call[0])).toEqual([
 			'/kgs-sgf/games/2026/12/3/kim-andy1975.sgf'
+		]);
+	});
+
+	it('fetches the next record while KataGo computes, one at a time (13.12.2026)', async () => {
+		const answers: Array<() => void> = [];
+		vi.mocked(globalThis.fetch).mockImplementation(
+			() => new Promise((done) => answers.push(() => done(new Response(SGF))))
+		);
+		let computed = () => {};
+		const compute = evaluate.getMockImplementation()!;
+		evaluate.mockImplementationOnce(async (...args) => {
+			await new Promise<void>((done) => (computed = done));
+			return compute(...args);
+		});
+		const run = trainingRun.start(entries([1, 2, 3]), 'andy1975', () => false, 0);
+		await vi.waitFor(() => expect(answers).toHaveLength(1));
+		expect(trainingRun).toMatchObject({ phase: 'fetch', current: 1, done: 0 });
+		answers[0]();
+		// KataGo is at the first game, the second record already on its way -
+		// but not the third.
+		await vi.waitFor(() => expect(answers).toHaveLength(2));
+		expect(trainingRun).toMatchObject({ phase: 'evaluate', current: 1 });
+		computed();
+		await vi.waitFor(() => expect(trainingRun).toMatchObject({ phase: 'fetch', current: 2 }));
+		expect(answers).toHaveLength(2);
+		answers[1]();
+		await vi.waitFor(() => expect(answers).toHaveLength(3));
+		answers[2]();
+		await run;
+		expect(trainingRun).toMatchObject({ finished: true, failed: [] });
+		expect(trainingRun.games).toHaveLength(3);
+	});
+
+	it('moves on within a game too (13.12.2026)', async () => {
+		const seen: Array<number> = [];
+		const compute = evaluate.getMockImplementation()!;
+		evaluate.mockImplementation((tree, onProgress, ...rest) => {
+			onProgress(5, 10);
+			seen.push(trainingRun.done);
+			return compute(tree, onProgress, ...rest);
+		});
+		verify.mockImplementation((_tree, candidates, onProgress) => {
+			onProgress(1, 2);
+			seen.push(trainingRun.done);
+			onProgress(2, 2);
+			seen.push(trainingRun.done);
+			return Promise.resolve(candidates);
+		});
+		await trainingRun.start(entries([1, 2]), 'andy1975', () => false, 0);
+		expect(seen.map((value) => Math.round(value * 1000))).toEqual([
+			75, 575, 1000, 1075, 1575, 2000
 		]);
 	});
 
@@ -216,7 +267,7 @@ describe('trainingRun', () => {
 			finished: true,
 			failed: ['/kgs-sgf/games/2026/12/2/kim-andy1975.sgf']
 		});
-		expect(estimateMinutes({ name: null, id: null }, 20)).toBe(1);
+		expect(estimateSeconds({ name: null, id: null }, 20)).toBeGreaterThan(0);
 		expect(entries([1, 2])).toHaveLength(1);
 	});
 

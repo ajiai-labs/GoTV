@@ -4,7 +4,7 @@ import {
 	lossByPhase,
 	lossTrend,
 	mergeTrainedGames,
-	estimateMinutes,
+	estimateSeconds,
 	savePace,
 	saveTrainedGame,
 	trainingEntries,
@@ -96,12 +96,12 @@ describe('training games', () => {
 
 	it('estimates the time from the last measurement with the same net', () => {
 		const b18 = { name: 'b18.bin.gz', id: '98-aa' };
-		expect(estimateMinutes(SMALL, 20)).toBeNull();
+		expect(estimateSeconds(SMALL, 20)).toBeNull();
 		savePace(SMALL, 2000, 200);
 		savePace(b18, 60000, 200);
-		expect(estimateMinutes(SMALL, 20)).toBe(1);
-		expect(estimateMinutes(b18, 20)).toBe(20);
-		expect(estimateMinutes({ name: 'x', id: 'x' }, 20)).toBeNull();
+		expect(estimateSeconds(SMALL, 20)).toBe(40);
+		expect(estimateSeconds(b18, 20)).toBe(1200);
+		expect(estimateSeconds({ name: 'x', id: 'x' }, 20)).toBeNull();
 	});
 
 	it('keeps each game once, the later evaluation counts, and skips broken entries', () => {

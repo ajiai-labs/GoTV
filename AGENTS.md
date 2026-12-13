@@ -1541,6 +1541,14 @@ Nachspielen) = Lernen über viele eigene Partien:
   (`gotv.trainingPace`, nicht in „Meine Daten“), „Ins Training aufnehmen“ (`TrainGameButton.svelte`: Nachspielen
   und Hinweis nach der eigenen Partie, auch ältere Partien), Zahl am Menüpunkt (neue Partien, sobald das
   Training benutzt wird, sonst fällige Aufgaben). Fehlgeschlagene Abrufe merkt GoTV nur für die Sitzung.
+- **Was der Lauf gerade macht** (13.12.2026, Nutzer: „Das dauert so lange für drei Partien“; gemessen im echten Chromium
+  mit Grafikkarte, kleines Netz: drei lange Partien 8 s, davon 2 s Pausen - bei ihm höchstens 1½ Min., Verdacht: das
+  Holen von KGS): `trainingRun.phase` („wird von KGS geholt …“ / „KataGo rechnet …“), `fraction`/`done` (Balken auch
+  innerhalb einer Partie, Kurve 15 %, Suchen 85 %), Restzeit in 5-s-Schritten (`estimateSeconds`,
+  `ui/training/duration.ts`; das Tempo zählt das Warten auf die Partie mit). `TrainingRunProgress.svelte` für eigene und
+  importierte Partien. Die nächste Partie wird geholt, während KataGo noch rechnet (nur eine voraus, nie zwei Anfragen
+  zugleich, 1 s Pause dazwischen); Importe warten nicht mehr. Beide Dienste notieren je geholter Partie, wie lange KGS
+  brauchte, ohne Namen: `server.log` „game record from KGS: HTTP 200, 3817 bytes in 3.2 s (connecting 0.4 s)“.
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst

@@ -422,7 +422,7 @@ export const replay = {
 		'Deine Partien zählen in „Wo deine Punkte bleiben“, Übungsmaterial nur als Aufgaben. GoTV merkt sich deine Namen und erkennt dich das nächste Mal.',
 	'replay.import.start': { one: '1 Partie auswerten', other: '{count} Partien auswerten' },
 	'replay.import.cancel': 'Verwerfen',
-	'replay.import.running': 'Partie {game} von {total}: {name} …',
+	'replay.import.running': 'Partie {game} von {total}: {name}',
 	'replay.import.evaluated': {
 		one: '1 importierte Partie ausgewertet.',
 		other: '{count} importierte Partien ausgewertet.'
@@ -535,7 +535,7 @@ export const replay = {
 	'replay.training.login': 'Melde dich bei KGS an, dann siehst du hier deine neuen Partien.',
 	'replay.training.desktopOnly':
 		'Aufgaben aus deinen KGS-Partien gibt es in der Desktop-App. Beim Nachspielen gemerkte Stellungen kannst du auch hier üben.',
-	'replay.training.running': 'Partie {game} von {total}: gegen {name} …',
+	'replay.training.running': 'Partie {game} von {total}: gegen {name}',
 	'replay.training.stop': 'Anhalten',
 	'replay.training.stopHint': 'Fertige Partien bleiben, später geht es weiter.',
 	'replay.training.stopped': 'Angehalten.',
@@ -579,6 +579,10 @@ export const replay = {
 	'replay.training.thisRunning': 'KataGo sucht deine Fehler …',
 	'replay.training.thisDone': 'Im Training',
 	'replay.training.thisFailed': 'Ging gerade nicht – später noch einmal versuchen.',
+	'replay.training.fetching': 'wird von KGS geholt …',
+	'replay.training.evaluating': 'KataGo rechnet …',
+	'replay.training.seconds': 'etwa {count} Sekunden',
+	'replay.training.secondsLeft': 'noch etwa {count} Sekunden',
 	'replay.training.minutes': { one: 'etwa 1 Minute', other: 'etwa {count} Minuten' },
 	'replay.training.left': { one: 'noch etwa 1 Minute', other: 'noch etwa {count} Minuten' },
 	'replay.training.newsGames': {

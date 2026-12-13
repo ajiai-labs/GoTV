@@ -410,7 +410,7 @@ export const replay: Translation<typeof de> = {
 		'Your games count in “Where your points go”, study material only as exercises. GoTV remembers your names and knows you next time.',
 	'replay.import.start': { one: 'Evaluate 1 game', other: 'Evaluate {count} games' },
 	'replay.import.cancel': 'Discard',
-	'replay.import.running': 'Game {game} of {total}: {name} …',
+	'replay.import.running': 'Game {game} of {total}: {name}',
 	'replay.import.evaluated': {
 		one: '1 imported game evaluated.',
 		other: '{count} imported games evaluated.'
@@ -522,7 +522,7 @@ export const replay: Translation<typeof de> = {
 	'replay.training.login': 'Log in to KGS to see your new games here.',
 	'replay.training.desktopOnly':
 		'Exercises from your KGS games are part of the desktop app. Positions kept while replaying can be practised here too.',
-	'replay.training.running': 'Game {game} of {total}: vs. {name} …',
+	'replay.training.running': 'Game {game} of {total}: vs. {name}',
 	'replay.training.stop': 'Stop',
 	'replay.training.stopHint': 'Finished games stay, it goes on later.',
 	'replay.training.stopped': 'Stopped.',
@@ -560,6 +560,10 @@ export const replay: Translation<typeof de> = {
 	'replay.training.thisRunning': 'KataGo is looking for your mistakes …',
 	'replay.training.thisDone': 'In the training',
 	'replay.training.thisFailed': 'It did not work just now – try again later.',
+	'replay.training.fetching': 'fetching it from KGS …',
+	'replay.training.evaluating': 'KataGo is computing …',
+	'replay.training.seconds': 'about {count} seconds',
+	'replay.training.secondsLeft': 'about {count} seconds left',
 	'replay.training.minutes': { one: 'about 1 minute', other: 'about {count} minutes' },
 	'replay.training.left': { one: 'about 1 minute left', other: 'about {count} minutes left' },
 	'replay.training.newsGames': {
