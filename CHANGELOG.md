@@ -21,6 +21,9 @@
   Partien“ siehst du jede mit Herkunft („SGF-Import“), kannst sie ansehen, aus dem Training nehmen oder die Kopie
   löschen. Eine im Nachspielen geöffnete Datei lässt sich direkt übernehmen.
 - Streams lassen sich gleich im eigenen Fenster laden – die Werbung läuft dann nur einmal.
+- **Neu: KataGo-Labor.** Nach deiner Antwort spielst du ganze Folgen mit beiden Farben, KataGo bewertet jeden Zug;
+  Versuche lassen sich einzeln entfernen, Züge zurücknehmen, die Aufgabe neu beginnen, Tipps ein- und ausblenden. In
+  „Heute üben“ und „Züge finden“ blätterst du zur vorigen Aufgabe zurück, sie ist so, wie du sie verlassen hast.
 - KataGo-Training: nach der Lösung die Folgen Zug für Zug und „Wo bringt der bessere Zug Gebiet?“; nach „Zur Partie“
   geht die Aufgabe dort weiter, wo du warst; „Heute üben“ nennt die Runde („2× Mittelspiel, 1× Endspiel“) und
   aktualisiert sich von selbst.

@@ -469,6 +469,40 @@ export function removeVariation(tree: GameTree, nodeId: number): GameTree {
 		currentLine: getMainLine({ ...tree, nodes })
 	};
 }
+// Moves taken off the board again (the training's lab, 13.12.2026): each
+// with everything after it; nodes that are not there are left alone. The
+// game itself is never touched (a node of the main line is not removed).
+export function removeNodes(tree: GameTree, nodeIds: Array<number>, show: number): GameTree {
+	const main = new Set(getMainLine(tree));
+	const removed = new Set<number>();
+	const stack = nodeIds.filter((id) => tree.nodes[id] && !main.has(id));
+	let id: number | undefined;
+	while ((id = stack.pop()) !== undefined) {
+		if (removed.has(id)) continue;
+		removed.add(id);
+		stack.push(...tree.nodes[id].children);
+	}
+	if (!removed.size) return tree;
+	const nodes: GameTree['nodes'] = {};
+	const computedState: GameTree['computedState'] = {};
+	for (const key of Object.keys(tree.nodes)) {
+		const nodeId = Number(key);
+		if (removed.has(nodeId)) continue;
+		const node = tree.nodes[nodeId];
+		nodes[nodeId] = node.children.some((child) => removed.has(child))
+			? new GameNode(
+					node.props,
+					node.children.filter((child) => !removed.has(child)),
+					node.parent
+				)
+			: node;
+		if (tree.computedState[nodeId]) computedState[nodeId] = tree.computedState[nodeId];
+	}
+	const currentNode = nodes[show] ? show : tree.rootNode;
+	const next = { ...tree, nodes, computedState, currentNode };
+	return { ...next, currentLine: getGameLine(next, currentNode) };
+}
+
 // A stored variation move: the path of child indexes from the root to its
 // parent, the point, and a comment if it carries one ("KataGo-Variante").
 export type VariationEntry = {

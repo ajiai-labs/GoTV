@@ -88,29 +88,20 @@
 		});
 	});
 
-	// Leaving for the game keeps where the exercise stood (13.12.2026).
-	let latest: TrainingSnapshot | null = null;
+	// Where the exercise stands, kept for its way to the game and for "‹ Vorige
+	// Aufgabe" (13.12.2026).
+	const index = untrack(() => repeatSession.index);
 	function openGame() {
 		// The game shows KataGo: the solution counts as seen (Codex review).
-		repeatSession.left = latest
-			? {
-					serial: repeatSession.serial,
-					index: repeatSession.index,
-					snapshot: { ...latest, revealed: true }
-				}
-			: null;
+		const state = repeatSession.states[index];
+		if (state) repeatSession.states[index] = { ...state, revealed: true };
 		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
 		else if (copy && moment) app.openSgfText(copy, moment.move);
 	}
-	const onState = (snapshot: TrainingSnapshot | null) => (latest = snapshot);
-	// Back from the game: the same exercise as it was, once.
-	const resume = untrack(() => {
-		const left = repeatSession.left;
-		repeatSession.left = null;
-		return left && left.serial === repeatSession.serial && left.index === repeatSession.index
-			? left.snapshot
-			: null;
-	});
+	const onState = (snapshot: TrainingSnapshot | null) => {
+		if (snapshot) repeatSession.states[index] = snapshot;
+	};
+	const resume = untrack(() => repeatSession.states[index] ?? null);
 </script>
 
 <div bind:this={element}>

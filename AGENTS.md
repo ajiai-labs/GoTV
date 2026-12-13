@@ -1644,6 +1644,23 @@ als spätere Idee (ohne Server nur lokal).
   rechnet mit einer Uhr, die zum nächsten fälligen Termin und beim Zurückkehren ins Fenster weiterläuft; die Runde
   steht als „Diese Runde · 2× Mittelspiel, 1× Endspiel – die am längsten fälligen zuerst“ da (`repeatSession.preview`
   = genau die Runde von „Übung starten“). Später (Idee): „Ähnliche Stellung üben“ mit von Hand vergebenen Motiven.
+- **KataGo-Labor (13.12.2026, Wunsch des Nutzers: „KataGo-Training soll wie ein Labor sein“, Video 12:55):** Nach der
+  ersten Antwort (gezählt wird nur sie): ein Klick in der Ausgangsstellung = Versuch (wie bisher, jetzt mit × einzeln
+  entfernbar, `removeTry`), „Mit X weiterspielen“ legt einen Versuch als Zug aufs Brett (`continueTry`), ein Klick
+  anderswo spielt eine Folge mit beiden Farben (`labMove`) - jeder Laborzug von KataGo bewertet wie die Antwort
+  („Labor S18 (Schwarz): Gewinnchance 62 %, 17,6 Punkte hinter KataGos bestem Zug“, `Training.lab`, Bewertung über
+  `#rateAt` an der Stellung davor). Laborzüge sind Varianten nur dieser Ansicht (`TrainHost.play/remove`,
+  `removeNodes` in ReplayVariation.ts, nie `saveVariations`), der Hinweis „Zur Ausgangsstellung“ als Sperre entfällt,
+  die Variantenleiste ist während einer Übung aus. „Zug zurück“ (letzter Zug einer Laborfolge, `undoLab`), „Aufgabe
+  neu beginnen“ (Versuche, Labor, Tipps vom Brett; erste Antwort, genommene Tipps und gesehene Lösung bleiben,
+  `restart`). Tipps als Schalter („Tipp ausblenden/zeigen“, `hintsShown`; gezählt bleibt gezählt); eine durch einen
+  Versuch gefundene Lösung bleibt gefunden, auch wenn der Versuch entfernt wird (`foundTry`). **Blättern:** „Heute
+  üben“ hat „‹ Vorige Aufgabe“ (auch nach der Runde, `repeatSession.back`); jede Aufgabe kommt zurück wie verlassen
+  (Antwort, Versuche, Labor, Tipps: `repeatSession.states` je Index, Labor wird nachgespielt); ein zweites „Sitzt“
+  ändert nichts, ein anderes Urteil ersetzt das erste (vom Stand davor aus, mit dem ersten Versuch), nichts zählt
+  doppelt. „Züge finden“ (Schlüsselzüge) hat „‹ Vorige Aufgabe“ mit demselben Zurückkommen (`Training.prev`,
+  `#taskStates`). Im echten Chromium mit echtem KataGo geprüft (EM-Finale Zug 60). Ideen für später: Gebietskarte im
+  Labor nach der Lösung, Stellung aus dem Labor als neue Aufgabe merken, Notiz/Motiv zur Aufgabe.
 - **Importordner und Verwaltung (13.12.2026, Wunsch des Nutzers nach dem Import der Partie gegen Kylie):** Jede
   importierte Datei bekommt eine Kopie - Desktop im sichtbaren Ordner `~/.local/share/gotv/importierte-partien/`
   (Windows `%LOCALAPPDATA%\GoTV\importierte-partien`, macOS `~/Library/Application Support/GoTV/importierte-partien`),

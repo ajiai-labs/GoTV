@@ -37,7 +37,7 @@
 	);
 
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
-	let again = $derived(repeatSession.results.length - known);
+	let again = $derived(repeatSession.results.filter((result) => result === 'again').length);
 	// Due after this round (a "Nochmal" comes back in a few minutes).
 	let due = $derived(repeatSession.finished ? repeatSession.due().length : 0);
 </script>
@@ -52,6 +52,11 @@
 			})}
 			· {t(PHASE_NAMES[phaseOfMoment(repeatSession.current)])}
 		</p>
+		{#if repeatSession.index > 0}
+			<button type="button" class="button" onclick={() => repeatSession.back()}>
+				{t('replay.train.prevTask')}
+			</button>
+		{/if}
 		<button type="button" class="button" onclick={() => repeatSession.skip()}>
 			{t('replay.repeat.skip')}
 		</button>
@@ -66,6 +71,9 @@
 				<span class="muted">{roundByPhase.join(' · ')}</span>
 			{/if}
 		</p>
+		<button type="button" class="button" onclick={() => repeatSession.back()}>
+			{t('replay.train.prevTask')}
+		</button>
 		{#if repeatSession.notSaved}
 			<p class="small" role="alert">
 				{t('replay.repeat.notSaved', { count: repeatSession.notSaved })}

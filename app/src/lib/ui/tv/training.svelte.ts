@@ -97,6 +97,20 @@ export type TrainHost = {
 	prepared: () => Array<{ move: number; gap: number }>;
 	// the game's key for remembering done tasks (null: not remembered)
 	gameKey: () => string | null;
+	// The lab (13.12.2026): a move put on the board as a variation (not
+	// stored with the game), and lab moves taken away again.
+	play?: (from: number, point: Point) => { nodeId: number; color: PlayerColor } | null;
+	remove?: (nodeIds: Array<number>) => unknown;
+};
+
+// A move of the lab: where, from which position, and what KataGo says.
+export type LabMove = {
+	nodeId: number;
+	parent: number;
+	point: Point;
+	color: PlayerColor;
+	status: 'pending' | 'done' | 'failed';
+	rating: MoveRating | null;
 };
 
 const at = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
@@ -104,6 +118,10 @@ const sameAnswer = (a: TrainAnswer, b: TrainAnswer) => a.move === b.move && a.no
 
 export type TrainingSnapshot = {
 	nodeId: number;
+	// the lab's moves in the order they were played (replayed on return)
+	lab?: Array<{ nodeId: number; parent: number; point: Point; rating: MoveRating | null }>;
+	hintsShown?: boolean;
+	foundTry?: TrainTry | null;
 	answer: TrainAnswer;
 	answers: Array<TrainAnswer>;
 	tries: Array<TrainTry>;
@@ -158,6 +176,15 @@ export class Training {
 	revealed = $state(false);
 	// KataGo's list of the question's position (for the candidates hint)
 	candidates = $state.raw<Array<Point>>([]);
+	// The hints can be put away again (user, 13.12.2026); counted they stay.
+	hintsShown = $state(true);
+	// The try that found the solution: stays found when the try is removed.
+	foundTry = $state.raw<TrainTry | null>(null);
+	// The lab: whole lines after the answer, each move rated (13.12.2026).
+	lab = $state.raw<Array<LabMove>>([]);
+	#labRun = 0;
+	// "Züge finden": where each task stood, for going back to it.
+	#taskStates: Record<number, TrainingSnapshot> = {};
 
 	#host: TrainHost;
 	#timer: ReturnType<typeof setTimeout> | null = null;
@@ -175,6 +202,7 @@ export class Training {
 	get solutionShown(): boolean {
 		return (
 			this.revealed ||
+			!!this.foundTry ||
 			findsSolution(this.answer?.rating ?? null) ||
 			this.tries.some((item) => findsSolution(item.rating))
 		);
@@ -183,12 +211,16 @@ export class Training {
 	// Found while trying (not with the answer).
 	get foundByTrying(): TrainTry | null {
 		if (findsSolution(this.answer?.rating ?? null)) return null;
-		return this.tries.find((item) => !item.afterReveal && findsSolution(item.rating)) ?? null;
+		return (
+			this.foundTry ??
+			this.tries.find((item) => !item.afterReveal && findsSolution(item.rating)) ??
+			null
+		);
 	}
 
 	get hintArea() {
 		const best = this.answer?.rating?.best;
-		return best && this.hints >= 1 ? hintRegion(best, this.#host.size()) : null;
+		return best && this.hints >= 1 && this.hintsShown ? hintRegion(best, this.#host.size()) : null;
 	}
 
 	// Where an exercise stood (13.12.2026): the answer, the tried moves, the
@@ -206,7 +238,12 @@ export class Training {
 			tries: this.tries.filter((item) => item.status !== 'pending'),
 			hints: this.hints,
 			revealed: this.revealed,
-			candidates: this.candidates
+			candidates: this.candidates,
+			hintsShown: this.hintsShown,
+			foundTry: this.foundTry,
+			lab: this.lab
+				.filter((move) => move.status !== 'pending')
+				.map(({ nodeId, parent, point, rating }) => ({ nodeId, parent, point, rating }))
 		};
 	}
 
@@ -218,9 +255,34 @@ export class Training {
 		this.hints = snapshot.hints;
 		this.revealed = snapshot.revealed;
 		this.candidates = snapshot.candidates;
+		this.hintsShown = snapshot.hintsShown ?? true;
+		this.foundTry = snapshot.foundTry ?? null;
+		// The lab's lines again, replayed in their order; a move's position is
+		// the one its earlier lab move was replayed to.
+		const lab: Array<LabMove> = [];
+		const ids: Record<number, number> = {};
+		for (const move of snapshot.lab ?? []) {
+			const from = ids[move.parent] ?? move.parent;
+			const played = this.#host.play?.(from, move.point);
+			if (!played) break;
+			lab.push({
+				nodeId: played.nodeId,
+				parent: from,
+				point: move.point,
+				color: played.color,
+				status: move.rating ? 'done' : 'failed',
+				rating: move.rating
+			});
+			ids[move.nodeId] = played.nodeId;
+		}
+		this.lab = lab;
+		this.#host.jump(snapshot.nodeId);
 	}
 
 	#clearTries() {
+		this.#clearLab();
+		this.foundTry = null;
+		this.hintsShown = true;
 		this.tries = [];
 		this.compareTry = null;
 		this.lineStep = null;
@@ -451,6 +513,8 @@ export class Training {
 		this.answer = null;
 		this.compare = null;
 		this.#clearTries();
+		const kept = this.#taskStates[index];
+		if (kept) this.restore(kept);
 	}
 
 	// A click on the board (a point) or "Überspringen" (null).
@@ -580,6 +644,14 @@ export class Training {
 			if (run !== this.#run || this.question !== question) return;
 			if (engine.getModelEpoch() !== epoch) next = { point, rating: null, status: 'failed' };
 			next = { ...next, afterReveal };
+			if (
+				!this.foundTry &&
+				!afterReveal &&
+				next.status === 'done' &&
+				findsSolution(next.rating) &&
+				!findsSolution(this.answer?.rating ?? null)
+			)
+				this.foundTry = next;
 			this.tries = this.tries.map((item) => (at(item.point, point) ? next : item));
 		};
 		void this.#rateAt(tree, question, point, group).then(
@@ -624,7 +696,144 @@ export class Training {
 
 	// "Tipp": first the area of KataGo's best move, then three candidates.
 	hint() {
-		if (this.answer?.rating) this.hints = Math.min(2, this.hints + 1);
+		if (!this.answer?.rating) return;
+		this.hints = Math.min(2, this.hints + 1);
+		this.hintsShown = true;
+	}
+
+	// "Tipp ausblenden / zeigen": only the board; taken is taken.
+	toggleHints() {
+		this.hintsShown = !this.hintsShown;
+	}
+
+	// A tried move taken away (its stone and its line); a solution it found
+	// stays found.
+	removeTry(index: number) {
+		if (!this.tries[index]) return;
+		this.tries = this.tries.filter((_, i) => i !== index);
+		if (this.compareTry === index) this.compareTry = null;
+		else if (this.compareTry !== null && this.compareTry > index) this.compareTry--;
+	}
+
+	// The lab: a move anywhere after the answer - a line from a tried move or
+	// any other position - rated by KataGo like the answer.
+	labMove(point: Point) {
+		if (!this.question || !this.answer || this.#host.blocked()) return;
+		const from = this.#host.node();
+		const played = this.#host.play?.(from, point);
+		if (played) this.#addLab(from, point, played, null);
+	}
+
+	// "Weiterspielen" from a tried move: it goes on the board, the next move
+	// is the other side's.
+	continueTry(index: number) {
+		const question = this.question;
+		const item = this.tries[index];
+		if (!question || !item || !this.answer) return;
+		const played = this.#host.play?.(question.nodeId, item.point);
+		if (!played) return;
+		this.compareTry = null;
+		this.#addLab(question.nodeId, item.point, played, item.rating);
+	}
+
+	#addLab(
+		from: number,
+		point: Point,
+		played: { nodeId: number; color: PlayerColor },
+		known: MoveRating | null
+	) {
+		const move: LabMove = {
+			nodeId: played.nodeId,
+			parent: from,
+			point,
+			color: played.color,
+			status: known ? 'done' : 'pending',
+			rating: known
+		};
+		this.lab = [...this.lab.filter((item) => item.nodeId !== played.nodeId), move];
+		this.#host.jump(played.nodeId);
+		if (known) return;
+		const tree = this.#host.tree();
+		const engine = getKataGoEngine();
+		if (!tree || !engine) {
+			this.#settleLab(played.nodeId, null);
+			return;
+		}
+		const run = this.#labRun;
+		const spot: TrainQuestion = {
+			nodeId: from,
+			move: 0,
+			color: played.color,
+			gamePoint: null,
+			task: null
+		};
+		const group = `${RATING_GROUP}-lab-${++this.#rating}`;
+		void this.#rateAt(tree, spot, point, group).then(
+			(rating) => {
+				if (run === this.#labRun) this.#settleLab(played.nodeId, rating);
+			},
+			() => {
+				if (run === this.#labRun) this.#settleLab(played.nodeId, null);
+			}
+		);
+	}
+
+	#settleLab(nodeId: number, rating: MoveRating | null) {
+		this.lab = this.lab.map((move) =>
+			move.nodeId === nodeId ? { ...move, rating, status: rating ? 'done' : 'failed' } : move
+		);
+	}
+
+	// The lab move on the board, if it shows one.
+	labAt(node: number): LabMove | null {
+		return this.lab.find((move) => move.nodeId === node) ?? null;
+	}
+
+	// "Zug zurück": the lab move shown goes (the last one of its line only).
+	undoLab(node: number) {
+		const here = this.labAt(node);
+		if (!here || this.lab.some((move) => move.parent === here.nodeId)) return;
+		this.#host.remove?.([here.nodeId]);
+		this.lab = this.lab.filter((move) => move.nodeId !== here.nodeId);
+		this.#host.jump(here.parent);
+	}
+
+	#clearLab() {
+		this.#labRun++;
+		if (this.lab.length) this.#host.remove?.(this.lab.map((move) => move.nodeId));
+		this.lab = [];
+	}
+
+	// "Aufgabe neu beginnen": tried moves, lab lines and the hints off the
+	// board; the first answer, the hints taken and a seen solution stay.
+	restart() {
+		const question = this.question;
+		if (!question) return;
+		this.#clearLab();
+		this.tries = [];
+		this.compare = null;
+		this.compareTry = null;
+		this.lineStep = null;
+		this.swing = null;
+		this.#swingRun++;
+		this.hintsShown = false;
+		this.#host.jump(question.nodeId);
+	}
+
+	// "‹ Vorige Aufgabe" in "Züge finden" (key moves): back to it as it was.
+	get canGoBack(): boolean {
+		return this.round?.source === 'key' && (this.taskIndex ?? 0) > 0;
+	}
+
+	prev() {
+		if (!this.canGoBack || this.taskIndex === null) return;
+		this.#keepTaskState();
+		this.#present(this.taskIndex - 1);
+	}
+
+	#keepTaskState() {
+		const snapshot = this.snapshot();
+		if (snapshot && this.taskIndex !== null) this.#taskStates[this.taskIndex] = snapshot;
 	}
 
 	reveal() {
@@ -646,6 +855,7 @@ export class Training {
 		const tree = this.#host.tree();
 		if (!question || !this.answer || !tree || !this.round) return;
 		this.compare = null;
+		if (this.round.source === 'key') this.#keepTaskState();
 		this.#clearTries();
 		if (this.round.source === 'every') {
 			const after = getMainLine(tree)[question.move];
@@ -785,6 +995,7 @@ export class Training {
 		this.compare = null;
 		this.#clearTries();
 		this.#moves = {};
+		this.#taskStates = {};
 	}
 
 	// Your own game began (e.g. the automatic opponent search found one).

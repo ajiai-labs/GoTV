@@ -1180,6 +1180,83 @@ describe('SgfReplayView', () => {
 		expect(page.getByRole('button', { name: 'Lösung zeigen' }).query()).toBeNull();
 	});
 
+	it('Heute üben: the lab - tries taken away, a line played on and taken back, hints put away (13.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4))
+		);
+		const view = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])'),
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn() }
+		});
+		clickPoint(view.container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		// The hint can be put away and back.
+		await page.getByRole('button', { name: 'Tipp: Bereich' }).click();
+		await page.getByRole('button', { name: 'Tipp ausblenden' }).click();
+		await expect.element(page.getByRole('button', { name: 'Tipp zeigen' })).toBeVisible();
+		// A try, taken away again.
+		clickPoint(view.container, 6, 6);
+		await expect.element(page.getByRole('button', { name: /^G3/ })).toBeVisible();
+		await page.getByRole('button', { name: 'Versuch G3 entfernen' }).click();
+		expect(page.getByRole('button', { name: /^G3/ }).query()).toBeNull();
+		// Another try, played on: the lab.
+		clickPoint(view.container, 4, 4);
+		await page.getByRole('button', { name: /^E5/ }).click();
+		await page.getByRole('button', { name: 'Mit E5 weiterspielen' }).click();
+		await expect.poll(() => view.container.querySelector('.lab')?.textContent).toContain('E5');
+		// The other side's move in the line, rated by KataGo.
+		clickPoint(view.container, 6, 2);
+		await expect.element(page.getByText(/G7 \(Weiß\): Gewinnchance/)).toBeVisible();
+		await page.getByRole('button', { name: 'Zug zurück' }).click();
+		await expect.element(page.getByText(/E5 \(Schwarz\)/)).toBeVisible();
+		// From the start again: the lab is gone, the first answer stays.
+		await page.getByRole('button', { name: 'Aufgabe neu beginnen' }).click();
+		expect(view.container.querySelector('.lab')).toBeNull();
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		// Nothing of the lab is stored with the game.
+		expect(window.localStorage.getItem('gotv.replays') ?? '').not.toContain('"variations":[{');
+	});
+
+	it('Heute üben: back to an exercise, its lab lines are there again (13.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4))
+		);
+		const tree = '(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])';
+		const onState = vi.fn();
+		const first = await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 2, onResult: vi.fn(), onState }
+		});
+		clickPoint(first.container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		clickPoint(first.container, 6, 6);
+		await page.getByRole('button', { name: /^G3/ }).click();
+		await page.getByRole('button', { name: 'Mit G3 weiterspielen' }).click();
+		clickPoint(first.container, 2, 6);
+		await expect.element(page.getByText(/C3 \(Weiß\): Gewinnchance/)).toBeVisible();
+		const snapshot = onState.mock.lastCall?.[0] as TrainingSnapshot;
+		expect(snapshot.lab).toHaveLength(2);
+		await first.unmount();
+		const again = await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 2, onResult: vi.fn(), resume: snapshot }
+		});
+		// The lab's moves are on the tree again; the board starts at the question.
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		await expect
+			.poll(() => again.container.querySelectorAll('.tree .node, .tree [data-node]').length)
+			.toBeGreaterThan(0);
+		await page.getByRole('button', { name: 'Aufgabe neu beginnen' }).click();
+	});
+
 	it('Heute üben: placing the solution after "Lösung zeigen" is not finding it (Codex, 13.12.2026)', async () => {
 		const engine = getKataGoEngine();
 		vi.spyOn(engine, 'analyze').mockResolvedValue(

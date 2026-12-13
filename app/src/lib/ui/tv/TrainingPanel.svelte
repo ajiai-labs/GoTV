@@ -25,7 +25,8 @@
 		kept,
 		onKeep,
 		repeat = null,
-		atQuestion = true
+		atQuestion = true,
+		node = null
 	}: {
 		training: Training;
 		size: number;
@@ -40,7 +41,14 @@
 		repeat?: RepeatTask | null;
 		// the question's position is on the board (for "Zur Ausgangsstellung")
 		atQuestion?: boolean;
+		// the position on the board (the lab's move shown there)
+		node?: number | null;
 	} = $props();
+	let labHere = $derived(node === null ? null : training.labAt(node));
+	// "Zug zurück" only for the last move of a lab line.
+	let canUndo = $derived(
+		!!labHere && !training.lab.some((move) => move.parent === labHere?.nodeId)
+	);
 
 	const uid = $props.id();
 	const SOURCES: Array<TrainSource> = ['every', 'key'];
@@ -239,6 +247,11 @@
 					</p>
 				{:else}
 					<p class="row">
+						{#if training.canGoBack}
+							<button type="button" class="small-button" onclick={() => training.prev()}>
+								{t('replay.train.prevTask')}
+							</button>
+						{/if}
 						<button type="button" class="small-button primary" onclick={() => training.next()}>
 							{t(round.source === 'every' ? 'replay.train.next' : 'replay.train.nextTask')}
 						</button>
@@ -509,7 +522,40 @@
 								· {t('replay.train.tryBetterThanGame')}
 							{/if}
 						</button>
+						<button
+							type="button"
+							class="remove"
+							aria-label={t('replay.train.removeTry', { point: point(item.point) })}
+							title={t('replay.train.removeTry', { point: point(item.point) })}
+							onclick={() => training.removeTry(index)}
+						>
+							×
+						</button>
 					{/each}
+				</p>
+				{#if training.compareTry !== null && tries[training.compareTry]}
+					{@const chosen = training.compareTry}
+					<p class="row">
+						<button type="button" class="small-button" onclick={() => training.continueTry(chosen)}>
+							{t('replay.train.continueTry', { point: point(tries[chosen].point) })}
+						</button>
+					</p>
+				{/if}
+			{/if}
+			{#if labHere}
+				<p class="row lab" role="status">
+					<span class="choice">{t('replay.train.labMove')}</span>
+					{point(labHere.point)} ({colorName(labHere.color)}):
+					{#if labHere.status === 'pending'}
+						{t('replay.train.judging')}
+					{:else if !labHere.rating}
+						{t('replay.train.labUnrated')}
+					{:else}
+						{t('replay.train.labRating', {
+							percent: percent(labHere.rating.winRate),
+							points: points(labHere.rating.behindBest)
+						})}
+					{/if}
 				</p>
 			{/if}
 			{#if found?.rating}
@@ -524,18 +570,42 @@
 					<button
 						type="button"
 						class="small-button"
-						disabled={training.hints >= 2}
+						disabled={training.hints >= 2 && training.hintsShown}
 						onclick={() => training.hint()}
 					>
 						{training.hints === 0 ? t('replay.train.hintArea') : t('replay.train.hintCandidates')}
 					</button>
+					{#if training.hints > 0}
+						<button
+							type="button"
+							class="small-button"
+							aria-pressed={training.hintsShown}
+							onclick={() => training.toggleHints()}
+						>
+							{t(training.hintsShown ? 'replay.train.hintsHide' : 'replay.train.hintsShow')}
+						</button>
+					{/if}
 					<button type="button" class="small-button" onclick={() => training.reveal()}>
 						{t('replay.train.reveal')}
+					</button>
+				{/if}
+				{#if canUndo}
+					<button
+						type="button"
+						class="small-button"
+						onclick={() => node !== null && training.undoLab(node)}
+					>
+						{t('replay.train.undo')}
 					</button>
 				{/if}
 				{#if !atQuestion}
 					<button type="button" class="small-button" onclick={() => training.backToQuestion()}>
 						{t('replay.train.backToQuestion')}
+					</button>
+				{/if}
+				{#if tries.length || training.lab.length || (training.hints > 0 && training.hintsShown)}
+					<button type="button" class="link" onclick={() => training.restart()}>
+						{t('replay.train.restart')}
 					</button>
 				{/if}
 			</p>
@@ -544,6 +614,19 @@
 {/snippet}
 
 <style>
+	.remove {
+		padding: 0 4px;
+		border: none;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.remove:hover,
+	.remove:focus-visible {
+		color: var(--ink);
+	}
+
 	.tries {
 		display: flex;
 		flex-direction: column;

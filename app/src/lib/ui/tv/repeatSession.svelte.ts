@@ -39,8 +39,16 @@ class RepeatSession {
 	index = $state(0);
 	// answers of this round the browser could not store
 	notSaved = $state(0);
-	// The exercise left for "Zur Partie": its place in the round and state.
-	left: { serial: number; index: number; snapshot: TrainingSnapshot } | null = null;
+	// Where each exercise of the round stands (answer, tries, lab, hints):
+	// back to it - from its game ("Zur Partie") or with "‹ Vorige Aufgabe" -
+	// it is as it was (13.12.2026). Not reactive: read once per exercise.
+	states: Record<number, TrainingSnapshot> = {};
+	// The verdict per exercise of the round, and the exercise as it was
+	// before it: a second "Sitzt" changes nothing, another verdict replaces
+	// the first instead of counting twice (Codex idea, 13.12.2026).
+	#chosen: Record<number, { result: RepeatResult; before: KeptMoment | null; attempt?: Attempt }> =
+		{};
+	#attempts: Record<number, { phase: GamePhase; hit: boolean }> = {};
 	results: Array<RepeatResult> = $state.raw([]);
 	// what the round's answers were, by part of the game (for the teacher)
 	attempts: Array<{ phase: GamePhase; hit: boolean }> = $state.raw([]);
@@ -71,6 +79,9 @@ class RepeatSession {
 		this.results = [];
 		this.attempts = [];
 		this.notSaved = 0;
+		this.states = {};
+		this.#chosen = {};
+		this.#attempts = {};
 		this.active = true;
 		this.serial++;
 	}
@@ -86,15 +97,26 @@ class RepeatSession {
 	answer(result: RepeatResult, now: number = Date.now(), attempt?: Attempt) {
 		const moment = this.current;
 		if (!moment) return;
-		if (attempt && attempt.rated !== false) {
-			this.attempts = [...this.attempts, { phase: phaseOfMoment(moment), hit: attempt.hit }];
+		const index = this.index;
+		const earlier = this.#chosen[index];
+		if (earlier?.result === result) {
+			this.index++;
+			return;
+		}
+		// The first answer is the one that counts, also for a new verdict.
+		const counted = earlier ? earlier.attempt : attempt;
+		if (!earlier && counted && counted.rated !== false) {
+			this.#attempts[index] = { phase: phaseOfMoment(moment), hit: counted.hit };
+			this.attempts = Object.values(this.#attempts);
 		}
 		// Still kept (it may have been forgotten meanwhile in another place).
-		const kept = keptMoments.list.find(
-			(item) => item.game === moment.game && item.move === moment.move
-		);
+		const kept =
+			earlier?.before ??
+			keptMoments.list.find((item) => item.game === moment.game && item.move === moment.move) ??
+			null;
+		this.#chosen[index] = { result, before: kept, attempt: counted };
 		if (kept) {
-			const next = repeatMoment(kept, result, now, attempt);
+			const next = repeatMoment(kept, result, now, counted);
 			keptMoments.update(next);
 			// Not stored (full storage): said in the round's summary (Codex review).
 			const saved = keptMoments.list.find(
@@ -102,8 +124,15 @@ class RepeatSession {
 			);
 			if (!saved || saved.due !== next.due) this.notSaved++;
 		}
-		this.results = [...this.results, result];
+		const results = [...this.results];
+		results[index] = result;
+		this.results = results;
 		this.index++;
+	}
+
+	// "‹ Vorige Aufgabe": back to the exercise before, as it was.
+	back() {
+		if (this.active && this.index > 0) this.index--;
 	}
 
 	// No answer, nothing stored: it stays due. Always possible, also where the

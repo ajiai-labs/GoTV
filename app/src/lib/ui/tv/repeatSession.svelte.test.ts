@@ -74,4 +74,29 @@ describe('repeatSession', () => {
 		expect(repeatSession.results).toEqual([]);
 		expect(repeatSession.due(DAY)).toHaveLength(1);
 	});
+
+	it('goes back to an exercise; a second verdict replaces the first, never counts twice (13.12.2026)', () => {
+		const now = 100 * DAY;
+		keptMoments.keep(moment(1, now - 9));
+		keptMoments.keep(moment(2, now - 5));
+		repeatSession.start(null, now);
+		const attempt = { at: now, hit: true, hints: 0, found: false, revealed: false, tries: 0 };
+		repeatSession.answer('known', now, attempt);
+		const after = () => keptMoments.list.find((m) => m.move === 1)!;
+		expect(after().box).toBe(1);
+		repeatSession.back();
+		expect(repeatSession.index).toBe(0);
+		// "Sitzt" again: nothing changes, it is not counted a second time.
+		repeatSession.answer('known', now, attempt);
+		expect(after().box).toBe(1);
+		expect(after().history).toHaveLength(1);
+		repeatSession.back();
+		// Another verdict replaces the first one.
+		repeatSession.answer('again', now, { ...attempt, hit: false });
+		expect(after().box).toBe(0);
+		expect(after().history).toHaveLength(1);
+		expect(after().history?.[0].hit).toBe(true); // the first answer counts
+		expect(repeatSession.results).toEqual(['again']);
+		expect(repeatSession.attempts).toHaveLength(1);
+	});
 });

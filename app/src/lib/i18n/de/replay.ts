@@ -506,6 +506,16 @@ export const replay = {
 			'{count} Antworten ließen sich nicht speichern (Speicher voll?) – diese Aufgaben kommen wie vorher wieder.'
 	},
 	'replay.import.inFolder': 'schon unter „Importierte Partien“',
+	'replay.train.removeTry': 'Versuch {point} entfernen',
+	'replay.train.continueTry': 'Mit {point} weiterspielen',
+	'replay.train.labMove': 'Labor',
+	'replay.train.labUnrated': 'nicht bewertet',
+	'replay.train.labRating': 'Gewinnchance {percent} %, {points} Punkte hinter KataGos bestem Zug',
+	'replay.train.hintsHide': 'Tipp ausblenden',
+	'replay.train.hintsShow': 'Tipp zeigen',
+	'replay.train.undo': 'Zug zurück',
+	'replay.train.restart': 'Aufgabe neu beginnen',
+	'replay.train.prevTask': '‹ Vorige Aufgabe',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',
@@ -673,7 +683,7 @@ export const replay = {
 	'replay.train.backFirst':
 		'Weitere Züge probierst du in der Stellung der Aufgabe – „Zur Ausgangsstellung“.',
 	'replay.train.tryMore':
-		'Probier weitere Züge auf dem Brett: KataGo bewertet jeden. Gezählt wird nur deine erste Antwort.',
+		'Labor: Ein Klick in der Ausgangsstellung probiert einen Zug, anderswo (oder mit „Weiterspielen“) spielst du eine ganze Folge mit beiden Farben – KataGo bewertet jeden Zug. Gezählt wird nur deine erste Antwort.',
 	'replay.train.tries': 'Deine Züge',
 	'replay.train.tryLine': 'Folge dieses Zugs zeigen',
 	'replay.train.tryBetterThanGame': 'besser als die Partie',

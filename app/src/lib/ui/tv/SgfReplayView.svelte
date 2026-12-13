@@ -23,6 +23,7 @@
 		playVariationLine,
 		followLine,
 		playVariationMove,
+		removeNodes,
 		removeVariation,
 		returnToGame,
 		showContinuation
@@ -579,7 +580,26 @@
 			kataGoMoves && kataGoMoves.nodeId === nodeId && !kataGoRegion ? kataGoMoves.moves : null,
 		size: () => (tree ? (tree.computedState[tree.rootNode]?.board.length ?? 19) : 19),
 		prepared: () => preparedTasks(progressUrl),
-		gameKey: () => progressKey
+		gameKey: () => progressKey,
+		// The lab's moves: variations of this view only, never stored with
+		// the game (no saveVariations).
+		play: (from: number, point: Point) => {
+			if (!tree) return null;
+			const color = getColorToPlay(tree, from);
+			const played = playVariationMove(tree, from, point);
+			if (!played) return null;
+			tree = played.tree;
+			return { nodeId: played.nodeId, color };
+		},
+		remove: (nodeIds: Array<number>) => {
+			if (!tree) return;
+			const next = removeNodes(tree, nodeIds, currentNode);
+			if (!next.computedState[next.currentNode]) {
+				next.computedState = computeGameNodeStates(next, next.currentNode);
+			}
+			tree = next;
+			currentNode = next.currentNode;
+		}
 	});
 
 	// Your own game began (e.g. the automatic opponent search found one): the
@@ -669,7 +689,7 @@
 		return getTrainingLabels(question, answer, {
 			tries: training.tries,
 			solution: training.solutionShown,
-			candidates: training.hints >= 2 ? training.candidates : []
+			candidates: training.hints >= 2 && training.hintsShown ? training.candidates : []
 		});
 	});
 
@@ -681,13 +701,15 @@
 				moveNotice = null;
 				if (!color) training.guess(loc);
 			} else if (training.answer) {
-				// After the answer: more moves in the same position (user,
-				// 13.12.2026), rated by KataGo - the first answer still counts.
-				if (currentNode !== training.question?.nodeId) moveNotice = 'replay.train.backFirst';
-				else if (!color && tree) {
+				// After the answer the lab (user, 13.12.2026): in the question's
+				// position a tried move, anywhere else a move of a whole line -
+				// each rated by KataGo; the first answer still counts.
+				if (!color && tree) {
 					const moveError = getMoveError(tree, currentNode, loc);
 					moveNotice = moveError ? MOVE_NOTICE[moveError] : null;
-					if (!moveError) training.explore(loc);
+					if (moveError) return;
+					if (currentNode === training.question?.nodeId) training.explore(loc);
+					else training.labMove(loc);
 				}
 			} else if (!training.waiting && !training.finished) moveNotice = 'replay.train.noQuestion';
 			return;
@@ -1080,7 +1102,7 @@
 {#snippet navigation()}
 	<ReplayNavigation
 		notice={moveNotice}
-		variation={tree && typeof branchPoint === 'number'
+		variation={tree && typeof branchPoint === 'number' && !training.running
 			? {
 					move: mainLine.indexOf(branchPoint),
 					color: t(COLOR_LABEL[getColorToPlay(tree, currentNode)])
@@ -1334,6 +1356,7 @@
 										onKeep={progressKey && !repeat ? keepTraining : null}
 										{repeat}
 										atQuestion={training.question?.nodeId === currentNode}
+										node={currentNode}
 									/>
 									{@render treeBox()}
 								{/if}

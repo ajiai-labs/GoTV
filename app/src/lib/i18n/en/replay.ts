@@ -493,6 +493,16 @@ export const replay: Translation<typeof de> = {
 			'{count} answers could not be stored (storage full?) – those exercises come back as before.'
 	},
 	'replay.import.inFolder': 'already among the imported games',
+	'replay.train.removeTry': 'Remove try {point}',
+	'replay.train.continueTry': 'Play on with {point}',
+	'replay.train.labMove': 'Lab',
+	'replay.train.labUnrated': 'not rated',
+	'replay.train.labRating': 'win chance {percent} %, {points} points behind KataGo’s best move',
+	'replay.train.hintsHide': 'Hide hint',
+	'replay.train.hintsShow': 'Show hint',
+	'replay.train.undo': 'Take back',
+	'replay.train.restart': 'Start the exercise afresh',
+	'replay.train.prevTask': '‹ Previous exercise',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',
@@ -653,7 +663,7 @@ export const replay: Translation<typeof de> = {
 	'replay.train.backFirst':
 		'Try more moves in the position of the exercise – “Back to the position”.',
 	'replay.train.tryMore':
-		'Try more moves on the board: KataGo rates each. Only your first answer counts.',
+		'Lab: a click in the starting position tries a move; elsewhere (or with “Play on”) you play a whole line with both colours – KataGo rates every move. Only your first answer counts.',
 	'replay.train.tries': 'Your moves',
 	'replay.train.tryLine': 'Show this move’s line',
 	'replay.train.tryBetterThanGame': 'better than the game',
