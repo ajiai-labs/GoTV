@@ -429,6 +429,17 @@ export const replay = {
 	'replay.import.sourceLabel': 'Herkunft',
 	'replay.import.source.own': 'Eigene Partien',
 	'replay.import.source.material': 'Übungsmaterial',
+	'replay.import.empty': '{count} ohne Züge',
+	'replay.import.skippedList': 'Ausgelassene Dateien',
+	'replay.import.why.unfinished': 'kein Endergebnis in der Datei (RE: {result})',
+	'replay.import.why.empty': 'keine Züge – nichts auszuwerten (Ergebnis: {result})',
+	'replay.import.why.broken': 'keine lesbare SGF-Datei',
+	'replay.import.why.twice': 'doppelt ausgewählt',
+	'replay.import.why.done': 'schon ausgewertet',
+	'replay.import.why.ready': 'auswertbar',
+	'replay.import.confirm': 'Die Partie ist beendet – trotzdem auswerten',
+	'replay.import.limit':
+		'Ausgewertet werden die ersten {count} von {total} – wähle die Dateien danach einfach noch einmal, schon ausgewertete überspringt GoTV.',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

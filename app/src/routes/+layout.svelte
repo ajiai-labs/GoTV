@@ -104,6 +104,9 @@
 	// game, which offers to open the main window again.
 	let mainGone = $state(false);
 	onMount(() => {
+		// The stream window lives on its own: no question, no closing with
+		// the main window (it needs no KGS).
+		if (page.route.id === '/stream') return;
 		const child = page.route.id === '/partie' || page.route.id === '/bretter';
 		const family = joinWindowFamily(
 			child ? 'child' : 'main',
@@ -181,6 +184,7 @@
 			practising ||
 			page.route.id === '/partie' ||
 			page.route.id === '/bretter' ||
+			page.route.id === '/stream' ||
 			(!config.guestOnly &&
 				!!appState.currentUser &&
 				((page.route.id === '/beobachten' &&
@@ -194,7 +198,9 @@
 	// separate game window. The board pages show a small logo instead (HomeLink).
 	// A game in its own window (/partie) or the Brettübersicht (/bretter):
 	// only that, no top bar.
-	let gameWindow = $derived(page.route.id === '/partie' || page.route.id === '/bretter');
+	let gameWindow = $derived(
+		page.route.id === '/partie' || page.route.id === '/bretter' || page.route.id === '/stream'
+	);
 	// Windows that only mirror the KGS connection of another one: no second
 	// notification, reminder or profile dialog from them.
 	let mirror = $derived(app.role === 'follower' || gameWindow);
@@ -245,7 +251,7 @@
 	// no footer there - but only when they do: in the web version and before
 	// logging in they show a short note, and the GitHub line belongs under it
 	// (user, 28.11.2026). Game windows and the board overview never have it.
-	const WINDOW_PAGES = ['/partie', '/bretter'];
+	const WINDOW_PAGES = ['/partie', '/bretter', '/stream'];
 	const FULL_HEIGHT_PAGES = ['/chat', '/beobachten', '/spielen'];
 	let showFooter = $derived.by(() => {
 		void page.url.pathname;
@@ -391,7 +397,7 @@
 	{/if}
 
 	<!-- Before the pages: their cards look for it. -->
-	<LiveStreamPlayer />
+	{#if page.route.id !== '/stream'}<LiveStreamPlayer />{/if}
 
 	<main>
 		{@render children()}

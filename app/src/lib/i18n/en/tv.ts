@@ -97,6 +97,11 @@ export const tv: Translation<typeof de> = {
 	'tv.mini.board': 'Board',
 	'tv.mini.boardWaiting': 'The board appears as soon as the game begins.',
 	'tv.mini.boardDelayed': 'The board follows with the delay you set …',
+	'tv.mini.popOut': 'In its own window',
+	'tv.mini.popOutHint':
+		'Opens the stream in a window of its own that you can also move to another screen. The player starts once more.',
+	'tv.mini.window': 'Stream',
+	'tv.mini.windowGone': 'This broadcast is gone.',
 	'tv.mini.back': 'Back to the stream',
 	'tv.mini.close': 'Stop the stream',
 	'tv.mini.move': 'Move the stream (drag or arrow keys)',

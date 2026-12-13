@@ -1472,6 +1472,16 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
   KataGo, kein Schätzen (läuft). Knopf „Brett“ in der Leiste (`gotv.miniStreamBoard`, Vorgabe an); fehlt der Platz
   (unter 716 px Breite), nur das Video. Im echten Chromium geprüft (OGS-Partie 92121029, 211 Steine, Zug 238,
   derselbe Player bleibt beim Ein- und Ausblenden).
+- Eigenes Fenster (13.12.2026, Video des Nutzers: das kleine Fenster blieb im GoTV-Fenster, er wollte es auf den
+  zweiten Bildschirm): „In eigenem Fenster“ im kleinen Fenster und an der Streamkarte öffnet `/stream`
+  (`routes/stream`, `window.open` mit Namen `gotv-stream`): `?e=<Event>&b=<Brett>` für eine Kalender-Übertragung,
+  `?u=<Player>&t=<Titel>` sonst - nur offizielle Player (`isOfficialPlayer`: https, player.twitch.tv,
+  www.youtube-nocookie.com). Video so groß wie das Fenster, Brett daneben (`MiniStreamBoard`, gleiche Verzögerung,
+  `gotv.streamWindowBoard`). Der Player startet beim Herauslösen einmal neu (ein laufendes Iframe lässt sich nicht in
+  ein anderes Fenster verschieben). Das Fenster gehört nicht zur Fensterfamilie: keine Rückfrage, schließt nicht mit
+  dem Hauptfenster. Blockiert der Browser das Fenster, bleibt der Stream, wo er war. Im echten Chromium geprüft
+  (zweites Fenster mit Video und Brett, Hauptfenster ohne Player). Tauri: `on_new_window` macht daraus ein App-Fenster
+  (ungeprüft).
 - Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
   `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
 - Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →
@@ -1595,6 +1605,12 @@ als spätere Idee (ohne Server nur lokal).
   nachträglich ändern, Übungsmaterial direkt aus dem KGS-Archivdialog. Im Chromium mit echtem KataGo geprüft (zwei
   Klassiker, eine Kopie als „doppelt“ erkannt, 4 Aufgaben). Dabei behoben: eine geleerte Dateiauswahl verlor
   Dateien, die noch gelesen wurden.
+  Nachgebessert (Datei des Nutzers: kampflos gewonnen, „W+Forfeit“, kein Zug): pro ausgelassener Datei der Grund
+  („keine Züge“, „kein Endergebnis (RE: …)“, „doppelt“, „nicht lesbar“, „schon ausgewertet“); fehlt das Ergebnis,
+  „Die Partie ist beendet – trotzdem auswerten“ (`confirmed`, der Lauf prüft dann nicht noch einmal - die Datei ist
+  vom Nutzer beigebracht wie beim Nachspielen); Ergebnisse auf Chinesisch/Japanisch/Koreanisch (胜/勝/승) zählen;
+  höchstens 20 Dateien je Lauf (`IMPORT_RUN_LIMIT`, Nutzer: „sonst rechnet die Grafikkarte sehr lange“), den Rest
+  wählt man danach noch einmal, schon ausgewertete werden übersprungen.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

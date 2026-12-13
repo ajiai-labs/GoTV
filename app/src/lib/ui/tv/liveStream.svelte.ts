@@ -7,6 +7,9 @@
 
 import type { TvEvent } from '#lib/model/tv.ts';
 
+import { config } from '#lib/config.ts';
+import { streamWindowUrl } from './streamWindow.ts';
+
 export type LiveStream = {
 	// Which card it belongs to ("event:…", "channel:…", "url:…").
 	key: string;
@@ -82,6 +85,22 @@ class LiveStreamState {
 		if (this.#key !== key) return;
 		if (this.#leavingPage) this.#small = true;
 		else this.close();
+	}
+
+	// "In eigenem Fenster": the stream goes into a window of its own (it
+	// starts there once more - a browser cannot move a running player into
+	// another window); here it ends. False: the browser kept the window shut.
+	popOut(): boolean {
+		const stream = this.current;
+		if (!stream) return false;
+		const opened = window.open(
+			streamWindowUrl(stream, config.basePath),
+			'gotv-stream',
+			'popup,width=1100,height=560'
+		);
+		if (!opened) return false;
+		this.close();
+		return true;
 	}
 
 	close() {

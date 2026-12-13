@@ -109,3 +109,21 @@ it('one livestream at a time: the other card offers its stream again', async () 
 	expect(document.querySelectorAll('iframe')).toHaveLength(1);
 	await expect.element(page.getByRole('button', { name: 'Stream laden' })).toBeVisible();
 });
+
+it('goes into a window of its own and ends here (13.12.2026)', async () => {
+	const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+	await render(LiveStreamPlayer);
+	const card = await render(StreamEmbed, { event: event({ ogs_players: ['a', 'b'] }) });
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	await expect.poll(player).not.toBeNull();
+	await page.getByRole('button', { name: 'In eigenem Fenster' }).click();
+	expect(open).toHaveBeenCalledWith('/stream?e=cup', 'gotv-stream', 'popup,width=1100,height=560');
+	await expect.poll(player).toBeNull();
+	await card.unmount();
+	// The browser kept the window shut: the stream stays here.
+	open.mockReturnValue(null);
+	await render(StreamEmbed, { event: event() });
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	await page.getByRole('button', { name: 'In eigenem Fenster' }).click();
+	expect(player()).not.toBeNull();
+});

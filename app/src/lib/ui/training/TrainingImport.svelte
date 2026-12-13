@@ -10,6 +10,7 @@
 	import { estimateMinutes } from '#lib/model/trainingGames.ts';
 	import {
 		CHOICES,
+		IMPORT_RUN_LIMIT,
 		choiceOf,
 		choiceValue,
 		importCounts,
@@ -35,10 +36,13 @@
 	let dragging = $state(false);
 	let counts = $derived(importCounts(files));
 	let ready = $derived(files.filter((file) => file.status === 'ready'));
+	// One run evaluates at most IMPORT_RUN_LIMIT; the rest next time.
+	let batch = $derived(ready.slice(0, IMPORT_RUN_LIMIT));
+	let skipped = $derived(files.filter((file) => file.status !== 'ready'));
 	let imported = $derived(trainingRun.games.filter((game) => game.imported).length);
 	let ownGame = $derived(hasOwnRunningGame(app.state));
 	let minutes = $derived(
-		ready.length ? (void trainingRun.games, estimateMinutes(kataGoNet, ready.length)) : null
+		batch.length ? (void trainingRun.games, estimateMinutes(kataGoNet, batch.length)) : null
 	);
 
 	async function read(list: Array<File>) {
@@ -77,12 +81,19 @@
 		files = files.map((item) => (item === file ? { ...item, choice: choiceOf(value) } : item));
 	}
 
+	// "Die Partie ist beendet – trotzdem auswerten" for a file without a result.
+	function confirm(file: ImportFile) {
+		files = files.map((item) =>
+			item === file ? { ...item, confirmed: true, status: 'ready' } : item
+		);
+	}
+
 	function start() {
 		// "Das ist meine Partie": that name is yours next time too.
-		for (const file of ready) {
+		for (const file of batch) {
 			if (file.choice.mine) rememberMyName(file.choice.side === 'white' ? file.white : file.black);
 		}
-		const entries = ready.map((file) => ({ file }));
+		const entries = batch.map((file) => ({ file }));
 		files = [];
 		void trainingRun.start(entries, ownAccount() ?? 'local', () => hasOwnRunningGame(app.state));
 	}
@@ -149,11 +160,29 @@
 					{#if counts.unfinished}· {t('replay.import.unfinished', {
 							count: counts.unfinished
 						})}{/if}
+					{#if counts.empty}· {t('replay.import.empty', { count: counts.empty })}{/if}
 					{#if counts.broken}· {t('replay.import.broken', { count: counts.broken })}{/if}
 				</p>
+				{#if skipped.length}
+					<ul class="files skipped" aria-label={t('replay.import.skippedList')}>
+						{#each skipped as file, index (index)}
+							<li>
+								<span class="name">{file.name}</span>
+								<span class="muted small">
+									{t(`replay.import.why.${file.status}`, { result: file.result || '–' })}
+								</span>
+								{#if file.status === 'unfinished'}
+									<button type="button" class="link" onclick={() => confirm(file)}>
+										{t('replay.import.confirm')}
+									</button>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
 				{#if ready.length}
 					<ul class="files">
-						{#each ready as file (file.key)}
+						{#each batch as file (file.key)}
 							<li>
 								<span class="name">
 									● {file.black} – ○ {file.white}
@@ -177,6 +206,11 @@
 						{/each}
 					</ul>
 					<p class="muted small">{t('replay.import.choiceHint')}</p>
+					{#if ready.length > batch.length}
+						<p class="muted small">
+							{t('replay.import.limit', { count: batch.length, total: ready.length })}
+						</p>
+					{/if}
 					<p class="row">
 						<button
 							type="button"
@@ -184,7 +218,7 @@
 							disabled={ownGame || trainingRun.running}
 							onclick={start}
 						>
-							{t('replay.import.start', { count: ready.length })}
+							{t('replay.import.start', { count: batch.length })}
 						</button>
 						{#if minutes}<span class="muted">
 								{t('replay.training.minutes', { count: minutes })}
@@ -240,6 +274,10 @@
 		padding: 0;
 		overflow-y: auto;
 		list-style: none;
+	}
+
+	.skipped li {
+		justify-content: flex-start;
 	}
 
 	.files li {

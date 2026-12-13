@@ -165,6 +165,16 @@
 			</div>
 		{/if}
 		<div class="StreamEmbed-external">
+			{#if hosted}
+				<button
+					type="button"
+					class="StreamEmbed-popout"
+					title={t('tv.mini.popOutHint')}
+					onclick={() => liveStream.popOut()}
+				>
+					{t('tv.mini.popOut')}
+				</button>
+			{/if}
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- the stream's own page, outside GoTV -->
 			<a
 				class="StreamEmbed-external-link"
@@ -241,6 +251,17 @@
 	.StreamEmbed-external {
 		margin-top: 6px;
 		text-align: right;
+	}
+
+	.StreamEmbed-popout {
+		margin-right: 12px;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--accent);
+		font-size: 0.9em;
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	.StreamEmbed-external-link {

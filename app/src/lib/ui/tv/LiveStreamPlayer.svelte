@@ -168,6 +168,14 @@
 						{t('tv.mini.board')}
 					</button>
 				{/if}
+				<button
+					type="button"
+					class="button"
+					title={t('tv.mini.popOutHint')}
+					onclick={() => liveStream.popOut()}
+				>
+					{t('tv.mini.popOut')}
+				</button>
 				<button type="button" class="button" onclick={back}>{t('tv.mini.back')}</button>
 				<button
 					type="button"

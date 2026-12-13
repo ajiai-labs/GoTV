@@ -42,7 +42,14 @@ describe('imported games (13.12.2026)', () => {
 			readImport('e.sgf', GAME.replace('RE[W+2.5]', 'RE[?]'), new Set(), seen, []),
 			readImport('f.sgf', 'kein SGF', new Set(), seen, [])
 		];
-		expect(importCounts(files)).toEqual({ ready: 2, done: 1, twice: 1, unfinished: 1, broken: 1 });
+		expect(importCounts(files)).toEqual({
+			ready: 2,
+			done: 1,
+			twice: 1,
+			unfinished: 1,
+			empty: 0,
+			broken: 1
+		});
 	});
 
 	it('remembers your names once each', () => {
@@ -56,5 +63,19 @@ describe('imported games (13.12.2026)', () => {
 		for (const value of ['mine-black', 'mine-white', 'study-both', 'study-white'] as const) {
 			expect(choiceValue(choiceOf(value))).toBe(value);
 		}
+	});
+
+	it('tells a game won without play from one without a result; Asian results count (13.12.2026)', () => {
+		const read = (text: string) => readImport('x.sgf', text, new Set(), new Set(), []);
+		// The user's file: KGS, won by forfeit, no move.
+		expect(read('(;SZ[19]PW[andy1975]PB[register]AB[pd][dp]RE[W+Forfeit])')).toMatchObject({
+			status: 'empty',
+			result: 'W+Forfeit'
+		});
+		expect(read('(;SZ[19]PB[a]PW[b];B[pd];W[dp])').status).toBe('unfinished');
+		expect(read('(;SZ[19]PB[a]PW[b]RE[黑中盘胜];B[pd];W[dp])')).toMatchObject({
+			status: 'ready',
+			confirmed: true
+		});
 	});
 });

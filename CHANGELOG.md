@@ -12,6 +12,9 @@
 - **Neu: Importierte Partien.** SGF-Dateien von OGS, Fox, dem Verein – oder eine fremde KGS-Partie – auswerten
   lassen. Pro Partie: deine Partie (zählt in deiner Statistik) oder Übungsmaterial (nur Aufgaben). Getrennt von
   deinen KGS-Partien, auch in der Web-Version.
+- **Neu: Stream in eigenem Fenster.** Ein Knopf öffnet den Livestream mit dem Brett in einem echten Fenster, das
+  du auf einen zweiten Bildschirm schieben kannst.
+- Importierte Partien: GoTV sagt, warum eine Datei ausgelassen wird, und wertet höchstens 20 auf einmal aus.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

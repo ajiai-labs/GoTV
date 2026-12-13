@@ -234,7 +234,9 @@ describe('trainingRun', () => {
 				date: '2026-12-01',
 				size: 9,
 				status: 'ready' as const,
-				choice
+				choice,
+				result: 'B+3',
+				confirmed: false
 			}
 		});
 		await trainingRun.start(

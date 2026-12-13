@@ -103,6 +103,11 @@ export const tv = {
 	'tv.mini.board': 'Brett',
 	'tv.mini.boardWaiting': 'Das Brett erscheint, sobald die Partie beginnt.',
 	'tv.mini.boardDelayed': 'Das Brett folgt mit der eingestellten Verzögerung …',
+	'tv.mini.popOut': 'In eigenem Fenster',
+	'tv.mini.popOutHint':
+		'Öffnet den Stream in einem eigenen Fenster, das du auch auf einen anderen Bildschirm schieben kannst. Der Player startet dabei einmal neu.',
+	'tv.mini.window': 'Stream',
+	'tv.mini.windowGone': 'Diese Übertragung gibt es nicht mehr.',
 	'tv.mini.back': 'Zurück zum Stream',
 	'tv.mini.close': 'Stream beenden',
 	'tv.mini.move': 'Stream verschieben (ziehen oder Pfeiltasten)',

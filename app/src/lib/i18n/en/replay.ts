@@ -417,6 +417,17 @@ export const replay: Translation<typeof de> = {
 	'replay.import.sourceLabel': 'Source',
 	'replay.import.source.own': 'Own games',
 	'replay.import.source.material': 'Study material',
+	'replay.import.empty': '{count} without moves',
+	'replay.import.skippedList': 'Files left out',
+	'replay.import.why.unfinished': 'no final result in the file (RE: {result})',
+	'replay.import.why.empty': 'no moves – nothing to evaluate (result: {result})',
+	'replay.import.why.broken': 'not a readable SGF file',
+	'replay.import.why.twice': 'chosen twice',
+	'replay.import.why.done': 'evaluated already',
+	'replay.import.why.ready': 'can be evaluated',
+	'replay.import.confirm': 'The game is over – evaluate it anyway',
+	'replay.import.limit':
+		'The first {count} of {total} are evaluated – just choose the files again afterwards, GoTV skips the ones done.',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

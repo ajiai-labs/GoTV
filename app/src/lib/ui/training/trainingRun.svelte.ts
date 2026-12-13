@@ -51,6 +51,8 @@ type Game = {
 	side: 'black' | 'white' | 'both';
 	title: string;
 	material: boolean;
+	// the result was confirmed by you (an imported file): not checked again
+	confirmed: boolean;
 	save: (
 		me: string,
 		net: { name: string | null; id: string | null },
@@ -68,6 +70,7 @@ function gameOf(entry: RunEntry): Game {
 			side: file.choice.side,
 			title: `${file.black} – ${file.white}`,
 			material: !file.choice.mine || file.choice.side === 'both',
+			confirmed: file.confirmed,
 			save: (me, net, mine, now) => importedGame(file, file.choice, me, net, mine, now)
 		};
 	}
@@ -78,6 +81,7 @@ function gameOf(entry: RunEntry): Game {
 		side: entry.color,
 		title: `${players.black?.name ?? '?'} – ${players.white?.name ?? '?'}`,
 		material: false,
+		confirmed: false,
 		save: (me, net, mine, now) => trainedGame(entry, me, net, mine, now)
 	};
 }
@@ -211,7 +215,7 @@ class TrainingRun {
 			return true;
 		}
 		// The list said finished; only the record decides (fair play).
-		if (!isFinishedRecord(tree)) {
+		if (!entry.confirmed && !isFinishedRecord(tree)) {
 			this.failed = [...this.failed, entry.key];
 			return true;
 		}

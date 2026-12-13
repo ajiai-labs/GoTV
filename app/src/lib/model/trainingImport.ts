@@ -10,7 +10,7 @@ import { getSgfRootProp, parseSgf } from './sgf.ts';
 
 export type ImportSide = 'black' | 'white' | 'both';
 export type ImportChoice = { mine: boolean; side: ImportSide };
-export type ImportStatus = 'ready' | 'done' | 'unfinished' | 'broken' | 'twice';
+export type ImportStatus = 'ready' | 'done' | 'unfinished' | 'empty' | 'broken' | 'twice';
 
 export type ImportFile = {
 	name: string;
@@ -23,7 +23,20 @@ export type ImportFile = {
 	size: number;
 	status: ImportStatus;
 	choice: ImportChoice;
+	// RE as written in the file ('' when there is none)
+	result: string;
+	// "Die Partie ist beendet" confirmed for a file without a readable
+	// result: evaluated all the same (the file is yours to judge, as on
+	// Nachspielen; GoTV never offers a running game itself).
+	confirmed: boolean;
 };
+
+// At most so many files in one run - each takes the graphics card a while
+// (user, 13.12.2026); the others come next time, done ones are known.
+export const IMPORT_RUN_LIMIT = 20;
+
+// A result as Fox or Asian programs write it ("黑中盘胜", "白勝", "흑 불계승").
+const ASIAN_RESULT = /[胜勝승]/;
 
 const NAMES_KEY = 'gotv.myNames';
 // A record is a few KB; anything far larger is no game record.
@@ -70,7 +83,9 @@ export function readImport(
 		date: '',
 		size: 19,
 		status: 'ready',
-		choice: { mine: false, side: 'both' }
+		choice: { mine: false, side: 'both' },
+		result: '',
+		confirmed: false
 	};
 	let tree;
 	try {
@@ -86,8 +101,13 @@ export function readImport(
 	const own = new Set(myNames.map((known) => known.toLowerCase()));
 	if (own.has(file.black.toLowerCase())) file.choice = { mine: true, side: 'black' };
 	else if (own.has(file.white.toLowerCase())) file.choice = { mine: true, side: 'white' };
-	// Only a game with its result written in it (as for KGS records).
-	if (!isFinishedRecord(tree) || tree.currentLine.length < 2) file.status = 'unfinished';
+	file.result = prop('RE');
+	// A result in Chinese, Japanese or Korean counts as written.
+	file.confirmed = !isFinishedRecord(tree) && ASIAN_RESULT.test(file.result);
+	// Only a game with moves and its result written in it (as for KGS
+	// records) - a game won without play has nothing to evaluate.
+	if (tree.currentLine.length < 2) file.status = 'empty';
+	else if (!isFinishedRecord(tree) && !file.confirmed) file.status = 'unfinished';
 	else if (seen.has(key)) file.status = 'twice';
 	else if (evaluated.has(key)) file.status = 'done';
 	seen.add(key);
@@ -95,7 +115,7 @@ export function readImport(
 }
 
 export function importCounts(files: Array<ImportFile>): Record<ImportStatus, number> {
-	const counts = { ready: 0, done: 0, unfinished: 0, broken: 0, twice: 0 };
+	const counts = { ready: 0, done: 0, unfinished: 0, empty: 0, broken: 0, twice: 0 };
 	for (const file of files) counts[file.status]++;
 	return counts;
 }
