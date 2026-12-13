@@ -1567,9 +1567,19 @@ Nachspielen) = Lernen über viele eigene Partien:
   (IndexedDB `gotv.katagoNetStrong` / `gotv.katagoNet`, Wahl `gotv.katagoModel`, nicht in „Meine Daten“); das
   Standardmodell zu wählen löscht nichts mehr („Vom Gerät löschen“ eigens), ein früher gespeichertes b18 zieht um.
   „N Partien mit Stark (b18) neu auswerten“ nur auf Klick und nie zurück zum kleinen. Im echten Chromium geprüft:
-  Download 40 s, nach Neuladen sofort da, b18 im Schnitt 47 s je Partie (b6: 1,9 s; `STRONG_SLOWER` schätzt vor dem
+  Download 40 s, nach Neuladen sofort da, b18 damals im Schnitt 47 s je Partie (b6: 1,9 s; seit dem Speicher-Umbau 10,6 s, siehe unten; `STRONG_SLOWER` schätzt vor dem
   ersten Lauf). Dabei gefunden: „gespeichert“ stand da, bevor der Browser fertig geschrieben hatte - jetzt „wird
   gespeichert – Fenster offen lassen“. Release-Apps ungeprüft.
+- **Grafikspeicher (13.12.2026, der Nutzer wurde beim Auswerten mit b18 aus GNOME abgemeldet):** Kernel-Log 19:37:48
+  „amdgpu … Not enough memory for command submission“, `gnome-shell` stürzte ab, 45 s nach dem Start von b18. Zwei
+  Fehler in der übernommenen Engine: das Modell gab Zwischenergebnisse erst nach dem ganzen Durchlauf frei (24
+  Stellungen mit b18: über 3,6 GB), und TensorFlow.js behält jeden WebGPU-Puffer für immer, je Paketgröße eigene.
+  Jetzt `tools/katago-worker/block-memory.patch` (jeder Block gibt sofort frei) und `buffer-budget.ts` (über 768 MB
+  gibt der Worker unbenutzte Puffer zurück), gebaut über `build.sh`; ohne beide ergibt das Skript die alte Datei Byte
+  für Byte. Gemessen: b18 höchstens 768 MB Puffer, auch bei „Weiterrechnen“ bis 12.800 Visits; vier Partien 42 s (10,6 s
+  je Partie statt 47), b6 unverändert 1,9 s; Ergebnisse alt/neu gleich (Abweichung 0). Den Worker nie ohne die beiden
+  Änderungen neu bauen (`kataGoWorker.test.ts` prüft das); große Messungen mit b18 nur mit Obergrenze, sonst
+  stürzt der Desktop ab.
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst

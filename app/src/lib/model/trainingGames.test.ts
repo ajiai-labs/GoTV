@@ -100,7 +100,7 @@ describe('training games', () => {
 		expect(estimateSeconds(SMALL, 20)).toBeNull();
 		savePace(SMALL, 2000, 200);
 		// b18 from GoTV's button, not measured yet: from the small net's.
-		expect(estimateSeconds({ name: STRONG_NET.file, id: STRONG_NET.id }, 20)).toBe(1000);
+		expect(estimateSeconds({ name: STRONG_NET.file, id: STRONG_NET.id }, 20)).toBe(240);
 		savePace(b18, 60000, 200);
 		expect(estimateSeconds(SMALL, 20)).toBe(40);
 		expect(estimateSeconds(b18, 20)).toBe(1200);

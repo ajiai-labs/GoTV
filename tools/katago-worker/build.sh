@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Builds public/katago/ - KataGo analysis in the browser - from the KataGo
 # engine of Web KaTrain (MIT, https://github.com/Sir-Teo/web-katrain) at a
-# fixed commit. The result is committed, so the app build needs neither
+# fixed commit, with two changes for the graphics memory: every block of the
+# net gives its intermediate results back (block-memory.patch), and unused
+# buffers are not kept without limit (buffer-budget.ts). Without them b18 filled
+# an 8 GB card within a game. The result is committed, so the app build needs neither
 # esbuild nor TypeScript; run this only to update the engine.
 #
 #   bash tools/katago-worker/build.sh
@@ -24,14 +27,16 @@ trap 'rm -rf "$work"' EXIT
 
 git clone --quiet "$WEB_KATRAIN_REPO" "$work/web-katrain"
 git -C "$work/web-katrain" checkout --quiet "$WEB_KATRAIN_COMMIT"
+git -C "$work/web-katrain" apply "$here/block-memory.patch"
 
 cd "$here"
-npm install --no-audit --no-fund --loglevel=error
+npm ci --no-audit --no-fund --loglevel=error
 
 mkdir -p "$out/tfjs" "$out/models"
 # Asset paths inside the worker resolve next to the worker file.
 NODE_PATH="$here/node_modules" "$here/node_modules/.bin/esbuild" \
-  "$work/web-katrain/src/engine/katago/worker.ts" \
+  "$here/worker.ts" \
+  --alias:web-katrain-worker="$work/web-katrain/src/engine/katago/worker.ts" \
   --bundle --format=iife --target=es2020 --minify --legal-comments=eof \
   --define:import.meta.env.BASE_URL='"./"' \
   --define:import.meta.env.DEV=false \

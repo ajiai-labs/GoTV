@@ -1,0 +1,84 @@
+diff --git a/src/engine/katago/modelV8.ts b/src/engine/katago/modelV8.ts
+index d7553db0..6d73619d 100644
+--- a/src/engine/katago/modelV8.ts
++++ b/src/engine/katago/modelV8.ts
+@@ -520,41 +520,49 @@ export class KataGoModelV8Tf {
+   }
+ 
+   private applyBlockStack(trunk: tf.Tensor4D, blocks: TfTrunkBlock[]): tf.Tensor4D {
++    // GoTV: every block gives its intermediate results back at once, and the
++    // trunk before it. Kept until the end of the whole pass, b18 took more than
++    // 3.5 GB for 24 positions and an 8 GB card ran full (13.12.2026).
++    const input = trunk;
+     for (const block of blocks) {
+-      if (block.kind === 'ordinary') {
+-        const a = bnAct(trunk, block.preBN, block.preActivation);
+-        const b = conv2d(a, block.w1);
+-        const c = bnAct(b, block.midBN, block.midActivation);
+-        const d = conv2d(c, block.w2);
+-        trunk = trunk.add(d) as tf.Tensor4D;
+-        continue;
+-      }
+-
+-      if (block.kind === 'gpool') {
+-        const a = bnAct(trunk, block.preBN, block.preActivation);
+-        let regularOut = conv2d(a, block.w1a);
+-        const gpoolOut = conv2d(a, block.w1b);
+-        const gpoolOut2 = bnAct(gpoolOut, block.gpoolBN, block.gpoolActivation);
+-        const gpoolConcat = poolRowsGPool(gpoolOut2);
+-        const gpoolBias = tf.matMul(gpoolConcat, block.w1r.w) as tf.Tensor2D;
+-        regularOut = regularOut.add(gpoolBias.reshape([gpoolBias.shape[0], 1, 1, gpoolBias.shape[1]])) as tf.Tensor4D;
+-        const c = bnAct(regularOut, block.midBN, block.midActivation);
+-        const d = conv2d(c, block.w2);
+-        trunk = trunk.add(d) as tf.Tensor4D;
+-        continue;
+-      }
+-
+-      // nested_bottleneck
+-      const a = bnAct(trunk, block.preBN, block.preActivation);
+-      let mid = conv2d(a, block.preConv);
+-      mid = this.applyBlockStack(mid, block.blocks);
+-      const c = bnAct(mid, block.postBN, block.postActivation);
+-      const d = conv2d(c, block.postConv);
+-      trunk = trunk.add(d) as tf.Tensor4D;
++      const next = tf.tidy(() => this.applyBlock(trunk, block));
++      if (trunk !== input) trunk.dispose();
++      trunk = next;
+     }
+     return trunk;
+   }
+ 
++  private applyBlock(trunk: tf.Tensor4D, block: TfTrunkBlock): tf.Tensor4D {
++    if (block.kind === 'ordinary') {
++      const a = bnAct(trunk, block.preBN, block.preActivation);
++      const b = conv2d(a, block.w1);
++      const c = bnAct(b, block.midBN, block.midActivation);
++      const d = conv2d(c, block.w2);
++      return trunk.add(d) as tf.Tensor4D;
++    }
++
++    if (block.kind === 'gpool') {
++      const a = bnAct(trunk, block.preBN, block.preActivation);
++      let regularOut = conv2d(a, block.w1a);
++      const gpoolOut = conv2d(a, block.w1b);
++      const gpoolOut2 = bnAct(gpoolOut, block.gpoolBN, block.gpoolActivation);
++      const gpoolConcat = poolRowsGPool(gpoolOut2);
++      const gpoolBias = tf.matMul(gpoolConcat, block.w1r.w) as tf.Tensor2D;
++      regularOut = regularOut.add(gpoolBias.reshape([gpoolBias.shape[0], 1, 1, gpoolBias.shape[1]])) as tf.Tensor4D;
++      const c = bnAct(regularOut, block.midBN, block.midActivation);
++      const d = conv2d(c, block.w2);
++      return trunk.add(d) as tf.Tensor4D;
++    }
++
++    // nested_bottleneck
++    const a = bnAct(trunk, block.preBN, block.preActivation);
++    let mid = conv2d(a, block.preConv);
++    mid = this.applyBlockStack(mid, block.blocks);
++    const c = bnAct(mid, block.postBN, block.postActivation);
++    const d = conv2d(c, block.postConv);
++    return trunk.add(d) as tf.Tensor4D;
++  }
++
+   dispose(): void {
+     const tensors: tf.Tensor[] = [
+       this.trunkConv1.filter,

@@ -168,8 +168,8 @@ export function trainingEntryOf(
 const PACE_KEY = 'gotv.trainingPace';
 const TYPICAL_MOVES = 200;
 // Before its first game: the strong net against the small one (measured
-// 13.12.2026 on an RX 7600, six games: 47 s against 1.9 s each).
-const STRONG_SLOWER = 25;
+// 13.12.2026 on an RX 7600, four games: 10.6 s against 1.9 s each).
+const STRONG_SLOWER = 6;
 
 function loadPaces(): Record<string, number> {
 	try {

@@ -31,6 +31,9 @@
 - KataGo-Training: Beim Auswerten steht da, worauf GoTV wartet („wird von KGS geholt“ oder „KataGo rechnet“), der
   Balken läuft auch innerhalb einer Partie, die Restzeit steht in Sekunden. Die nächste Partie wird schon geholt,
   während KataGo noch rechnet.
+- **Behoben: Absturz mit dem starken Modell.** b18 füllte den Speicher der Grafikkarte (8 GB), unter Linux endete
+  damit die ganze Sitzung. KataGo braucht jetzt unter 1 GB statt mehr als 3,5 GB und wertet mit b18 rund viermal so
+  schnell aus.
 - **Neu: KataGo-Modell wählen.** Im Training und beim Nachspielen dasselbe Feld: Standard (b6), Stark (b18) oder eine
   eigene Datei. In der Desktop-App holt ein Knopf das starke Modell und schaltet es ein („Herunterladen und
   verwenden“, 98 MB, mit Fortschritt). Beim Wechsel bleibt es gespeichert; alte Partien wertest du auf Klick damit neu
