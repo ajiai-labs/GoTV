@@ -43,9 +43,15 @@
 		phase ? keptMoments.list.filter((item) => phaseOfMoment(item) === phase) : keptMoments.list
 	);
 	let countOf = $derived((wanted: MomentStatus | null) =>
-		wanted ? inPhase.filter((item) => momentStatus(item) === wanted).length : inPhase.length
+		wanted ? bySource.filter((item) => momentStatus(item) === wanted).length : bySource.length
 	);
-	let list = $derived(status ? inPhase.filter((item) => momentStatus(item) === status) : inPhase);
+	// Own games or study material from imported games (13.12.2026).
+	let source: 'own' | 'material' | null = $state(null);
+	let hasMaterial = $derived(keptMoments.list.some((item) => item.material));
+	let bySource = $derived(
+		source ? inPhase.filter((item) => !!item.material === (source === 'material')) : inPhase
+	);
+	let list = $derived(status ? bySource.filter((item) => momentStatus(item) === status) : bySource);
 	let playable = $derived(list.filter(canRepeat));
 	let now = Date.now();
 	const day = (time: number) =>
@@ -70,6 +76,20 @@
 		</h2>
 		{#if onPractiseSelection}
 			<div class="filter">
+				{#if hasMaterial}
+					<div class="states" role="group" aria-label={t('replay.import.sourceLabel')}>
+						{#each [null, 'own', 'material'] as const as option (option ?? 'all')}
+							<button
+								type="button"
+								class="state"
+								aria-pressed={source === option}
+								onclick={() => (source = option)}
+							>
+								{t(option ? `replay.import.source.${option}` : 'replay.training.state.all')}
+							</button>
+						{/each}
+					</div>
+				{/if}
 				<div class="states" role="group" aria-label={t('replay.training.stateLabel')}>
 					{#each STATUSES as option (option ?? 'all')}
 						<button

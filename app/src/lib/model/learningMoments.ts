@@ -51,6 +51,8 @@ export type KeptMoment = {
 	made?: boolean;
 	// The game is known to be over, by its own record (RepeatBoard.svelte).
 	finished?: boolean;
+	// From an imported game that is not yours (study material, 13.12.2026).
+	material?: boolean;
 	// Every time it was practised (13.12.2026, the last 20): the first move a
 	// hit, hints taken, the solution found by trying or shown.
 	history?: Array<Attempt>;
@@ -106,6 +108,7 @@ function isKept(value: unknown): value is KeptMoment {
 		(moment.due === undefined || typeof moment.due === 'number') &&
 		(moment.made === undefined || typeof moment.made === 'boolean') &&
 		(moment.finished === undefined || typeof moment.finished === 'boolean') &&
+		(moment.material === undefined || typeof moment.material === 'boolean') &&
 		(moment.history === undefined ||
 			(Array.isArray(moment.history) && moment.history.every(isAttempt)))
 	);

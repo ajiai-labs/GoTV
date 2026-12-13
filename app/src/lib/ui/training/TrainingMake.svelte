@@ -16,6 +16,7 @@
 	import { kataGoNet, restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import NetFileButton from '#lib/ui/tv/NetFileButton.svelte';
 	import { ownAccount, ownEntries, trainingCount } from './ownGames.svelte.ts';
+	import TrainingRunResult from './TrainingRunResult.svelte';
 	import { trainingRun } from './trainingRun.svelte.ts';
 
 	const uid = $props.id();
@@ -77,7 +78,7 @@
 <section class="make panel" aria-labelledby="{uid}-title">
 	<h2 id="{uid}-title" class="panel-title">{t('replay.training.makeTitle')}</h2>
 	<div class="body">
-		{#if trainingRun.running}
+		{#if trainingRun.running && trainingRun.kind === 'kgs'}
 			{@const left = minutes(trainingRun.total - Math.max(0, trainingRun.current - 1))}
 			<p role="status">
 				<span class="katago-stones" aria-hidden="true"></span>
@@ -161,31 +162,7 @@
 			{#if ownGame}<p class="muted">{t('replay.training.ownGame')}</p>{/if}
 		{/if}
 
-		{#if !trainingRun.running}
-			{#if trainingRun.elsewhere}
-				<p role="status">{t('replay.training.elsewhere')}</p>
-			{:else if trainingRun.full}
-				<p class="error" role="alert">{t('replay.training.full')}</p>
-			{:else if trainingRun.error}
-				<p class="error" role="alert">
-					{t('replay.katago.failed', { error: trainingRun.error })}
-				</p>
-			{:else if trainingRun.finished || trainingRun.stopped}
-				<p role="status">
-					{#if trainingRun.stopped}
-						{t(
-							trainingRun.stopped === 'ownGame'
-								? 'replay.training.stoppedOwnGame'
-								: 'replay.training.stopped'
-						)}
-					{/if}
-					{t('replay.training.added', { count: trainingRun.added })}
-				</p>
-			{/if}
-			{#if trainingRun.failed.length}
-				<p class="muted">{t('chat.myGames.failed', { count: trainingRun.failed.length })}</p>
-			{/if}
-		{/if}
+		<TrainingRunResult kind="kgs" />
 
 		<div class="foot">
 			<p>

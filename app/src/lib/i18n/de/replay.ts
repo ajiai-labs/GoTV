@@ -398,6 +398,37 @@ export const replay = {
 	'replay.training.teacher':
 		'Trainer: {phase} ist deine schwächste Spielphase – zuletzt {hits} von {practised} Stellungen auf Anhieb gelöst.',
 	'replay.training.unrated': '{count}× nicht bewertet',
+	'replay.import.title': 'Importierte Partien',
+	'replay.import.hint':
+		'SGF-Dateien deiner Partien auf OGS, Fox oder im Verein – oder eine beendete KGS-Partie eines anderen Spielers zum Lernen. Die Dateien bleiben auf deinem Gerät.',
+	'replay.import.files': 'Dateien auswählen …',
+	'replay.import.folder': 'Ordner auswählen …',
+	'replay.import.drop': 'oder hierher ziehen',
+	'replay.import.reading': 'Dateien werden gelesen …',
+	'replay.import.files.count': { one: '1 Datei', other: '{count} Dateien' },
+	'replay.import.ready': '{count} auswertbar',
+	'replay.import.done': '{count} schon ausgewertet',
+	'replay.import.twice': '{count} doppelt',
+	'replay.import.unfinished': '{count} ohne Endergebnis',
+	'replay.import.broken': '{count} nicht lesbar',
+	'replay.import.choice': 'Wie gehört {game} dazu?',
+	'replay.import.choice.mine-black': 'Meine Partie – ich war Schwarz ({black})',
+	'replay.import.choice.mine-white': 'Meine Partie – ich war Weiß ({white})',
+	'replay.import.choice.study-both': 'Übungsmaterial – beide Farben',
+	'replay.import.choice.study-black': 'Übungsmaterial – Schwarz ({black})',
+	'replay.import.choice.study-white': 'Übungsmaterial – Weiß ({white})',
+	'replay.import.choiceHint':
+		'Deine Partien zählen in „Wo deine Punkte bleiben“, Übungsmaterial nur als Aufgaben. GoTV merkt sich deine Namen und erkennt dich das nächste Mal.',
+	'replay.import.start': { one: '1 Partie auswerten', other: '{count} Partien auswerten' },
+	'replay.import.cancel': 'Verwerfen',
+	'replay.import.running': 'Partie {game} von {total}: {name} …',
+	'replay.import.evaluated': {
+		one: '1 importierte Partie ausgewertet.',
+		other: '{count} importierte Partien ausgewertet.'
+	},
+	'replay.import.sourceLabel': 'Herkunft',
+	'replay.import.source.own': 'Eigene Partien',
+	'replay.import.source.material': 'Übungsmaterial',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',
@@ -408,7 +439,7 @@ export const replay = {
 	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',
 	'replay.training.how':
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, kommt später wieder, der Rest früher.',
-	'replay.training.makeTitle': 'Aufgaben aus meinen Partien',
+	'replay.training.makeTitle': 'Meine Partien auf KGS',
 	'replay.training.makeHint':
 		'KataGo sucht die Fehler in deinen letzten beendeten KGS-Partien. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird einmal geholt, einmal ausgewertet und gespeichert. Es beginnt nur, wenn du klickst.',
 	'replay.training.make': 'Aufgaben aus meinen Partien erstellen',

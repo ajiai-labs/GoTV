@@ -111,7 +111,9 @@ describe('KataGo-Training', () => {
 		store([], [trained(1, [])]);
 		await render(Page);
 		await page.getByRole('button', { name: '2 neue Partien auswerten' }).click();
-		expect(start.mock.calls[1][0].map((entry) => entry.url)).toEqual([
+		expect(
+			start.mock.calls[1][0].map((entry) => ('url' in entry ? entry.url : entry.file.key))
+		).toEqual([
 			'/kgs-sgf/games/2026/12/3/kim-andy1975.sgf',
 			'/kgs-sgf/games/2026/12/2/kim-andy1975.sgf'
 		]);
@@ -295,6 +297,47 @@ describe('KataGo-Training', () => {
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
 	});
 
+	it('imports SGF files with a preview, apart from the own KGS games (13.12.2026)', async () => {
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue(undefined);
+		window.localStorage.setItem('gotv.myNames', JSON.stringify(['Ponnuki']));
+		await render(Page);
+		const section = page.getByRole('region', { name: 'Importierte Partien' });
+		await expect.element(section).toBeVisible();
+		const game = (white: string, result = 'W+2.5') =>
+			new File(
+				[`(;SZ[19]PB[Kiesel]PW[${white}]DT[2026-12-01]RE[${result}];B[pd];W[dp])`],
+				`${white}.sgf`
+			);
+		const input = section.element().querySelector<HTMLInputElement>('input[type=file][multiple]')!;
+		const transfer = new DataTransfer();
+		for (const file of [
+			game('Ponnuki'),
+			game('Bert'),
+			game('Open', '?'),
+			new File(['x'], 'notiz.txt')
+		]) {
+			transfer.items.add(file);
+		}
+		input.files = transfer.files;
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		await expect.element(section.getByText(/^3 Dateien/)).toBeVisible();
+		expect(section.getByRole('status').element().textContent?.replace(/\s+/g, ' ').trim()).toBe(
+			'3 Dateien · 2 auswertbar · 1 ohne Endergebnis'
+		);
+		// Your name: your game; the other one study material.
+		const boxes = section.getByRole('combobox').all();
+		expect(boxes.map((box) => (box.element() as HTMLSelectElement).value)).toEqual([
+			'mine-white',
+			'study-both'
+		]);
+		await section.getByRole('button', { name: '2 Partien auswerten' }).click();
+		const entries = start.mock.calls[0][0] as Array<{ file: { white: string; choice: unknown } }>;
+		expect(entries.map(({ file }) => [file.white, file.choice])).toEqual([
+			['Ponnuki', { mine: true, side: 'white' }],
+			['Bert', { mine: false, side: 'both' }]
+		]);
+	});
+
 	it('asks to log in, and in the web version offers only the kept positions', async () => {
 		app.state = getInitialState({ status: 'loggedOut', network: 'online', retryTimes: 0 });
 		const desktop = await render(Page);
@@ -357,7 +400,9 @@ describe('KataGo-Training', () => {
 		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
 		const own = await render(TrainGameButton, { url: URL_1 });
 		await page.getByRole('button', { name: 'Ins Training aufnehmen' }).click();
-		expect(start.mock.calls[0][0].map((entry) => entry.url)).toEqual([URL_1]);
+		expect(
+			start.mock.calls[0][0].map((entry) => ('url' in entry ? entry.url : entry.file.key))
+		).toEqual([URL_1]);
 		store([], [trained(1, [])]);
 		await expect.element(page.getByRole('link', { name: 'Im Training' })).toBeVisible();
 		await own.unmount();

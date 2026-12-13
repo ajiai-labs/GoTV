@@ -386,6 +386,37 @@ export const replay: Translation<typeof de> = {
 	'replay.training.teacher':
 		'Coach: {phase} is your weakest part of the game – {hits} of {practised} positions solved at once lately.',
 	'replay.training.unrated': '{count}× not rated',
+	'replay.import.title': 'Imported games',
+	'replay.import.hint':
+		'SGF files of your games on OGS, Fox or at the club – or a finished KGS game of another player to learn from. The files stay on your device.',
+	'replay.import.files': 'Choose files …',
+	'replay.import.folder': 'Choose a folder …',
+	'replay.import.drop': 'or drop them here',
+	'replay.import.reading': 'Reading the files …',
+	'replay.import.files.count': { one: '1 file', other: '{count} files' },
+	'replay.import.ready': '{count} can be evaluated',
+	'replay.import.done': '{count} evaluated already',
+	'replay.import.twice': '{count} twice',
+	'replay.import.unfinished': '{count} without a final result',
+	'replay.import.broken': '{count} not readable',
+	'replay.import.choice': 'How does {game} belong?',
+	'replay.import.choice.mine-black': 'My game – I was Black ({black})',
+	'replay.import.choice.mine-white': 'My game – I was White ({white})',
+	'replay.import.choice.study-both': 'Study material – both colours',
+	'replay.import.choice.study-black': 'Study material – Black ({black})',
+	'replay.import.choice.study-white': 'Study material – White ({white})',
+	'replay.import.choiceHint':
+		'Your games count in “Where your points go”, study material only as exercises. GoTV remembers your names and knows you next time.',
+	'replay.import.start': { one: 'Evaluate 1 game', other: 'Evaluate {count} games' },
+	'replay.import.cancel': 'Discard',
+	'replay.import.running': 'Game {game} of {total}: {name} …',
+	'replay.import.evaluated': {
+		one: '1 imported game evaluated.',
+		other: '{count} imported games evaluated.'
+	},
+	'replay.import.sourceLabel': 'Source',
+	'replay.import.source.own': 'Own games',
+	'replay.import.source.material': 'Study material',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',
@@ -396,7 +427,7 @@ export const replay: Translation<typeof de> = {
 	'replay.training.noneInPhase': 'Nothing is due here today.',
 	'replay.training.how':
 		'You see the position before your mistake and look for the better move. What you know comes back later, the rest sooner.',
-	'replay.training.makeTitle': 'Exercises from my games',
+	'replay.training.makeTitle': 'My games on KGS',
 	'replay.training.makeHint':
 		'KataGo looks for the mistakes in your latest finished KGS games. The costliest become exercises, at most three per game. Each game is fetched once, evaluated once and kept. It only starts when you click.',
 	'replay.training.make': 'Make exercises from my games',

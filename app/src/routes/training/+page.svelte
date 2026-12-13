@@ -17,6 +17,7 @@
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
 	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
+	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
 	import TrainingMake from '#lib/ui/training/TrainingMake.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
 	import TrainingToday from '#lib/ui/training/TrainingToday.svelte';
@@ -45,7 +46,10 @@
 	let me = $derived(ownAccount());
 	// Logged out: the account evaluated last.
 	let account = $derived(me?.toLowerCase() ?? trainingRun.games[0]?.me);
-	let evaluated = $derived(trainingRun.games.filter((game) => game.me === account));
+	// Only your own games speak for you: study material stays out (13.12.2026).
+	let evaluated = $derived(
+		trainingRun.games.filter((game) => game.me === account && !game.material)
+	);
 
 	function practise(only: KeptMoment | Array<KeptMoment> | null) {
 		repeatSession.start(only);
@@ -77,11 +81,12 @@
 			{:else}
 				<p class="muted">{t('replay.training.desktopOnly')}</p>
 			{/if}
+			<TrainingImport />
 		</div>
 		<div class="column">
 			<TrainingStats
 				games={evaluated}
-				onOpen={desktop ? analyse : null}
+				onOpen={desktop ? (url: string) => url.startsWith('/') && analyse(url) : null}
 				phase={repeatSession.phase}
 				onPhase={(phase: GamePhase | null) => (repeatSession.phase = phase)}
 			/>

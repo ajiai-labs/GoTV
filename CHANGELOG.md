@@ -9,6 +9,9 @@
   zu üben. „Heute üben“ sagt jetzt, was in der Runde ist („3 fällige Mittelspielaufgaben“).
 - **KataGo-Training als Lehrer:** GoTV merkt sich jeden Versuch („3× geübt · 2× getroffen“), sagt nach der Runde,
   wie es je Spielphase lief, und nennt deine schwächste Spielphase.
+- **Neu: Importierte Partien.** SGF-Dateien von OGS, Fox, dem Verein – oder eine fremde KGS-Partie – auswerten
+  lassen. Pro Partie: deine Partie (zählt in deiner Statistik) oder Übungsmaterial (nur Aufgaben). Getrennt von
+  deinen KGS-Partien, auch in der Web-Version.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

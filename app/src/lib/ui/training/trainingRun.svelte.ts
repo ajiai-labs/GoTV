@@ -17,7 +17,9 @@ import { saveEvaluation } from '#lib/model/savedEvaluations.ts';
 import { isFinishedRecord } from '#lib/model/game/fairPlay.ts';
 import { getNodeMove } from '#lib/model/ReplayVariation.ts';
 import { parseSgf } from '#lib/model/sgf.ts';
+import type { ImportFile } from '#lib/model/trainingImport.ts';
 import {
+	importedGame,
 	loadTrainedGames,
 	savePace,
 	saveTrainedGame,
@@ -37,6 +39,48 @@ const FETCH_TIMEOUT_MS = 30000;
 const GROUP = 'own-games';
 
 type Stopped = 'user' | 'ownGame' | null;
+
+// A game of the run: from KGS's archive, or an imported file with its choice.
+type RunEntry = TrainingEntry | { file: ImportFile };
+const isImport = (entry: RunEntry): entry is { file: ImportFile } => 'file' in entry;
+
+// What the evaluation needs of either kind.
+type Game = {
+	key: string;
+	url: string | null;
+	side: 'black' | 'white' | 'both';
+	title: string;
+	material: boolean;
+	save: (
+		me: string,
+		net: { name: string | null; id: string | null },
+		mine: Array<GameMistake>,
+		now: number
+	) => TrainedGame;
+};
+
+function gameOf(entry: RunEntry): Game {
+	if (isImport(entry)) {
+		const { file } = entry;
+		return {
+			key: file.key,
+			url: null,
+			side: file.choice.side,
+			title: `${file.black} – ${file.white}`,
+			material: !file.choice.mine || file.choice.side === 'both',
+			save: (me, net, mine, now) => importedGame(file, file.choice, me, net, mine, now)
+		};
+	}
+	const players = entry.summary.players;
+	return {
+		key: 'url:' + entry.url,
+		url: entry.url,
+		side: entry.color,
+		title: `${players.black?.name ?? '?'} – ${players.white?.name ?? '?'}`,
+		material: false,
+		save: (me, net, mine, now) => trainedGame(entry, me, net, mine, now)
+	};
+}
 
 class TrainingRun {
 	games: Array<TrainedGame> = $state.raw(
@@ -59,6 +103,8 @@ class TrainingRun {
 	full = $state(false);
 	// Another GoTV window is at it: not twice at the same time.
 	elsewhere = $state(false);
+	// what this run evaluates: own KGS games or imported files
+	kind: 'kgs' | 'import' = $state('kgs');
 
 	#abort = new AbortController();
 
@@ -88,7 +134,7 @@ class TrainingRun {
 	}
 
 	async start(
-		entries: Array<TrainingEntry>,
+		entries: Array<RunEntry>,
 		me: string,
 		ownGameRunning: () => boolean,
 		pauseMs: number = PAUSE_MS,
@@ -108,6 +154,7 @@ class TrainingRun {
 		this.opponent = '';
 		this.url = null;
 		this.total = entries.length;
+		this.kind = entries.some(isImport) ? 'import' : 'kgs';
 		const stop = () => {
 			if (ownGameRunning()) this.#halt('ownGame');
 			return !!this.stopped;
@@ -125,7 +172,7 @@ class TrainingRun {
 	}
 
 	async #run(
-		entries: Array<TrainingEntry>,
+		entries: Array<RunEntry>,
 		me: string,
 		stop: () => boolean,
 		pauseMs: number,
@@ -137,34 +184,35 @@ class TrainingRun {
 			if (index) await pause(pauseMs, signal);
 			if (stop()) return;
 			this.current = index + 1;
+			if (isImport(entry)) {
+				this.url = entry.file.key;
+				this.opponent = `${entry.file.black} – ${entry.file.white}`;
+				if (!(await this.#evaluate(gameOf(entry), me, entry.file.text, stop))) return;
+				continue;
+			}
 			this.url = entry.url;
 			this.opponent =
 				entry.summary.players[entry.color === 'black' ? 'white' : 'black']?.name ?? '?';
 			const text = await fetchRecord(entry.url, signal, timeoutMs);
 			if (stop()) return;
 			if (text === null) this.failed = [...this.failed, entry.url];
-			else if (!(await this.#evaluate(entry, me, text, stop))) return;
+			else if (!(await this.#evaluate(gameOf(entry), me, text, stop))) return;
 		}
 		this.finished = true;
 	}
 
 	// One game; false when it was stopped (nothing of it is stored then).
-	async #evaluate(
-		entry: TrainingEntry,
-		me: string,
-		text: string,
-		stop: () => boolean
-	): Promise<boolean> {
+	async #evaluate(entry: Game, me: string, text: string, stop: () => boolean): Promise<boolean> {
 		let tree;
 		try {
 			tree = parseSgf(text);
 		} catch {
-			this.failed = [...this.failed, entry.url];
+			this.failed = [...this.failed, entry.key];
 			return true;
 		}
 		// The list said finished; only the record decides (fair play).
 		if (!isFinishedRecord(tree)) {
-			this.failed = [...this.failed, entry.url];
+			this.failed = [...this.failed, entry.key];
 			return true;
 		}
 		const engine = getKataGoEngine();
@@ -179,7 +227,12 @@ class TrainingRun {
 		const candidates: Array<GameMistake> = [
 			...new Set([
 				...all.slice(0, VERIFY_CANDIDATES),
-				...ownMistakeCandidates(all, entry.color, VERIFY_CANDIDATES)
+				...(entry.side === 'both'
+					? [
+							...ownMistakeCandidates(all, 'black', VERIFY_CANDIDATES),
+							...ownMistakeCandidates(all, 'white', VERIFY_CANDIDATES)
+						]
+					: ownMistakeCandidates(all, entry.side, VERIFY_CANDIDATES))
 			])
 		];
 		const verified = await engine.verifyMistakes(
@@ -195,31 +248,33 @@ class TrainingRun {
 		if (kataGoNet.revision !== revision) return this.#evaluate(entry, me, text, stop);
 		// Moves that did not get their search: not a finished evaluation.
 		if (verified.length < candidates.length) {
-			this.failed = [...this.failed, entry.url];
+			this.failed = [...this.failed, entry.key];
 			return true;
 		}
 		const confirmed = verified.filter((mistake) => mistake.pointsLost >= MIN_POINTS);
-		const mine = confirmed.filter((mistake) => mistake.color === entry.color);
-		const key = 'url:' + entry.url;
+		const mine = confirmed.filter(
+			(mistake) => entry.side === 'both' || mistake.color === entry.side
+		);
+		const key = entry.key;
 		const now = Date.now();
-		const players = entry.summary.players;
 		const before = keptMoments.list.length;
 		keptMoments.addMade(
 			// A pass cannot be played on the board as an exercise.
 			pickMoments(
 				mine.filter((mistake) => getNodeMove(tree, mistake.nodeId)),
-				entry.color,
+				entry.side,
 				MOMENT_COUNT
 			).map((mistake) => ({
 				game: key,
 				url: entry.url,
-				title: `${players.black?.name ?? '?'} – ${players.white?.name ?? '?'}`,
+				title: entry.title,
 				move: mistake.move - 1,
 				color: mistake.color,
 				pointsLost: mistake.pointsLost,
 				savedAt: now,
 				sgf: positionSgf(tree, mistake.move - 1),
-				finished: true
+				finished: true,
+				...(entry.material ? { material: true } : {})
 			}))
 		);
 		const added = Math.max(0, keptMoments.list.length - before);
@@ -229,9 +284,11 @@ class TrainingRun {
 			JSON.stringify(loadKeptMoments()) === JSON.stringify(keptMoments.list) &&
 			// The same evaluation opens with the game on Nachspielen.
 			saveEvaluation(key, tree, net.name, { evals, confirmed, checked: verified.length });
-		if (stored) saveTrainedGame(trainedGame(entry, me, net, mine, now));
+		if (stored) saveTrainedGame(entry.save(me, net, mine, now));
 		this.games = loadTrainedGames();
-		if (!this.games.some((game) => game.url === entry.url && game.evaluatedAt === now)) {
+		if (
+			!this.games.some((game) => game.url === (entry.url ?? entry.key) && game.evaluatedAt === now)
+		) {
 			this.full = true;
 			keptMoments.reload();
 			return false;

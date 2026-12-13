@@ -34,6 +34,10 @@ export type TrainedGame = {
 	evaluatedAt: number;
 	// own confirmed mistakes: move number and points
 	mistakes: Array<{ move: number; points: number }>;
+	// From an SGF file (13.12.2026): its players; study material (not your
+	// game, or both colours) never counts in your statistics.
+	imported?: { black: string; white: string };
+	material?: boolean;
 };
 
 export type TrainingEntry = { summary: GameSummary; color: PlayerColor; url: string };
@@ -49,7 +53,9 @@ function isTrained(value: unknown): value is TrainedGame {
 		typeof game.me === 'string' &&
 		typeof game.timestamp === 'string' &&
 		typeof game.opponent === 'string' &&
-		(game.color === 'black' || game.color === 'white') &&
+		(game.color === 'black' ||
+			game.color === 'white' ||
+			(game.material === true && (game.color as string) === 'both')) &&
 		typeof game.size === 'number' &&
 		(game.net === null || typeof game.net === 'string') &&
 		(game.netId === undefined || game.netId === null || typeof game.netId === 'string') &&
@@ -196,6 +202,36 @@ export function trainedGame(
 			move,
 			points: Number(pointsLost.toFixed(1))
 		}))
+	};
+}
+
+// An imported file, evaluated: kept like an own game, as study material
+// unless it is yours.
+export function importedGame(
+	file: { key: string; black: string; white: string; date: string; size: number },
+	choice: { mine: boolean; side: 'black' | 'white' | 'both' },
+	me: string,
+	net: Net,
+	mistakes: Array<GameMistake>,
+	now: number
+): TrainedGame {
+	const material = !choice.mine || choice.side === 'both';
+	return {
+		url: file.key,
+		me: me.toLowerCase(),
+		timestamp: file.date || new Date(now).toISOString().slice(0, 10),
+		opponent: choice.side === 'black' ? file.white : choice.side === 'white' ? file.black : '',
+		color: choice.side as PlayerColor,
+		size: file.size,
+		net: net.name,
+		netId: net.id,
+		evaluatedAt: now,
+		mistakes: mistakes.map(({ move, pointsLost }) => ({
+			move,
+			points: Number(pointsLost.toFixed(1))
+		})),
+		imported: { black: file.black, white: file.white },
+		...(material ? { material: true } : {})
 	};
 }
 

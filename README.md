@@ -300,7 +300,10 @@ can be practised in the browser version too.
    endgame. You see the position before your mistake and look for a better move; nearly
    equal moves count as well. "Zur Partie" opens the whole game there.
 3. **Repeat:** "Sitzt" brings a position back after 1, 3, 7, 21 and 60 days, "Nochmal" soon.
-4. **See where your points go:** by part of the game and game by game, with the loss of a
+4. **Imported games:** SGF files from OGS, Fox or the club – or another player's KGS game
+   as study material – go through the same evaluation ("Importierte Partien"). Your own
+   count in your statistics, study material only gives exercises.
+5. **See where your points go:** by part of the game and game by game, with the loss of a
    typical game lately against before.
 
 **Tip:** with a graphics card, load the strong b18 net first ("Stärkeres Netz laden …"). On

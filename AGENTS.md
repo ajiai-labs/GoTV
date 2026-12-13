@@ -1582,6 +1582,19 @@ als spätere Idee (ohne Server nur lokal).
   Versuch als `rated: false` gespeichert („nicht bewertet“) und zählt weder als Treffer noch als Fehler. Der Trainer
   zählt jede Stellung einmal (letzte bewertete Antwort), mindestens 3 Stellungen je Phase: „zuletzt 2 von 7
   Stellungen auf Anhieb gelöst“.
+- **Importierte Partien (13.12.2026):** Zwei getrennte Bereiche (Nutzer: „Importe und eigene Partien trennen“):
+  „Meine Partien auf KGS“ (wie bisher) und „Importierte Partien“ (`ui/training/TrainingImport.svelte`, auch in der
+  Web-Version): SGF-Dateien per Auswahl, Ordner (`webkitdirectory`, wo der Browser es kann) oder Ziehen; der Browser
+  liest sie selbst, kein Serverweg. Vorschau „12 Dateien · 9 auswertbar · 2 schon ausgewertet · 1 doppelt · 1 ohne
+  Endergebnis · 1 nicht lesbar“ (`model/trainingImport.ts`, Schlüssel = Text-Hash wie beim eingefügten SGF, nur mit
+  endgültigem `RE`), pro Partie „Meine Partie – Schwarz/Weiß“ oder „Übungsmaterial – beide/Schwarz/Weiß“; GoTV erkennt
+  dich an deinem KGS-Namen und an Namen, die du einmal als deine bestätigt hast (`gotv.myNames`). Derselbe Lauf
+  (`trainingRun.start` mit `{file}`-Einträgen, `kind: 'import'`). Übungsmaterial: Aufgaben mit `material: true`, in
+  `trainingGames` mit `material`, nie in „Wo deine Punkte bleiben“; Filter „Eigene Partien / Übungsmaterial“ in „Alle
+  Aufgaben“. Noch nicht: „Zur Partie“ für importierte Aufgaben (die ganze Datei wird nicht gespeichert), Seite
+  nachträglich ändern, Übungsmaterial direkt aus dem KGS-Archivdialog. Im Chromium mit echtem KataGo geprüft (zwei
+  Klassiker, eine Kopie als „doppelt“ erkannt, 4 Aufgaben). Dabei behoben: eine geleerte Dateiauswahl verlor
+  Dateien, die noch gelesen wurden.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

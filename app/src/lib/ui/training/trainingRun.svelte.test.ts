@@ -222,4 +222,45 @@ describe('trainingRun', () => {
 		expect(trainingRun).toMatchObject({ running: false, finished: false, error: 'kein Speicher' });
 		expect(globalThis.fetch).toHaveBeenCalledTimes(1);
 	});
+
+	it('evaluates imported files: your game counts, study material gives only exercises (13.12.2026)', async () => {
+		const file = (text: string, choice: { mine: boolean; side: 'black' | 'white' | 'both' }) => ({
+			file: {
+				name: 'x.sgf',
+				key: 'sgf:' + text.length + choice.side,
+				text,
+				black: 'andy1975',
+				white: 'kim',
+				date: '2026-12-01',
+				size: 9,
+				status: 'ready' as const,
+				choice
+			}
+		});
+		await trainingRun.start(
+			[
+				file(SGF, { mine: true, side: 'black' }),
+				file(SGF.replace('kim', 'bert'), { mine: false, side: 'both' })
+			],
+			'andy1975',
+			() => false,
+			0
+		);
+		expect(globalThis.fetch).not.toHaveBeenCalled();
+		expect(trainingRun).toMatchObject({ finished: true, kind: 'import' });
+		const [material, own] = [...trainingRun.games].sort((a, b) =>
+			a.material === b.material ? 0 : a.material ? -1 : 1
+		);
+		expect(own).toMatchObject({ color: 'black', imported: { black: 'andy1975', white: 'kim' } });
+		expect(own.material).toBeUndefined();
+		expect(material).toMatchObject({ color: 'both', material: true });
+		// Exercises of both: the study material's from both colours, marked.
+		const studied = keptMoments.list.filter((item) => item.material);
+		expect(studied.length).toBeGreaterThan(0);
+		expect(new Set(studied.map((item) => item.color)).size).toBe(2);
+		expect(
+			keptMoments.list.filter((item) => !item.material).every((item) => item.color === 'black')
+		).toBe(true);
+		expect(keptMoments.list.every((item) => item.url === null && item.sgf)).toBe(true);
+	});
 });
