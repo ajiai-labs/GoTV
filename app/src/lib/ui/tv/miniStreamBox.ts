@@ -21,18 +21,26 @@ export function sizeOf(box: MiniBox, viewport: Viewport): { width: number; heigh
 	return { width: box.width, height: Math.min(Math.max(wide, least), Math.max(room, 120)) };
 }
 
-// Always whole inside the window.
-export function clampBox(box: MiniBox, viewport: Viewport): MiniBox {
+// Room for the board next to the video (as wide as the video is high)?
+export function boardFits(viewport: Viewport): boolean {
+	return viewport.width - 2 * MARGIN >= MIN_WIDTH + MIN_HEIGHT;
+}
+
+// Always whole inside the window; with the board beside the video, both.
+export function clampBox(box: MiniBox, viewport: Viewport, board = false): MiniBox {
 	const room = viewport.width - 2 * MARGIN;
 	const highest = ((viewport.height - BAR_HEIGHT - 2 * MARGIN) * 16) / 9;
 	const most = Math.max(Math.min(room, highest), Math.min(room, MIN_WIDTH));
-	const width = Math.round(Math.min(Math.max(box.width, MIN_WIDTH), most));
+	let width = Math.round(Math.min(Math.max(box.width, MIN_WIDTH), most));
+	const side = (w: number) => (board ? sizeOf({ ...box, width: w }, viewport).height : 0);
+	while (board && width > MIN_WIDTH && width + side(width) > room) width -= 4;
+	const total = width + side(width);
 	const height = sizeOf({ ...box, width }, viewport).height + BAR_HEIGHT;
 	const within = (value: number, most: number) =>
 		Math.round(Math.max(MARGIN, Math.min(value, most - MARGIN)));
 	return {
 		width,
-		right: within(box.right, viewport.width - width),
+		right: within(box.right, viewport.width - total),
 		bottom: within(box.bottom, viewport.height - height)
 	};
 }

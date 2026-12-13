@@ -82,7 +82,13 @@
 	function start() {
 		hosted = liveStream.hosted && !!info.embedUrl && isLivestream();
 		if (!hosted || !info.embedUrl) return;
-		liveStream.start({ key, embedUrl: info.embedUrl, externalUrl: info.externalUrl, title });
+		liveStream.start({
+			key,
+			embedUrl: info.embedUrl,
+			externalUrl: info.externalUrl,
+			title,
+			event: untrack(() => event)
+		});
 	}
 
 	function load() {

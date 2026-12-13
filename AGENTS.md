@@ -1463,6 +1463,15 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
 - Kleines Fenster: verschieben an der Leiste, Größe oben links (Ziehen oder Pfeiltasten), bleibt im Fenster, merkt sich
   Platz und Größe (`miniStreamBox.ts`, `gotv.miniStream`), mindestens 400 × 300 (Twitch verlangt das, der Player muss
   sichtbar bleiben - kein Nur-Ton-Modus). Eigene Fenster (/partie, /bretter) haben ihren eigenen Player.
+- Brett daneben (Wunsch des Nutzers 12.12., gebaut 13.12.2026, `ui/tv/MiniStreamBoard.svelte`): Hat die
+  Übertragung ein Brett (`hasLinkedBoard`), zeigt das kleine Fenster es rechts neben dem Video, ein Quadrat so hoch
+  wie das Video. Gezeigt wird die Partie, die in der Karte gewählt war (`liveStream.pickBoard`, Schlüssel wie
+  `getGameKey`), sonst die erste laufende; immer der neueste Zug, Spieler und Zugnummer darunter. OGS über dieselbe
+  Suche wie die Karte (`observeEvent`), KGS aus der Partieliste (`gameMatchesEvent`) und `onObserveTvGame`.
+  Dieselbe Verzögerung wie die Karte (`loadDelay`, `DelayBuffer` strikt: vorher kein Zug). Nur die Stellung - kein
+  KataGo, kein Schätzen (läuft). Knopf „Brett“ in der Leiste (`gotv.miniStreamBoard`, Vorgabe an); fehlt der Platz
+  (unter 716 px Breite), nur das Video. Im echten Chromium geprüft (OGS-Partie 92121029, 211 Steine, Zug 238,
+  derselbe Player bleibt beim Ein- und Ausblenden).
 - Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
   `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
 - Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →

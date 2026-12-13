@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { BAR_HEIGHT, clampBox, moveBox, sizeBox, sizeOf } from './miniStreamBox';
+import { BAR_HEIGHT, boardFits, clampBox, moveBox, sizeBox, sizeOf } from './miniStreamBox';
 
 const PC = { width: 1280, height: 800 };
 const box = { right: 16, bottom: 16, width: 480 };
@@ -38,5 +38,14 @@ describe('the small livestream window', () => {
 
 	it('grows from its upper left corner', () => {
 		expect(sizeBox(box, -160, -20)).toEqual({ ...box, width: 640 });
+	});
+
+	it('makes room for the board beside the video, on a screen wide enough for both', () => {
+		const wide = clampBox({ right: 16, bottom: 16, width: 1200 }, PC, true);
+		const side = sizeOf(wide, PC).height;
+		expect(wide.width + side + wide.right).toBeLessThanOrEqual(PC.width - 8);
+		expect(wide.width).toBeGreaterThanOrEqual(400);
+		expect(boardFits(PC)).toBe(true);
+		expect(boardFits({ width: 390, height: 844 })).toBe(false);
 	});
 });

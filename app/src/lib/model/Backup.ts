@@ -24,7 +24,8 @@ const LOCAL_ONLY_KEYS = [
 	'gotv.kgsChannels',
 	'gotv.trainingPace',
 	'gotv.twitchSchedule',
-	'gotv.miniStream'
+	'gotv.miniStream',
+	'gotv.miniStreamBoard'
 ];
 const MAX_VALUE_LENGTH = 1024 * 1024;
 const MAX_KEYS = 100;

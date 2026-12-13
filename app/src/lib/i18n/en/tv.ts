@@ -94,6 +94,9 @@ export const tv: Translation<typeof de> = {
 	'tv.stream.placeholder':
 		'The stream is embedded with the official {platform} player. GoTV connects to {platform} only after you click.',
 	'tv.stream.channelHint': 'If the channel is not live right now, the player says it is offline.',
+	'tv.mini.board': 'Board',
+	'tv.mini.boardWaiting': 'The board appears as soon as the game begins.',
+	'tv.mini.boardDelayed': 'The board follows with the delay you set …',
 	'tv.mini.back': 'Back to the stream',
 	'tv.mini.close': 'Stop the stream',
 	'tv.mini.move': 'Move the stream (drag or arrow keys)',

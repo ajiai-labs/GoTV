@@ -338,6 +338,12 @@
 		});
 	});
 
+	// The board shown here goes along into the small stream window.
+	$effect(() => {
+		const key = selectedGame ? getGameKey(selectedGame) : null;
+		if (streamLoaded) untrack(() => liveStream.pickBoard('event:' + event.id, key));
+	});
+
 	// The delay timer only runs while boards are open and delayed.
 	let delayNeeded = $derived(!recordingUrl && streamLoaded && delaySeconds > 0);
 	$effect(() => {

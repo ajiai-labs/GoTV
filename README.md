@@ -178,8 +178,8 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   Corrections by native speakers are welcome as pull requests
   (`app/src/lib/i18n/<code>/`).
 - **The livestream goes on:** go to another page and it continues in a small window that
-  can be moved, resized and closed; "Zurück zum Stream" puts it back into its card
-  without starting again.
+  can be moved, resized and closed, with the broadcast's board beside the video (with the
+  card's delay); "Zurück zum Stream" puts it back into its card without starting again.
 - **Kalender** and **Nachspielen:** a tournament calendar that refreshes
   daily (DGoB, EGF Grand Prix, the Twitch schedules of the EGF, the AGA and
   Yunguseng Dojang, and the Speed Go Championship bracket, whose OGS games are

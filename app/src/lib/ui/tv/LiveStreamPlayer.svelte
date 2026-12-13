@@ -7,8 +7,11 @@
 	import { goto } from '$app/navigation';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { liveStream } from './liveStream.svelte.ts';
+	import { hasLinkedBoard } from '#lib/model/tv.ts';
+	import MiniStreamBoard from './MiniStreamBoard.svelte';
 	import {
 		STEP,
+		boardFits,
 		clampBox,
 		loadBox,
 		moveBox,
@@ -26,7 +29,30 @@
 
 	let viewport = $state.raw({ width: window.innerWidth, height: window.innerHeight });
 	let box: MiniBox = $state.raw(loadBox());
-	let shown = $derived(clampBox(box, viewport));
+	// The broadcast's board beside the video (gotv.miniStreamBoard, on unless
+	// switched off), where the window has room for it.
+	const BOARD_KEY = 'gotv.miniStreamBoard';
+	let boardWanted = $state(readBoardWanted());
+	let hasBoard = $derived(!!liveStream.current?.event && hasLinkedBoard(liveStream.current.event));
+	let withBoard = $derived(hasBoard && boardWanted && boardFits(viewport));
+	let shown = $derived(clampBox(box, viewport, withBoard));
+
+	function readBoardWanted(): boolean {
+		try {
+			return window.localStorage.getItem(BOARD_KEY) !== '0';
+		} catch {
+			return true;
+		}
+	}
+
+	function toggleBoard() {
+		boardWanted = !boardWanted;
+		try {
+			window.localStorage.setItem(BOARD_KEY, boardWanted ? '1' : '0');
+		} catch {
+			// not remembered without storage
+		}
+	}
 	let size = $derived(sizeOf(shown, viewport));
 	let small = $derived(!!liveStream.current && !liveStream.slot);
 
@@ -72,7 +98,7 @@
 
 	let style = $derived(
 		small
-			? `position: fixed; right: ${shown.right}px; bottom: ${shown.bottom}px; width: ${shown.width}px`
+			? `position: fixed; right: ${shown.right}px; bottom: ${shown.bottom}px; width: ${shown.width + (withBoard ? size.height : 0)}px`
 			: `position: absolute; left: ${place.left}px; top: ${place.top}px; width: ${place.width}px; height: ${place.height}px; z-index: ${place.cinema ? 1001 : 1}; border-radius: ${place.radius}`
 	);
 
@@ -98,7 +124,7 @@
 	function onUp() {
 		if (!drag) return;
 		drag = null;
-		box = clampBox(box, viewport);
+		box = clampBox(box, viewport, withBoard);
 		saveBox(box);
 	}
 	function onKey(event: KeyboardEvent, resize: boolean) {
@@ -107,7 +133,7 @@
 		if ((!dx && !dy) || event.target !== event.currentTarget) return;
 		event.preventDefault();
 		event.stopPropagation(); // not the moves of a board
-		box = clampBox(resize ? sizeBox(shown, dx, dy) : moveBox(shown, dx, dy), viewport);
+		box = clampBox(resize ? sizeBox(shown, dx, dy) : moveBox(shown, dx, dy), viewport, withBoard);
 		saveBox(box);
 	}
 
@@ -137,6 +163,11 @@
 				onkeydown={(event) => onKey(event, false)}
 			>
 				<span class="title">{stream.title}</span>
+				{#if hasBoard && boardFits(viewport)}
+					<button type="button" class="button" aria-pressed={boardWanted} onclick={toggleBoard}>
+						{t('tv.mini.board')}
+					</button>
+				{/if}
 				<button type="button" class="button" onclick={back}>{t('tv.mini.back')}</button>
 				<button
 					type="button"
@@ -149,15 +180,24 @@
 				</button>
 			</div>
 		{/if}
-		<div class="frame" style:height={small ? `${size.height}px` : '100%'}>
-			{#key stream.serial}
-				<iframe
-					src={stream.embedUrl}
-					title={stream.title}
-					allow="autoplay; encrypted-media; picture-in-picture"
-					allowfullscreen
-				></iframe>
-			{/key}
+		<div class="body" style:height={small ? `${size.height}px` : '100%'}>
+			<div class="frame" style:width={small ? `${shown.width}px` : '100%'}>
+				{#key stream.serial}
+					<iframe
+						src={stream.embedUrl}
+						title={stream.title}
+						allow="autoplay; encrypted-media; picture-in-picture"
+						allowfullscreen
+					></iframe>
+				{/key}
+			</div>
+			{#if small && withBoard && stream.event}
+				<div class="side" style:width="{size.height}px">
+					{#key stream.event.id}
+						<MiniStreamBoard event={stream.event} board={stream.board} />
+					{/key}
+				</div>
+			{/if}
 		</div>
 		{#if small}
 			<!-- At the corner towards the middle of the window. -->
@@ -232,9 +272,25 @@
 		line-height: 1;
 	}
 
+	.body {
+		display: flex;
+	}
+
 	.frame {
 		position: relative;
+		flex: none;
+		height: 100%;
 		background: #000000;
+	}
+
+	.side {
+		flex: none;
+		height: 100%;
+		border-left: 1px solid var(--rule);
+	}
+
+	.bar .button[aria-pressed='true'] {
+		background: var(--accent-soft);
 	}
 
 	iframe {

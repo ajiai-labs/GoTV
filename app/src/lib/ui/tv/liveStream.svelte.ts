@@ -5,6 +5,8 @@
 // keeps a place free ("slot") and the player lies over it; leaving the page
 // makes it a small window, coming back puts it over the slot again.
 
+import type { TvEvent } from '#lib/model/tv.ts';
+
 export type LiveStream = {
 	// Which card it belongs to ("event:…", "channel:…", "url:…").
 	key: string;
@@ -15,6 +17,10 @@ export type LiveStream = {
 	home: string;
 	// Counts the players: a new number is a new iframe.
 	serial: number;
+	// A broadcast of the calendar: its board goes along into the small window.
+	event?: TvEvent;
+	// The board chosen in the card (BroadcastCard getGameKey), else the first.
+	board?: string | null;
 };
 
 class LiveStreamState {
@@ -32,15 +38,23 @@ class LiveStreamState {
 
 	// Opened with a click. The same stream from another card goes on playing
 	// there; another one takes its place - one stream at a time.
-	start(stream: Omit<LiveStream, 'home' | 'serial'>) {
+	start(stream: Omit<LiveStream, 'home' | 'serial' | 'board'>) {
 		this.#key = stream.key;
 		const serial = this.current?.serial ?? 0;
 		const same = this.current?.embedUrl === stream.embedUrl;
 		this.current = {
 			...stream,
 			home: window.location.pathname,
-			serial: same ? serial : serial + 1
+			serial: same ? serial : serial + 1,
+			board: same ? this.current?.board : null
 		};
+	}
+
+	// The card's chosen board, for the small window.
+	pickBoard(key: string, board: string | null) {
+		if (this.#key === key && this.current && this.current.board !== board) {
+			this.current = { ...this.current, board };
+		}
 	}
 
 	// This card's stream plays in the small window, and the card is back.

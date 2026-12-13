@@ -1,5 +1,10 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
+  Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
+
 ## Desktop 0.4.14 (12.12.2026)
 
 Änderungen seit `desktop-v0.4.13`:
