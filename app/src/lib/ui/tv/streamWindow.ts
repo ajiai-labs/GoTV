@@ -63,3 +63,8 @@ export function streamWindowUrl(
 	);
 	return `${base}/stream?${query.toString()}`;
 }
+
+// The window itself; null when the browser kept it shut.
+export function openStreamWindow(address: string): Window | null {
+	return window.open(address, 'gotv-stream', 'popup,width=1100,height=560');
+}

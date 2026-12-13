@@ -107,6 +107,7 @@ export const tv: Translation<typeof de> = {
 	'tv.mini.delayMore': '+5 s',
 	'tv.mini.load': 'Load stream',
 	'tv.mini.loadHint': 'The stream comes from {platform} – it loads only after your click.',
+	'tv.stream.loadInWindow': 'Load in its own window',
 	'tv.mini.back': 'Back to the stream',
 	'tv.mini.close': 'Stop the stream',
 	'tv.mini.move': 'Move the stream (drag or arrow keys)',

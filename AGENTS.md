@@ -1492,6 +1492,9 @@ seiner Seite in die Karte zurück - ohne Unterbrechung (jeder Neustart bringt We
   Seitenwechsel“ (`gotv.streamOnLeave`): Vorgabe „In eigenem Fenster“ - wer oben in der Leiste wechselt, bekommt den
   Stream in `/stream` (der Klick erlaubt das Fenster; `liveStream.undock` → `popOut`); „Kleines Fenster in GoTV“ wie
   bisher. Blockiert der Browser das Fenster, wird es das kleine Fenster. Im echten Chromium geprüft (Live → Kalender).
+  Werbung (Nutzer 13.12.2026: beim Verschieben startet sie neu - ein Iframe lädt beim Umzug in ein anderes Fenster
+  immer neu): an der Streamkarte „In eigenem Fenster laden“ (`StreamEmbed.loadInWindow`) - der Stream startet gleich
+  dort, nur einmal Werbung; blockiert der Browser, lädt er wie „Stream laden“ in der Karte.
 - Falle: Beim Abbauen einer Komponente liefert Svelte noch den alten `$state` - Vergleiche dort über die einfachen Felder
   `#key`/`#element`. Vollbild im Kinomodus geht auf die ganze Seite, weil der Player nicht in der Karte liegt.
 - Geprüft im echten Chromium: derselbe Iframe, 0-mal neu geladen (Live → Kalender → Nachspielen → größer → verschoben →

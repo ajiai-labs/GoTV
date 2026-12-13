@@ -151,3 +151,16 @@ it('by default goes into a window of its own when the page changes (user, 13.12.
 	liveStream.leavingPage = false;
 	await expect.poll(small).not.toBeNull();
 });
+
+it('loads straight into a window of its own - one start, one advertisement (13.12.2026)', async () => {
+	const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+	await render(LiveStreamPlayer);
+	await render(StreamEmbed, { event: event() });
+	await page.getByRole('button', { name: 'In eigenem Fenster laden' }).click();
+	expect(open).toHaveBeenCalledWith('/stream?e=cup', 'gotv-stream', 'popup,width=1100,height=560');
+	expect(player()).toBeNull(); // never played here
+	// The browser kept it shut: here, as with "Stream laden".
+	open.mockReturnValue(null);
+	await page.getByRole('button', { name: 'In eigenem Fenster laden' }).click();
+	await expect.poll(player).not.toBeNull();
+});

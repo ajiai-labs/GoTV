@@ -8,7 +8,7 @@
 import type { TvEvent } from '#lib/model/tv.ts';
 
 import { config } from '#lib/config.ts';
-import { streamWindowUrl } from './streamWindow.ts';
+import { openStreamWindow, streamWindowUrl } from './streamWindow.ts';
 
 export type LiveStream = {
 	// Which card it belongs to ("event:…", "channel:…", "url:…").
@@ -127,11 +127,7 @@ class LiveStreamState {
 	popOut(): boolean {
 		const stream = this.current;
 		if (!stream) return false;
-		const opened = window.open(
-			streamWindowUrl(stream, config.basePath),
-			'gotv-stream',
-			'popup,width=1100,height=560'
-		);
+		const opened = openStreamWindow(streamWindowUrl(stream, config.basePath));
 		if (!opened) return false;
 		this.close();
 		return true;

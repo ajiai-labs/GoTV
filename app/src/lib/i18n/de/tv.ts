@@ -113,6 +113,7 @@ export const tv = {
 	'tv.mini.delayMore': '+5 s',
 	'tv.mini.load': 'Stream laden',
 	'tv.mini.loadHint': 'Der Stream kommt von {platform} – erst nach deinem Klick wird er geladen.',
+	'tv.stream.loadInWindow': 'In eigenem Fenster laden',
 	'tv.mini.back': 'Zurück zum Stream',
 	'tv.mini.close': 'Stream beenden',
 	'tv.mini.move': 'Stream verschieben (ziehen oder Pfeiltasten)',

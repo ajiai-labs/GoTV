@@ -15,7 +15,9 @@
 	import type { StreamUrlInfo, TvChannel, TvEvent } from '#lib/model/tv.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { untrack } from 'svelte';
+	import { config } from '#lib/config.ts';
 	import { liveStream } from './liveStream.svelte.ts';
+	import { openStreamWindow, streamWindowUrl } from './streamWindow.ts';
 
 	const PLATFORM_LABEL: Record<StreamUrlInfo['platform'], string> = {
 		youtube: 'YouTube',
@@ -97,6 +99,16 @@
 		onLoad?.();
 	}
 
+	// Straight into a window of its own (user, 13.12.2026: moving a playing
+	// stream there starts it again, advertisement included) - one start only.
+	// The browser keeps the window shut: here, as with "Stream laden".
+	function loadInWindow() {
+		const embedUrl = info.embedUrl;
+		if (!embedUrl) return;
+		const address = streamWindowUrl({ event, embedUrl, title }, config.basePath);
+		if (!openStreamWindow(address)) load();
+	}
+
 	// Opened by the parent (a board was clicked, "Video zuschalten").
 	$effect.pre(() => {
 		if (loaded && untrack(() => liveStream.current?.key !== key)) untrack(start);
@@ -140,6 +152,11 @@
 			<button type="button" class="button button-primary" onclick={load}>
 				{t('tv.stream.load')}
 			</button>
+			{#if liveStream.hosted}
+				<button type="button" class="button" title={t('tv.mini.popOutHint')} onclick={loadInWindow}>
+					{t('tv.stream.loadInWindow')}
+				</button>
+			{/if}
 			<!-- A channel card has its own "Auf YouTube/Twitch öffnen". -->
 			{#if !channel}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the stream's own page, outside GoTV -->
