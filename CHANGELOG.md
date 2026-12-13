@@ -7,6 +7,8 @@
   nur die erste Antwort. „Nochmal“ heißt jetzt „Später wiederholen“.
 - **KataGo-Training:** Jede Aufgabe zeigt ihren Lernstand (Neu, Wiederholen, Sitzt), filterbar und als Auswahl
   zu üben. „Heute üben“ sagt jetzt, was in der Runde ist („3 fällige Mittelspielaufgaben“).
+- **KataGo-Training als Lehrer:** GoTV merkt sich jeden Versuch („3× geübt · 2× getroffen“), sagt nach der Runde,
+  wie es je Spielphase lief, und nennt deine schwächste Spielphase.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

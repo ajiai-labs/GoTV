@@ -2,7 +2,7 @@
 	// "Heute üben": the exercises due, mixed or from one part of the game,
 	// three at a time (repeatSession.svelte.ts).
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { dueMoments, phaseOfMoment } from '#lib/model/learningMoments.ts';
+	import { dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { REPEAT_COUNT, repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
@@ -23,6 +23,13 @@
 	);
 	let chosen = $derived(dueIn(repeatSession.phase));
 	let roundSize = $derived(Math.min(chosen, REPEAT_COUNT));
+	// The teacher: where the first moves miss most (13.12.2026).
+	let weakest = $derived(weakestPhase(keptMoments.list));
+	const PHASE_NAME: Record<GamePhase, MessageKey> = {
+		opening: 'chat.myGames.opening',
+		middle: 'chat.myGames.middle',
+		endgame: 'chat.myGames.endgame'
+	};
 	// What this round holds, in words (user, 13.12.2026: "3 Aufgaben üben"
 	// left open whether it meant three of each part of the game).
 	const ROUND: Record<string, MessageKey> = {
@@ -64,6 +71,24 @@
 					{t(due.length ? 'replay.training.noneInPhase' : 'replay.repeat.noneDue')}
 				</p>
 			{/if}
+			{#if weakest}
+				<p class="teacher">
+					{t('replay.training.teacher', {
+						phase: t(PHASE_NAME[weakest.phase]),
+						hits: weakest.hits,
+						practised: weakest.practised
+					})}
+					{#if repeatSession.phase !== weakest.phase && dueIn(weakest.phase)}
+						<button
+							type="button"
+							class="link"
+							onclick={() => (repeatSession.phase = weakest?.phase ?? null)}
+						>
+							{t('replay.training.teacherPick', { phase: t(PHASE_NAME[weakest.phase]) })}
+						</button>
+					{/if}
+				</p>
+			{/if}
 			<p class="muted">{t('replay.training.how')}</p>
 		{/if}
 	</div>
@@ -80,6 +105,22 @@
 
 	p {
 		margin: 0;
+	}
+
+	.teacher {
+		padding: 6px 10px;
+		border-left: 3px solid var(--katago, var(--accent));
+		background: var(--surface-sunk, rgba(0, 0, 0, 0.04));
+	}
+
+	.link {
+		margin-left: 4px;
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--accent);
+		text-decoration: underline;
+		cursor: pointer;
 	}
 
 	.label {

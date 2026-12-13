@@ -341,6 +341,9 @@ describe('KataGo-Training', () => {
 		await known.click();
 		await expect.element(page.getByText('Geschafft.')).toBeVisible();
 		expect(keptMoments.list[0].box).toBe(1);
+		// The teacher: the attempt is kept, the round told by part of the game.
+		expect(keptMoments.list[0].history).toMatchObject([{ hit: true, hints: 0, tries: 0 }]);
+		await expect.element(page.getByText('Eröffnung 1 von 1 getroffen')).toBeVisible();
 	});
 
 	it('counts new games for the menu only once the training is used, else exercises due', () => {

@@ -4,6 +4,7 @@
 	// with its own SGF or the game's address). On KataGo-Training, under "Heute
 	// üben"; also the exercises made from the own games (12.12.2026).
 	import {
+		attemptsOf,
 		canRepeat,
 		dueLater,
 		momentStatus,
@@ -111,11 +112,20 @@
 						{#if onPractiseSelection}
 							{@const state = momentStatus(moment)}
 							{@const later = dueLater(moment, now)}
+							{@const record = attemptsOf(moment)}
 							<span class="badge badge-{state}">
 								{t(`replay.training.state.${state}`)}{later
 									? ' · ' + t('replay.training.dueOn', { day: day(later) })
 									: ''}
 							</span>
+							{#if record.practised}
+								<span class="muted record">
+									{t('replay.training.record', {
+										practised: record.practised,
+										hits: record.hits
+									})}
+								</span>
+							{/if}
 						{/if}
 						<span class="muted">
 							{t('replay.moments.keptEntry', {
@@ -186,6 +196,10 @@
 
 	.state .count {
 		color: var(--ink-soft);
+	}
+
+	.record {
+		font-size: 0.8em;
 	}
 
 	.badge {

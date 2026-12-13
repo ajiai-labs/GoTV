@@ -392,6 +392,11 @@ export const replay = {
 		one: 'Diese Aufgabe üben',
 		other: 'Diese {count} Aufgaben üben'
 	},
+	'replay.training.record': '{practised}× geübt · {hits}× getroffen',
+	'replay.training.teacher':
+		'Trainer: Deine schwächste Spielphase ist {phase} – {hits} von {practised} Versuchen getroffen.',
+	'replay.training.teacherPick': '{phase} üben',
+	'replay.training.roundPhase': '{phase} {hits} von {total} getroffen',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

@@ -1024,9 +1024,17 @@ describe('SgfReplayView', () => {
 			.element(page.getByRole('button', { name: 'Zum Wiederholen merken' }))
 			.not.toBeInTheDocument();
 		await page.getByRole('button', { name: 'Sitzt' }).click();
-		expect(onResult).toHaveBeenCalledWith('known');
+		// With what the answer was, for the exercise's history (13.12.2026).
+		expect(onResult).toHaveBeenCalledWith('known', {
+			at: expect.any(Number) as number,
+			hit: true,
+			hints: 0,
+			found: false,
+			revealed: false,
+			tries: 0
+		});
 		await page.getByRole('button', { name: 'Später wiederholen' }).click();
-		expect(onResult).toHaveBeenLastCalledWith('again');
+		expect(onResult.mock.lastCall?.[0]).toBe('again');
 	});
 
 	it('Heute üben: the solution on request, back to the position, a better move checked deeper (13.12.2026)', async () => {

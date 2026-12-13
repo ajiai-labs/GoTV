@@ -1570,6 +1570,14 @@ als spätere Idee (ohne Server nur lokal).
   „Alle Phasen“ statt „Gemischt“, ein Satz „Diese Runde: 3 fällige Aufgaben aus allen Phasen“ bzw. „… 2 fällige
   Mittelspielaufgaben“, Knopf „Übung starten“; in der Runde „Aufgabe 1 von 3 · Mittelspiel“. „Alle Phasen“ heißt
   weiter: die am längsten fälligen, aus jeder Phase (nicht eine je Phase - offen, Frage an den Nutzer).
+- **Schritt 4 (gebaut), der Lehrer:** jede beantwortete Aufgabe bekommt einen Eintrag in `history` (die letzten 20:
+  `hit` = erster Zug, `hints`, `found` = durch Ausprobieren gefunden, `revealed` = Lösung angesehen, `tries`;
+  `repeatMoment(…, attempt)`, aus `TrainingPanel` über `repeat.onResult(result, attempt)`). Liste: „3× geübt · 2×
+  getroffen“ (`attemptsOf`). Nach der Runde je Spielphase „Mittelspiel 1 von 2 getroffen“. In „Heute üben“ ein
+  Hinweis „Trainer: Deine schwächste Spielphase ist …“ mit Sprung dorthin (`weakestPhase`: mindestens 3 Versuche in
+  zwei Phasen und 20 Prozentpunkte Abstand, sonst nichts). Alte Aufgaben ohne Verlauf beginnen bei null.
+- Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
+  Bestwerte, Serien) oder über die Sicherungsdatei.
 
 ## Nicht beendete Partien öffnen und schließen (12.12.2026)
 

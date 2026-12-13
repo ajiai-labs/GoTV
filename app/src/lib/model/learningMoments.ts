@@ -51,7 +51,34 @@ export type KeptMoment = {
 	made?: boolean;
 	// The game is known to be over, by its own record (RepeatBoard.svelte).
 	finished?: boolean;
+	// Every time it was practised (13.12.2026, the last 20): the first move a
+	// hit, hints taken, the solution found by trying or shown.
+	history?: Array<Attempt>;
 };
+
+export type Attempt = {
+	at: number;
+	hit: boolean;
+	hints: number;
+	found: boolean;
+	revealed: boolean;
+	tries: number;
+};
+
+const MAX_HISTORY = 20;
+
+function isAttempt(value: unknown): value is Attempt {
+	const a = value as Attempt | null;
+	return (
+		!!a &&
+		typeof a.at === 'number' &&
+		typeof a.hit === 'boolean' &&
+		typeof a.hints === 'number' &&
+		typeof a.found === 'boolean' &&
+		typeof a.revealed === 'boolean' &&
+		typeof a.tries === 'number'
+	);
+}
 
 // Days until a position comes again after "Sitzt", by its box.
 export const REPEAT_DAYS = [1, 3, 7, 21, 60];
@@ -74,7 +101,9 @@ function isKept(value: unknown): value is KeptMoment {
 		(moment.box === undefined || Number.isInteger(moment.box)) &&
 		(moment.due === undefined || typeof moment.due === 'number') &&
 		(moment.made === undefined || typeof moment.made === 'boolean') &&
-		(moment.finished === undefined || typeof moment.finished === 'boolean')
+		(moment.finished === undefined || typeof moment.finished === 'boolean') &&
+		(moment.history === undefined ||
+			(Array.isArray(moment.history) && moment.history.every(isAttempt)))
 	);
 }
 
@@ -237,11 +266,60 @@ export function fromDifferentGames(moments: Array<KeptMoment>): Array<KeptMoment
 export function repeatMoment(
 	moment: KeptMoment,
 	result: 'again' | 'known',
-	now: number
+	now: number,
+	attempt?: Attempt
 ): KeptMoment {
-	if (result === 'again') return { ...moment, box: 0, due: now + AGAIN_MS };
+	const history = attempt
+		? { history: [...(moment.history ?? []), attempt].slice(-MAX_HISTORY) }
+		: {};
+	if (result === 'again') return { ...moment, ...history, box: 0, due: now + AGAIN_MS };
 	const box = Math.min((moment.box ?? 0) + 1, REPEAT_DAYS.length);
-	return { ...moment, box, due: now + REPEAT_DAYS[box - 1] * DAY_MS };
+	return { ...moment, ...history, box, due: now + REPEAT_DAYS[box - 1] * DAY_MS };
+}
+
+// How often practised and hit with the first move.
+export function attemptsOf(moment: KeptMoment): { practised: number; hits: number } {
+	const history = moment.history ?? [];
+	return { practised: history.length, hits: history.filter((a) => a.hit).length };
+}
+
+// The teacher (13.12.2026): first moves hit per part of the game, over all
+// exercises; the weakest part with at least `least` attempts (null: too few).
+export function phaseRecord(
+	list: Array<KeptMoment>
+): Record<GamePhase, { practised: number; hits: number }> {
+	const record = {
+		opening: { practised: 0, hits: 0 },
+		middle: { practised: 0, hits: 0 },
+		endgame: { practised: 0, hits: 0 }
+	};
+	for (const moment of list) {
+		const { practised, hits } = attemptsOf(moment);
+		const phase = record[phaseOfMoment(moment)];
+		phase.practised += practised;
+		phase.hits += hits;
+	}
+	return record;
+}
+
+export function weakestPhase(
+	list: Array<KeptMoment>,
+	least = 3
+): { phase: GamePhase; practised: number; hits: number } | null {
+	const record = phaseRecord(list);
+	const phases = (Object.keys(record) as Array<GamePhase>)
+		.filter((phase) => record[phase].practised >= least)
+		.sort(
+			(a, b) =>
+				record[a].hits / record[a].practised - record[b].hits / record[b].practised ||
+				record[b].practised - record[a].practised
+		);
+	if (phases.length < 2) return null;
+	const [phase] = phases;
+	// Only when it is really weaker than the best one.
+	const best = phases[phases.length - 1];
+	const rate = (p: GamePhase) => record[p].hits / record[p].practised;
+	return rate(best) - rate(phase) >= 0.2 ? { phase, ...record[phase] } : null;
 }
 
 // Stores the new state of a kept position (its place in the list stays).

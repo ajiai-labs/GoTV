@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import {
 	AGAIN_MS,
+	attemptsOf,
+	weakestPhase,
 	canRepeat,
 	dueMoments,
 	forgetMoment,
@@ -34,6 +36,18 @@ const CONFIRMED = [
 	mistake(150, 'black', 20),
 	mistake(151, 'white', 4)
 ];
+
+// A position of a 19x19 game (sgf names the size for the part of the game).
+const moment = (move: number): KeptMoment => ({
+	game: 'url:/x.sgf',
+	url: '/x.sgf',
+	title: 'a – b',
+	move,
+	color: 'black',
+	pointsLost: 3,
+	savedAt: 1,
+	sgf: '(;SZ[19];B[aa])'
+});
 
 describe('learning moments', () => {
 	afterEach(() => localStorage.clear());
@@ -163,5 +177,35 @@ describe('learning moments', () => {
 		expect(merged).toHaveLength(100);
 		expect(merged.every((moment) => moment.game === 'own')).toBe(true);
 		expect(mergeMoments(many('own').slice(0, 99), many('file')).at(-1)?.game).toBe('file');
+	});
+
+	it('keeps every attempt and names the weakest part of the game (13.12.2026)', () => {
+		const at = (hit: boolean) => ({
+			at: 1,
+			hit,
+			hints: 0,
+			found: false,
+			revealed: false,
+			tries: 0
+		});
+		const base = moment(5);
+		const once = repeatMoment(base, 'known', 10, at(true));
+		const twice = repeatMoment(once, 'again', 20, at(false));
+		expect(twice.history).toHaveLength(2);
+		expect(attemptsOf(twice)).toEqual({ practised: 2, hits: 1 });
+		// Without an attempt (old callers) nothing is added.
+		expect(repeatMoment(base, 'known', 10).history).toBeUndefined();
+		const withHistory = (move: number, hits: Array<boolean>) => ({
+			...moment(move),
+			history: hits.map(at)
+		});
+		// Opening (move 5): 3 of 3; middle game (move 90): 1 of 4.
+		const list = [withHistory(5, [true, true, true]), withHistory(90, [false, true, false, false])];
+		expect(weakestPhase(list)).toEqual({ phase: 'middle', practised: 4, hits: 1 });
+		// Too few attempts, or about the same: no advice.
+		expect(weakestPhase([withHistory(5, [true]), withHistory(90, [false])])).toBeNull();
+		expect(
+			weakestPhase([withHistory(5, [true, false, true]), withHistory(90, [true, false, true])])
+		).toBeNull();
 	});
 });

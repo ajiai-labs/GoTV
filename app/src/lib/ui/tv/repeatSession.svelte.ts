@@ -3,6 +3,7 @@
 // the Nachspielen page. After each answer "Nochmal" (again in a few minutes)
 // or "Sitzt" (later again, a little later each time).
 import {
+	type Attempt,
 	dueMoments,
 	fromDifferentGames,
 	phaseOfMoment,
@@ -23,7 +24,7 @@ export type RepeatTask = {
 	// "Aufgabe 2 von 3"
 	number: number;
 	total: number;
-	onResult: (result: RepeatResult) => unknown;
+	onResult: (result: RepeatResult, attempt?: Attempt) => unknown;
 	// "Zur Partie": the whole game at this position, where it has an address.
 	onOpenGame?: () => unknown;
 };
@@ -32,6 +33,8 @@ class RepeatSession {
 	queue: Array<KeptMoment> = $state.raw([]);
 	index = $state(0);
 	results: Array<RepeatResult> = $state.raw([]);
+	// what the round's answers were, by part of the game (for the teacher)
+	attempts: Array<{ phase: GamePhase; hit: boolean }> = $state.raw([]);
 	active = $state(false);
 	// counts the rounds (a new round opens a new replay view)
 	serial = $state(0);
@@ -56,6 +59,7 @@ class RepeatSession {
 				: fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
 		this.index = 0;
 		this.results = [];
+		this.attempts = [];
 		this.active = true;
 		this.serial++;
 	}
@@ -68,14 +72,17 @@ class RepeatSession {
 		return this.active && this.index >= this.queue.length;
 	}
 
-	answer(result: RepeatResult, now: number = Date.now()) {
+	answer(result: RepeatResult, now: number = Date.now(), attempt?: Attempt) {
 		const moment = this.current;
 		if (!moment) return;
+		if (attempt) {
+			this.attempts = [...this.attempts, { phase: phaseOfMoment(moment), hit: attempt.hit }];
+		}
 		// Still kept (it may have been forgotten meanwhile in another place).
 		const kept = keptMoments.list.find(
 			(item) => item.game === moment.game && item.move === moment.move
 		);
-		if (kept) keptMoments.update(repeatMoment(kept, result, now));
+		if (kept) keptMoments.update(repeatMoment(kept, result, now, attempt));
 		this.results = [...this.results, result];
 		this.index++;
 	}
@@ -91,6 +98,7 @@ class RepeatSession {
 		this.queue = [];
 		this.index = 0;
 		this.results = [];
+		this.attempts = [];
 	}
 }
 

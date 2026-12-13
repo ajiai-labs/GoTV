@@ -7,7 +7,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { isFinishedRecord, isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
-	import type { KeptMoment } from '#lib/model/learningMoments.ts';
+	import type { Attempt, KeptMoment } from '#lib/model/learningMoments.ts';
 	import { parseSgf } from '#lib/model/sgf.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import RepeatHeader from '#lib/ui/tv/RepeatHeader.svelte';
@@ -68,8 +68,8 @@
 		};
 	});
 
-	function onResult(result: RepeatResult) {
-		repeatSession.answer(result);
+	function onResult(result: RepeatResult, attempt?: Attempt) {
+		repeatSession.answer(result, Date.now(), attempt);
 		void tick().then(() => element?.scrollIntoView({ block: 'start' }));
 	}
 

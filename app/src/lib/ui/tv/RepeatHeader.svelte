@@ -20,6 +20,22 @@
 		endgame: 'chat.myGames.endgame'
 	};
 
+	// The round by part of the game: "Eröffnung 1 von 1 · Mittelspiel 0 von 2".
+	let roundByPhase = $derived(
+		(['opening', 'middle', 'endgame'] as Array<GamePhase>).flatMap((phase) => {
+			const answered = repeatSession.attempts.filter((item) => item.phase === phase);
+			if (!answered.length) return [];
+			const hits = answered.filter((item) => item.hit).length;
+			return [
+				t('replay.training.roundPhase', {
+					phase: t(PHASE_NAMES[phase]),
+					hits,
+					total: answered.length
+				})
+			];
+		})
+	);
+
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.length - known);
 	// Due after this round (a "Nochmal" comes back in a few minutes).
@@ -45,6 +61,10 @@
 		<p role="status">
 			<strong>{t('replay.repeat.finished')}</strong>
 			{t('replay.repeat.summary', { known, again })}
+			{#if roundByPhase.length}
+				<br />
+				<span class="muted">{roundByPhase.join(' · ')}</span>
+			{/if}
 		</p>
 		{#if due}
 			<button type="button" class="button button-primary" onclick={() => onPractise(null)}>

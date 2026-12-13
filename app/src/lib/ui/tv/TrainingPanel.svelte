@@ -15,6 +15,7 @@
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import type { Training } from './training.svelte.ts';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
+	import type { Attempt } from '#lib/model/learningMoments.ts';
 
 	let {
 		training,
@@ -67,6 +68,19 @@
 			maximumFractionDigits: 1
 		});
 	const percent = (value: number) => Math.round(value * 100);
+	// What this answer was, for the exercise's history (13.12.2026).
+	function attempt(): Attempt {
+		const found = !!training.foundByTrying;
+		return {
+			at: Date.now(),
+			hit: !!hit,
+			hints: training.hints,
+			found,
+			revealed: training.revealed && !hit && !found,
+			tries: training.tries.length
+		};
+	}
+
 	let roundInfo = $derived(
 		round
 			? [
@@ -201,7 +215,7 @@
 							type="button"
 							class="small-button"
 							class:primary={!hit}
-							onclick={() => repeat.onResult('again')}
+							onclick={() => repeat.onResult('again', attempt())}
 						>
 							{t('replay.repeat.again')}
 						</button>
@@ -209,7 +223,7 @@
 							type="button"
 							class="small-button"
 							class:primary={hit}
-							onclick={() => repeat.onResult('known')}
+							onclick={() => repeat.onResult('known', attempt())}
 						>
 							{t('replay.repeat.known')}
 						</button>
