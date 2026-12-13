@@ -286,6 +286,9 @@
 								<span class="name">
 									● {file.black} – ○ {file.white}
 									<span class="muted">{file.date} · {file.size}×{file.size}</span>
+									{#if file.stored}
+										<span class="muted small">· {t('replay.import.inFolder')}</span>
+									{/if}
 								</span>
 								<select
 									aria-label={t('replay.import.choice', { game: `${file.black} – ${file.white}` })}

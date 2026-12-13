@@ -505,6 +505,7 @@ export const replay = {
 		other:
 			'{count} Antworten ließen sich nicht speichern (Speicher voll?) – diese Aufgaben kommen wie vorher wieder.'
 	},
+	'replay.import.inFolder': 'schon unter „Importierte Partien“',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

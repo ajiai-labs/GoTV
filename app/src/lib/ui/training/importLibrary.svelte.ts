@@ -57,10 +57,12 @@ class ImportLibrary {
 		return stored;
 	}
 
+	// Gone already (the list was older than the folder - user video
+	// 13.12.2026: "ließ sich nicht löschen"): that is done too.
 	async delete(name: string) {
 		const done = await deleteImportFile(name);
 		await this.refresh();
-		return done;
+		return done || !this.entries.some((entry) => entry.file.name === name);
 	}
 }
 

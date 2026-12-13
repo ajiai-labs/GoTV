@@ -492,6 +492,7 @@ export const replay: Translation<typeof de> = {
 		other:
 			'{count} answers could not be stored (storage full?) – those exercises come back as before.'
 	},
+	'replay.import.inFolder': 'already among the imported games',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

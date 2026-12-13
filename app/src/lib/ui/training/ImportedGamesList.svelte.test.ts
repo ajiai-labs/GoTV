@@ -118,6 +118,16 @@ it('deletes only the copy; the training keeps its evaluation', async () => {
 	await expect.element(page.getByText(/keine Kopie in GoTV/)).toBeVisible();
 });
 
+it('a copy gone meanwhile counts as deleted, not as an error (user video, 13.12.2026)', async () => {
+	await render(ImportedGamesList, { onPreview: vi.fn() });
+	delete folder['Kiesel-Bert.sgf']; // removed elsewhere; the list is older
+	const row = page.getByRole('listitem').filter({ hasText: 'Kiesel-Bert.sgf' });
+	await row.getByRole('button', { name: 'SGF-Kopie löschen …' }).click();
+	await page.getByRole('button', { name: 'Kopie löschen' }).click();
+	await expect.poll(() => document.body.textContent?.includes('Kiesel-Bert.sgf')).toBe(false);
+	expect(document.body.textContent).not.toContain('ließ sich nicht löschen');
+});
+
 it('hands the ones not evaluated yet to the preview', async () => {
 	const onPreview = vi.fn();
 	await render(ImportedGamesList, { onPreview });
