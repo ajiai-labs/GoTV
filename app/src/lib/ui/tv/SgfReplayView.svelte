@@ -880,6 +880,9 @@
 		return rules && typeof rules.size === 'number' ? String(rules.size) : '?';
 	});
 	let mainLine = $derived(tree ? getMainLine(tree) : []);
+	// KataGo's moves stay hidden in a round until the solution may show (found
+	// or "Lösung zeigen") - in the panel and in the tree alike (13.12.2026).
+	let hidesSolution = $derived(training.running && (!training.answer || !training.solutionShown));
 	let branchPoint = $derived(tree ? getBranchPoint(tree, currentNode) : null);
 	let comment = $derived(
 		noChat && mainLine.includes(currentNode) ? null : getNodeComment(tree, currentNode)
@@ -1089,7 +1092,7 @@
 			kataGo={treeKataGo}
 			onKataGo={setTreeKataGo}
 			onJump={userJump}
-			suggestions={treeKataGo && !(training.running && !training.answer) ? treeSuggestions : []}
+			suggestions={treeKataGo && !hidesSolution ? treeSuggestions : []}
 			onLaySuggestion={laySuggestion}
 			onPreview={(move: KataGoMove | null) => (listPreview = move)}
 			mistakes={mistakeNodes}
@@ -1230,7 +1233,7 @@
 					{onLayLine}
 					onJump={userJump}
 					onMistakes={(ids: Array<number>) => (mistakeNodes = ids)}
-					concealed={training.running && !training.answer}
+					concealed={hidesSolution}
 					hideGraph={training.running}
 					onEnabled={(on: boolean) => (kataGoOn = on)}
 					onDrillOpen={(open: boolean) => (drillOpen = open)}

@@ -192,16 +192,36 @@ describe('learning moments', () => {
 		const once = repeatMoment(base, 'known', 10, at(true));
 		const twice = repeatMoment(once, 'again', 20, at(false));
 		expect(twice.history).toHaveLength(2);
-		expect(attemptsOf(twice)).toEqual({ practised: 2, hits: 1 });
+		expect(attemptsOf(twice)).toEqual({ practised: 2, hits: 1, unrated: 0 });
 		// Without an attempt (old callers) nothing is added.
 		expect(repeatMoment(base, 'known', 10).history).toBeUndefined();
 		const withHistory = (move: number, hits: Array<boolean>) => ({
 			...moment(move),
 			history: hits.map(at)
 		});
-		// Opening (move 5): 3 of 3; middle game (move 90): 1 of 4.
-		const list = [withHistory(5, [true, true, true]), withHistory(90, [false, true, false, false])];
+		// Each position counts once, by its last rated answer (Codex,
+		// 13.12.2026): three opening positions solved, of four middle game
+		// positions one; repeating one position says nothing about the rest.
+		const list = [
+			withHistory(5, [true]),
+			withHistory(6, [false, true]),
+			withHistory(7, [true]),
+			withHistory(90, [false]),
+			withHistory(91, [true, false]),
+			withHistory(92, [false]),
+			withHistory(93, [true])
+		];
 		expect(weakestPhase(list)).toEqual({ phase: 'middle', practised: 4, hits: 1 });
+		expect(
+			weakestPhase([withHistory(5, [true, true, true]), withHistory(90, [false, false, false])])
+		).toBeNull();
+		// Gone on before KataGo rated: neither a hit nor a miss.
+		const unrated = { ...at(false), rated: false };
+		expect(attemptsOf({ ...moment(5), history: [at(true), unrated] })).toEqual({
+			practised: 2,
+			hits: 1,
+			unrated: 1
+		});
 		// Too few attempts, or about the same: no advice.
 		expect(weakestPhase([withHistory(5, [true]), withHistory(90, [false])])).toBeNull();
 		expect(

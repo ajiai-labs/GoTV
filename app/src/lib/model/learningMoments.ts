@@ -59,6 +59,9 @@ export type KeptMoment = {
 export type Attempt = {
 	at: number;
 	hit: boolean;
+	// false: you went on before KataGo had rated the move - neither a hit nor
+	// a miss (older entries lack it: rated)
+	rated?: boolean;
 	hints: number;
 	found: boolean;
 	revealed: boolean;
@@ -76,7 +79,8 @@ function isAttempt(value: unknown): value is Attempt {
 		typeof a.hints === 'number' &&
 		typeof a.found === 'boolean' &&
 		typeof a.revealed === 'boolean' &&
-		typeof a.tries === 'number'
+		typeof a.tries === 'number' &&
+		(a.rated === undefined || typeof a.rated === 'boolean')
 	);
 }
 
@@ -277,14 +281,25 @@ export function repeatMoment(
 	return { ...moment, ...history, box, due: now + REPEAT_DAYS[box - 1] * DAY_MS };
 }
 
-// How often practised and hit with the first move.
-export function attemptsOf(moment: KeptMoment): { practised: number; hits: number } {
+const isRated = (attempt: Attempt) => attempt.rated !== false;
+
+// How often practised, hit with the first move, and not rated.
+export function attemptsOf(moment: KeptMoment): {
+	practised: number;
+	hits: number;
+	unrated: number;
+} {
 	const history = moment.history ?? [];
-	return { practised: history.length, hits: history.filter((a) => a.hit).length };
+	return {
+		practised: history.length,
+		hits: history.filter((a) => isRated(a) && a.hit).length,
+		unrated: history.filter((a) => !isRated(a)).length
+	};
 }
 
-// The teacher (13.12.2026): first moves hit per part of the game, over all
-// exercises; the weakest part with at least `least` attempts (null: too few).
+// The teacher (13.12.2026): per part of the game the positions practised and
+// how many were solved at the first move the last time - each position once,
+// so repeating one exercise does not speak for a whole part of the game.
 export function phaseRecord(
 	list: Array<KeptMoment>
 ): Record<GamePhase, { practised: number; hits: number }> {
@@ -294,10 +309,11 @@ export function phaseRecord(
 		endgame: { practised: 0, hits: 0 }
 	};
 	for (const moment of list) {
-		const { practised, hits } = attemptsOf(moment);
+		const last = (moment.history ?? []).filter(isRated).at(-1);
+		if (!last) continue;
 		const phase = record[phaseOfMoment(moment)];
-		phase.practised += practised;
-		phase.hits += hits;
+		phase.practised++;
+		if (last.hit) phase.hits++;
 	}
 	return record;
 }

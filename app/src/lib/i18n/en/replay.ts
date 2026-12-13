@@ -381,10 +381,11 @@ export const replay: Translation<typeof de> = {
 		other: 'Practise these {count} tasks'
 	},
 	'replay.training.record': 'practised {practised}× · hit {hits}×',
-	'replay.training.teacher':
-		'Coach: your weakest part of the game is {phase} – {hits} of {practised} tries hit.',
 	'replay.training.teacherPick': 'Practise the {phase}',
 	'replay.training.roundPhase': '{phase}: {hits} of {total} hit',
+	'replay.training.teacher':
+		'Coach: {phase} is your weakest part of the game – {hits} of {practised} positions solved at once lately.',
+	'replay.training.unrated': '{count}× not rated',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

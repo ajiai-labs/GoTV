@@ -1028,6 +1028,7 @@ describe('SgfReplayView', () => {
 		expect(onResult).toHaveBeenCalledWith('known', {
 			at: expect.any(Number) as number,
 			hit: true,
+			rated: true,
 			hints: 0,
 			found: false,
 			revealed: false,
@@ -1035,6 +1036,27 @@ describe('SgfReplayView', () => {
 		});
 		await page.getByRole('button', { name: 'Später wiederholen' }).click();
 		expect(onResult.mock.lastCall?.[0]).toBe('again');
+	});
+
+	it('Heute üben: going on before KataGo rated counts neither way; the tree hides the solution (Codex, 13.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		// The rating of the answer never comes.
+		vi.spyOn(engine, 'evaluateMove').mockReturnValue(new Promise(() => {}));
+		const onResult = vi.fn();
+		const view = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])'),
+			repeat: { move: 2, number: 1, total: 1, onResult }
+		});
+		clickPoint(view.container, 0, 8);
+		await page.getByRole('button', { name: 'Sitzt' }).click();
+		expect(onResult.mock.lastCall?.[1]).toMatchObject({ rated: false });
+		// No KataGo branch in the tree while the solution is hidden.
+		await new Promise((done) => setTimeout(done, 300));
+		expect(view.container.querySelector('.node.ghost')).toBeNull();
 	});
 
 	it('Heute üben: the solution on request, back to the position, a better move checked deeper (13.12.2026)', async () => {

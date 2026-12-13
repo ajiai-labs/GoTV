@@ -123,7 +123,9 @@
 									{t('replay.training.record', {
 										practised: record.practised,
 										hits: record.hits
-									})}
+									})}{record.unrated
+										? ' · ' + t('replay.training.unrated', { count: record.unrated })
+										: ''}
 								</span>
 							{/if}
 						{/if}

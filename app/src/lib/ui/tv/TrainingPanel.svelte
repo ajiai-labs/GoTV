@@ -74,6 +74,8 @@
 		return {
 			at: Date.now(),
 			hit: !!hit,
+			// Gone on while KataGo still rated it (or could not): neither.
+			rated: hit !== null && (answer?.ratingStatus === 'done' || !answer?.guess),
 			hints: training.hints,
 			found,
 			revealed: training.revealed && !hit && !found,

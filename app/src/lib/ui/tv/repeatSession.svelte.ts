@@ -75,7 +75,7 @@ class RepeatSession {
 	answer(result: RepeatResult, now: number = Date.now(), attempt?: Attempt) {
 		const moment = this.current;
 		if (!moment) return;
-		if (attempt) {
+		if (attempt && attempt.rated !== false) {
 			this.attempts = [...this.attempts, { phase: phaseOfMoment(moment), hit: attempt.hit }];
 		}
 		// Still kept (it may have been forgotten meanwhile in another place).

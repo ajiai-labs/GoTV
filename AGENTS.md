@@ -1577,6 +1577,11 @@ als spätere Idee (ohne Server nur lokal).
   getroffen“ (`attemptsOf`). Nach der Runde je Spielphase „Mittelspiel 1 von 2 getroffen“. In „Heute üben“ ein
   Hinweis „Trainer: Deine schwächste Spielphase ist …“ mit Sprung dorthin (`weakestPhase`: mindestens 3 Versuche in
   zwei Phasen und 20 Prozentpunkte Abstand, sonst nichts). Alte Aufgaben ohne Verlauf beginnen bei null.
+- **Korrekturen nach Codex (13.12.2026):** KataGos Äste im Spielbaum und das KataGo-Feld folgen derselben Freigabe
+  wie das Aufgabenfeld (`hidesSolution` in `SgfReplayView`). Geht man weiter, bevor KataGo bewertet hat, wird der
+  Versuch als `rated: false` gespeichert („nicht bewertet“) und zählt weder als Treffer noch als Fehler. Der Trainer
+  zählt jede Stellung einmal (letzte bewertete Antwort), mindestens 3 Stellungen je Phase: „zuletzt 2 von 7
+  Stellungen auf Anhieb gelöst“.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 
