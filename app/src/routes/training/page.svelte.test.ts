@@ -171,17 +171,33 @@ describe('KataGo-Training', () => {
 		// What the round holds, in words (user, 13.12.2026).
 		await expect.element(page.getByText(/^Spielphase/)).toBeVisible();
 		await expect
-			.element(page.getByText('Diese Runde: 3 fällige Aufgaben aus allen Phasen.'))
+			.element(
+				page.getByText(
+					'Diese Runde · 1× Eröffnung, 2× Mittelspiel – die am längsten fälligen zuerst.'
+				)
+			)
 			.toBeVisible();
 		await page.getByRole('button', { name: /^Endspiel/ }).click();
 		await expect.element(page.getByText('Hier ist heute nichts fällig.')).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel/ }).click();
 		await expect
-			.element(page.getByText('Diese Runde: 2 fällige Mittelspielaufgaben.'))
+			.element(page.getByText('Diese Runde · 2× Mittelspiel – die am längsten fälligen zuerst.'))
 			.toBeVisible();
 		await page.getByRole('button', { name: 'Übung starten' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+	});
+
+	it('Heute üben stays current on an open page (13.12.2026)', async () => {
+		store([moment(90, { due: Date.now() + 800 })], []);
+		await render(Page);
+		await expect.element(page.getByText('Heute ist nichts fällig.')).toBeVisible();
+		// The exercise falls due while the page is open: the round appears.
+		await expect
+			.element(page.getByText('Diese Runde · 1× Mittelspiel – die am längsten fälligen zuerst.'), {
+				timeout: 5000
+			})
+			.toBeVisible();
 	});
 
 	it('shows the games and exercises of the chosen part of the game (user video, 12.12.2026)', async () => {

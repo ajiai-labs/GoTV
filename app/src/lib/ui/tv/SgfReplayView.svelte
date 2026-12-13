@@ -607,7 +607,19 @@
 		if (!repeat || repeatStarted || status !== 'ready' || !tree) return;
 		repeatStarted = true;
 		const move = repeat.move + 1;
-		untrack(() => training.practise([move]));
+		const resume = repeat.resume;
+		untrack(() => {
+			training.practise([move]);
+			if (resume) training.restore(resume);
+		});
+	});
+	// Where the exercise stands, for its way to the game and back (while the
+	// page is taken down the training is already reset - so as it changes).
+	$effect(() => {
+		const report = repeat?.onState;
+		if (!report) return;
+		const snapshot = training.snapshot();
+		untrack(() => report(snapshot));
 	});
 
 	// KataGo blocked while open (the game turned out to be still running):
@@ -1198,9 +1210,13 @@
 					? []
 					: labels}
 			ownership={training.running ? [] : ownership}
-			swing={!training.running && kataGoSwingMap?.nodeId === currentNode
-				? kataGoSwingMap.squares
-				: []}
+			swing={training.running
+				? training.swing && training.question?.nodeId === currentNode
+					? training.swing.squares
+					: []
+				: kataGoSwingMap?.nodeId === currentNode
+					? kataGoSwingMap.squares
+					: []}
 			preview={training.running && !training.compare && training.compareTry === null ? [] : preview}
 			region={training.running ? training.hintArea : regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}

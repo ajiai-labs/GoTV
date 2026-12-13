@@ -466,6 +466,20 @@ export const replay: Translation<typeof de> = {
 	'replay.import.adopt.already': 'Imported already (“{name}”).',
 	'replay.import.adopt.toList': 'To the imported games',
 	'replay.import.adopt.failed': 'The copy could not be stored.',
+	'replay.train.stepLabel': 'Move by move',
+	'replay.train.stepBack': 'One move less',
+	'replay.train.stepNext': 'One move more',
+	'replay.train.stepOf': '{shown} of {total}',
+	'replay.train.stepAll': 'Whole line',
+	'replay.train.swing': 'Where does the better move gain territory?',
+	'replay.train.swingRunning': 'KataGo compares the territory …',
+	'replay.train.swingReady':
+		'Red: here your move costs territory against KataGo’s best, green: here it gains.',
+	'replay.train.swingNone':
+		'Hardly a difference in territory – the better move works elsewhere (strength, sente).',
+	'replay.train.swingFailed': 'The comparison failed.',
+	'replay.training.roundMix': 'This round · {parts} – the longest due first.',
+	'replay.training.roundPart': '{count}× {phase}',
 	'replay.training.pageTitle': 'KataGo training – GoTV',
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',

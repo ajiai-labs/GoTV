@@ -2,10 +2,11 @@
 	// "Heute üben": the exercises due, mixed or from one part of the game,
 	// three at a time (repeatSession.svelte.ts).
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
+	import { onMount } from 'svelte';
+	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
-	import { REPEAT_COUNT, repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 
 	let { onPractise }: { onPractise: () => unknown } = $props();
 
@@ -17,26 +18,56 @@
 	];
 	const uid = $props.id();
 
-	let due = $derived(dueMoments(keptMoments.list, Date.now()));
+	// "Heute üben" stays current on an open page (13.12.2026): the next due
+	// time moves the clock on, so does coming back to the window.
+	let now = $state(Date.now());
+	let nextDue = $derived(
+		Math.min(...keptMoments.list.map(dueAt).filter((at) => at > now), Infinity)
+	);
+	$effect(() => {
+		if (!Number.isFinite(nextDue)) return;
+		// setTimeout holds at most about 24 days
+		const wait = Math.min(Math.max(0, nextDue - Date.now()) + 1000, 2 ** 31 - 1);
+		const timer = setTimeout(() => (now = Date.now()), wait);
+		return () => clearTimeout(timer);
+	});
+	onMount(() => {
+		const refresh = () => {
+			if (document.visibilityState === 'visible') now = Date.now();
+		};
+		document.addEventListener('visibilitychange', refresh);
+		window.addEventListener('focus', refresh);
+		return () => {
+			document.removeEventListener('visibilitychange', refresh);
+			window.removeEventListener('focus', refresh);
+		};
+	});
+	let due = $derived(dueMoments(keptMoments.list, now));
 	let dueIn = $derived((phase: GamePhase | null) =>
 		phase ? due.filter((moment) => phaseOfMoment(moment) === phase).length : due.length
 	);
 	let chosen = $derived(dueIn(repeatSession.phase));
-	let roundSize = $derived(Math.min(chosen, REPEAT_COUNT));
+	// The round itself, by part of the game: "2× Mittelspiel, 1× Endspiel" -
+	// the longest due first, as "Übung starten" takes them.
+	let round = $derived((void repeatSession.phase, void due, repeatSession.preview(now)));
+	let roundParts = $derived(
+		(['opening', 'middle', 'endgame'] as const)
+			.map(
+				(phase) =>
+					[phase, round.filter((moment) => phaseOfMoment(moment) === phase).length] as const
+			)
+			.filter(([, count]) => count > 0)
+			.map(([phase, count]) =>
+				t('replay.training.roundPart', { count, phase: t(PHASE_NAME[phase]) })
+			)
+			.join(', ')
+	);
 	// The teacher: where the first moves miss most (13.12.2026).
 	let weakest = $derived(weakestPhase(keptMoments.list));
 	const PHASE_NAME: Record<GamePhase, MessageKey> = {
 		opening: 'chat.myGames.opening',
 		middle: 'chat.myGames.middle',
 		endgame: 'chat.myGames.endgame'
-	};
-	// What this round holds, in words (user, 13.12.2026: "3 Aufgaben üben"
-	// left open whether it meant three of each part of the game).
-	const ROUND: Record<string, MessageKey> = {
-		all: 'replay.training.roundAll',
-		opening: 'replay.training.roundOpening',
-		middle: 'replay.training.roundMiddle',
-		endgame: 'replay.training.roundEndgame'
 	};
 </script>
 
@@ -62,7 +93,7 @@
 				{/each}
 			</div>
 			{#if chosen}
-				<p>{t(ROUND[repeatSession.phase ?? 'all'], { count: roundSize })}</p>
+				<p>{t('replay.training.roundMix', { parts: roundParts })}</p>
 				<button type="button" class="button button-katago start" onclick={() => onPractise()}>
 					{t('replay.training.startRound')}
 				</button>

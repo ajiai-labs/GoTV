@@ -7,9 +7,15 @@ import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
 import { chooseKataGoNet, resetKataGoNetForTests, useSmallKataGoNet } from './kataGoNet.svelte.ts';
 import { media } from '#lib/ui/media.svelte.ts';
-import { getMainLine, getVariationEntries, playVariationLine } from '#lib/model/ReplayVariation.ts';
+import {
+	getMainLine,
+	getNodeMove,
+	getVariationEntries,
+	playVariationLine
+} from '#lib/model/ReplayVariation.ts';
 import { saveReplayVariations } from '#lib/model/ReplayProgress.ts';
 import SgfReplayView from './SgfReplayView.svelte';
+import type { TrainingSnapshot } from './training.svelte.ts';
 import { getReadableComment } from './replayView.ts';
 
 const GAME = '(;SZ[9]PB[a]PW[b]RE[B+R];B[aa];W[bb])';
@@ -29,7 +35,7 @@ const candidate = (x: number, y: number, scoreLead: number, winRate: number) => 
 	visits: 40,
 	pointsLost: 0,
 	order: 0,
-	pv: []
+	pv: [] as Array<string>
 });
 const analysisOf = (moves: Array<ReturnType<typeof candidate>>): KataGoAnalysis => ({
 	winRate: 0.5,
@@ -1096,6 +1102,82 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: /^G3/ }).click();
 		await page.getByRole('button', { name: /^G3/ }).click();
 		expect(page.getByRole('button', { name: 'Später wiederholen' })).toBeTruthy();
+	});
+
+	it('Heute üben: what the better move changes - its line move by move, the territory it gains (13.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		const best = { ...candidate(2, 2, 5, 0.6), pv: ['C7', 'D6', 'E5'] };
+		// The question: KataGo's list; after a move (the territory comparison):
+		// the first column black's after C7, white's after the answer A1.
+		const analyze = vi.spyOn(engine, 'analyze').mockImplementation((tree, node) => {
+			const move = getNodeMove(tree, node);
+			// The game's own positions: the list; a move laid after the question: territory.
+			if (!move || node <= 3) return Promise.resolve(analysisOf([best, candidate(4, 4, -3, 0.3)]));
+			const sign = move.x === 2 ? 1 : -1;
+			return Promise.resolve({
+				...analysisOf([]),
+				ownership: Array.from({ length: 81 }, (_, i) => (i % 9 === 0 ? 0.9 * sign : 0))
+			});
+		});
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4))
+		);
+		const view = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])'),
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn() }
+		});
+		clickPoint(view.container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		// Before the solution: neither KataGo's line nor the territory.
+		expect(
+			page.getByRole('button', { name: 'Wo bringt der bessere Zug Gebiet?' }).query()
+		).toBeNull();
+		await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+		await page.getByRole('button', { name: 'KataGo', exact: true }).click();
+		const stones = () => view.container.querySelectorAll('.preview text').length;
+		await expect.poll(stones).toBe(3);
+		await page.getByRole('button', { name: 'Ein Zug weniger' }).click();
+		await expect.element(page.getByText('2 von 3')).toBeVisible();
+		expect(stones()).toBe(2);
+		await page.getByRole('button', { name: 'Ganze Folge' }).click();
+		await expect.poll(stones).toBe(3);
+		await page.getByRole('button', { name: 'Wo bringt der bessere Zug Gebiet?' }).click();
+		await expect.element(page.getByText(/^Rot: hier kostet dein Zug Gebiet/)).toBeVisible();
+		expect(view.container.querySelectorAll('.swing-lost')).toHaveLength(9);
+		expect(analyze.mock.calls.length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('Heute üben: back from the game, the exercise is where it was (13.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4))
+		);
+		const tree = '(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])';
+		const onState = vi.fn();
+		const first = await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn(), onState }
+		});
+		clickPoint(first.container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		clickPoint(first.container, 4, 4);
+		await expect.element(page.getByRole('button', { name: /^E5/ })).toBeVisible();
+		await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+		await first.unmount();
+		const snapshot = onState.mock.lastCall?.[0] as TrainingSnapshot;
+		expect(snapshot).toMatchObject({ revealed: true });
+		expect(snapshot.tries).toHaveLength(1);
+
+		await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn(), resume: snapshot }
+		});
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug C7/)).toBeVisible();
+		await expect.element(page.getByRole('button', { name: /^E5/ })).toBeVisible();
+		expect(page.getByRole('button', { name: 'Lösung zeigen' }).query()).toBeNull();
 	});
 
 	it('Heute üben: placing the solution after "Lösung zeigen" is not finding it (Codex, 13.12.2026)', async () => {

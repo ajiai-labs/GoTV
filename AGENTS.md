@@ -1633,6 +1633,17 @@ als spätere Idee (ohne Server nur lokal).
   bis 4 MB je Eintrag, Ausgelassenes wird vor dem Einspielen genannt, Versuche derselben Aufgabe und `gotv.myNames`
   werden zusammengeführt; ein voller Speicher täuscht keinen Lernstand vor, ein gescheiterter Lauf nimmt seine
   Aufgaben zurück. Offen: Züge am Brett per Tastatur setzen (Befunde-Datei).
+- **Nach der Auflösung (13.12.2026, Vorschlag aus einer Analyse, vom Nutzer bestellt):** „Was ändert der bessere
+  Zug?“ - die gezeigte Folge (Dein Zug / Partie / KataGo / ein Versuch) Zug für Zug (‹ 2 von 8 ›, „Ganze Folge“;
+  `Training.lineStep`, `stepLine`), und erst nach der Lösung „Wo bringt der bessere Zug Gebiet?“: KataGos
+  Gebietskarte nach seinem besten Zug gegen die nach deiner Antwort, je aus der Stellung danach (wie „Wo gehen die
+  Punkte verloren?“, `Training.toggleSwing`, `swingSquares`), rot/grün auf dem Brett. **Aufgabe fortsetzen:** Wer
+  über „Zur Partie“ die Partie ansieht und zurückkommt, findet Antwort, Versuche, Tipps und die gezeigte Lösung
+  wieder (`Training.snapshot/restore`, `RepeatTask.onState/resume`, `repeatSession.left`; eine noch laufende
+  Bewertung kommt als „nicht bewertet“ mit „Erneut bewerten“ zurück). **„Heute üben“ aktuell:** die Fälligkeit
+  rechnet mit einer Uhr, die zum nächsten fälligen Termin und beim Zurückkehren ins Fenster weiterläuft; die Runde
+  steht als „Diese Runde · 2× Mittelspiel, 1× Endspiel – die am längsten fälligen zuerst“ da (`repeatSession.preview`
+  = genau die Runde von „Übung starten“). Später (Idee): „Ähnliche Stellung üben“ mit von Hand vergebenen Motiven.
 - **Importordner und Verwaltung (13.12.2026, Wunsch des Nutzers nach dem Import der Partie gegen Kylie):** Jede
   importierte Datei bekommt eine Kopie - Desktop im sichtbaren Ordner `~/.local/share/gotv/importierte-partien/`
   (Windows `%LOCALAPPDATA%\GoTV\importierte-partien`, macOS `~/Library/Application Support/GoTV/importierte-partien`),

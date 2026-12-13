@@ -479,6 +479,20 @@ export const replay = {
 	'replay.import.adopt.already': 'Bereits importiert („{name}“).',
 	'replay.import.adopt.toList': 'Zu den importierten Partien',
 	'replay.import.adopt.failed': 'Die Kopie ließ sich nicht speichern.',
+	'replay.train.stepLabel': 'Zug für Zug',
+	'replay.train.stepBack': 'Ein Zug weniger',
+	'replay.train.stepNext': 'Ein Zug mehr',
+	'replay.train.stepOf': '{shown} von {total}',
+	'replay.train.stepAll': 'Ganze Folge',
+	'replay.train.swing': 'Wo bringt der bessere Zug Gebiet?',
+	'replay.train.swingRunning': 'KataGo vergleicht die Gebiete …',
+	'replay.train.swingReady':
+		'Rot: hier kostet dein Zug Gebiet gegenüber KataGos bestem, grün: hier gewinnt er.',
+	'replay.train.swingNone':
+		'Kaum ein Unterschied im Gebiet – der bessere Zug wirkt woanders (Stärke, Vorhand).',
+	'replay.train.swingFailed': 'Der Vergleich ging nicht.',
+	'replay.training.roundMix': 'Diese Runde · {parts} – die am längsten fälligen zuerst.',
+	'replay.training.roundPart': '{count}× {phase}',
 	'replay.training.pageTitle': 'KataGo-Training – GoTV',
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',

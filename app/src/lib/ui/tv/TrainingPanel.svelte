@@ -398,18 +398,77 @@
 							type="button"
 							class="small-button"
 							aria-pressed={training.compare === line}
-							onclick={() => {
-								training.compareTry = null;
-								training.compare = training.compare === line ? null : line;
-							}}
+							onclick={() => training.showLine(training.compare === line ? null : line)}
 						>
 							{t(`replay.train.line.${line}`)}
 						</button>
 					{/if}
 				{/each}
 			</p>
+			{@render better()}
 			<p class="muted small">{t('replay.train.estimate')}</p>
 		{/if}
+	{/if}
+{/snippet}
+
+<!-- "Was ändert der bessere Zug?" (13.12.2026): the shown line move by move,
+     and where your move costs territory against KataGo's best. -->
+{#snippet better()}
+	{@const total = training.lineLength}
+	{#if (training.compare || training.compareTry !== null) && total > 1}
+		{@const shown = training.lineStep ?? total}
+		<p class="row" role="group" aria-label={t('replay.train.stepLabel')}>
+			<span class="choice">{t('replay.train.stepLabel')}</span>
+			<button
+				type="button"
+				class="small-button"
+				aria-label={t('replay.train.stepBack')}
+				disabled={shown <= 1}
+				onclick={() => training.stepLine(-1)}
+			>
+				‹
+			</button>
+			<span class="small" aria-live="polite">
+				{t('replay.train.stepOf', { shown, total })}
+			</span>
+			<button
+				type="button"
+				class="small-button"
+				aria-label={t('replay.train.stepNext')}
+				disabled={shown >= total}
+				onclick={() => training.stepLine(1)}
+			>
+				›
+			</button>
+			{#if training.lineStep !== null}
+				<button type="button" class="link" onclick={() => training.stepLine(total)}>
+					{t('replay.train.stepAll')}
+				</button>
+			{/if}
+		</p>
+	{/if}
+	{#if training.solutionShown && answer?.guess && rating && !samePoint(answer.guess, rating.best)}
+		<p class="row">
+			<button
+				type="button"
+				class="small-button"
+				aria-pressed={!!training.swing}
+				onclick={() => training.toggleSwing()}
+			>
+				{t('replay.train.swing')}
+			</button>
+			{#if training.swing?.status === 'running'}
+				<span class="muted small" role="status">{t('replay.train.swingRunning')}</span>
+			{:else if training.swing?.status === 'failed'}
+				<span class="muted small" role="status">{t('replay.train.swingFailed')}</span>
+			{:else if training.swing}
+				<span class="muted small" role="status">
+					{training.swing.squares.length
+						? t('replay.train.swingReady')
+						: t('replay.train.swingNone')}
+				</span>
+			{/if}
+		</p>
 	{/if}
 {/snippet}
 
@@ -431,10 +490,7 @@
 							aria-pressed={training.compareTry === index}
 							disabled={!tried}
 							title={tried ? t('replay.train.tryLine') : undefined}
-							onclick={() => {
-								training.compare = null;
-								training.compareTry = training.compareTry === index ? null : index;
-							}}
+							onclick={() => training.showTry(training.compareTry === index ? null : index)}
 						>
 							{point(item.point)}
 							{#if item.status === 'pending'}

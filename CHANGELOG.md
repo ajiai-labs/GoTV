@@ -21,6 +21,9 @@
   Partien“ siehst du jede mit Herkunft („SGF-Import“), kannst sie ansehen, aus dem Training nehmen oder die Kopie
   löschen. Eine im Nachspielen geöffnete Datei lässt sich direkt übernehmen.
 - Streams lassen sich gleich im eigenen Fenster laden – die Werbung läuft dann nur einmal.
+- KataGo-Training: nach der Lösung die Folgen Zug für Zug und „Wo bringt der bessere Zug Gebiet?“; nach „Zur Partie“
+  geht die Aufgabe dort weiter, wo du warst; „Heute üben“ nennt die Runde („2× Mittelspiel, 1× Endspiel“) und
+  aktualisiert sich von selbst.
 - **Neu:** Im kleinen Stream-Fenster steht das Brett der Übertragung neben dem Video, mit derselben
   Verzögerung wie in der Karte. Der Knopf „Brett“ blendet es aus.
 

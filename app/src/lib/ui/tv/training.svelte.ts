@@ -15,7 +15,8 @@ import {
 	SEARCH_GROUP,
 	type KataGoMove
 } from '#lib/model/KataGoEngine.ts';
-import { getMainLine, getNodeMove } from '#lib/model/ReplayVariation.ts';
+import { getMainLine, getNodeMove, playVariationMove } from '#lib/model/ReplayVariation.ts';
+import { swingSquares, type SwingSquare } from '#lib/model/swing.ts';
 import {
 	guessesSide,
 	loadDoneMoves,
@@ -101,6 +102,16 @@ export type TrainHost = {
 const at = (a: Point, b: Point) => a.x === b.x && a.y === b.y;
 const sameAnswer = (a: TrainAnswer, b: TrainAnswer) => a.move === b.move && a.nodeId === b.nodeId;
 
+export type TrainingSnapshot = {
+	nodeId: number;
+	answer: TrainAnswer;
+	answers: Array<TrainAnswer>;
+	tries: Array<TrainTry>;
+	hints: number;
+	revealed: boolean;
+	candidates: Array<Point>;
+};
+
 export class Training {
 	settings = $state<TrainSettings>(
 		typeof localStorage === 'undefined' ? { ...DEFAULT_SETTINGS } : loadTrainSettings()
@@ -134,6 +145,15 @@ export class Training {
 	// KataGo's best move is shown (found, or "Lösung zeigen").
 	tries = $state.raw<Array<TrainTry>>([]);
 	compareTry = $state<number | null>(null);
+	// "Was ändert der bessere Zug?" (13.12.2026): the shown line move by move
+	// (null: all of it), and where your move costs territory against KataGo's
+	// best - asked for, after the solution only.
+	lineStep = $state<number | null>(null);
+	swing = $state.raw<{
+		status: 'running' | 'ready' | 'failed';
+		squares: Array<SwingSquare>;
+	} | null>(null);
+	#swingRun = 0;
 	hints = $state(0);
 	revealed = $state(false);
 	// KataGo's list of the question's position (for the candidates hint)
@@ -171,9 +191,41 @@ export class Training {
 		return best && this.hints >= 1 ? hintRegion(best, this.#host.size()) : null;
 	}
 
+	// Where an exercise stood (13.12.2026): the answer, the tried moves, the
+	// hints and the solution - kept while you look at the game ("Zur Partie")
+	// and given back when you return. A rating still on its way comes back
+	// as "nicht bewertet" with "Erneut bewerten".
+	snapshot(): TrainingSnapshot | null {
+		if (!this.question || !this.answer) return null;
+		const settled = (answer: TrainAnswer): TrainAnswer =>
+			answer.ratingStatus === 'pending' ? { ...answer, ratingStatus: 'failed' } : answer;
+		return {
+			nodeId: this.question.nodeId,
+			answer: settled(this.answer),
+			answers: this.answers.map(settled),
+			tries: this.tries.filter((item) => item.status !== 'pending'),
+			hints: this.hints,
+			revealed: this.revealed,
+			candidates: this.candidates
+		};
+	}
+
+	restore(snapshot: TrainingSnapshot) {
+		if (!this.question || this.question.nodeId !== snapshot.nodeId) return;
+		this.answer = snapshot.answer;
+		this.answers = snapshot.answers;
+		this.tries = snapshot.tries;
+		this.hints = snapshot.hints;
+		this.revealed = snapshot.revealed;
+		this.candidates = snapshot.candidates;
+	}
+
 	#clearTries() {
 		this.tries = [];
 		this.compareTry = null;
+		this.lineStep = null;
+		this.swing = null;
+		this.#swingRun++;
 		this.hints = 0;
 		this.revealed = false;
 		this.candidates = [];
@@ -614,8 +666,82 @@ export class Training {
 		if (this.search !== 'searching') this.finished = true;
 	}
 
-	// The line after the answer (numbered stones from the position).
+	// Show a line (or none): from its first move on, all of it.
+	showLine(line: 'own' | 'game' | 'best' | null) {
+		this.compareTry = null;
+		this.compare = line;
+		this.lineStep = null;
+	}
+
+	showTry(index: number | null) {
+		this.compare = null;
+		this.compareTry = index;
+		this.lineStep = null;
+	}
+
+	// One move of the shown line more or less; past the end: all again.
+	stepLine(delta: number) {
+		const total = this.#linePoints().length;
+		if (!total) return;
+		const now = this.lineStep ?? total;
+		const next = Math.max(1, Math.min(total, now + delta));
+		this.lineStep = next >= total ? null : next;
+	}
+
+	get lineLength(): number {
+		return this.#linePoints().length;
+	}
+
+	// Where your answer costs territory against KataGo's best: the ownership
+	// after each of the two moves, from the question's position (as
+	// "Wo gehen die Punkte verloren?" in the analysis). Only after the solution.
+	toggleSwing() {
+		if (this.swing) {
+			this.swing = null;
+			this.#swingRun++;
+			return;
+		}
+		const question = this.question;
+		const rating = this.answer?.rating;
+		const guess = this.answer?.guess;
+		const tree = this.#host.tree();
+		const engine = this.#host.blocked() ? null : getKataGoEngine();
+		if (!question || !rating || !guess || !tree || !engine || !this.solutionShown) return;
+		const afterBest = playVariationMove(tree, question.nodeId, rating.best);
+		const afterOwn = playVariationMove(tree, question.nodeId, guess);
+		if (!afterBest || !afterOwn) return;
+		const run = ++this.#swingRun;
+		this.swing = { status: 'running', squares: [] };
+		const ask = (game: GameTree, node: number, part: string) =>
+			engine.analyze(game, node, DEFAULT_VISITS, true, { group: `${RATING_GROUP}-swing-${part}` });
+		Promise.all([
+			ask(afterBest.tree, afterBest.nodeId, 'best'),
+			ask(afterOwn.tree, afterOwn.nodeId, 'own')
+		]).then(
+			([best, own]) => {
+				if (run !== this.#swingRun) return;
+				const squares = swingSquares(
+					best.ownership,
+					own.ownership,
+					this.#host.size(),
+					question.color
+				);
+				this.swing = { status: 'ready', squares };
+			},
+			() => {
+				if (run === this.#swingRun) this.swing = { status: 'failed', squares: [] };
+			}
+		);
+	}
+
+	// The line after the answer (numbered stones from the position), up to
+	// the step shown.
 	comparePoints(): Array<Point> {
+		const points = this.#linePoints();
+		return this.lineStep === null ? points : points.slice(0, this.lineStep);
+	}
+
+	#linePoints(): Array<Point> {
 		if (this.compareTry !== null) {
 			const tried = this.tries[this.compareTry]?.rating;
 			return tried ? getPvPoints(tried.moves.own, this.#host.size()) : [];

@@ -13,6 +13,7 @@
 	import RepeatHeader from '#lib/ui/tv/RepeatHeader.svelte';
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import { repeatSession, type RepeatResult } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import type { TrainingSnapshot } from '#lib/ui/tv/training.svelte.ts';
 	import { importLibrary } from './importLibrary.svelte.ts';
 
 	// The record of an older exercise: longer than that is not worth waiting.
@@ -87,10 +88,24 @@
 		});
 	});
 
+	// Leaving for the game keeps where the exercise stood (13.12.2026).
+	let latest: TrainingSnapshot | null = null;
 	function openGame() {
+		repeatSession.left = latest
+			? { serial: repeatSession.serial, index: repeatSession.index, snapshot: latest }
+			: null;
 		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
 		else if (copy && moment) app.openSgfText(copy, moment.move);
 	}
+	const onState = (snapshot: TrainingSnapshot | null) => (latest = snapshot);
+	// Back from the game: the same exercise as it was, once.
+	const resume = untrack(() => {
+		const left = repeatSession.left;
+		repeatSession.left = null;
+		return left && left.serial === repeatSession.serial && left.index === repeatSession.index
+			? left.snapshot
+			: null;
+	});
 </script>
 
 <div bind:this={element}>
@@ -110,7 +125,9 @@
 					number: repeatSession.index + 1,
 					total: repeatSession.queue.length,
 					onResult,
-					onOpenGame: moment.url || copy ? openGame : undefined
+					onOpenGame: moment.url || copy ? openGame : undefined,
+					resume,
+					onState
 				}}
 			/>
 		{/if}

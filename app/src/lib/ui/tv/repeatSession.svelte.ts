@@ -12,6 +12,7 @@ import {
 } from '#lib/model/learningMoments.ts';
 import type { GamePhase } from '#lib/model/myGames.ts';
 import { keptMoments } from './keptMoments.svelte.ts';
+import type { TrainingSnapshot } from './training.svelte.ts';
 
 export const REPEAT_COUNT = 3;
 
@@ -27,11 +28,17 @@ export type RepeatTask = {
 	onResult: (result: RepeatResult, attempt?: Attempt) => unknown;
 	// "Zur Partie": the whole game at this position, where it has an address.
 	onOpenGame?: () => unknown;
+	// Where the exercise stood when you left it for the game (13.12.2026).
+	resume?: TrainingSnapshot | null;
+	// the exercise's state, whenever it changes (kept for "Zur Partie")
+	onState?: (snapshot: TrainingSnapshot | null) => unknown;
 };
 
 class RepeatSession {
 	queue: Array<KeptMoment> = $state.raw([]);
 	index = $state(0);
+	// The exercise left for "Zur Partie": its place in the round and state.
+	left: { serial: number; index: number; snapshot: TrainingSnapshot } | null = null;
 	results: Array<RepeatResult> = $state.raw([]);
 	// what the round's answers were, by part of the game (for the teacher)
 	attempts: Array<{ phase: GamePhase; hit: boolean }> = $state.raw([]);
@@ -49,14 +56,15 @@ class RepeatSession {
 		);
 	}
 
+	// The round "Übung starten" would begin now (Heute üben shows it).
+	preview(now: number = Date.now()): Array<KeptMoment> {
+		return fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
+	}
+
 	// The due positions as this round - or the one picked in the list, or a
 	// selection from the overview (all of it, in this order).
 	start(only: KeptMoment | Array<KeptMoment> | null = null, now: number = Date.now()) {
-		this.queue = Array.isArray(only)
-			? fromDifferentGames(only)
-			: only
-				? [only]
-				: fromDifferentGames(this.due(now)).slice(0, REPEAT_COUNT);
+		this.queue = Array.isArray(only) ? fromDifferentGames(only) : only ? [only] : this.preview(now);
 		this.index = 0;
 		this.results = [];
 		this.attempts = [];
