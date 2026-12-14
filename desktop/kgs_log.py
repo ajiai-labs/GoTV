@@ -18,6 +18,8 @@ import threading
 import time
 
 MAX_BYTES = 5 * 1024 * 1024
+# From here on a request to KGS counts as slow (usual: 0.2 s).
+SLOW_SECONDS = 1.0
 # Plain fields worth keeping (no free text, no password).
 KEEP = ("channelId", "gameId", "list", "name", "callbackKey", "friendType", "originalId")
 # Free text: only its length.
@@ -167,10 +169,16 @@ class ProtocolLog:
             except OSError:
                 pass  # a full disk must not break the connection
 
-    def request(self, method, body, status, response_body):
-        """A POST (GoTV -> KGS) or a GET (the answers KGS had waiting)."""
+    def request(self, method, body, status, response_body, seconds=None):
+        """A POST (GoTV -> KGS) or a GET (the answers KGS had waiting).
+
+        A POST is written down once KGS has answered it: a slow one names how
+        long that took (user, 14.12.2026: "GoTV scheint zu laggen" - the log
+        could not show it). A GET waits by design, so it names nothing.
+        """
         if method == "POST":
-            self.write("-> %s  [HTTP %s]" % (summarize_request(body), status))
+            slow = ", %.1f s" % seconds if seconds is not None and seconds >= SLOW_SECONDS else ""
+            self.write("-> %s  [HTTP %s%s]" % (summarize_request(body), status, slow))
         # KGS answers a request (POST) with the plain text "OK": nothing to
         # log. A GET (the waiting answers) must bring JSON - "OK" there is
         # still reported (Codex follow-up, 05.12.2026).

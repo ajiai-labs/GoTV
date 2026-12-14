@@ -356,6 +356,13 @@ const PRO_TASK_LIMIT = 12;
 export const SEARCH_GROUP = 'training-search';
 export const RATING_GROUP = 'training-rating';
 const VERIFY_ATTEMPTS = 3;
+// KataGo leaves the graphics memory when nobody needs it (user, 14.12.2026:
+// b18 kept 1.1 GB through his own KGS games). The worker ends this long after
+// the last answer: soon when no analysis is open (a run over many games fetches
+// the next one meanwhile), later while one is on the screen - you may think
+// about a position, and loading the net again takes a moment.
+export const IDLE_RELEASE_MS = 10_000;
+export const OPEN_RELEASE_MS = 120_000;
 // The same position, the same key: board, side to move, komi and the moves
 // that led there (ko). The worker reuses its search tree only for it.
 function positionKey(position: Position): string {
@@ -377,7 +384,7 @@ export function positionKeyOf(tree: GameTree, nodeId: number): string {
 }
 
 // One worker per page, created on first use (nothing loads before the
-// viewer switches the analysis on).
+// viewer switches the analysis on) and ended when it is no longer needed.
 export class KataGoEngine {
 	_worker: Worker | null | undefined = null;
 	_nextId: number = 1;
@@ -402,6 +409,45 @@ export class KataGoEngine {
 		return this._modelEpoch;
 	}
 
+	_openCount: number = 0;
+	_releaseTimer: ReturnType<typeof setTimeout> | null = null;
+
+	// An analysis is on the screen; the returned function closes it again.
+	open(): () => void {
+		let closed = false;
+		this._openCount++;
+		this._planRelease();
+		return () => {
+			if (closed) return;
+			closed = true;
+			this._openCount--;
+			this._planRelease();
+		};
+	}
+
+	// Called whenever something was asked, answered, canceled or closed: the
+	// wait starts again.
+	_planRelease() {
+		if (this._releaseTimer) clearTimeout(this._releaseTimer);
+		this._releaseTimer = null;
+		if (!this._worker) return;
+		this._releaseTimer = setTimeout(
+			() => {
+				this._releaseTimer = null;
+				// Still computing: its answer plans the release again.
+				if (!Object.keys(this._pending).length) this._endWorker();
+			},
+			this._openCount ? OPEN_RELEASE_MS : IDLE_RELEASE_MS
+		);
+	}
+
+	// Ending the worker gives its graphics memory back; the next request
+	// starts a new one.
+	_endWorker() {
+		this._worker?.terminate();
+		this._worker = null;
+	}
+
 	_getWorker(): Worker {
 		if (!this._worker) {
 			const worker = new Worker(KATAGO_BASE_URL + 'katago-worker.js');
@@ -414,6 +460,7 @@ export class KataGoEngine {
 			this._worker = worker;
 		}
 
+		this._planRelease();
 		return this._worker;
 	}
 
@@ -423,6 +470,7 @@ export class KataGoEngine {
 		}
 
 		this._pending = {};
+		this._planRelease();
 	}
 
 	_onMessage = (ev: Record<string, any>) => {
@@ -439,6 +487,7 @@ export class KataGoEngine {
 		}
 
 		delete this._pending[msg.id];
+		this._planRelease();
 
 		if (msg.backend) {
 			this.backend = msg.backend;
@@ -794,10 +843,8 @@ export class KataGoEngine {
 		// the next run would wait behind it, and the graphics card would go on
 		// computing while your own game begins. Nothing else asked of it: end it,
 		// the next request starts a new one.
-		if (batch && !Object.keys(this._pending).length) {
-			worker?.terminate();
-			this._worker = null;
-		}
+		if (batch && !Object.keys(this._pending).length) this._endWorker();
+		this._planRelease();
 	}
 
 	cancel() {
@@ -820,6 +867,8 @@ export class KataGoEngine {
 
 			delete this._pending[Number(id)];
 		}
+
+		this._planRelease();
 	}
 }
 let sharedEngine: KataGoEngine | null | undefined = null;

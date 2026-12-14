@@ -143,6 +143,26 @@ class FileTest(unittest.TestCase):
             self.assertTrue(os.path.exists(path + ".1"))
             self.assertLess(os.path.getsize(path), 400)
 
+    def test_names_how_long_a_slow_request_took(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "kgs-protocol.log")
+            log = ProtocolLog(path)
+            move = body({"type": "GAME_MOVE", "channelId": 3})
+            log.request("POST", move, 200, b"OK", 0.2)
+            log.request("POST", move, 200, b"OK", 4.25)
+            # The waiting request is long by design.
+            log.request("GET", None, 200, body({"messages": [{"type": "UNJOIN", "channelId": 3}]}), 60.0)
+            with open(path, encoding="utf-8") as fh:
+                lines = [line.split(" ", 2)[2].strip() for line in fh]
+            self.assertEqual(
+                lines,
+                [
+                    "-> GAME_MOVE channelId=3  [HTTP 200]",
+                    "-> GAME_MOVE channelId=3  [HTTP 200, 4.2 s]",
+                    "<- UNJOIN@3",
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

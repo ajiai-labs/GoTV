@@ -14,7 +14,7 @@
 		size,
 		toMove,
 		continuing,
-		continuePaused = false,
+		continuePaused = null,
 		compareText,
 		rated,
 		canLay,
@@ -27,7 +27,7 @@
 		// "Weiterrechnen" is searching on.
 		continuing: boolean;
 		// Weiterrechnen waits while GoTV is in the background.
-		continuePaused?: boolean;
+		continuePaused?: 'hidden' | 'ownGame' | null;
 		compareText: string | null;
 		rated: Array<{ move: KataGoMove; text: string }>;
 		// "Variante legen" possible (a pass lays nothing).
@@ -66,7 +66,12 @@
 			({t('replay.katago.visitCountTotal', { visits: analysis.visits })}{analysis.backend
 				? ', ' + t(analysis.backend === 'webgpu' ? 'replay.katago.onGpu' : 'replay.katago.onCpu')
 				: ''}{continuing ? ' · ' + t('replay.katago.continuing') : ''}{continuePaused
-				? ' · ' + t('replay.katago.continuePaused')
+				? ' · ' +
+					t(
+						continuePaused === 'ownGame'
+							? 'replay.katago.continuePausedOwnGame'
+							: 'replay.katago.continuePaused'
+					)
 				: ''})
 		</span>
 	</p>

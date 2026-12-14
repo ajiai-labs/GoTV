@@ -326,6 +326,40 @@ describe('KataGoPanel', () => {
 		}
 	});
 
+	it('waits with Weiterrechnen while your own game runs and lets KataGo go (14.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		const close = vi.fn();
+		const open = vi.spyOn(getKataGoEngine(), 'open').mockReturnValue(close);
+		// The second step computes until it is canceled.
+		engine.analyze.mockImplementation((_tree, _node, visits) =>
+			visits === 200
+				? new Promise(() => {})
+				: Promise.resolve({ ...ANALYSIS, visits: visits ?? 100 })
+		);
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			const view = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect.element(page.getByText(/rechnet weiter/)).toBeVisible();
+			expect(open).toHaveBeenCalledOnce();
+			engine.cancel.mockClear();
+
+			await view.rerender({ ownGame: true });
+			await expect.element(page.getByText(/pausiert, solange deine Partie läuft/)).toBeVisible();
+			expect(engine.cancel).toHaveBeenCalled();
+			expect(close).toHaveBeenCalledOnce();
+
+			engine.analyze.mockImplementation((_tree, _node, visits) =>
+				Promise.resolve({ ...ANALYSIS, visits: visits ?? 100 })
+			);
+			await view.rerender({ ownGame: false });
+			await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+			expect(open).toHaveBeenCalledTimes(2);
+		} finally {
+			kataGoContinue.set(false);
+		}
+	});
+
 	it('shows no old list while a new region is searched (Codex, 07.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');

@@ -1586,6 +1586,16 @@ Nachspielen) = Lernen über viele eigene Partien:
   je Partie statt 47), b6 unverändert 1,9 s; Ergebnisse alt/neu gleich (Abweichung 0). Den Worker nie ohne die beiden
   Änderungen neu bauen (`kataGoWorker.test.ts` prüft das); große Messungen mit b18 nur mit Obergrenze, sonst
   stürzt der Desktop ab.
+- **KataGo nur im Grafikspeicher, wenn es gebraucht wird (Wunsch des Nutzers 14.12.2026):** Vorher blieb der Worker bis
+  zum Schließen des Fensters geladen, auch während der eigenen KGS-Partie (b18: 1,1 GB). Jetzt beendet
+  `KataGoEngine._planRelease` ihn nach der letzten Antwort: 10 s ohne offene Analyse (`IDLE_RELEASE_MS`; so lange
+  darf das Holen der nächsten Partie dauern), 120 s mit offener (`OPEN_RELEASE_MS`, das KataGo-Feld meldet sich mit
+  `open()` an); nie mitten in einer Rechnung. Die nächste Frage startet ihn neu. Während der eigenen laufenden Partie
+  gilt das Feld als geschlossen und „Weiterrechnen“ pausiert (`ownGame`). Gemessen im echten Chromium (b6): 375 MB in
+  der Analyse, 50 MB 15 s nach dem Verlassen, 0,9 s bis zur Antwort nach dem Zurückkehren.
+  Anlass war „GoTV scheint zu laggen“ (14.12., Partie 06:57-07:20): alle 106 Züge bestätigte KGS in unter 2 s, kein
+  Abbruch; Uhr, Maus über dem Brett und Grafikschalter kosten höchstens 6 % CPU. Der Grafikprozess hatte trotzdem 375 s
+  CPU verbraucht - Ursache nicht gefunden. Seitdem nennt `kgs-protocol.log` die Dauer jeder Anfrage ab 1 s.
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst

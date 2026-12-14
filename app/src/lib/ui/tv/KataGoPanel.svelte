@@ -93,6 +93,7 @@
 		onLayLine,
 		startEnabled = false,
 		blocked = false,
+		ownGame = false,
 		layout
 	}: {
 		tree: GameTree;
@@ -103,6 +104,9 @@
 		// A local copy of a game still running on KGS: no KataGo at all (no
 		// help for a running game - decision of 24.11.2026), only a note.
 		blocked?: boolean;
+		// Your own KGS game runs (in its window): Weiterrechnen waits for its
+		// end, and KataGo does not stay loaded.
+		ownGame?: boolean;
 		// Top moves for the board labels (null: none to show).
 		// `root`: KataGo's value of the position itself, black's view (the
 		// percentage bar above the board shows the same as the headline here).
@@ -354,6 +358,10 @@
 			pausedSearch = { asked, target: next, reason: 'hidden' };
 			return;
 		}
+		if (ownGame) {
+			pausedSearch = { asked, target: next, reason: 'ownGame' };
+			return;
+		}
 		// "Wo gehen die Punkte verloren?" is comparing: it goes first - the
 		// ever longer steps would keep it waiting in the worker (user video,
 		// 07.12.2026: "vergleicht die Gebiete …" for minutes).
@@ -368,15 +376,36 @@
 	let pausedSearch = $state.raw<{
 		asked: number;
 		target: number;
-		reason: 'hidden' | 'swing';
+		reason: 'hidden' | 'swing' | 'ownGame';
 	} | null>(null);
+	// Your own game begins: a step of Weiterrechnen stops at once - the
+	// graphics card is not busy with an old game meanwhile. It goes on after.
+	$effect(() => {
+		const playing = ownGame;
+		untrack(() => {
+			if (!playing) {
+				resumeSearch();
+				return;
+			}
+			if (continuing === null) return;
+			if (!pausedSearch) getKataGoEngine().cancel();
+			if (analysis) status = 'ready';
+			pausedSearch = { asked: nodeId, target: continuing, reason: 'ownGame' };
+		});
+	});
+	// Why Weiterrechnen waits, for the headline.
+	let pausedNote = $derived(
+		pausedSearch && pausedSearch.asked === nodeId && pausedSearch.reason !== 'swing'
+			? pausedSearch.reason
+			: null
+	);
 	function onVisibility() {
 		resumeSearch();
 	}
 	// Goes on with a paused Weiterrechnen once nothing holds it any more.
 	function resumeSearch() {
 		const paused = pausedSearch;
-		if (!paused || document.visibilityState === 'hidden') return;
+		if (!paused || ownGame || document.visibilityState === 'hidden') return;
 		if (swingPending()) return;
 		pausedSearch = null;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
@@ -437,6 +466,12 @@
 		optionsOpen = open;
 		saveFold(OPTIONS_FOLD_KEY, open);
 	}
+
+	// KataGo stays loaded while its analysis is open here (KataGoEngine.open).
+	$effect(() => {
+		if (!enabled || blocked || ownGame) return;
+		return getKataGoEngine().open();
+	});
 
 	// Analyse whenever the shown position (or the settings) change while on.
 	let rootNode = $derived(tree.rootNode);
@@ -994,9 +1029,8 @@
 									{analysis}
 									{size}
 									{toMove}
-									continuing={!!continuing && status === 'running'}
-									continuePaused={pausedSearch?.reason === 'hidden' &&
-										pausedSearch.asked === nodeId}
+									continuing={!!continuing && status === 'running' && !pausedSearch}
+									continuePaused={pausedNote}
 									{compareText}
 									rated={ratedByViewer}
 									canLay={!!onLayLine}

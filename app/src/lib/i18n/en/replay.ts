@@ -106,6 +106,7 @@ export const replay: Translation<typeof de> = {
 		'KataGo keeps searching the shown position (up to 12,800 visits); the values get more exact. Keeps the computer busy.',
 	'replay.katago.continuing': 'searching on …',
 	'replay.katago.continuePaused': 'paused while GoTV is in the background',
+	'replay.katago.continuePausedOwnGame': 'paused while your game is running',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} visits',
 	'replay.katago.visitsExplain':

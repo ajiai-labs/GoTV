@@ -109,6 +109,7 @@ export const replay = {
 		'KataGo rechnet an der gezeigten Stellung immer weiter (bis 12.800 Visits), die Werte werden genauer. Hält den Rechner beschäftigt.',
 	'replay.katago.continuing': 'rechnet weiter …',
 	'replay.katago.continuePaused': 'pausiert, solange GoTV im Hintergrund ist',
+	'replay.katago.continuePausedOwnGame': 'pausiert, solange deine Partie läuft',
 	'replay.katago.visits': 'Visits',
 	'replay.katago.visitCount': '{visits} Visits',
 	'replay.katago.visitsExplain':

@@ -1291,6 +1291,7 @@
 					nodeId={currentNode}
 					startEnabled={kataGoStart && !kataGoBlocked}
 					blocked={kataGoBlocked}
+					ownGame={ownGameRunning}
 					onMoves={onKataGoMoves}
 					onOwnership={onKataGoOwnership}
 					onSwing={onKataGoSwing}

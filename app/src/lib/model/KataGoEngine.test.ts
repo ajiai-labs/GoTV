@@ -1,5 +1,7 @@
 import {
+	IDLE_RELEASE_MS,
 	KataGoEngine,
+	OPEN_RELEASE_MS,
 	findMistakes,
 	getPvPoints,
 	parseGtpMove,
@@ -399,6 +401,86 @@ describe('a stopped evaluation and the next one (Codex review, 12.12.2026)', () 
 		await expect(asked).rejects.toThrow('canceled');
 		expect(terminate).toHaveBeenCalledOnce();
 		expect(engine._worker).toBeNull();
+	});
+});
+
+// User, 14.12.2026: KataGo stayed in the graphics memory (1.1 GB with b18) the
+// whole time, also through his own KGS games. It belongs there only while
+// games are analysed or evaluated.
+describe('the graphics memory is given back (14.12.2026)', () => {
+	beforeEach(() => void vi.useFakeTimers());
+	afterEach(() => void vi.useRealTimers());
+
+	function loadedEngine() {
+		const engine = new KataGoEngine();
+		const terminate = vi.fn();
+		engine._worker = { postMessage: () => {}, terminate } as unknown as Worker;
+		return { engine, terminate };
+	}
+	const answer = (engine: KataGoEngine, id: number) =>
+		engine._onMessage({ data: { type: 'katago:eval_batch_result', id, ok: true, evals: [] } });
+
+	it('ends KataGo soon after the last answer when no analysis is open', async () => {
+		const { engine, terminate } = loadedEngine();
+		const asked = engine._evalBatch([], 'japanese');
+		// A long computation is never cut off.
+		vi.advanceTimersByTime(OPEN_RELEASE_MS * 5);
+		expect(terminate).not.toHaveBeenCalled();
+		answer(engine, 1);
+		await asked;
+		vi.advanceTimersByTime(IDLE_RELEASE_MS - 1);
+		expect(terminate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(terminate).toHaveBeenCalledOnce();
+		expect(engine._worker).toBeNull();
+	});
+
+	it('keeps it between two games of one run', async () => {
+		const { engine, terminate } = loadedEngine();
+		for (let id = 1; id <= 5; id++) {
+			const asked = engine._evalBatch([], 'japanese');
+			vi.advanceTimersByTime(IDLE_RELEASE_MS - 1);
+			answer(engine, id);
+			await asked;
+			vi.advanceTimersByTime(IDLE_RELEASE_MS - 1);
+		}
+		expect(terminate).not.toHaveBeenCalled();
+	});
+
+	it('waits longer while an analysis is open, then ends it too', async () => {
+		const { engine, terminate } = loadedEngine();
+		const close = engine.open();
+		const asked = engine._evalBatch([], 'japanese');
+		answer(engine, 1);
+		await asked;
+		vi.advanceTimersByTime(OPEN_RELEASE_MS - 1);
+		expect(terminate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(1);
+		expect(terminate).toHaveBeenCalledOnce();
+		close();
+	});
+
+	it('ends it soon once the last open analysis is closed', async () => {
+		const { engine, terminate } = loadedEngine();
+		const closeOne = engine.open();
+		const closeTwo = engine.open();
+		closeOne();
+		closeOne(); // twice counts once
+		vi.advanceTimersByTime(IDLE_RELEASE_MS);
+		expect(terminate).not.toHaveBeenCalled();
+		closeTwo();
+		vi.advanceTimersByTime(IDLE_RELEASE_MS);
+		expect(terminate).toHaveBeenCalledOnce();
+	});
+
+	it('ends it after a canceled analysis', async () => {
+		const { engine, terminate } = loadedEngine();
+		const tree = parseSgf('(;SZ[9];B[cc])');
+		const asked = engine.analyze(tree, getMainLine(tree)[1], 50);
+		engine.cancel();
+		await expect(asked).rejects.toThrow('canceled');
+		vi.advanceTimersByTime(IDLE_RELEASE_MS);
+		expect(terminate).toHaveBeenCalledOnce();
 	});
 });
 

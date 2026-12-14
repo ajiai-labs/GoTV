@@ -519,6 +519,7 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
                 headers[name] = value
 
         timeout = KGS_GET_TIMEOUT if method == "GET" else KGS_POST_TIMEOUT
+        began = time.monotonic()
         try:
             conn = connect_to_kgs(timeout)
             conn.request(method, KGS_UPSTREAM_PATH, body=body, headers=headers)
@@ -532,7 +533,9 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if type(self).protocol_log:
-            type(self).protocol_log.request(method, body, resp.status, resp_body)
+            type(self).protocol_log.request(
+                method, body, resp.status, resp_body, time.monotonic() - began
+            )
         if resp.status >= 500 or (method == "GET" and resp.status != 200):
             # KGS itself answered with an error (06.12.2026: a 502 from KGS
             # ended a game; only "502" was in this log, no reason).
