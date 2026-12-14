@@ -415,7 +415,9 @@
 		if (!paused || ownGame || document.visibilityState === 'hidden') return;
 		if (swingPending()) return;
 		pausedSearch = null;
-		lastReached = 0;
+		// KataGo may have been ended in a long pause and then starts over. Not
+		// after a comparison: a search that no longer grows must end there.
+		if (paused.reason !== 'swing') lastReached = 0;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
 			continuing = null;
 			return;

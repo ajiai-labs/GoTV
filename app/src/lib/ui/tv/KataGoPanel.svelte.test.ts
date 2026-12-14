@@ -442,6 +442,37 @@ describe('KataGoPanel', () => {
 		}
 	});
 
+	it('ends Weiterrechnen when the visits stop growing, also between comparisons (Codex, 14.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		kataGoSwing.set(true);
+		// Never past 800 visits, and the best move changes every time - each
+		// change compares the areas again.
+		const asked: Array<number | undefined> = [];
+		engine.analyze.mockImplementation((_tree, _node, visits, _background, options) => {
+			if (options?.group?.startsWith('swing')) {
+				return Promise.resolve({ ...ANALYSIS, ownership: Array.from({ length: 81 }, () => 0) });
+			}
+			asked.push(visits);
+			const [first, second] = ANALYSIS.moves;
+			return Promise.resolve({
+				...ANALYSIS,
+				visits: Math.min(800, visits ?? 100),
+				moves: asked.length % 2 ? [first, second] : [second, first]
+			});
+		});
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect.poll(() => asked.filter((visits) => visits === 1600).length).toBeGreaterThan(0);
+			await new Promise((resolve) => setTimeout(resolve, 500));
+			expect(asked.filter((visits) => visits === 1600).length).toBeLessThanOrEqual(2);
+		} finally {
+			kataGoContinue.set(false);
+			kataGoSwing.set(false);
+		}
+	});
+
 	it('lists a pass KataGo suggests and measures the others against it (05.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		kataGoBoardValues.set(true);

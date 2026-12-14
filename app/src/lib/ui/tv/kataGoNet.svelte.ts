@@ -54,8 +54,9 @@ function use(slot: NetSlot, name: string, data: Blob, id: string) {
 // one job after the other: a late save, a late forget or a late read never
 // brings back a net that was changed meanwhile (Codex follow-up, 05.12.2026).
 let choice = 0;
-// The kept net being read to be used, if any.
-let reading: NetSlot | null = null;
+// The kept net being read to be used, and for which choice: a later choice
+// has nothing to do with it any more.
+let reading: { slot: NetSlot; choice: number } | null = null;
 let store: Promise<unknown> = Promise.resolve();
 function inOrder<T>(job: () => Promise<T>): Promise<T> {
 	const next = store.then(job, job);
@@ -63,7 +64,12 @@ function inOrder<T>(job: () => Promise<T>): Promise<T> {
 	return next;
 }
 
-const remember = () => saveNetChoice(kataGoNet.choice, kataGoNet.own);
+// Only a net that is kept: one the browser refused would otherwise name an
+// older file in the same place for the next start (Codex review, 14.12.2026).
+function remember() {
+	if (kataGoNet.saving || kataGoNet.notSaved) return;
+	saveNetChoice(kataGoNet.choice, kataGoNet.own);
+}
 
 function noteStored(slot: NetSlot, name: string | null) {
 	if (slot === 'strong') kataGoNet.strong = name !== null;
@@ -106,7 +112,7 @@ export function restoreKataGoNet(): Promise<void> {
 		if (last.choice === 'small' || !stored.includes(last.choice)) return null;
 		if (choice === at) {
 			kataGoNet.loading = true;
-			reading = last.choice;
+			reading = { slot: last.choice, choice: at };
 		}
 		return { slot: last.choice, net: await loadSavedNet(last.choice) };
 	})
@@ -134,12 +140,14 @@ export async function chooseKataGoNet(file: File): Promise<void> {
 	use(slot, name, file, id);
 	kataGoNet.loading = false;
 	kataGoNet.saving = true;
+	const used = kataGoNet.revision;
 	const saved = await inOrder(async () => {
 		const done = await saveNet(name, file, slot);
 		if (done) noteStored(slot, name);
 		return done;
 	});
-	if (mine === choice) {
+	// Still the net in use - another may be read meanwhile, or was given up.
+	if (kataGoNet.revision === used) {
 		kataGoNet.saving = false;
 		kataGoNet.notSaved = !saved;
 	}
@@ -157,7 +165,6 @@ export async function keepStrongNet(data: Blob): Promise<boolean> {
 		if (done) noteStored('strong', STRONG_NET.file);
 		return done;
 	});
-	if (saved) remember();
 	return saved;
 }
 
@@ -166,7 +173,7 @@ export async function useKeptKataGoNet(slot: NetSlot): Promise<void> {
 	if (kataGoNet.choice === slot) return;
 	const mine = ++choice;
 	kataGoNet.loading = true;
-	reading = slot;
+	reading = { slot, choice: mine };
 	const net = await inOrder(() => loadSavedNet(slot));
 	if (!net) noteStored(slot, null);
 	const id = net && (await netFingerprint(net.data, net.name));
@@ -198,7 +205,7 @@ export function useSmallKataGoNet() {
 // "vom Gerät löschen": 98 MB free again.
 export async function removeKataGoNet(slot: NetSlot): Promise<void> {
 	// Being read to be used: not any more (Codex review, 14.12.2026).
-	if (kataGoNet.loading && reading === slot) {
+	if (kataGoNet.loading && reading?.slot === slot && reading.choice === choice) {
 		choice++;
 		kataGoNet.loading = false;
 	}
