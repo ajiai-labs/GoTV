@@ -33,6 +33,11 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 
 ## Letzter Stand (14.12.2026)
 
+**Als Nächstes (Wunsch des Nutzers 14.12.):** Beim KataGo-Modell (`KataGoModel.svelte`, Download von b18) die
+Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspeicher, 98 MB Download, ohne Grafikkarte
+nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
+1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
+
 **Erledigt (14.12.):** Desktop-Release **0.4.16** (Wunsch des Nutzers): KataGo liegt nur im Grafikspeicher, wenn es
 gebraucht wird; Korrekturen aus drei Codex-Runden und einer DeepSeek-Prüfung (Bereich ab `561f7e5`). Offen: warum
 GoTV am 14.12. morgens beim Spielen hakte (Abschnitt „KataGo nur im Grafikspeicher“) - beim nächsten Mal Uhrzeit
