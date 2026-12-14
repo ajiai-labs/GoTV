@@ -175,6 +175,35 @@ describe('the strong net and a file of your own side by side (13.12.2026)', () =
 		});
 	});
 
+	it('keeps the file chosen just before the net in use is deleted (Codex, 14.12.2026)', async () => {
+		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
+		await Promise.all([chooseKataGoNet(net('mine.bin.gz')), removeKataGoNet('strong')]);
+		expect(kataGoNet).toMatchObject({ choice: 'own', name: 'mine.bin.gz', strong: false });
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'own', name: 'mine.bin.gz', strong: false });
+
+		// The other kept net, being read while the one in use is deleted.
+		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
+		const reading = useKeptKataGoNet('own');
+		const removing = removeKataGoNet('strong');
+		expect(kataGoNet.loading).toBe(true);
+		await Promise.all([reading, removing]);
+		expect(kataGoNet).toMatchObject({ choice: 'own', strong: false, loading: false });
+	});
+
+	it('does not stay at "wird geöffnet" when a file cannot be read (Codex, 14.12.2026)', async () => {
+		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
+		useSmallKataGoNet();
+		const broken = net('broken.bin.gz');
+		broken.slice = () => {
+			throw new Error('gone');
+		};
+		const reading = useKeptKataGoNet('strong');
+		const choosing = expect(chooseKataGoNet(broken)).rejects.toThrow('gone');
+		await Promise.all([reading, choosing, removeKataGoNet('strong')]);
+		expect(kataGoNet).toMatchObject({ choice: 'small', loading: false, saving: false });
+	});
+
 	it('is done saving although another net was looked at meanwhile (Codex, 14.12.2026)', async () => {
 		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
 		const file = net('mine.bin.gz');

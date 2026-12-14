@@ -405,11 +405,17 @@ export class KataGoEngine {
 		return this._modelUrl;
 	}
 
+	getEndCount(): number {
+		return this._ended;
+	}
+
 	getModelEpoch(): number {
 		return this._modelEpoch;
 	}
 
 	_openCount: number = 0;
+	// How often KataGo was ended: its search trees are gone then.
+	_ended: number = 0;
 	_releaseTimer: ReturnType<typeof setTimeout> | null = null;
 
 	// An analysis is on the screen; the returned function closes it again.
@@ -444,6 +450,7 @@ export class KataGoEngine {
 	// Ending the worker gives its graphics memory back; the next request
 	// starts a new one.
 	_endWorker() {
+		this._ended++;
 		this._worker?.terminate();
 		this._worker = null;
 	}

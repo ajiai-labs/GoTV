@@ -1601,6 +1601,10 @@ Nachspielen) = Lernen über viele eigene Partien:
   ein fertiger b18-Download überschreibt keine spätere Wahl (`keepStrongNet`); ein beim Einlesen gelöschtes Modell gilt
   nicht mehr; die Brettspalte in `/stream` ist mindestens 250 px breit. Bewusst offen: `/desktop/katago-net` verlangt
   eine Größenangabe vom Modellserver (er schickt sie).
+  Codex' zweite und dritte Runde: „Weiterrechnen“ endet auch zwischen Gebietsvergleichen, wenn die Visits nicht mehr
+  wachsen (`resumeSearch`, `getEndCount`); Löschen eines Modells verwirft nie eine gerade getroffene andere Wahl; der
+  nächste Start nimmt keine ältere Datei für eine, die der Browser nicht speichern konnte (`remember`). Die letzten
+  drei Korrekturen hat Codex nicht noch einmal geprüft, jede hat ihren Test.
   DeepSeek (abgenommen) nannte einen Restfall, ebenfalls offen gelassen: hängt der Worker ohne Fehlermeldung mitten in
   einer Rechnung, bleibt er geladen - eine feste Obergrenze bräche b18 auf dem Prozessor ab (dort dauert es Minuten).
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für

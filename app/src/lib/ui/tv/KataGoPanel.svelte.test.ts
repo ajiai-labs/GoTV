@@ -442,6 +442,38 @@ describe('KataGoPanel', () => {
 		}
 	});
 
+	it('goes on after a comparison although KataGo was ended meanwhile (Codex, 14.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		kataGoSwing.set(true);
+		let finishSwing = () => {};
+		const swingDone = new Promise<void>((resolve) => (finishSwing = resolve));
+		const asked: Array<number | undefined> = [];
+		engine.analyze.mockImplementation(async (_tree, _node, visits, _background, options) => {
+			if (options?.group?.startsWith('swing')) {
+				await swingDone;
+				return { ...ANALYSIS, ownership: Array.from({ length: 81 }, () => 0) };
+			}
+			asked.push(visits);
+			// The new worker starts over: less than before at first.
+			if (asked.length === 2) return { ...ANALYSIS, visits: 60 };
+			return { ...ANALYSIS, visits: visits ?? 100 };
+		});
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect.element(page.getByText('KataGo vergleicht die Gebiete …')).toBeVisible();
+			expect(asked).toEqual([100]);
+			getKataGoEngine()._endWorker();
+			finishSwing();
+			await expect.element(page.getByText(/12800 Visits/)).toBeVisible();
+			expect(asked.slice(0, 3)).toEqual([100, 200, 200]);
+		} finally {
+			kataGoContinue.set(false);
+			kataGoSwing.set(false);
+		}
+	});
+
 	it('ends Weiterrechnen when the visits stop growing, also between comparisons (Codex, 14.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		kataGoContinue.set(true);

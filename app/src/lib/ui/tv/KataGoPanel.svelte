@@ -340,10 +340,12 @@
 	// A step that ran out of time (MAX_ANALYSIS_MS) asks for the same target
 	// again; it stops when the visits no longer grow.
 	let lastReached = 0;
+	let lastEnd = 0;
 	function continueSearch(asked: number, target: number, goOn: boolean, reached: number) {
 		const next = reached < target ? target : Math.min(CONTINUE_MAX_VISITS, target * 2);
 		const growing = reached > lastReached;
 		lastReached = reached;
+		lastEnd = getKataGoEngine().getEndCount();
 		if (
 			!goOn ||
 			!kataGoContinue.on ||
@@ -415,9 +417,11 @@
 		if (!paused || ownGame || document.visibilityState === 'hidden') return;
 		if (swingPending()) return;
 		pausedSearch = null;
-		// KataGo may have been ended in a long pause and then starts over. Not
-		// after a comparison: a search that no longer grows must end there.
-		if (paused.reason !== 'swing') lastReached = 0;
+		// After a pause KataGo may start over, for sure when it was ended
+		// meanwhile. Not after a mere comparison: a search that no longer grows
+		// must end there.
+		const ended = getKataGoEngine().getEndCount() !== lastEnd;
+		if (paused.reason !== 'swing' || ended) lastReached = 0;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
 			continuing = null;
 			return;

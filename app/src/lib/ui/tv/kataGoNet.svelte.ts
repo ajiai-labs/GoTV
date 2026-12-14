@@ -133,12 +133,13 @@ export function restoreKataGoNet(): Promise<void> {
 // strong net is recognised by its content, whatever the file is called.
 export async function chooseKataGoNet(file: File): Promise<void> {
 	const mine = ++choice;
+	// A kept one still being read is not waited for any more.
+	kataGoNet.loading = false;
 	const id = await netFingerprint(file, file.name);
 	if (mine !== choice) return; // another choice was quicker
 	const slot: NetSlot = id === STRONG_NET.id ? 'strong' : 'own';
 	const name = slot === 'strong' ? STRONG_NET.file : file.name;
 	use(slot, name, file, id);
-	kataGoNet.loading = false;
 	kataGoNet.saving = true;
 	const used = kataGoNet.revision;
 	const saved = await inOrder(async () => {
@@ -209,7 +210,14 @@ export async function removeKataGoNet(slot: NetSlot): Promise<void> {
 		choice++;
 		kataGoNet.loading = false;
 	}
-	if (kataGoNet.choice === slot) useSmallKataGoNet();
+	if (kataGoNet.choice === slot) {
+		// Not a choice of its own: a net chosen just before still gets its turn
+		// (Codex review, 14.12.2026).
+		const loading = kataGoNet.loading;
+		small();
+		kataGoNet.loading = loading;
+		kataGoNet.revision++;
+	}
 	if (await inOrder(() => forgetSavedNet(slot))) noteStored(slot, null);
 	remember();
 }
