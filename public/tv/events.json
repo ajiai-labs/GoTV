@@ -193,140 +193,6 @@
       ]
     },
     {
-      "id": "egf-calendar-hungarian-open-go-championship-2026-2026-11-21",
-      "name": "Hungarian Open Go Championship 2026",
-      "date_start": "2026-11-21",
-      "platform": "other",
-      "stream_url": "https://goszovetseg.hu/?page=competition&mode=readid&compid=1098",
-      "region": "intl",
-      "source": "egf-calendar",
-      "date_end": "2026-11-22",
-      "notes": "EGF Grand Prix Circuit · Level C · Budapest, Hungary",
-      "winner": "Pal Balogh 7d (HU)"
-    },
-    {
-      "id": "egf-calendar-10th-velika-gorica-city-day-go-tournament-2026-12-12",
-      "name": "10th Velika Gorica City Day Go Tournament",
-      "date_start": "2026-12-12",
-      "platform": "other",
-      "stream_url": "https://gkvg.hr/",
-      "region": "intl",
-      "source": "egf-calendar",
-      "date_end": "2026-12-13",
-      "notes": "EGF Grand Prix Circuit · Level C · Velika Gorica, Croatia"
-    },
-    {
-      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
-      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
-      "date_start": "2026-11-29",
-      "start": "2026-11-29T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Valerii K"
-      ],
-      "ogs_game_ids": [
-        92926202,
-        92927021,
-        92928032,
-        92928733
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
-      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
-      "date_start": "2026-12-01",
-      "start": "2026-12-01T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Lukan",
-        "ben0"
-      ],
-      "ogs_game_ids": [
-        92981749,
-        92983181,
-        92984292,
-        92985185,
-        92986018
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-06-frejlak-debarre",
-      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
-      "date_start": "2026-12-06",
-      "start": "2026-12-06T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Siasio"
-      ],
-      "ogs_game_ids": [
-        93123915,
-        93125192,
-        93125931
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-13-kravets-woo",
-      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "AndriiKravets"
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-20-dai-komin",
-      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
-      "date_start": "2026-12-20",
-      "start": "2026-12-20T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo"
-    },
-    {
       "id": "twitch-egf-1f79f1e7-317c-481e-895e-3f2bfe37bfb5",
       "name": "German Championship 2026 R2 with Andrii Kravets 4p",
       "date_start": "2026-10-22",
@@ -598,6 +464,147 @@
         "id": "europeangofederation"
       },
       "source": "twitch-egf"
+    },
+    {
+      "id": "egf-calendar-hungarian-open-go-championship-2026-2026-11-21",
+      "name": "Hungarian Open Go Championship 2026",
+      "date_start": "2026-11-21",
+      "platform": "other",
+      "stream_url": "https://goszovetseg.hu/?page=competition&mode=readid&compid=1098",
+      "region": "intl",
+      "source": "egf-calendar",
+      "date_end": "2026-11-22",
+      "notes": "EGF Grand Prix Circuit · Level C · Budapest, Hungary",
+      "winner": "Pal Balogh 7d (HU)"
+    },
+    {
+      "id": "egf-calendar-10th-velika-gorica-city-day-go-tournament-2026-12-12",
+      "name": "10th Velika Gorica City Day Go Tournament",
+      "date_start": "2026-12-12",
+      "platform": "other",
+      "stream_url": "https://gkvg.hr/",
+      "region": "intl",
+      "source": "egf-calendar",
+      "date_end": "2026-12-13",
+      "notes": "EGF Grand Prix Circuit · Level C · Velika Gorica, Croatia",
+      "winner": "Benjamin Dréan-Guénaïzia 1p (FR)"
+    },
+    {
+      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
+      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
+      "date_start": "2026-11-29",
+      "start": "2026-11-29T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Valerii K"
+      ],
+      "ogs_game_ids": [
+        92926202,
+        92927021,
+        92928032,
+        92928733
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
+      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
+      "date_start": "2026-12-01",
+      "start": "2026-12-01T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Lukan",
+        "ben0"
+      ],
+      "ogs_game_ids": [
+        92981749,
+        92983181,
+        92984292,
+        92985185,
+        92986018
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-06-frejlak-debarre",
+      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
+      "date_start": "2026-12-06",
+      "start": "2026-12-06T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Siasio"
+      ],
+      "ogs_game_ids": [
+        93123915,
+        93125192,
+        93125931
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-13-kravets-woo",
+      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "AndriiKravets"
+      ],
+      "ogs_game_ids": [
+        93324088,
+        93325125,
+        93325898,
+        93326841
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-20-dai-komin",
+      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
+      "date_start": "2026-12-20",
+      "start": "2026-12-20T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo"
     }
   ],
   "channels": [
@@ -688,16 +695,46 @@
   ],
   "videos": [
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "BKwf_3Fygqc",
-      "title": "関西囲碁オープントーナメント2026決勝＆大盤解説会",
-      "published": "2026-12-13T07:33:34Z"
+      "channel": "egf-youtube",
+      "video_id": "vrQLRs3VTwI",
+      "title": "Velika Gorica Tournament Round 4 | Review by Andrii Kravets 4p",
+      "published": "2026-12-14T20:58:12Z"
+    },
+    {
+      "channel": "egf-youtube",
+      "video_id": "DK2Mi45VOCU",
+      "title": "Velika Gorica Tournament Round 2 | Review by Andrii Kravets 4p",
+      "published": "2026-12-14T16:24:39Z"
+    },
+    {
+      "channel": "egf-youtube",
+      "video_id": "Nef5y-SWcmQ",
+      "title": "Pandanet Go European Team Championship R3 | Review party with Ali Jabarin 3p",
+      "published": "2026-12-14T16:10:43Z"
+    },
+    {
+      "channel": "egf-youtube",
+      "video_id": "tGkKRPB7th4",
+      "title": "Velika Gorica Tournament Round 3 | Review by Andrii Kravets 4p",
+      "published": "2026-12-14T15:45:27Z"
+    },
+    {
+      "channel": "egf-youtube",
+      "video_id": "oRJU1d6Vck0",
+      "title": "Velika Gorica Tournament Round 5 | Review by Andrii Kravets 4p",
+      "published": "2026-12-14T12:58:37Z"
     },
     {
       "channel": "jupptube-youtube",
       "video_id": "myHoSqHpVFs",
       "title": "3-3 Advent mit Jupp",
-      "published": "2026-12-12T16:32:20Z"
+      "published": "2026-12-13T23:00:19Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "BKwf_3Fygqc",
+      "title": "関西囲碁オープントーナメント2026決勝＆大盤解説会",
+      "published": "2026-12-13T07:33:34Z"
     },
     {
       "channel": "jupptube-youtube",
@@ -788,36 +825,6 @@
       "video_id": "9eptpf5OC80",
       "title": "Review party with Ali Jabarin 3p | Pandanet Go European Team Championship R2",
       "published": "2026-11-11T11:38:59Z"
-    },
-    {
-      "channel": "egf-youtube",
-      "video_id": "nw2xf6W9eXw",
-      "title": "German Championship Round 4 with Andrii Kravets, 4p",
-      "published": "2026-10-31T00:50:35Z"
-    },
-    {
-      "channel": "egf-youtube",
-      "video_id": "fM5OIdio5LE",
-      "title": "German Championship Round 3 with Andrii Kravets, 4p",
-      "published": "2026-10-31T00:46:57Z"
-    },
-    {
-      "channel": "egf-youtube",
-      "video_id": "pV2rSMReD0g",
-      "title": "German Championship Round 1 with Andrii Kravets, 4p",
-      "published": "2026-10-31T00:44:57Z"
-    },
-    {
-      "channel": "egf-youtube",
-      "video_id": "TEaHy8zsB_g",
-      "title": "German Championship Round 7 with Andrii Kravets, 4p",
-      "published": "2026-10-31T00:42:37Z"
-    },
-    {
-      "channel": "egf-youtube",
-      "video_id": "KksKA9kD11A",
-      "title": "German Championship Round 2 with Andrii Kravets, 4p",
-      "published": "2026-10-31T00:38:13Z"
     },
     {
       "channel": "aga-youtube",
