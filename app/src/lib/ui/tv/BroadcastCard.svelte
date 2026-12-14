@@ -92,6 +92,7 @@
 	// (CinemaExample).
 	import { onDestroy, untrack } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
+	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
 	import { locale } from '#lib/i18n/index.svelte.ts';
 	import { ogsTvSource } from '#lib/model/OgsTvSource.ts';
 	import { getEmbedUrlForEvent, hasOgsBoard, hasVideoStream } from '#lib/model/tv.ts';
@@ -862,6 +863,7 @@
 						compact={!analysing}
 						embedded
 						kataGo={analysing}
+						ownGameRunning={hasOwnRunningGame(app.state)}
 						initialMove={recordingMove}
 						onmove={(move: number) => (recordingMove = move)}
 					/>

@@ -152,6 +152,7 @@ class FileTest(unittest.TestCase):
             log.request("POST", move, 200, b"OK", 4.25)
             # The waiting request is long by design.
             log.request("GET", None, 200, body({"messages": [{"type": "UNJOIN", "channelId": 3}]}), 60.0)
+            log.error("POST", move, "timed out", 60.0)
             with open(path, encoding="utf-8") as fh:
                 lines = [line.split(" ", 2)[2].strip() for line in fh]
             self.assertEqual(
@@ -160,6 +161,7 @@ class FileTest(unittest.TestCase):
                     "-> GAME_MOVE channelId=3  [HTTP 200]",
                     "-> GAME_MOVE channelId=3  [HTTP 200, 4.2 s]",
                     "<- UNJOIN@3",
+                    "!! GAME_MOVE channelId=3: Verbindung zu KGS fehlgeschlagen (timed out, 60.0 s)",
                 ],
             )
 

@@ -360,6 +360,40 @@ describe('KataGoPanel', () => {
 		}
 	});
 
+	it('keeps the deeper analysis when Weiterrechnen starts over after your game (Codex, 14.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		kataGoContinue.set(true);
+		engine.analyze.mockImplementation((_tree, _node, visits) =>
+			visits === 1600
+				? new Promise(() => {})
+				: Promise.resolve({ ...ANALYSIS, visits: visits ?? 100 })
+		);
+		try {
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+			const view = await render(KataGoPanel, { tree, nodeId: tree.rootNode, onMoves: vi.fn() });
+			await expect.element(page.getByText(/800 Visits/)).toBeVisible();
+			await view.rerender({ ownGame: true });
+			await expect.element(page.getByText(/pausiert, solange deine Partie läuft/)).toBeVisible();
+			// The worker was ended meanwhile: its new tree only gets to 600 at first.
+			let again: (visits: number) => void = () => {};
+			const asked: Array<number | undefined> = [];
+			engine.analyze.mockImplementation((_tree, _node, visits) => {
+				asked.push(visits);
+				if (asked.length === 1) return Promise.resolve({ ...ANALYSIS, visits: 600 });
+				return new Promise((resolve) => {
+					again = (reached) => resolve({ ...ANALYSIS, visits: reached });
+				});
+			});
+			await view.rerender({ ownGame: false });
+			await expect.poll(() => asked).toEqual([1600, 1600]);
+			await expect.element(page.getByText(/800 Visits/)).toBeVisible();
+			again(1600);
+			await expect.element(page.getByText(/1600 Visits/)).toBeVisible();
+		} finally {
+			kataGoContinue.set(false);
+		}
+	});
+
 	it('shows no old list while a new region is searched (Codex, 07.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');

@@ -528,7 +528,7 @@ class GoTvHandler(http.server.BaseHTTPRequestHandler):
         except Exception as err:
             server_log.write("gotv-local proxy error: %s" % err)
             if type(self).protocol_log:
-                type(self).protocol_log.error(method, body, err)
+                type(self).protocol_log.error(method, body, err, time.monotonic() - began)
             self.send_error(502, "KGS proxy error")
             return
 

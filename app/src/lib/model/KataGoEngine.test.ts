@@ -473,6 +473,39 @@ describe('the graphics memory is given back (14.12.2026)', () => {
 		expect(terminate).toHaveBeenCalledOnce();
 	});
 
+	it('starts a new worker after one that failed to start (Codex, 14.12.2026)', async () => {
+		const made: Array<{ onerror?: (e: unknown) => void; terminate: () => void }> = [];
+		vi.stubGlobal('window', { location: { href: 'http://localhost/' } });
+		vi.stubGlobal(
+			'Worker',
+			class {
+				terminate = vi.fn();
+				postMessage() {}
+				constructor() {
+					made.push(this);
+				}
+			}
+		);
+		try {
+			const engine = new KataGoEngine();
+			const first = engine._evalBatch([], 'japanese');
+			made[0].onerror?.({ message: 'broken' });
+			await expect(first).rejects.toThrow('broken');
+			expect(made[0].terminate).toHaveBeenCalledOnce();
+			const second = engine._evalBatch([], 'japanese');
+			expect(made).toHaveLength(2);
+			answer(engine, 2);
+			await expect(second).resolves.toEqual([]);
+			// A late error of the old one does not touch the new one.
+			const third = engine._evalBatch([], 'japanese');
+			made[0].onerror?.({ message: 'late' });
+			answer(engine, 3);
+			await expect(third).resolves.toEqual([]);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
 	it('ends it after a canceled analysis', async () => {
 		const { engine, terminate } = loadedEngine();
 		const tree = parseSgf('(;SZ[9];B[cc])');

@@ -2,7 +2,7 @@
 // desktop app's local service - the KataGo project's server does not allow a
 // page to fetch it (no CORS). Goes on while you look at other pages of GoTV.
 import { isStrongNet, STRONG_NET } from '#lib/model/kataGoNet.ts';
-import { chooseKataGoNet } from './kataGoNet.svelte.ts';
+import { chooseKataGoNet, keepStrongNet, netChoices } from './kataGoNet.svelte.ts';
 
 class StrongNetDownload {
 	running = $state(false);
@@ -18,11 +18,16 @@ class StrongNetDownload {
 		this.received = 0;
 		const abort = new AbortController();
 		this.#abort = abort;
+		const choices = netChoices();
 		try {
 			const data = await this.#fetch(abort.signal);
 			if (!(await isStrongNet(data))) throw new Error('not the expected file');
 			if (abort.signal.aborted) return;
-			await chooseKataGoNet(new File([data], STRONG_NET.file));
+			const file = new File([data], STRONG_NET.file);
+			// Another net chosen while it was on its way: that one stays in use
+			// (Codex review, 14.12.2026).
+			if (netChoices() === choices) await chooseKataGoNet(file);
+			else if (!(await keepStrongNet(file))) throw new Error('not kept');
 		} catch (err) {
 			if (abort.signal.aborted) return;
 			console.warn('[katago] the strong net did not arrive:', err);

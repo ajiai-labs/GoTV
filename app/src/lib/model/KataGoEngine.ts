@@ -454,6 +454,10 @@ export class KataGoEngine {
 			worker.onmessage = this._onMessage;
 
 			worker.onerror = (e: Record<string, any>) => {
+				if (this._worker !== worker) return;
+				// It may have failed before it could listen: the next request needs
+				// a new one, this one would never answer (Codex review, 14.12.2026).
+				this._endWorker();
 				this._failAll(new Error(e.message || t('replay.katago.startFailed')));
 			};
 

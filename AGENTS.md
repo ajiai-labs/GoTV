@@ -1596,6 +1596,11 @@ Nachspielen) = Lernen über viele eigene Partien:
   Anlass war „GoTV scheint zu laggen“ (14.12., Partie 06:57-07:20): alle 106 Züge bestätigte KGS in unter 2 s, kein
   Abbruch; Uhr, Maus über dem Brett und Grafikschalter kosten höchstens 6 % CPU. Der Grafikprozess hatte trotzdem 375 s
   CPU verbraucht - Ursache nicht gefunden. Seitdem nennt `kgs-protocol.log` die Dauer jeder Anfrage ab 1 s.
+  Nach Codex (14.12.2026, Bereich ab `561f7e5`): ein Worker, der nicht startet, wird ersetzt (vorher hing die nächste
+  Frage); auch das Live-Beispiel kennt die eigene Partie; „Weiterrechnen“ behält nach der Pause die tiefere Antwort;
+  ein fertiger b18-Download überschreibt keine spätere Wahl (`keepStrongNet`); ein beim Einlesen gelöschtes Modell gilt
+  nicht mehr; die Brettspalte in `/stream` ist mindestens 250 px breit. Bewusst offen: `/desktop/katago-net` verlangt
+  eine Größenangabe vom Modellserver (er schickt sie).
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst

@@ -108,3 +108,13 @@ it('has no move bar in the small window, its arrow keys belong to the page behin
 	await expect.element(page.getByText('anna – bert · Zug 2')).toBeVisible();
 	expect(document.querySelector('.mini-board .nav')).toBeNull();
 });
+
+it('has room for the whole move bar at its narrowest, 250 px (Codex, 14.12.2026)', async () => {
+	const view = await render(MiniStreamBoard, { event, nav: true });
+	Object.assign(view.container.style, { width: '250px', height: '200px' });
+	listener?.(ogsGame(2), null);
+	await expect.element(page.getByRole('button', { name: 'Zum Anfang' })).toBeVisible();
+	const bar = document.querySelector('.mini-board .nav')!;
+	expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
+	expect(bar.querySelector('input')!.clientWidth).toBeGreaterThan(20);
+});

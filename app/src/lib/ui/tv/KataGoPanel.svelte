@@ -315,6 +315,13 @@
 
 	function showAnalysis(asked: number, target: number, goOn: boolean, result: KataGoAnalysis) {
 		status = 'ready';
+		// Weiterrechnen after a pause: KataGo was ended meanwhile and searches
+		// from the start - the deeper answer stays until it gets past it
+		// (Codex review, 14.12.2026).
+		if (continuing !== null && analysis && analysis.visits > result.visits) {
+			continueSearch(asked, target, goOn, result.visits);
+			return;
+		}
 		analysis = result;
 		analysedNode = asked;
 		analysedRegion = region;
@@ -408,6 +415,7 @@
 		if (!paused || ownGame || document.visibilityState === 'hidden') return;
 		if (swingPending()) return;
 		pausedSearch = null;
+		lastReached = 0;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
 			continuing = null;
 			return;

@@ -54,6 +54,8 @@ function use(slot: NetSlot, name: string, data: Blob, id: string) {
 // one job after the other: a late save, a late forget or a late read never
 // brings back a net that was changed meanwhile (Codex follow-up, 05.12.2026).
 let choice = 0;
+// The kept net being read to be used, if any.
+let reading: NetSlot | null = null;
 let store: Promise<unknown> = Promise.resolve();
 function inOrder<T>(job: () => Promise<T>): Promise<T> {
 	const next = store.then(job, job);
@@ -102,7 +104,10 @@ export function restoreKataGoNet(): Promise<void> {
 		if (choice !== at) remember();
 		else if (!known && stored.length) saveNetChoice(last.choice, kataGoNet.own);
 		if (last.choice === 'small' || !stored.includes(last.choice)) return null;
-		if (choice === at) kataGoNet.loading = true;
+		if (choice === at) {
+			kataGoNet.loading = true;
+			reading = last.choice;
+		}
 		return { slot: last.choice, net: await loadSavedNet(last.choice) };
 	})
 		.then(async (found) => {
@@ -141,11 +146,27 @@ export async function chooseKataGoNet(file: File): Promise<void> {
 	if (saved) remember();
 }
 
+// Counts the choices made by the user, for a download that takes a while.
+export const netChoices = () => choice;
+
+// The strong net arrived, but another one was chosen meanwhile: kept for
+// later, the one in use stays. False: the browser refused to keep it.
+export async function keepStrongNet(data: Blob): Promise<boolean> {
+	const saved = await inOrder(async () => {
+		const done = await saveNet(STRONG_NET.file, data, 'strong');
+		if (done) noteStored('strong', STRONG_NET.file);
+		return done;
+	});
+	if (saved) remember();
+	return saved;
+}
+
 // One kept before; it stays with the net in use if it cannot be read.
 export async function useKeptKataGoNet(slot: NetSlot): Promise<void> {
 	if (kataGoNet.choice === slot) return;
 	const mine = ++choice;
 	kataGoNet.loading = true;
+	reading = slot;
 	const net = await inOrder(() => loadSavedNet(slot));
 	if (!net) noteStored(slot, null);
 	const id = net && (await netFingerprint(net.data, net.name));
@@ -176,6 +197,11 @@ export function useSmallKataGoNet() {
 
 // "vom Gerät löschen": 98 MB free again.
 export async function removeKataGoNet(slot: NetSlot): Promise<void> {
+	// Being read to be used: not any more (Codex review, 14.12.2026).
+	if (kataGoNet.loading && reading === slot) {
+		choice++;
+		kataGoNet.loading = false;
+	}
 	if (kataGoNet.choice === slot) useSmallKataGoNet();
 	if (await inOrder(() => forgetSavedNet(slot))) noteStored(slot, null);
 	remember();

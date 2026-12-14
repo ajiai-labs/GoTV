@@ -6,6 +6,9 @@
   10 Sekunden frei (mit offener Analyse nach 2 Minuten ohne neue Frage); beim nächsten Zug startet KataGo von selbst
   wieder. „Weiterrechnen“ pausiert, solange deine eigene KGS-Partie läuft.
 - Das KGS-Protokoll der Skriptinstallation nennt, wie lange eine langsame Anfrage gedauert hat.
+- KataGo-Modell: Wählst du während des b18-Downloads ein anderes Modell, bleibt deine Wahl. Ein Modell, das du löschst,
+  während GoTV es noch lädt, wird nicht mehr benutzt.
+- Stream in eigenem Fenster: In einem flachen Fenster passen alle Knöpfe unter das Brett.
 
 ## Desktop 0.4.15 (13.12.2026)
 

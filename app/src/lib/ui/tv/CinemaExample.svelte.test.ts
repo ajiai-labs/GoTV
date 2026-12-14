@@ -39,6 +39,8 @@ describe('CinemaExample', () => {
 		// Hiding the video opens the whole replay with KataGo (user, 05.12.2026),
 		// at the same move; showing it again returns to the compact board.
 		const engine = getKataGoEngine();
+		const close = vi.fn();
+		const open = vi.spyOn(engine, 'open').mockReturnValue(close);
 		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
 			winRate: 0.5,
 			scoreLead: 0,
@@ -62,6 +64,21 @@ describe('CinemaExample', () => {
 			.element(page.getByRole('tab', { name: 'Analyse' }))
 			.toHaveAttribute('aria-selected', 'true');
 		expect(app.wideViews).toBe(1);
+		// Your own KGS game begins: the analysis here counts as closed, KataGo
+		// does not stay loaded for it (Codex, 14.12.2026).
+		const before = app.state;
+		expect(open).toHaveBeenCalledOnce();
+		app.state = {
+			...before,
+			currentUser: { name: 'me' },
+			channelMembership: { 5: { type: 'game' } },
+			gamesById: {
+				5: { id: 5, type: 'free', players: { black: { name: 'me' }, white: { name: 'you' } } }
+			}
+		} as unknown as typeof before;
+		await expect.poll(() => close.mock.calls.length).toBe(1);
+		app.state = before;
+		await expect.poll(() => open.mock.calls.length).toBe(2);
 		// Kinomodus keeps the analysis and its move (Codex, 06.12.2026).
 		await page.getByRole('button', { name: 'Kinomodus', exact: true }).click();
 		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();

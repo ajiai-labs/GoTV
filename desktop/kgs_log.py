@@ -149,6 +149,10 @@ def _track_games(message, kind, game_channels):
         game_channels.discard(channel)
 
 
+def _slow(seconds):
+    return ", %.1f s" % seconds if seconds is not None and seconds >= SLOW_SECONDS else ""
+
+
 class ProtocolLog:
     def __init__(self, path, max_bytes=MAX_BYTES):
         self.path = path
@@ -177,8 +181,7 @@ class ProtocolLog:
         could not show it). A GET waits by design, so it names nothing.
         """
         if method == "POST":
-            slow = ", %.1f s" % seconds if seconds is not None and seconds >= SLOW_SECONDS else ""
-            self.write("-> %s  [HTTP %s%s]" % (summarize_request(body), status, slow))
+            self.write("-> %s  [HTTP %s%s]" % (summarize_request(body), status, _slow(seconds)))
         # KGS answers a request (POST) with the plain text "OK": nothing to
         # log. A GET (the waiting answers) must bring JSON - "OK" there is
         # still reported (Codex follow-up, 05.12.2026).
@@ -192,9 +195,9 @@ class ProtocolLog:
         if entries:
             self.write("<- " + ", ".join(entries))
 
-    def error(self, method, body, err):
+    def error(self, method, body, err, seconds=None):
         what = summarize_request(body) if method == "POST" else "Abruf"
-        self.write("!! %s: Verbindung zu KGS fehlgeschlagen (%s)" % (what, err))
+        self.write("!! %s: Verbindung zu KGS fehlgeschlagen (%s%s)" % (what, err, _slow(seconds)))
 
 
 def default_path():

@@ -86,3 +86,15 @@ it('keeps the title readable in a narrow window, the buttons go below it (CI, 13
 	expect(document.querySelector('.bar')!.scrollWidth).toBeLessThanOrEqual(360);
 	await page.viewport(414, 896);
 });
+
+it('leaves the board and its move bar enough width in a flat window (Codex, 14.12.2026)', async () => {
+	await page.viewport(800, 260);
+	mocked.url = new URL('http://localhost/stream?e=cup&d=30');
+	await render(Page);
+	await page.getByRole('button', { name: 'Stream laden' }).click();
+	const side = page.getByRole('complementary', { name: 'Brett' });
+	await expect.element(side).toBeVisible();
+	// Four buttons and a bit of the slider (MiniStreamBoard test: 250 px).
+	expect(side.element().getBoundingClientRect().width).toBeGreaterThanOrEqual(250);
+	await page.viewport(414, 896);
+});

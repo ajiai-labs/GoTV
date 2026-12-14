@@ -200,10 +200,11 @@
 	}
 
 	/* The board: a square as high as the window allows with its move bar and
-	   the names below, at most 45 % wide. */
+	   the names below, at most 45 % wide - but never narrower than the bar's
+	   buttons need (a flat window, Codex 14.12.2026). */
 	.side {
 		flex: none;
-		width: min(45%, calc(100dvh - 44px - 100px));
+		width: max(250px, min(45%, calc(100dvh - 44px - 100px)));
 		border-left: 1px solid var(--rule);
 	}
 

@@ -127,6 +127,37 @@ describe('the strong net and a file of your own side by side (13.12.2026)', () =
 		expect(await storedNets()).toEqual(['own']);
 	});
 
+	it('does not use a net that was deleted while it was read (Codex, 14.12.2026)', async () => {
+		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
+		useSmallKataGoNet();
+		const reading = useKeptKataGoNet('strong');
+		const removing = removeKataGoNet('strong');
+		await Promise.all([reading, removing]);
+		expect(kataGoNet).toMatchObject({
+			choice: 'small',
+			name: null,
+			strong: false,
+			loading: false
+		});
+
+		// The same while the page starts with it.
+		await chooseKataGoNet(new File([STRONG], 'b18.gz'));
+		resetKataGoNetForTests();
+		// Deleted exactly while the file just read is being recognised.
+		const digest = crypto.subtle.digest.bind(crypto.subtle);
+		const deleting: Array<Promise<void>> = [];
+		vi.spyOn(crypto.subtle, 'digest').mockImplementationOnce((...args) => {
+			expect(kataGoNet.loading).toBe(true);
+			deleting.push(removeKataGoNet('strong'));
+			return digest(...args);
+		});
+		const starting = restoreKataGoNet();
+		await starting;
+		expect(deleting).toHaveLength(1);
+		await Promise.all(deleting);
+		expect(kataGoNet).toMatchObject({ choice: 'small', strong: false, loading: false });
+	});
+
 	it('takes over the one net kept before: b18 gets its place, another stays your own', async () => {
 		await saveNet('kata1-b18.bin.gz', new Blob([STRONG]));
 		await restart();
@@ -158,6 +189,20 @@ describe('Herunterladen und verwenden (13.12.2026)', () => {
 		expect(kataGoNet).toMatchObject({ choice: 'strong', strong: true, notSaved: false });
 		await restart();
 		expect(kataGoNet.choice).toBe('strong');
+	});
+
+	it('keeps it but leaves the net you chose meanwhile in use (Codex, 14.12.2026)', async () => {
+		let arrive: (response: Response) => void = () => {};
+		vi.spyOn(globalThis, 'fetch').mockReturnValue(new Promise((resolve) => (arrive = resolve)));
+		const run = strongNet.start();
+		await chooseKataGoNet(net('mine.bin.gz'));
+		const revision = kataGoNet.revision;
+		arrive(new Response(STRONG, { headers: { 'Content-Type': 'application/octet-stream' } }));
+		await run;
+		expect(strongNet).toMatchObject({ running: false, failed: false });
+		expect(kataGoNet).toMatchObject({ choice: 'own', name: 'mine.bin.gz', strong: true, revision });
+		await restart();
+		expect(kataGoNet).toMatchObject({ choice: 'own', strong: true });
 	});
 
 	it('uses nothing that is not exactly this file', async () => {
