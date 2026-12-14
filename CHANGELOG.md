@@ -2,6 +2,9 @@
 
 ## Noch nicht veröffentlicht
 
+- **Behoben: fehlende Steine auf dem Brett** in der Linux-App (.deb/AppImage), in Safari und auf dem iPad. Vor allem in der
+  unteren Bretthälfte wurden Steine nicht gezeichnet, am deutlichsten am Anfang einer Vorgabepartie.
+- KGS-Partien: Nimmt KGS später etwas zurück oder ändert es, stimmt das Brett jetzt auch danach und in allen Varianten.
 - Alle Texte gibt es jetzt auch in den neun maschinell übersetzten Sprachen (267 je Sprache fehlten und erschienen auf
   Englisch, vor allem KataGo-Training, Importe und Modellwahl).
 

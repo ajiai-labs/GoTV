@@ -2358,6 +2358,19 @@ CGoban-Code in "kgs-mod" bewusst nicht angesehen).
   Server), zusammen mit `--strict` geprüft.
 - Rengo-/Simul-Herausforderungen: zurückgestellt (30.11.2026, weiter "Noch nicht verfügbar").
 
+## Steine fehlten auf dem Brett: WebKit und der Schatten-Filter (14.12.2026)
+
+Befund des Nutzers (Notebook mit dem `.deb` 0.4.16, Vorgabepartie nachgespielt): D4, Q4 und ein Zug fehlten. Ein Bericht
+von dort vermutete falsch gerechnete Stellungen (`parse.ts`). Nachgestellt im WebKit-Container: Die Stellung stimmte, die
+Steine standen im Dokument, WebKit zeichnete sie nur nicht. Ursache war der SVG-Filter (`feDropShadow`) um die Gruppe aller
+Steine; ein fester Filterbereich (`userSpaceOnUse`) half nicht, ohne Filter fehlte keiner. Betroffen war alles auf WebKit:
+Linux-Release-App, Safari, iPad, vermutlich macOS-App; nicht Chromium (Skriptinstallation, Windows). Jetzt zeichnet
+`Board.svelte` je Stein einen weichen Schattenkreis (`radialGradient`), optisch gleich in beiden Designs. **Nie wieder einen
+Filter um die Steine legen;** `boardPaint.svelte.test.ts` prüft die Bildpunkte (schlägt mit dem Filter in WebKit fehl).
+Aus demselben Bericht, echte Fehler, aber nicht die Ursache: `PROP_CHANGED` wurde nie übernommen (`filter` statt `map`), nach
+`PROP_REMOVED`/`PROP_CHANGED` blieb das alte Brett stehen (auch eine entfernte Markierung in Besprechungen), und andere
+Varianten wurden nie neu gerechnet (`refreshStates`). Auf dem Notebook selbst noch nicht geprüft.
+
 ## Steinoptik (26.11.2026)
 
 Weiß wie Muschelsteine (gedämpftes Elfenbein statt Reinweiß, feine Wachstumslinien, 8 Varianten,

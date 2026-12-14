@@ -90,3 +90,65 @@ describe('parseGameSummary - a draw (Codex, 05.12.2026)', () => {
 		expect(summary.score).toBe(0);
 	});
 });
+
+describe('changes KGS sends later (report of 14.12.2026)', () => {
+	const RULES = { name: 'RULES', size: 9, komi: 0.5, rules: 'japanese', mainTime: 600 };
+	const stone = (x: number, y: number) => ({ name: 'ADDSTONE', color: 'black', loc: { x, y } });
+	const move = (color: string, x: number, y: number) => ({ name: 'MOVE', color, loc: { x, y } });
+	const join = (sgfEvents: Array<Record<string, unknown>>) =>
+		parseGameChannel(null, { type: 'GAME_JOIN', channelId: 7, gameType: 'ranked', sgfEvents });
+	const update = (game: ReturnType<typeof join>, sgfEvents: Array<Record<string, unknown>>) =>
+		parseGameChannel(game, { type: 'GAME_UPDATE', channelId: 7, sgfEvents });
+	const stonesAt = (game: ReturnType<typeof join>, nodeId: number) =>
+		game
+			.tree!.computedState[nodeId].board.flatMap((row, y) =>
+				row.map((color, x) => (color ? `${color} ${x},${y}` : ''))
+			)
+			.filter(Boolean);
+	// Two handicap stones, two moves, and a variation at move 2.
+	const game = () =>
+		join([
+			{ type: 'PROP_GROUP_ADDED', nodeId: 0, props: [RULES, stone(2, 2), stone(6, 6)] },
+			{ type: 'CHILD_ADDED', nodeId: 0, childNodeId: 1 },
+			{ type: 'PROP_ADDED', nodeId: 1, prop: move('white', 4, 4) },
+			{ type: 'CHILD_ADDED', nodeId: 1, childNodeId: 2 },
+			{ type: 'PROP_ADDED', nodeId: 2, prop: move('black', 5, 5) },
+			{ type: 'CHILD_ADDED', nodeId: 1, childNodeId: 3, position: 1 },
+			{ type: 'PROP_ADDED', nodeId: 3, prop: move('black', 3, 3) },
+			{ type: 'ACTIVATED', nodeId: 2 }
+		]);
+
+	it('shows the board without what KGS took away, in every line after it', () => {
+		const changed = update(game(), [{ type: 'PROP_REMOVED', nodeId: 0, prop: stone(6, 6) }]);
+		expect(stonesAt(changed, 0)).toEqual(['black 2,2']);
+		expect(stonesAt(changed, 2)).toEqual(['black 2,2', 'white 4,4', 'black 5,5']);
+		expect(stonesAt(changed, 3)).toEqual(['black 2,2', 'black 3,3', 'white 4,4']);
+	});
+
+	it('adds stones that come late to every line', () => {
+		const changed = update(game(), [{ type: 'PROP_ADDED', nodeId: 0, prop: stone(0, 0) }]);
+		expect(stonesAt(changed, 2)).toContain('black 0,0');
+		expect(stonesAt(changed, 3)).toContain('black 0,0');
+	});
+
+	it('takes over a changed property and no other one', () => {
+		const left = (color: string, float: number) => ({ name: 'TIMELEFT', color, float });
+		const before = update(game(), [
+			{ type: 'PROP_GROUP_ADDED', nodeId: 2, props: [left('black', 90), left('white', 80)] }
+		]);
+		const changed = update(before, [{ type: 'PROP_CHANGED', nodeId: 2, prop: left('white', 70) }]);
+		expect(changed.tree!.computedState[2]).toMatchObject({ blackTimeLeft: 90, whiteTimeLeft: 70 });
+		const recoloured = update(game(), [
+			{ type: 'PROP_CHANGED', nodeId: 1, prop: move('black', 4, 4) }
+		]);
+		expect(stonesAt(recoloured, 2)).toContain('black 4,4');
+	});
+
+	it('takes a mark off the board again (review)', () => {
+		const mark = { name: 'TRIANGLE', loc: { x: 1, y: 1 } };
+		const marked = update(game(), [{ type: 'PROP_ADDED', nodeId: 2, prop: mark }]);
+		expect(marked.tree!.computedState[2].markup.marks[1]?.[1]).toBe('triangle');
+		const cleared = update(marked, [{ type: 'PROP_REMOVED', nodeId: 2, prop: mark }]);
+		expect(cleared.tree!.computedState[2].markup.marks[1]?.[1]).toBeUndefined();
+	});
+});

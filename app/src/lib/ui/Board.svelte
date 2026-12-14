@@ -103,6 +103,14 @@
 	const SHELLS = Array.from({ length: SHELL_VARIANTS }, (_, v) => shellLines(v));
 	const radius = (color: 'black' | 'white') => (color === 'white' ? WHITE_RADIUS : STONE_RADIUS);
 	const TERRITORY_STONE_RADIUS = 0.24;
+	// How a blurred disc fades out: [blur widths from its edge, opacity].
+	const SHADOW_STOPS = [
+		[-2, 1],
+		[-1, 0.84],
+		[0, 0.5],
+		[1, 0.16],
+		[2, 0]
+	];
 	const SHAPES = new Set<BoardPointMark>(['triangle', 'square', 'circle', 'cross']);
 
 	type Mark = { x: number; y: number; mark: BoardPointMark };
@@ -272,6 +280,11 @@
 	// The last move: given directly, or the "active" mark of the markup.
 	let last = $derived(lastMove ?? marks.find((m) => m.mark === 'active') ?? null);
 	let oldschool = $derived(isClassic(design.current));
+	let shadow = $derived(
+		oldschool
+			? { dx: 0.07, dy: 0.09, blur: 0.05, opacity: 0.55 }
+			: { dx: 0.03, dy: 0.05, blur: 0.06, opacity: 0.28 }
+	);
 	let colorAt = (x: number, y: number) => board[y]?.[x] ?? null;
 	// Marks on a black stone are drawn light, everywhere else dark.
 	let ink = (x: number, y: number) => (colorAt(x, y) === 'black' ? '#ffffff' : '#1d2421');
@@ -359,15 +372,17 @@
 				<circle r={WHITE_RADIUS} fill="url(#{uid}-sheen)" />
 			</g>
 		{/each}
-		<filter id="{uid}-shadow" x="-30%" y="-30%" width="160%" height="160%">
-			<feDropShadow
-				dx={oldschool ? 0.07 : 0.03}
-				dy={oldschool ? 0.09 : 0.05}
-				stdDeviation={oldschool ? 0.05 : 0.06}
-				flood-color="#000"
-				flood-opacity={oldschool ? 0.55 : 0.28}
-			/>
-		</filter>
+		<!-- The soft shadow of a stone: a disc that fades out at its edge. Not a
+		     filter around all stones: WebKit (Linux app, Safari, iPad) left out
+		     stones there, above all in the lower half (user, 14.12.2026). -->
+		<radialGradient id="{uid}-shadow">
+			{#each SHADOW_STOPS as [at, opacity] (at)}
+				<stop
+					offset={(STONE_RADIUS + at * shadow.blur) / (STONE_RADIUS + 2 * shadow.blur)}
+					stop-opacity={opacity * shadow.opacity}
+				/>
+			{/each}
+		</radialGradient>
 		<filter id="{uid}-wood" x="0" y="0" width="100%" height="100%">
 			<feTurbulence type="fractalNoise" baseFrequency="0.035 0.6" numOctaves="3" seed="7" />
 			<feColorMatrix
@@ -418,7 +433,20 @@
 		</g>
 	{/if}
 
-	<g filter="url(#{uid}-shadow)">
+	<!-- All shadows first: none falls on a neighbouring stone. -->
+	<g class="shadows">
+		{#each stones as stone (stone.x + '-' + stone.y)}
+			<circle
+				class:dead={stone.dead}
+				cx={stone.x + shadow.dx}
+				cy={stone.y + shadow.dy}
+				r={radius(stone.color) + 2 * shadow.blur}
+				fill="url(#{uid}-shadow)"
+			/>
+		{/each}
+	</g>
+
+	<g>
 		{#each stones as stone (stone.x + '-' + stone.y)}
 			<g class:dead={stone.dead}>
 				<circle
@@ -776,7 +804,8 @@
 		opacity: 0.45;
 	}
 
-	.grain {
+	.grain,
+	.shadows {
 		pointer-events: none;
 	}
 

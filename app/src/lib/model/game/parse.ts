@@ -133,6 +133,20 @@ function parseGameComments(
 	return msgs;
 }
 
+// The boards after a changed node, in every line that goes through it:
+// computeGameNodeStates follows the first children only, the other variations
+// would keep the board from before (report of 14.12.2026).
+function refreshStates(tree: GameTree, nodeId: number) {
+	tree.computedState = computeGameNodeStates(tree, nodeId);
+	const open = [nodeId];
+	for (let id = open.pop(); id !== undefined; id = open.pop()) {
+		for (const [index, child] of tree.nodes[id].children.entries()) {
+			if (index > 0) tree.computedState = computeGameNodeStates(tree, child);
+			open.push(child);
+		}
+	}
+}
+
 function addPropsToNode(
 	tree: GameTree,
 	nodeId: number,
@@ -144,7 +158,7 @@ function addPropsToNode(
 	newProps.push(...props);
 	const newNode = new GameNode(newProps, node ? node.children : [], node ? node.parent : null);
 	tree.nodes = { ...tree.nodes, [nodeId]: newNode };
-	tree.computedState = computeGameNodeStates(tree, nodeId);
+	refreshStates(tree, nodeId);
 	tree.messages = { ...tree.messages, [nodeId]: parseGameComments(newNode, commentDate) };
 }
 
@@ -177,8 +191,11 @@ function locsEqual(loc1: SgfLoc | null | undefined, loc2: SgfLoc | null | undefi
 	}
 }
 
+// The same property of a node: by name and point. Without a point by colour
+// (the time left of black and of white are two).
 function propMatches(prop1: SgfProp, prop2: SgfProp) {
-	return prop1.name === prop2.name && locsEqual(prop1.loc, prop2.loc);
+	if (prop1.name !== prop2.name || !locsEqual(prop1.loc, prop2.loc)) return false;
+	return !!prop1.loc || !prop1.color || !prop2.color || prop1.color === prop2.color;
 }
 
 function removePropsFromNode(tree: GameTree, nodeId: number, props: Array<SgfProp>) {
@@ -186,13 +203,15 @@ function removePropsFromNode(tree: GameTree, nodeId: number, props: Array<SgfPro
 	const newProps = node.props.filter((nprop) => !props.find((prop) => propMatches(prop, nprop)));
 	const newNode = new GameNode(newProps, node.children, node.parent);
 	tree.nodes = { ...tree.nodes, [nodeId]: newNode };
+	refreshStates(tree, nodeId);
 }
 
 function replaceNodeProp(tree: GameTree, nodeId: number, prop: SgfProp) {
 	const node = tree.nodes[nodeId];
-	const newProps = node.props.filter((nprop) => (propMatches(prop, nprop) ? prop : nprop));
+	const newProps = node.props.map((nprop) => (propMatches(prop, nprop) ? prop : nprop));
 	const newNode = new GameNode(newProps, node.children, node.parent);
 	tree.nodes = { ...tree.nodes, [nodeId]: newNode };
+	refreshStates(tree, nodeId);
 }
 
 function parseSgfEvents(prevTree: GameTree | null | undefined, events: Array<SgfEvent>) {
