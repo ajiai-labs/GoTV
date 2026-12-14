@@ -31,11 +31,16 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (13.12.2026)
+## Letzter Stand (14.12.2026)
+
+**Erledigt (14.12.):** Desktop-Release **0.4.16** (Wunsch des Nutzers): KataGo liegt nur im Grafikspeicher, wenn es
+gebraucht wird; Korrekturen aus drei Codex-Runden und einer DeepSeek-Prüfung (Bereich ab `561f7e5`). Offen: warum
+GoTV am 14.12. morgens beim Spielen hakte (Abschnitt „KataGo nur im Grafikspeicher“) - beim nächsten Mal Uhrzeit
+erfragen und `kgs-protocol.log` auf Zeilen mit Dauer ansehen.
 
 **Erledigt (13.12.):** Desktop-Release **0.4.15** (Wunsch des Nutzers: „Kommitten, pushen und taggen“): KataGo-Labor
 und Lehrer, importierte Partien mit Ordner, Stream in eigenem Fenster mit Zugleiste, KataGo-Modell-Feld (b18 per
-Knopf), Grafikspeicher-Absturz behoben. Codex hat die Commits ab `561f7e5` noch nicht geprüft. Die CI war den ganzen Tag rot,
+Knopf), Grafikspeicher-Absturz behoben. Die CI war den ganzen Tag rot,
 unbemerkt (Titel im schmalen Stream-Fenster auf Breite 0, nur mit den breiteren CI-Schriften; die Web-Version wurde
 so lange nicht veröffentlicht): **nach jedem Push `gh run list --workflow ci.yml` ansehen.**
 

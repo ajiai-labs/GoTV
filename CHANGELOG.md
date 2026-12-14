@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.16 (14.12.2026)
+
+Änderungen seit `desktop-v0.4.15`:
 
 - KataGo liegt nur noch im Grafikspeicher, solange du analysierst, übst oder Partien auswertest. Danach wird er nach
   10 Sekunden frei (mit offener Analyse nach 2 Minuten ohne neue Frage); beim nächsten Zug startet KataGo von selbst
