@@ -37,7 +37,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.winBar.white': 'Białe',
 	'replay.winBar.lead': '{leader} +{points}',
 	'replay.winBar.label': 'Czarne {black} %, Białe {white} % – {leader} prowadzą o {points} pkt',
-	'replay.katago.settings': 'Ustawienia (wizyty, sieć, widok)',
+	'replay.katago.settings': 'Ustawienia (wizyty, model, widok)',
 	'replay.mode.label': 'Widok',
 	'replay.mode.analysis': 'Analiza',
 	'replay.mode.training': 'Znajdź ruchy',
@@ -69,6 +69,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.view.sgfFile': 'Plik SGF:',
 	'replay.view.pasteSgf': 'Wklej SGF:',
 	'replay.view.loadButton': 'Wczytaj',
+	'replay.view.more': 'Więcej',
+	'replay.view.loading': 'Wczytywanie partii …',
 	'replay.view.loadingExample': 'Wczytywanie partii finałowej …',
 	'replay.view.unknownError': 'Nieznany błąd',
 
@@ -89,9 +91,40 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': 'wizyty: {visits}',
 	'replay.katago.visitsExplain':
 		'głębokość liczenia: ile pozycji KataGo przelicza – więcej to dokładniej, ale dłużej',
+	'replay.katago.netTipTitle': 'Trafniejsze oceny z silnym modelem.',
+	'replay.katago.netTip':
+		'KataGo liczy na twojej karcie graficznej. Model b18 widzi znacznie więcej niż ten dołączony do GoTV, zwłaszcza w walkach.',
+	'replay.katago.netTipClose': 'Nie pokazuj więcej',
+	'replay.katago.onGpu': 'karta graficzna',
+	'replay.katago.onCpu': 'procesor',
 	'replay.katago.visitCountTotal': 'wizyty: {visits} = głębokość liczenia',
 	'replay.katago.visitsHint':
 		'Ile razy KataGo przeliczył ten ruch – im więcej, tym pewniejsze wartości',
+	'replay.model.title': 'Model KataGo',
+	'replay.model.small': 'Standardowy (b6)',
+	'replay.model.smallHint': 'dołączony do GoTV, szybki',
+	'replay.model.strong': 'Silny (b18)',
+	'replay.model.strongHint': 'ocenia dokładniej, zwłaszcza w walkach – liczy dłużej',
+	'replay.model.strongSlow': 'dokładniejszy, ale bez karty graficznej bardzo wolny',
+	'replay.model.own': 'Własny plik',
+	'replay.model.ownHint': 'sieć KataGo, którą już masz',
+	'replay.model.chooseOwn': 'Wybierz plik …',
+	'replay.model.get': 'Pobierz i użyj · {size} MB',
+	'replay.model.loading': 'Pobieranie modelu',
+	'replay.model.received': '{done} z {total} MB',
+	'replay.model.cancel': 'Anuluj',
+	'replay.model.failed': 'Pobieranie się nie udało. Spróbuj jeszcze raz albo pobierz plik ręcznie:',
+	'replay.model.download': '1. Pobierz ({size} MB)',
+	'replay.model.choose': '2. Wybierz plik …',
+	'replay.model.active': 'W użyciu: {what}',
+	'replay.model.kept': 'zapisany na tym urządzeniu',
+	'replay.model.saving': 'zapisywanie – nie zamykaj okna …',
+	'replay.model.opening': 'Otwieranie zapisanego modelu …',
+	'replay.model.notKept': 'niezapisany – działa do zamknięcia strony',
+	'replay.model.remove': 'Usuń z urządzenia',
+	'replay.model.removeThis': 'Usuń z urządzenia: {name}',
+	'replay.model.change': 'Zmień model',
+	'replay.model.fold': 'Zwiń',
 	'replay.swing.toggle': 'Gdzie giną punkty?',
 	'replay.swing.running': 'KataGo porównuje terytoria …',
 	'replay.swing.failed': 'Porównanie się nie udało.',
@@ -102,7 +135,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.compareWith': 'Porównaj z najlepszym ruchem KataGo:',
 	'replay.swing.updating': '(aktualizacja po głębszym wyszukiwaniu …)',
 	'replay.swing.same': 'W partii zagrano pierwszy wybór KataGo – nie ma tu czego porównywać.',
-	'replay.katago.savedEvaluation': 'Ocena z {date} · sieć: {net}',
+	'replay.katago.savedEvaluation': 'Ocena z {date} · model: {net}',
 	'replay.katago.evaluateAgain': 'Oceń ponownie',
 	'replay.katago.offHint':
 		'działa w przeglądarce, nic nie jest wysyłane; ocenę i lepsze ruchy pokazuje dopiero po włączeniu',
@@ -134,9 +167,23 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.recent.title': 'Partie turniejowe z ostatnich miesięcy ({months})',
 	'replay.recent.replaySgf': 'Odtwórz SGF',
 	'replay.recent.empty': 'Brak partii turniejowych z ostatnich miesięcy.',
+	'replay.myKgs.title': 'Moje partie na KGS',
+	'replay.myKgs.note':
+		'Twoje ostatnie zakończone partie – kliknięcie otwiera partię do analizy z KataGo.',
+	'replay.myKgs.against': 'przeciwnik: {name}',
+	'replay.myKgs.evaluated': {
+		one: 'oceniona · 1 twój błąd',
+		few: 'oceniona · {count} twoje błędy',
+		many: 'oceniona · {count} twoich błędów',
+		other: 'oceniona · {count} twojego błędu'
+	},
+	'replay.myKgs.colorBlack': 'czarnymi',
+	'replay.myKgs.all': 'Wszystkie partie ({count})',
+	'replay.myKgs.colorWhite': 'białymi',
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Ostatnio odtwarzane',
+	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
 	'replay.classics.historyTitle': 'Klasyka okresu Edo',
 	'replay.classics.alphagoNote': 'Partie, w których program pokonał najlepszych graczy świata.',
 	'replay.classics.historyNote': 'Słynne partie japońskich mistrzów z XVII–XIX wieku.',
@@ -243,6 +290,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.noStorage': 'Ta przeglądarka nie przechowuje żadnych danych.',
 	'replay.backup.saved': 'Kopia zapasowa zapisana: {summary}.',
 	'replay.backup.unreadable': 'Nie udało się odczytać pliku.',
+	'replay.backup.full':
+		'Pamięć tej przeglądarki jest pełna. Nic nie przywrócono, twoje dane tutaj są niezmienione.',
 	'replay.backup.restored': 'Kopia zapasowa przywrócona. GoTV się odświeża …',
 	'replay.backup.nothingNew': 'Nic do przywrócenia – te dane już tu są.',
 	'replay.backup.title': 'Moje dane',
@@ -250,6 +299,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Ulubione, odtworzone partie z zakładkami i wariantami, ustawienia – tylko w tej przeglądarce. Plikiem kopii zapasowej możesz je przenieść na inne urządzenie.',
 	'replay.backup.save': 'Zapisz kopię zapasową',
 	'replay.backup.load': 'Przywróć kopię zapasową …',
+	'replay.backup.skipped': 'Nie przejęto (uszkodzone lub za duże): {keys}',
 	'replay.backup.pending': 'Kopia zapasowa z {date}: {summary}.',
 	'replay.backup.restoreHint':
 		'Przywracanie tylko dodaje: to, co już tu jest zapisane, zostaje; dla tej samej partii wygrywa nowszy stan.',
@@ -281,7 +331,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.search': 'Szukaj zadań',
 	'replay.train.paused': 'Twoja partia się zaczęła – trening zakończony. Powodzenia!',
 	'replay.train.blocked': 'Nie dla partii, która jeszcze trwa.',
-	'replay.train.empty': 'Ta partia nie ma ruchów w tej fazie.',
+	'replay.train.empty': 'Ta partia nie ma ruchów.',
 	'replay.train.searching': 'KataGo szuka zadań … {done} z {total} pozycji, znaleziono {found}',
 	'replay.train.ask': 'Ruch {move}: gra {color} – połóż swój ruch na planszy.',
 	'replay.train.askTask': 'Zadanie {number} · ruch {move}: gra {color} – znajdź najlepszy ruch.',
@@ -322,6 +372,22 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.eta': '· jeszcze ok. {minutes} min',
 	'replay.train.noQuestion':
 		'Jeszcze brak zadania – KataGo wciąż szuka (postęp w „Znajdź ruchy”). Aby zgadywać od razu, wybierz „Każdy ruch”.',
+	'replay.train.backFirst':
+		'Kolejne ruchy wypróbujesz w pozycji z zadania – „Do pozycji wyjściowej”.',
+	'replay.train.tryMore':
+		'Laboratorium: kliknięcie w pozycji wyjściowej próbuje ruchu, gdzie indziej (lub przez „Graj dalej”) grasz całą sekwencję oboma kolorami – KataGo ocenia każdy ruch. Liczy się tylko twoja pierwsza odpowiedź.',
+	'replay.train.tries': 'Twoje ruchy',
+	'replay.train.tryLine': 'Pokaż sekwencję tego ruchu',
+	'replay.train.tryBetterThanGame': 'lepszy niż w partii',
+	'replay.train.found': 'Znalezione: {point} jest tak dobry jak najlepszy ruch KataGo.',
+	'replay.train.foundChecked':
+		'Znalezione: {point} – sprawdzony ponownie z większą głębokością liczenia, tak dobry jak najlepszy ruch KataGo albo lepszy.',
+	'replay.train.hintArea': 'Podpowiedź: obszar',
+	'replay.train.hintCandidates': 'Podpowiedź: trzech kandydatów',
+	'replay.train.reveal': 'Pokaż rozwiązanie',
+	'replay.train.backToQuestion': 'Do pozycji wyjściowej',
+	'replay.train.ratingHidden':
+		'Twój ruch {point}: szansa wygranej {win} % (o {drop} pkt proc. mniej), {points} pkt za najlepszym ruchem KataGo.',
 	'replay.train.pressNext': 'Przycisk w „Znajdź ruchy” prowadzi do następnego pytania.',
 	'replay.train.concealed':
 		'Podczas ćwiczenia KataGo jest ukryte, żeby nic nie zdradziło odpowiedzi.',
@@ -367,6 +433,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo dalej analizuje pokazaną pozycję (do 12 800 wizyt); wartości stają się dokładniejsze. Obciąża komputer.',
 	'replay.katago.continuing': 'liczy dalej …',
 	'replay.katago.continuePaused': 'wstrzymane, gdy GoTV działa w tle',
+	'replay.katago.continuePausedOwnGame': 'wstrzymane, dopóki trwa twoja partia',
 	'replay.graph.summary': {
 		one: '{count} błąd, razem {points} pkt',
 		few: '{count} błędy, razem {points} pkt',
@@ -379,7 +446,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.nextMistakeKey': 'Klawisz Page Down',
 	'replay.tree.label': 'Drzewo partii: partia i warianty',
 	'replay.tree.suggestion': 'Propozycja KataGo {rank}, ruch {move} – kliknięcie dodaje wariant',
-	'replay.tree.resize': 'Wysokość drzewa – przeciągnij lub użyj strzałek',
+	'replay.tree.resize':
+		'Wysokość drzewa partii – przeciągnij lub użyj strzałek, End = równo z planszą',
 	'replay.katago.layLineAt': 'Wstaw wariant {rank} ({point})',
 	'replay.katago.split': 'Szerokość listy KataGo i drzewa – przeciągnij lub użyj strzałek',
 	'replay.katago.splitValue': 'Lista {percent} %',
@@ -449,12 +517,313 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Do powtórki:',
 	'replay.moments.keptEntry': 'Ruch {move} · {color} · −{points}',
 	'replay.moments.forget': 'Usuń ruch {move} z powtórek',
+	'replay.training.dueCounts': 'liczby: na dziś do powtórki',
+	'replay.training.startRound': 'Zacznij ćwiczyć',
+	'replay.training.roundAll': {
+		one: 'Ta runda: 1 zadanie do powtórki ze wszystkich faz.',
+		few: 'Ta runda: {count} zadania do powtórki ze wszystkich faz.',
+		many: 'Ta runda: {count} zadań do powtórki ze wszystkich faz.',
+		other: 'Ta runda: {count} zadania do powtórki ze wszystkich faz.'
+	},
+	'replay.training.roundOpening': {
+		one: 'Ta runda: 1 zadanie z otwarcia do powtórki.',
+		few: 'Ta runda: {count} zadania z otwarcia do powtórki.',
+		many: 'Ta runda: {count} zadań z otwarcia do powtórki.',
+		other: 'Ta runda: {count} zadania z otwarcia do powtórki.'
+	},
+	'replay.training.roundMiddle': {
+		one: 'Ta runda: 1 zadanie z gry środkowej do powtórki.',
+		few: 'Ta runda: {count} zadania z gry środkowej do powtórki.',
+		many: 'Ta runda: {count} zadań z gry środkowej do powtórki.',
+		other: 'Ta runda: {count} zadania z gry środkowej do powtórki.'
+	},
+	'replay.training.roundEndgame': {
+		one: 'Ta runda: 1 zadanie z końcówki do powtórki.',
+		few: 'Ta runda: {count} zadania z końcówki do powtórki.',
+		many: 'Ta runda: {count} zadań z końcówki do powtórki.',
+		other: 'Ta runda: {count} zadania z końcówki do powtórki.'
+	},
+	'replay.training.stateLabel': 'Postęp nauki',
+	'replay.training.state.all': 'Wszystkie',
+	'replay.training.state.new': 'Nowe',
+	'replay.training.state.repeat': 'Do powtórki',
+	'replay.training.state.known': 'Umiem',
+	'replay.training.dueOn': 'wróci {day}',
+	'replay.training.practiseSelection': {
+		one: 'Ćwicz to zadanie',
+		few: 'Ćwicz te {count} zadania',
+		many: 'Ćwicz tych {count} zadań',
+		other: 'Ćwicz te {count} zadania'
+	},
+	'replay.training.record': 'ćwiczone {practised}× · trafione {hits}×',
+	'replay.training.teacherPick': 'Ćwicz: {phase}',
+	'replay.training.roundPhase': '{phase}: trafione {hits} z {total}',
+	'replay.training.teacher':
+		'Trener: twoja najsłabsza faza gry to {phase} – ostatnio pozycje rozwiązane za pierwszym razem: {hits} z {practised}.',
+	'replay.training.unrated': 'bez oceny: {count}×',
+	'replay.import.title': 'Zaimportowane partie',
+	'replay.import.hint':
+		'Pliki SGF twoich partii z OGS, Foxa albo z klubu – lub zakończona partia innego gracza z KGS, na której chcesz się uczyć. Pliki zostają na twoim urządzeniu.',
+	'replay.import.files': 'Wybierz pliki …',
+	'replay.import.folder': 'Wybierz folder …',
+	'replay.import.drop': 'lub przeciągnij je tutaj',
+	'replay.import.reading': 'Wczytywanie plików …',
+	'replay.import.files.count': {
+		one: '1 plik',
+		few: '{count} pliki',
+		many: '{count} plików',
+		other: '{count} pliku'
+	},
+	'replay.import.ready': 'do oceny: {count}',
+	'replay.import.done': 'już ocenione: {count}',
+	'replay.import.twice': 'powtórzone: {count}',
+	'replay.import.unfinished': 'bez wyniku końcowego: {count}',
+	'replay.import.broken': 'nieczytelne: {count}',
+	'replay.import.choice': 'Jaka to partia: {game}?',
+	'replay.import.choice.mine-black': 'Moja partia czarnymi ({black})',
+	'replay.import.choice.mine-white': 'Moja partia białymi ({white})',
+	'replay.import.choice.study-both': 'Materiał do nauki – oba kolory',
+	'replay.import.choice.study-black': 'Materiał do nauki – czarne ({black})',
+	'replay.import.choice.study-white': 'Materiał do nauki – białe ({white})',
+	'replay.import.choiceHint':
+		'Twoje partie liczą się w „Gdzie tracisz punkty”, materiał do nauki służy tylko do zadań. GoTV zapamiętuje twoje nazwy i następnym razem cię rozpozna.',
+	'replay.import.start': {
+		one: 'Oceń 1 partię',
+		few: 'Oceń {count} partie',
+		many: 'Oceń {count} partii',
+		other: 'Oceń {count} partii'
+	},
+	'replay.import.cancel': 'Odrzuć',
+	'replay.import.running': 'Partia {game} z {total}: {name}',
+	'replay.import.evaluated': {
+		one: 'Oceniono 1 zaimportowaną partię.',
+		few: 'Oceniono {count} zaimportowane partie.',
+		many: 'Oceniono {count} zaimportowanych partii.',
+		other: 'Oceniono {count} zaimportowanej partii.'
+	},
+	'replay.import.sourceLabel': 'Pochodzenie',
+	'replay.import.source.own': 'Własne partie',
+	'replay.import.source.material': 'Materiał do nauki',
+	'replay.import.empty': 'bez ruchów: {count}',
+	'replay.import.skippedList': 'Pominięte pliki',
+	'replay.import.why.unfinished': 'brak wyniku końcowego w pliku (RE: {result})',
+	'replay.import.why.empty': 'brak ruchów – nie ma czego oceniać (wynik: {result})',
+	'replay.import.why.broken': 'to nie jest czytelny plik SGF',
+	'replay.import.why.twice': 'wybrany dwa razy',
+	'replay.import.why.done': 'już oceniona',
+	'replay.import.why.ready': 'do oceny',
+	'replay.import.confirm': 'Partia jest zakończona – oceń mimo to',
+	'replay.import.limit':
+		'Ocenione zostaną pierwsze {count} z {total} – potem po prostu wybierz te same pliki jeszcze raz, GoTV pominie już ocenione.',
+	'replay.import.large': 'za duże: {count}',
+	'replay.import.unread': 'niewczytane: {count} (najwyżej 200 naraz)',
+	'replay.import.why.large': 'za duży jak na partię (ponad 1 MB)',
+	'replay.import.source': 'import SGF',
+	'replay.import.list.title': 'Zaimportowane partie ({count})',
+	'replay.import.list.own': 'Własna partia ({color}) · import SGF',
+	'replay.import.list.material': 'Materiał do nauki · import SGF',
+	'replay.import.list.open': 'Otwórz',
+	'replay.import.list.save': 'Zapisz SGF',
+	'replay.import.list.noCopy': 'Brak kopii w GoTV – wybierz plik jeszcze raz, a zostanie dodana.',
+	'replay.import.list.remove': 'Usuń z treningu …',
+	'replay.import.list.removeWhat':
+		'Zostaną usunięte: zadania z tej partii ({count}) wraz z postępem nauki, jej ocena i wpis w „Gdzie tracisz punkty”. Pozycje zapisane ręcznie, kopia w GoTV i plik na twoim komputerze zostają.',
+	'replay.import.list.removeYes': 'Usuń',
+	'replay.import.takeOver': {
+		one: 'Tylko dodaj',
+		few: 'Tylko dodaj ({count})',
+		many: 'Tylko dodaj ({count})',
+		other: 'Tylko dodaj ({count})'
+	},
+	'replay.import.openFolder': 'Otwórz folder importu',
+	'replay.import.folderHint':
+		'Tu są twoje zaimportowane partie. Pliki SGF, które skopiujesz tu samodzielnie, pojawią się na liście poniżej.',
+	'replay.import.folderFailed': 'Nie udało się otworzyć folderu.',
+	'replay.import.list.notYet': 'Jeszcze nieoceniona · import SGF',
+	'replay.import.list.noCopyShort': 'brak kopii w GoTV',
+	'replay.import.list.exercises': {
+		one: '1 zadanie',
+		few: '{count} zadania',
+		many: '{count} zadań',
+		other: '{count} zadania'
+	},
+	'replay.import.list.evaluateNew': {
+		one: 'Oceń 1 jeszcze nieocenioną partię …',
+		few: 'Oceń {count} jeszcze nieocenione partie …',
+		many: 'Oceń {count} jeszcze nieocenionych partii …',
+		other: 'Oceń {count} jeszcze nieocenionej partii …'
+	},
+	'replay.import.list.delete': 'Usuń kopię SGF …',
+	'replay.import.list.deleteWhat':
+		'Kopia tej partii w GoTV zostanie usunięta. Ocena i zadania pozostają w treningu; plik w innym miejscu na twoim komputerze też zostaje.',
+	'replay.import.list.deleteYes': 'Usuń kopię',
+	'replay.import.adopt.button': 'Dodaj do zaimportowanych partii',
+	'replay.import.adopt.what': 'Co to za partia?',
+	'replay.import.adopt.confirm': 'Dodaj',
+	'replay.import.adopt.done': 'Dodano jako „{name}”.',
+	'replay.import.adopt.already': 'Już zaimportowana („{name}”).',
+	'replay.import.adopt.toList': 'Do zaimportowanych partii',
+	'replay.import.adopt.failed': 'Nie udało się zapisać kopii.',
+	'replay.train.stepLabel': 'Ruch po ruchu',
+	'replay.train.stepBack': 'O ruch mniej',
+	'replay.train.stepNext': 'O ruch więcej',
+	'replay.train.stepOf': '{shown} z {total}',
+	'replay.train.stepAll': 'Cała sekwencja',
+	'replay.train.swing': 'Gdzie lepszy ruch zyskuje terytorium?',
+	'replay.train.swingRunning': 'KataGo porównuje terytoria …',
+	'replay.train.swingReady':
+		'Czerwone: tu twój ruch traci teren względem najlepszego ruchu KataGo, zielone: tu zyskuje.',
+	'replay.train.swingNone':
+		'Prawie żadnej różnicy w terytorium – lepszy ruch działa inaczej (siła, sente).',
+	'replay.train.swingFailed': 'Porównanie się nie udało.',
+	'replay.training.roundMix': 'Ta runda · {parts} – najpierw te, które czekają najdłużej.',
+	'replay.training.roundPart': '{count}× {phase}',
+	'replay.import.list.deleteFailed': 'Nie udało się usunąć kopii.',
+	'replay.import.notKept': {
+		one: 'Nie udało się zapisać 1 pliku (pamięć pełna?).',
+		few: 'Nie udało się zapisać {count} plików (pamięć pełna?).',
+		many: 'Nie udało się zapisać {count} plików (pamięć pełna?).',
+		other: 'Nie udało się zapisać {count} pliku (pamięć pełna?).'
+	},
+	'replay.train.unratedSelf':
+		'KataGo nie zdołało ocenić ruchu – „Umiem” czy „Powtórz później” to teraz twoja własna ocena.',
+	'replay.repeat.notSaved': {
+		one: 'Nie udało się zapisać 1 odpowiedzi (pamięć pełna?) – to zadanie wróci tak jak przedtem.',
+		few: 'Nie udało się zapisać {count} odpowiedzi (pamięć pełna?) – te zadania wrócą tak jak przedtem.',
+		many: 'Nie udało się zapisać {count} odpowiedzi (pamięć pełna?) – te zadania wrócą tak jak przedtem.',
+		other:
+			'Nie udało się zapisać {count} odpowiedzi (pamięć pełna?) – te zadania wrócą tak jak przedtem.'
+	},
+	'replay.import.inFolder': 'już w „Zaimportowane partie”',
+	'replay.train.removeTry': 'Usuń próbę {point}',
+	'replay.train.continueTry': 'Graj dalej od {point}',
+	'replay.train.labMove': 'Laboratorium',
+	'replay.train.labUnrated': 'bez oceny',
+	'replay.train.labRating': 'szansa wygranej {percent} %, {points} pkt za najlepszym ruchem KataGo',
+	'replay.train.hintsHide': 'Ukryj podpowiedź',
+	'replay.train.hintsShow': 'Pokaż podpowiedź',
+	'replay.train.undo': 'Cofnij ruch',
+	'replay.train.restart': 'Wyczyść próby',
+	'replay.train.prevTask': '‹ Poprzednie zadanie',
+	'replay.training.pageTitle': 'Trening z KataGo – GoTV',
+	'replay.training.intro':
+		'Ucz się na własnych partiach: KataGo szuka twoich błędów, ty znajdujesz lepszy ruch.',
+	'replay.training.mixed': 'Wszystkie fazy',
+	'replay.training.phase': 'Faza gry',
+	'replay.training.noTasks':
+		'Jeszcze brak zadań. Utwórz je ze swoich partii albo podczas odtwarzania zapisz pozycję do powtórki.',
+	'replay.training.noneInPhase': 'Dziś nie ma tu nic do powtórki.',
+	'replay.training.how':
+		'Widzisz pozycję przed swoim błędem i szukasz lepszego ruchu. To, co już umiesz, wraca później, reszta wcześniej.',
+	'replay.training.makeTitle': 'Moje partie na KGS',
+	'replay.training.makeHint':
+		'KataGo szuka błędów w twoich ostatnich zakończonych partiach na KGS. Z najkosztowniejszych powstają zadania, najwyżej trzy na partię. Każda partia jest raz pobierana, raz oceniana i zapisywana. Zaczyna się to dopiero po twoim kliknięciu.',
+	'replay.training.make': 'Utwórz zadania z moich partii',
+	'replay.training.allDone': 'Wszystko ocenione',
+	'replay.training.noGames': 'W twoim archiwum KGS nie ma jeszcze zakończonej publicznej partii.',
+	'replay.training.login': 'Zaloguj się do KGS, a zobaczysz tu swoje nowe partie.',
+	'replay.training.desktopOnly':
+		'Zadania z twoich partii na KGS są dostępne w aplikacji na komputer. Pozycje zapisane podczas odtwarzania możesz ćwiczyć także tutaj.',
+	'replay.training.running': 'Partia {game} z {total}: przeciwnik {name}',
+	'replay.training.stop': 'Zatrzymaj',
+	'replay.training.stopHint': 'Gotowe partie zostają, resztę dokończysz później.',
+	'replay.training.stopped': 'Zatrzymano.',
+	'replay.training.stoppedOwnGame': 'Zatrzymano, bo zaczęła się twoja własna partia.',
+	'replay.training.ownGame': 'Podczas twojej własnej partii KataGo nie liczy.',
+	'replay.training.netHint':
+		'Każda partia jest oceniana raz. Silny model pewniej znajduje twoje błędy – najlepiej wczytaj go wcześniej.',
+	'replay.training.folder': 'Otwórz folder',
+	'replay.training.folderHint': 'Tu są twoje pobrane partie jako pliki SGF.',
+	'replay.training.folderFailed': 'Nie udało się otworzyć folderu.',
+	'replay.training.statsTitle': 'Gdzie tracisz punkty',
+	'replay.training.perGame': 'Partia po partii',
+	'replay.training.gameRow': '{date} · {name}',
+	'replay.training.trend':
+		'Strata w typowej partii: ostatnio {recent} pkt, wcześniej {before} (po {count} partii na 19×19 z tą samą siecią).',
+	'replay.training.statsNote':
+		'Liczą się tylko błędy od 2 punktów, które KataGo potwierdziło wyszukiwaniem.',
+	'replay.training.toGame': 'Do partii',
+	'replay.training.more': {
+		one: 'Oceń 1 nową partię',
+		few: 'Oceń {count} nowe partie',
+		many: 'Oceń {count} nowych partii',
+		other: 'Oceń {count} nowej partii'
+	},
+	'replay.training.otherNet': {
+		one: 'Oceń ponownie 1 partię (model: {net})',
+		few: 'Oceń ponownie {count} partie (model: {net})',
+		many: 'Oceń ponownie {count} partii (model: {net})',
+		other: 'Oceń ponownie {count} partii (model: {net})'
+	},
+	'replay.training.added': {
+		one: '1 nowe zadanie.',
+		few: '{count} nowe zadania.',
+		many: '{count} nowych zadań.',
+		other: '{count} nowego zadania.'
+	},
+	'replay.training.statsOf': {
+		one: 'Oceniono 1 partię.',
+		few: 'Oceniono {count} partie.',
+		many: 'Oceniono {count} partii.',
+		other: 'Oceniono {count} partii.'
+	},
+	'replay.training.allTasks': {
+		one: 'Wszystkie zadania ({count})',
+		few: 'Wszystkie zadania ({count})',
+		many: 'Wszystkie zadania ({count})',
+		other: 'Wszystkie zadania ({count})'
+	},
+	'replay.training.today': 'ostatnio dziś o {time}',
+	'replay.training.onDay': 'ostatnio {day} o {time}',
+	'replay.training.howMany': 'Ostatnie partie:',
+	'replay.training.state': 'ocenione partie: {done} z {total}',
+	'replay.training.noPace': 'Ile to potrwa, GoTV pokaże po pierwszej partii.',
+	'replay.training.stopping': 'Zatrzymywanie …',
+	'replay.training.elsewhere': 'Inne okno GoTV właśnie ocenia partie.',
+	'replay.training.thisAdd': 'Dodaj do treningu',
+	'replay.training.thisRunning': 'KataGo szuka twoich błędów …',
+	'replay.training.thisDone': 'W treningu',
+	'replay.training.thisFailed': 'Teraz się nie udało – spróbuj ponownie później.',
+	'replay.training.fetching': 'pobieranie z KGS …',
+	'replay.training.evaluating': 'KataGo liczy …',
+	'replay.training.seconds': 'ok. {count} sekund',
+	'replay.training.secondsLeft': 'jeszcze ok. {count} sekund',
+	'replay.training.minutes': {
+		one: 'ok. 1 minuty',
+		few: 'ok. {count} minut',
+		many: 'ok. {count} minut',
+		other: 'ok. {count} minuty'
+	},
+	'replay.training.left': {
+		one: 'jeszcze ok. 1 minuty',
+		few: 'jeszcze ok. {count} minut',
+		many: 'jeszcze ok. {count} minut',
+		other: 'jeszcze ok. {count} minuty'
+	},
+	'replay.training.newsGames': {
+		one: '1 nowa partia do oceny',
+		few: '{count} nowe partie do oceny',
+		many: '{count} nowych partii do oceny',
+		other: '{count} nowej partii do oceny'
+	},
+	'replay.training.newsDue': {
+		one: '1 zadanie do powtórki',
+		few: '{count} zadania do powtórki',
+		many: '{count} zadań do powtórki',
+		other: '{count} zadania do powtórki'
+	},
+	'replay.training.phaseTasks': 'Zadania: {phase} ({count})',
+	'replay.training.cpuHint':
+		'KataGo liczy tu na procesorze. Zostań przy standardowym modelu – b18 byłby o wiele za wolny.',
+	'replay.training.full':
+		'Pamięć przeglądarki jest pełna. Ta partia nie została zapisana, poprzednie tak. Usuń stare zadania albo zrób kopię zapasową danych.',
+	'replay.repeat.skip': 'Następne zadanie ›',
 	'replay.repeat.title': 'Ćwicz dziś',
 	'replay.repeat.info': 'Twoje zapisane błędy · znajdź ruch KataGo',
 	'replay.repeat.ask':
 		'Zadanie {number} z {total}: ruch {move}, gra {color} – znajdziesz lepszy ruch niż w partii?',
 	'replay.repeat.how': 'Jak poszło?',
-	'replay.repeat.again': 'Jeszcze raz',
+	'replay.repeat.again': 'Powtórz później',
 	'replay.repeat.known': 'Umiem',
 	'replay.repeat.start': {
 		one: 'Ćwicz {count} zadanie',
@@ -473,9 +842,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Gotowe.',
 	'replay.repeat.summary': 'Umiem: {known} · wróci: {again}',
 	'replay.repeat.end': 'Wróć do listy',
-	'replay.moments.listTitle': 'Do powtórki',
+	'replay.moments.listTitle': 'Wszystkie zadania',
 	'replay.moments.noAddress':
-		'Ta partia nie ma adresu – otworzy się tylko, gdy wczytasz ją ponownie; pozycja będzie wtedy w jej panelu KataGo.',
+		'Ten starszy wpis nie ma ani adresu, ani zapisanej pozycji – otworzy się tylko, gdy samodzielnie wczytasz tę partię ponownie.',
 	'replay.moments.next': 'Następny moment',
 	'replay.moments.end': 'Zakończ omówienie',
 	'replay.graph.mode': 'Krzywa pokazuje',

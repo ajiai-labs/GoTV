@@ -137,6 +137,7 @@ export const chat: PartialTranslation<typeof de> = {
 		many: 'Nie udało się wczytać {count} partii.',
 		other: 'Nie udało się wczytać {count} partii.'
 	},
+	'chat.profile.training': 'Ćwicz na swoich partiach',
 	'chat.profile.noTagged': 'Brak skomentowanych partii.',
 	'chat.summary.white': 'Biały',
 	'chat.summary.black': 'Czarny',

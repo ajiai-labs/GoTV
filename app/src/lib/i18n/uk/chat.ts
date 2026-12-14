@@ -137,6 +137,7 @@ export const chat: PartialTranslation<typeof de> = {
 		many: 'Не вдалося завантажити {count} партій.',
 		other: 'Не вдалося завантажити {count} партії.'
 	},
+	'chat.profile.training': 'Тренуватися на своїх партіях',
 	'chat.profile.noTagged': 'Немає прокоментованих партій.',
 	'chat.summary.white': 'Білі',
 	'chat.summary.black': 'Чорні',

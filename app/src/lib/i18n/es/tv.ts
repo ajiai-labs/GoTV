@@ -107,6 +107,25 @@ export const tv: PartialTranslation<typeof de> = {
 		'El stream se inserta con el reproductor oficial de {platform}. GoTV solo se conecta a {platform} después de que hagas clic.',
 	'tv.stream.channelHint':
 		'Si el canal no está en directo ahora, el reproductor indica que está desconectado.',
+	'tv.mini.board': 'Tablero',
+	'tv.mini.boardWaiting': 'El tablero aparece en cuanto empiece la partida.',
+	'tv.mini.boardDelayed': 'El tablero sigue con el retraso ajustado …',
+	'tv.mini.popOut': 'En su propia ventana',
+	'tv.mini.popOutHint':
+		'Abre el stream en su propia ventana, que también puedes mover a otra pantalla. El reproductor se reinicia una vez.',
+	'tv.mini.window': 'Stream',
+	'tv.mini.windowGone': 'Esta retransmisión ya no existe.',
+	'tv.mini.delay': 'Tablero {seconds} s por detrás del servidor',
+	'tv.mini.gameAt': 'partida en la jugada {move}',
+	'tv.mini.delayLess': '−5 s',
+	'tv.mini.delayMore': '+5 s',
+	'tv.mini.load': 'Cargar stream',
+	'tv.mini.loadHint': 'El stream viene de {platform}: solo se carga después de que hagas clic.',
+	'tv.stream.loadInWindow': 'Cargar en su propia ventana',
+	'tv.mini.back': 'Volver al stream',
+	'tv.mini.close': 'Detener el stream',
+	'tv.mini.move': 'Mover el stream (arrastra o usa las flechas)',
+	'tv.mini.resize': 'Cambiar el tamaño (arrastra o usa las flechas)',
 	'tv.stream.load': 'Cargar stream',
 
 	// StreamChat

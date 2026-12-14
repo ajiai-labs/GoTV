@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Не збережено – KGS не підтвердив.',
 	'game.review.youControl': 'Керування в тебе: усі тут бачать твої ходи й навігацію.',
 	'game.review.control': 'Керування: {name}',
+	'game.screen.waiting':
+		'Чекаємо на гравця {name}. Якщо суперник у мережі, KGS його повідомив, і партія триватиме тут. Якщо він не прийде, закрий її та спробуй пізніше.',
+	'game.screen.closeWaiting': 'Закрити партію …',
 	'game.screen.adjourned':
 		'Партію відкладено – KGS перервав її після обриву з’єднання. «Продовжити» завантажить її знову й повідомить суперника.',
 	'game.screen.resume': 'Продовжити',
@@ -112,6 +115,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': 'Партію не завершено',
 	'game.play.leaveText':
 		'Партію ще не завершено. Якщо вийдеш зараз, суперник чекатиме на тебе – продовжити її можна пізніше в розділі «Грати».',
+	'game.play.leaveAdjourned':
+		'Суперника зараз немає. «Вийти» закриває партію; вона залишається в розділі «Незавершені партії», і можна спробувати ще раз пізніше. «Здатися» завершує її остаточно.',
 	'game.play.leaveYes': 'Вийти',
 	'game.play.leaveBack': 'Назад до партії',
 

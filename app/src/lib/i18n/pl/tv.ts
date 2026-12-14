@@ -122,6 +122,25 @@ export const tv: PartialTranslation<typeof de> = {
 		'Stream jest osadzony za pomocą oficjalnego odtwarzacza {platform}. GoTV łączy się z {platform} dopiero po twoim kliknięciu.',
 	'tv.stream.channelHint':
 		'Jeśli kanał nie nadaje teraz na żywo, odtwarzacz pokaże, że jest offline.',
+	'tv.mini.board': 'Plansza',
+	'tv.mini.boardWaiting': 'Plansza pojawi się, gdy tylko zacznie się partia.',
+	'tv.mini.boardDelayed': 'Plansza pojawi się z ustawionym opóźnieniem …',
+	'tv.mini.popOut': 'We własnym oknie',
+	'tv.mini.popOutHint':
+		'Otwiera stream we własnym oknie, które możesz też przenieść na inny ekran. Odtwarzacz uruchamia się przy tym raz od nowa.',
+	'tv.mini.window': 'Stream',
+	'tv.mini.windowGone': 'Tej transmisji już nie ma.',
+	'tv.mini.delay': 'Plansza {seconds} s za serwerem',
+	'tv.mini.gameAt': 'partia przy ruchu {move}',
+	'tv.mini.delayLess': '−5 s',
+	'tv.mini.delayMore': '+5 s',
+	'tv.mini.load': 'Wczytaj stream',
+	'tv.mini.loadHint': 'Stream pochodzi z {platform} – wczytuje się dopiero po twoim kliknięciu.',
+	'tv.stream.loadInWindow': 'Wczytaj we własnym oknie',
+	'tv.mini.back': 'Wróć do streamu',
+	'tv.mini.close': 'Zakończ stream',
+	'tv.mini.move': 'Przesuń stream (przeciągnij lub użyj strzałek)',
+	'tv.mini.resize': 'Zmień rozmiar (przeciągnij lub użyj strzałek)',
 	'tv.stream.load': 'Wczytaj stream',
 
 	// StreamChat

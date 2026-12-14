@@ -98,6 +98,25 @@ export const tv: PartialTranslation<typeof de> = {
 		'配信は公式の {platform} プレーヤーで埋め込まれます。GoTV はクリックした後にのみ {platform} に接続します。',
 	'tv.stream.channelHint':
 		'チャンネルが現在ライブでない場合、プレーヤーにはオフラインと表示されます。',
+	'tv.mini.board': '碁盤',
+	'tv.mini.boardWaiting': '対局が始まると碁盤が表示されます。',
+	'tv.mini.boardDelayed': '碁盤は設定した遅延の後に表示されます …',
+	'tv.mini.popOut': '別ウィンドウで表示',
+	'tv.mini.popOutHint':
+		'配信を専用のウィンドウで開きます。別の画面にも移動できます。プレーヤーは一度再起動します。',
+	'tv.mini.window': '配信',
+	'tv.mini.windowGone': 'この中継はもうありません。',
+	'tv.mini.delay': '碁盤はサーバーより {seconds} 秒遅れ',
+	'tv.mini.gameAt': '対局は {move}手目まで進行',
+	'tv.mini.delayLess': '−5 秒',
+	'tv.mini.delayMore': '+5 秒',
+	'tv.mini.load': '配信を読み込む',
+	'tv.mini.loadHint': '配信は {platform} から届きます – クリックした後にのみ読み込みます。',
+	'tv.stream.loadInWindow': '別ウィンドウで読み込む',
+	'tv.mini.back': '配信に戻る',
+	'tv.mini.close': '配信を終了',
+	'tv.mini.move': '配信を移動（ドラッグまたは矢印キー）',
+	'tv.mini.resize': '大きさを変更（ドラッグまたは矢印キー）',
 	'tv.stream.load': '配信を読み込む',
 
 	// StreamChat

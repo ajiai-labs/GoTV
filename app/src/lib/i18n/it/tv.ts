@@ -96,6 +96,25 @@ export const tv: PartialTranslation<typeof de> = {
 		'Lo stream viene incorporato con il player ufficiale di {platform}. GoTV si collega a {platform} solo dopo il tuo clic.',
 	'tv.stream.channelHint':
 		'Se il canale non è in diretta in questo momento, il player indica che è offline.',
+	'tv.mini.board': 'Goban',
+	'tv.mini.boardWaiting': 'Il goban appare appena inizia la partita.',
+	'tv.mini.boardDelayed': 'Il goban segue con il ritardo impostato …',
+	'tv.mini.popOut': 'In una finestra propria',
+	'tv.mini.popOutHint':
+		'Apre lo stream in una finestra propria, che puoi anche spostare su un altro schermo. Il player riparte una volta.',
+	'tv.mini.window': 'Stream',
+	'tv.mini.windowGone': 'Questa trasmissione non c’è più.',
+	'tv.mini.delay': 'Goban {seconds} s dietro il server',
+	'tv.mini.gameAt': 'partita alla mossa {move}',
+	'tv.mini.delayLess': '−5 s',
+	'tv.mini.delayMore': '+5 s',
+	'tv.mini.load': 'Carica lo stream',
+	'tv.mini.loadHint': 'Lo stream viene da {platform} – si carica solo dopo il tuo clic.',
+	'tv.stream.loadInWindow': 'Carica in una finestra propria',
+	'tv.mini.back': 'Torna allo stream',
+	'tv.mini.close': 'Ferma lo stream',
+	'tv.mini.move': 'Sposta lo stream (trascina o usa le frecce)',
+	'tv.mini.resize': 'Cambia la dimensione (trascina o usa le frecce)',
 	'tv.stream.load': 'Carica lo stream',
 
 	// StreamChat

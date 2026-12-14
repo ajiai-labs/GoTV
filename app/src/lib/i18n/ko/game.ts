@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': '저장되지 않음 – KGS가 확인하지 않았습니다.',
 	'game.review.youControl': '진행권이 나에게 있습니다: 여기 있는 모두가 내 착수와 이동을 봅니다.',
 	'game.review.control': '진행권: {name}',
+	'game.screen.waiting':
+		'{name}을(를) 기다리는 중입니다. 상대가 접속해 있으면 KGS가 이미 알렸고, 대국은 여기서 이어집니다. 오지 않으면 대국을 닫고 나중에 다시 시도하세요.',
+	'game.screen.closeWaiting': '대국 닫기 …',
 	'game.screen.adjourned':
 		'대국 보류 – 연결이 끊겨 KGS가 대국을 중단했습니다. ‘계속’을 누르면 다시 불러오고 상대에게 알립니다.',
 	'game.screen.resume': '계속',
@@ -105,6 +108,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': '대국이 끝나지 않음',
 	'game.play.leaveText':
 		'대국이 아직 끝나지 않았습니다. 지금 나가면 상대가 기다리게 됩니다. 나중에 “대국”에서 이어 둘 수 있습니다.',
+	'game.play.leaveAdjourned':
+		'상대가 지금 없습니다. “나가기”를 누르면 대국이 닫히지만 “끝나지 않은 대국”에 남아 있어 나중에 다시 시도할 수 있습니다. “돌 던지기”를 누르면 대국이 완전히 끝납니다.',
 	'game.play.leaveYes': '나가기',
 	'game.play.leaveBack': '대국으로 돌아가기',
 

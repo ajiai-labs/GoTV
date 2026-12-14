@@ -43,6 +43,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.youControl':
 		'Vous avez le contrôle : tout le monde ici voit vos coups et votre navigation.',
 	'game.review.control': 'Contrôle : {name}',
+	'game.screen.waiting':
+		'En attente de {name}. Si votre adversaire est en ligne, KGS l’a prévenu et la partie reprend ici. S’il ne vient pas, fermez-la et réessayez plus tard.',
+	'game.screen.closeWaiting': 'Fermer la partie …',
 	'game.screen.adjourned':
 		'Partie ajournée – KGS l’a interrompue après la coupure de connexion. « Reprendre » la recharge et prévient votre adversaire.',
 	'game.screen.resume': 'Reprendre',
@@ -109,6 +112,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': 'Partie non terminée',
 	'game.play.leaveText':
 		'La partie n’est pas encore terminée. Si vous partez maintenant, votre adversaire vous attend – vous pourrez la reprendre plus tard sous « Jouer ».',
+	'game.play.leaveAdjourned':
+		'Votre adversaire n’est pas là pour le moment. « Quitter » ferme la partie ; elle reste sous « Parties non terminées » et vous pourrez réessayer plus tard. « Abandonner » y met fin définitivement.',
 	'game.play.leaveYes': 'Quitter',
 	'game.play.leaveBack': 'Retour à la partie',
 

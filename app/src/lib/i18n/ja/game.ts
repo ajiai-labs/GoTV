@@ -43,6 +43,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.youControl':
 		'あなたが操作権を持っています: ここにいる全員にあなたの着手と操作が表示されます。',
 	'game.review.control': '操作権: {name}',
+	'game.screen.waiting':
+		'{name} を待っています。相手がオンラインなら KGS が知らせてあり、対局はここで続きます。来ない場合は対局を閉じて、後でもう一度お試しください。',
+	'game.screen.closeWaiting': '対局を閉じる …',
 	'game.screen.adjourned':
 		'対局は打ち掛け – 接続が切れたため KGS が中断しました。「再開」で読み込み直し、相手に知らせます。',
 	'game.screen.resume': '再開',
@@ -108,6 +111,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': '対局は終わっていません',
 	'game.play.leaveText':
 		'対局はまだ終わっていません。今離れると相手はあなたを待つことになります – 後で「対局」から再開できます。',
+	'game.play.leaveAdjourned':
+		'相手は今いません。「離れる」を押すと対局を閉じます。対局は「未完了の対局」に残り、後でもう一度試せます。「投了」を押すと対局は完全に終わります。',
 	'game.play.leaveYes': '離れる',
 	'game.play.leaveBack': '対局に戻る',
 

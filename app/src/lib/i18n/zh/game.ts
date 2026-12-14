@@ -39,6 +39,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': '未保存——KGS 没有确认。',
 	'game.review.youControl': '你拥有控制权：这里的所有人都能看到你的着手和翻看。',
 	'game.review.control': '控制权：{name}',
+	'game.screen.waiting':
+		'正在等待 {name}。如果对手在线，KGS 已经通知了他，对局会在这里继续。如果没有人来，请关闭对局，稍后再试。',
+	'game.screen.closeWaiting': '关闭对局 …',
 	'game.screen.adjourned': '对局已暂停——连接中断后 KGS 中止了它。“继续”会重新载入并通知对手。',
 	'game.screen.resume': '继续',
 	'game.screen.moveFailed': '着手未送达 KGS——连接恢复后请重新下这一手。',
@@ -98,6 +101,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leave': '离开对局',
 	'game.play.leaveTitle': '对局未结束',
 	'game.play.leaveText': '对局尚未结束。如果你现在离开，对手会等你——你可以稍后在“对局”中继续。',
+	'game.play.leaveAdjourned':
+		'对手现在不在。“离开”会关闭对局，它仍保留在“未完成的对局”中，你可以稍后再试。“认输”则会彻底结束对局。',
 	'game.play.leaveYes': '离开',
 	'game.play.leaveBack': '返回对局',
 

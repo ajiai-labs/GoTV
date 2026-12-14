@@ -93,6 +93,25 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.stream.placeholder':
 		'방송은 공식 {platform} 플레이어로 삽입됩니다. GoTV는 클릭한 뒤에야 {platform}에 연결합니다.',
 	'tv.stream.channelHint': '채널이 지금 방송 중이 아니면 플레이어에 오프라인이라고 표시됩니다.',
+	'tv.mini.board': '바둑판',
+	'tv.mini.boardWaiting': '대국이 시작되면 바둑판이 나타납니다.',
+	'tv.mini.boardDelayed': '바둑판은 설정한 지연 시간 뒤에 나타납니다 …',
+	'tv.mini.popOut': '별도 창으로',
+	'tv.mini.popOutHint':
+		'방송을 별도 창으로 엽니다. 다른 화면으로 옮길 수도 있습니다. 플레이어가 한 번 다시 시작됩니다.',
+	'tv.mini.window': '방송',
+	'tv.mini.windowGone': '이 중계는 더 이상 없습니다.',
+	'tv.mini.delay': '바둑판이 서버보다 {seconds}초 늦음',
+	'tv.mini.gameAt': '대국은 {move}수까지 진행',
+	'tv.mini.delayLess': '−5초',
+	'tv.mini.delayMore': '+5초',
+	'tv.mini.load': '방송 불러오기',
+	'tv.mini.loadHint': '방송은 {platform}에서 옵니다 – 클릭한 뒤에만 불러옵니다.',
+	'tv.stream.loadInWindow': '별도 창으로 불러오기',
+	'tv.mini.back': '방송으로 돌아가기',
+	'tv.mini.close': '방송 끄기',
+	'tv.mini.move': '방송 옮기기 (끌기 또는 화살표 키)',
+	'tv.mini.resize': '크기 바꾸기 (끌기 또는 화살표 키)',
 	'tv.stream.load': '방송 불러오기',
 
 	// StreamChat

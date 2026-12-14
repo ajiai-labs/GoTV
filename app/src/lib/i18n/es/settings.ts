@@ -90,6 +90,15 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.sounds.variant.twoBowls': 'Dos cuencos',
 	'settings.sounds.variant.drop': 'Gota',
 	'settings.sounds.sample': 'Escuchar',
+	'settings.streamOnLeave': 'Stream en directo al cambiar de página',
+	'settings.streamOnLeave.hint':
+		'Qué pasa con un stream en directo en curso cuando cambias de página en la barra superior.',
+	'settings.streamOnLeave.window': 'En su propia ventana',
+	'settings.streamOnLeave.window.description':
+		'Una ventana propia con vídeo y tablero que puedes colocar a tu gusto o mover a otra pantalla. El reproductor se reinicia una vez.',
+	'settings.streamOnLeave.mini': 'Ventana pequeña en GoTV',
+	'settings.streamOnLeave.mini.description':
+		'Sigue sin interrupción en una esquina de GoTV y, al volver a su página, regresa a su tarjeta.',
 	'settings.gameWindows': 'Ventanas de partida',
 	'settings.gameWindows.name': 'Abrir las partidas en su propia ventana',
 	'settings.gameWindows.description':

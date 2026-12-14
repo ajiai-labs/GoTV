@@ -83,6 +83,14 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.sounds.variant.twoBowls': '双颂钵',
 	'settings.sounds.variant.drop': '水滴',
 	'settings.sounds.sample': '试听',
+	'settings.streamOnLeave': '切换页面时的直播',
+	'settings.streamOnLeave.hint': '在顶部栏切换页面时，正在播放的直播如何处理。',
+	'settings.streamOnLeave.window': '独立窗口',
+	'settings.streamOnLeave.window.description':
+		'视频和棋盘显示在独立窗口中，你可以随意摆放或移到另一个屏幕。播放器会重新启动一次。',
+	'settings.streamOnLeave.mini': 'GoTV 内的小窗口',
+	'settings.streamOnLeave.mini.description':
+		'在 GoTV 的角落里不间断地继续播放，回到原页面时会回到卡片中。',
 	'settings.gameWindows': '对局窗口',
 	'settings.gameWindows.name': '在独立窗口中打开对局',
 	'settings.gameWindows.description':

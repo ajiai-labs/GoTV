@@ -116,6 +116,7 @@ export const chat: PartialTranslation<typeof de> = {
 		one: '{count} partie n’a pas pu être chargée.',
 		other: '{count} parties n’ont pas pu être chargées.'
 	},
+	'chat.profile.training': 'S’exercer avec mes parties',
 	'chat.profile.noTagged': 'Aucune partie commentée.',
 	'chat.summary.white': 'Blanc',
 	'chat.summary.black': 'Noir',

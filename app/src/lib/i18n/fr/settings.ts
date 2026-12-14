@@ -92,6 +92,15 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.sounds.variant.twoBowls': 'Deux bols',
 	'settings.sounds.variant.drop': 'Goutte',
 	'settings.sounds.sample': 'Écouter',
+	'settings.streamOnLeave': 'Stream en direct au changement de page',
+	'settings.streamOnLeave.hint':
+		'Ce que devient un stream en direct en cours quand vous changez de page dans la barre du haut.',
+	'settings.streamOnLeave.window': 'Dans sa propre fenêtre',
+	'settings.streamOnLeave.window.description':
+		'Une fenêtre à part avec la vidéo et le plateau, que vous pouvez placer à votre guise ou déplacer sur un autre écran. Le lecteur redémarre alors une fois.',
+	'settings.streamOnLeave.mini': 'Petite fenêtre dans GoTV',
+	'settings.streamOnLeave.mini.description':
+		'Continue sans interruption dans un coin de GoTV et revient à sa place sur sa page.',
 	'settings.gameWindows': 'Fenêtres de partie',
 	'settings.gameWindows.name': 'Ouvrir les parties dans leur propre fenêtre',
 	'settings.gameWindows.description':

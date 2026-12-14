@@ -1,5 +1,10 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- Alle Texte gibt es jetzt auch in den neun maschinell übersetzten Sprachen (267 je Sprache fehlten und erschienen auf
+  Englisch, vor allem KataGo-Training, Importe und Modellwahl).
+
 ## Desktop 0.4.16 (14.12.2026)
 
 Änderungen seit `desktop-v0.4.15`:

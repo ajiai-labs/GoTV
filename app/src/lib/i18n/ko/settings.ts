@@ -89,6 +89,15 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.sounds.variant.twoBowls': '싱잉볼 두 개',
 	'settings.sounds.variant.drop': '물방울',
 	'settings.sounds.sample': '듣기',
+	'settings.streamOnLeave': '페이지를 바꿀 때의 라이브 방송',
+	'settings.streamOnLeave.hint':
+		'위쪽 막대에서 페이지를 바꿀 때 재생 중인 라이브 방송을 어떻게 할지.',
+	'settings.streamOnLeave.window': '별도 창',
+	'settings.streamOnLeave.window.description':
+		'영상과 바둑판이 있는 별도 창으로, 원하는 곳에 배치하거나 다른 화면으로 옮길 수 있습니다. 플레이어가 한 번 다시 시작됩니다.',
+	'settings.streamOnLeave.mini': 'GoTV 안의 작은 창',
+	'settings.streamOnLeave.mini.description':
+		'GoTV 한쪽 구석에서 끊김 없이 이어지고, 원래 페이지로 가면 카드 안으로 돌아갑니다.',
 	'settings.gameWindows': '대국 창',
 	'settings.gameWindows.name': '대국을 별도 창으로 열기',
 	'settings.gameWindows.description':

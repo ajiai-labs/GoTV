@@ -116,6 +116,7 @@ export const chat: PartialTranslation<typeof de> = {
 		one: 'Impossibile caricare 1 partita.',
 		other: 'Impossibile caricare {count} partite.'
 	},
+	'chat.profile.training': 'Esercitati con le mie partite',
 	'chat.profile.noTagged': 'Nessuna partita commentata.',
 	'chat.summary.white': 'Bianco',
 	'chat.summary.black': 'Nero',

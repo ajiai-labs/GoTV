@@ -115,6 +115,7 @@ export const chat: PartialTranslation<typeof de> = {
 		one: '대국 1개를 불러오지 못했습니다.',
 		other: '대국 {count}개를 불러오지 못했습니다.'
 	},
+	'chat.profile.training': '내 대국으로 연습',
 	'chat.profile.noTagged': '코멘트한 대국이 없습니다.',
 	'chat.summary.white': '백',
 	'chat.summary.black': '흑',

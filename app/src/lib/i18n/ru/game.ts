@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Не сохранено – KGS не подтвердил.',
 	'game.review.youControl': 'Управление у тебя: все здесь видят твои ходы и переходы.',
 	'game.review.control': 'Управление: {name}',
+	'game.screen.waiting':
+		'Ждём игрока {name}. Если соперник в сети, KGS его известил, и партия продолжится здесь. Если он не придёт, закрой её и попробуй позже.',
+	'game.screen.closeWaiting': 'Закрыть партию …',
 	'game.screen.adjourned':
 		'Партия отложена – KGS прервал её после обрыва соединения. «Продолжить» загрузит её снова и известит соперника.',
 	'game.screen.resume': 'Продолжить',
@@ -112,6 +115,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': 'Партия не окончена',
 	'game.play.leaveText':
 		'Партия ещё не окончена. Если ты уйдёшь сейчас, соперник будет тебя ждать – продолжить можно позже в разделе «Играть».',
+	'game.play.leaveAdjourned':
+		'Соперника сейчас нет. «Покинуть» закрывает партию; она остаётся в разделе «Незаконченные партии», и можно попробовать снова позже. «Сдаться» завершает её окончательно.',
 	'game.play.leaveYes': 'Покинуть',
 	'game.play.leaveBack': 'Назад к партии',
 

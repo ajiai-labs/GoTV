@@ -504,7 +504,7 @@ export const replay: Translation<typeof de> = {
 		other: '{count} files could not be stored (storage full?).'
 	},
 	'replay.train.unratedSelf':
-		'KataGo could not rate it – “Sitzt” or “Später wiederholen” is your own judgement now.',
+		'KataGo could not rate it – “Got it” or “Repeat later” is your own judgement now.',
 	'replay.repeat.notSaved': {
 		one: '1 answer could not be stored (storage full?) – that exercise comes back as before.',
 		other:

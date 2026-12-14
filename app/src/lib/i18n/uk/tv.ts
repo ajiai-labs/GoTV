@@ -119,6 +119,25 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.stream.placeholder':
 		'Стрим вбудовано через офіційний плеєр {platform}. GoTV зʼєднується з {platform} лише після твого натискання.',
 	'tv.stream.channelHint': 'Якщо канал зараз не в ефірі, плеєр повідомить, що він офлайн.',
+	'tv.mini.board': 'Дошка',
+	'tv.mini.boardWaiting': 'Дошка зʼявиться, щойно почнеться партія.',
+	'tv.mini.boardDelayed': 'Дошка зʼявиться із заданою затримкою …',
+	'tv.mini.popOut': 'В окремому вікні',
+	'tv.mini.popOutHint':
+		'Відкриває стрим в окремому вікні, яке можна перенести й на інший екран. Плеєр при цьому один раз запуститься заново.',
+	'tv.mini.window': 'Стрим',
+	'tv.mini.windowGone': 'Цієї трансляції більше немає.',
+	'tv.mini.delay': 'Дошка відстає від сервера на {seconds} с',
+	'tv.mini.gameAt': 'партія на ході {move}',
+	'tv.mini.delayLess': '−5 с',
+	'tv.mini.delayMore': '+5 с',
+	'tv.mini.load': 'Завантажити стрим',
+	'tv.mini.loadHint': 'Стрим іде з {platform} – він завантажиться лише після твого натискання.',
+	'tv.stream.loadInWindow': 'Завантажити в окремому вікні',
+	'tv.mini.back': 'Назад до стриму',
+	'tv.mini.close': 'Зупинити стрим',
+	'tv.mini.move': 'Перемістити стрим (потягніть або скористайтеся стрілками)',
+	'tv.mini.resize': 'Змінити розмір (потягніть або скористайтеся стрілками)',
 	'tv.stream.load': 'Завантажити стрим',
 
 	// StreamChat

@@ -42,6 +42,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.saveFailed': 'Non salvata – KGS non ha confermato.',
 	'game.review.youControl': 'Hai il controllo: tutti qui vedono le tue mosse e la tua navigazione.',
 	'game.review.control': 'Controllo: {name}',
+	'game.screen.waiting':
+		'In attesa di {name}. Se l’avversario è online, KGS lo ha avvisato e la partita continua qui. Se non arriva, chiudila e riprova più tardi.',
+	'game.screen.closeWaiting': 'Chiudi la partita …',
 	'game.screen.adjourned':
 		'Partita aggiornata – KGS l’ha interrotta dopo la caduta della connessione. «Riprendi» la ricarica e avvisa l’avversario.',
 	'game.screen.resume': 'Riprendi',
@@ -106,6 +109,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': 'Partita non finita',
 	'game.play.leaveText':
 		'La partita non è ancora finita. Se la lasci ora, l’avversario ti aspetta – potrai riprenderla più tardi in “Gioca”.',
+	'game.play.leaveAdjourned':
+		'L’avversario al momento non c’è. «Lascia» chiude la partita: resta in «Partite non finite» e puoi riprovare più tardi. «Abbandona» la termina definitivamente.',
 	'game.play.leaveYes': 'Lascia',
 	'game.play.leaveBack': 'Torna alla partita',
 

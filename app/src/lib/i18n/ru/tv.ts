@@ -119,6 +119,25 @@ export const tv: PartialTranslation<typeof de> = {
 	'tv.stream.placeholder':
 		'Стрим встраивается через официальный плеер {platform}. GoTV подключается к {platform} только после твоего нажатия.',
 	'tv.stream.channelHint': 'Если канал сейчас не в эфире, плеер сообщит, что он офлайн.',
+	'tv.mini.board': 'Доска',
+	'tv.mini.boardWaiting': 'Доска появится, как только начнётся партия.',
+	'tv.mini.boardDelayed': 'Доска появится с заданной задержкой …',
+	'tv.mini.popOut': 'В отдельном окне',
+	'tv.mini.popOutHint':
+		'Открывает стрим в отдельном окне, которое можно перенести и на другой экран. Плеер при этом один раз запустится заново.',
+	'tv.mini.window': 'Стрим',
+	'tv.mini.windowGone': 'Этой трансляции больше нет.',
+	'tv.mini.delay': 'Доска отстаёт от сервера на {seconds} с',
+	'tv.mini.gameAt': 'партия на ходе {move}',
+	'tv.mini.delayLess': '−5 с',
+	'tv.mini.delayMore': '+5 с',
+	'tv.mini.load': 'Загрузить стрим',
+	'tv.mini.loadHint': 'Стрим идёт с {platform} – он загрузится только после твоего нажатия.',
+	'tv.stream.loadInWindow': 'Загрузить в отдельном окне',
+	'tv.mini.back': 'Назад к стриму',
+	'tv.mini.close': 'Остановить стрим',
+	'tv.mini.move': 'Переместить стрим (потяните или используйте стрелки)',
+	'tv.mini.resize': 'Изменить размер (потяните или используйте стрелки)',
 	'tv.stream.load': 'Загрузить стрим',
 
 	// StreamChat

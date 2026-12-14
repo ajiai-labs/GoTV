@@ -37,7 +37,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.winBar.white': 'Білі',
 	'replay.winBar.lead': '{leader} +{points}',
 	'replay.winBar.label': 'Чорні {black} %, Білі {white} % – {leader} попереду на {points} оч.',
-	'replay.katago.settings': 'Налаштування (візити, мережа, вигляд)',
+	'replay.katago.settings': 'Налаштування (візити, модель, вигляд)',
 	'replay.mode.label': 'Вигляд',
 	'replay.mode.analysis': 'Аналіз',
 	'replay.mode.training': 'Знайти ходи',
@@ -69,6 +69,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.view.sgfFile': 'Файл SGF:',
 	'replay.view.pasteSgf': 'Вставити SGF:',
 	'replay.view.loadButton': 'Завантажити',
+	'replay.view.more': 'Більше',
+	'replay.view.loading': 'Завантаження партії …',
 	'replay.view.loadingExample': 'Завантаження фінальної партії …',
 	'replay.view.unknownError': 'Невідома помилка',
 
@@ -89,9 +91,40 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.visitCount': 'візитів: {visits}',
 	'replay.katago.visitsExplain':
 		'глибина розрахунку: скільки позицій прораховує KataGo – більше точніше, але довше',
+	'replay.katago.netTipTitle': 'Точніші оцінки із сильною моделлю.',
+	'replay.katago.netTip':
+		'KataGo рахує на твоїй відеокарті. Модель b18 бачить набагато більше, ніж вбудована, особливо в сутичках.',
+	'replay.katago.netTipClose': 'Більше не показувати',
+	'replay.katago.onGpu': 'відеокарта',
+	'replay.katago.onCpu': 'процесор',
 	'replay.katago.visitCountTotal': 'візитів: {visits} = глибина розрахунку',
 	'replay.katago.visitsHint':
 		'Скільки разів KataGo прорахував цей хід – що більше, то надійніші значення',
+	'replay.model.title': 'Модель KataGo',
+	'replay.model.small': 'Стандартна (b6)',
+	'replay.model.smallHint': 'вбудована, швидка',
+	'replay.model.strong': 'Сильна (b18)',
+	'replay.model.strongHint': 'оцінює точніше, особливо в сутичках – рахує довше',
+	'replay.model.strongSlow': 'точніша, але без відеокарти дуже повільна',
+	'replay.model.own': 'Власний файл',
+	'replay.model.ownHint': 'мережа KataGo, яка в тебе вже є',
+	'replay.model.chooseOwn': 'Вибрати файл …',
+	'replay.model.get': 'Завантажити й використати · {size} МБ',
+	'replay.model.loading': 'Модель завантажується',
+	'replay.model.received': '{done} з {total} МБ',
+	'replay.model.cancel': 'Скасувати',
+	'replay.model.failed': 'Завантажити не вдалося. Спробуй ще раз або завантаж файл вручну:',
+	'replay.model.download': '1. Завантажити ({size} МБ)',
+	'replay.model.choose': '2. Вибрати файл …',
+	'replay.model.active': 'Використовується: {what}',
+	'replay.model.kept': 'збережена на цьому пристрої',
+	'replay.model.saving': 'зберігається – не закривай вікно …',
+	'replay.model.opening': 'Відкривається збережена модель …',
+	'replay.model.notKept': 'не збережена – діє до закриття сторінки',
+	'replay.model.remove': 'Видалити з пристрою',
+	'replay.model.removeThis': 'Видалити з пристрою: {name}',
+	'replay.model.change': 'Змінити модель',
+	'replay.model.fold': 'Згорнути',
 	'replay.swing.toggle': 'Де втрачаються очки?',
 	'replay.swing.running': 'KataGo порівнює території …',
 	'replay.swing.failed': 'Порівняння не вдалося.',
@@ -102,7 +135,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.swing.compareWith': 'Порівняти з найкращим ходом KataGo:',
 	'replay.swing.updating': '(оновлюється після глибшого пошуку …)',
 	'replay.swing.same': 'У партії зіграли перший вибір KataGo – тут нема чого порівнювати.',
-	'replay.katago.savedEvaluation': 'Оцінка від {date} · мережа: {net}',
+	'replay.katago.savedEvaluation': 'Оцінка від {date} · модель: {net}',
 	'replay.katago.evaluateAgain': 'Оцінити знову',
 	'replay.katago.offHint':
 		'працює в браузері, нічого не надсилається; оцінку й кращі ходи показує лише після увімкнення',
@@ -134,9 +167,23 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.recent.title': 'Турнірні партії за останні місяці: {months}',
 	'replay.recent.replaySgf': 'Відтворити SGF',
 	'replay.recent.empty': 'За останні місяці турнірних партій немає.',
+	'replay.myKgs.title': 'Мої партії на KGS',
+	'replay.myKgs.note':
+		'Твої останні завершені партії – клік відкриває партію для аналізу з KataGo.',
+	'replay.myKgs.against': 'проти {name}',
+	'replay.myKgs.evaluated': {
+		one: 'оцінена · {count} твоя помилка',
+		few: 'оцінена · {count} твої помилки',
+		many: 'оцінена · {count} твоїх помилок',
+		other: 'оцінена · {count} твоєї помилки'
+	},
+	'replay.myKgs.colorBlack': 'чорними',
+	'replay.myKgs.all': 'Усі партії ({count})',
+	'replay.myKgs.colorWhite': 'білими',
 
 	// RecentlyReplayed
 	'replay.recently.title': 'Нещодавно відтворені',
+	'replay.classics.alphagoTitle': 'AlphaGo (2015–2017)',
 	'replay.classics.historyTitle': 'Класика доби Едо',
 	'replay.classics.alphagoNote': 'Партії, у яких програма перемогла найкращих гравців світу.',
 	'replay.classics.historyNote': 'Знамениті партії японських майстрів XVII–XIX століть.',
@@ -243,6 +290,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.noStorage': 'Цей браузер не зберігає жодних даних.',
 	'replay.backup.saved': 'Резервну копію збережено: {summary}.',
 	'replay.backup.unreadable': 'Не вдалося прочитати файл.',
+	'replay.backup.full':
+		'Сховище цього браузера заповнене. Нічого не відновлено, твої дані тут не змінилися.',
 	'replay.backup.restored': 'Резервну копію відновлено. GoTV перезавантажується …',
 	'replay.backup.nothingNew': 'Нічого відновлювати – ці дані вже є тут.',
 	'replay.backup.title': 'Мої дані',
@@ -250,6 +299,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Улюблене, відтворені партії із закладками й варіантами, налаштування – лише в цьому браузері. За допомогою файлу резервної копії їх можна перенести на інший пристрій.',
 	'replay.backup.save': 'Зберегти резервну копію',
 	'replay.backup.load': 'Відновити резервну копію …',
+	'replay.backup.skipped': 'Не перенесено (пошкоджено або завелике): {keys}',
 	'replay.backup.pending': 'Резервна копія від {date}: {summary}.',
 	'replay.backup.restoreHint':
 		'Відновлення лише додає: те, що вже збережено тут, залишається; для тієї самої партії перемагає новіший стан.',
@@ -282,7 +332,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.search': 'Шукати задачі',
 	'replay.train.paused': 'Ваша партія почалася – тренування завершено. Успіху!',
 	'replay.train.blocked': 'Не для партії, яка ще триває.',
-	'replay.train.empty': 'У цій партії немає ходів на цьому етапі.',
+	'replay.train.empty': 'У цій партії немає ходів.',
 	'replay.train.searching': 'KataGo шукає задачі … {done} з {total} позицій, знайдено {found}',
 	'replay.train.ask': 'Хід {move}: ходять {color} – поставте свій хід на дошку.',
 	'replay.train.askTask': 'Задача {number} · хід {move}: ходять {color} – знайдіть найкращий хід.',
@@ -322,6 +372,21 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.eta': '· лишилося близько {minutes} хв',
 	'replay.train.noQuestion':
 		'Задачі ще немає – KataGo ще шукає (поступ у «Знайти ходи»). Щоб вгадувати одразу, оберіть «Кожен хід».',
+	'replay.train.backFirst': 'Інші ходи можна спробувати в позиції задачі – «До вихідної позиції».',
+	'replay.train.tryMore':
+		'Лабораторія: клік у вихідній позиції пробує хід, в іншому місці (або через «Грати далі») ви граєте цілий варіант за обидві сторони – KataGo оцінює кожен хід. Зараховується лише ваша перша відповідь.',
+	'replay.train.tries': 'Ваші ходи',
+	'replay.train.tryLine': 'Показати варіант після цього ходу',
+	'replay.train.tryBetterThanGame': 'краще, ніж у партії',
+	'replay.train.found': 'Знайдено: {point} не гірший за найкращий хід KataGo.',
+	'replay.train.foundChecked':
+		'Знайдено: {point} – перевірено ще раз із більшою глибиною розрахунку, не гірший за найкращий хід KataGo.',
+	'replay.train.hintArea': 'Підказка: область',
+	'replay.train.hintCandidates': 'Підказка: три кандидати',
+	'replay.train.reveal': 'Показати розв’язок',
+	'replay.train.backToQuestion': 'До вихідної позиції',
+	'replay.train.ratingHidden':
+		'Ваш хід {point}: шанс на перемогу {win} % (на {drop} в. п. менше), на {points} оч. гірше за найкращий хід KataGo.',
 	'replay.train.pressNext': 'До наступного питання веде кнопка у «Знайти ходи».',
 	'replay.train.concealed': 'Під час вправи KataGo приховано, щоб ніщо не видало відповідь.',
 	'replay.drill.start': 'Потренувати помилки ({count})',
@@ -365,6 +430,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'KataGo далі аналізує показану позицію (до 12 800 візитів); значення стають точнішими. Навантажує комп’ютер.',
 	'replay.katago.continuing': 'рахує далі …',
 	'replay.katago.continuePaused': 'на паузі, поки GoTV у фоні',
+	'replay.katago.continuePausedOwnGame': 'на паузі, поки триває твоя партія',
 	'replay.graph.summary': {
 		one: '{count} помилка, разом {points} оч.',
 		few: '{count} помилки, разом {points} оч.',
@@ -377,7 +443,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.graph.nextMistakeKey': 'Клавіша Page Down',
 	'replay.tree.label': 'Дерево партії: партія та варіанти',
 	'replay.tree.suggestion': 'Пропозиція KataGo {rank}, хід {move} – клік додає варіант',
-	'replay.tree.resize': 'Висота дерева – потягніть або скористайтеся стрілками',
+	'replay.tree.resize':
+		'Висота дерева партії – потягніть або скористайтеся стрілками, End = урівень з дошкою',
 	'replay.katago.layLineAt': 'Додати варіант {rank} ({point})',
 	'replay.katago.split': 'Ширина списку KataGo і дерева – потягніть або скористайтеся стрілками',
 	'replay.katago.splitValue': 'Список {percent} %',
@@ -445,12 +512,314 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptTitle': 'Збережено для повторення:',
 	'replay.moments.keptEntry': 'Хід {move} · {color} · −{points}',
 	'replay.moments.forget': 'Прибрати хід {move} з повторення',
+	'replay.training.dueCounts': 'цифри: до повторення сьогодні',
+	'replay.training.startRound': 'Почати тренування',
+	'replay.training.roundAll': {
+		one: 'Цей раунд: {count} задача до повторення з усіх етапів.',
+		few: 'Цей раунд: {count} задачі до повторення з усіх етапів.',
+		many: 'Цей раунд: {count} задач до повторення з усіх етапів.',
+		other: 'Цей раунд: {count} задачі до повторення з усіх етапів.'
+	},
+	'replay.training.roundOpening': {
+		one: 'Цей раунд: {count} задача на дебют до повторення.',
+		few: 'Цей раунд: {count} задачі на дебют до повторення.',
+		many: 'Цей раунд: {count} задач на дебют до повторення.',
+		other: 'Цей раунд: {count} задачі на дебют до повторення.'
+	},
+	'replay.training.roundMiddle': {
+		one: 'Цей раунд: {count} задача на середину партії до повторення.',
+		few: 'Цей раунд: {count} задачі на середину партії до повторення.',
+		many: 'Цей раунд: {count} задач на середину партії до повторення.',
+		other: 'Цей раунд: {count} задачі на середину партії до повторення.'
+	},
+	'replay.training.roundEndgame': {
+		one: 'Цей раунд: {count} задача на йосе до повторення.',
+		few: 'Цей раунд: {count} задачі на йосе до повторення.',
+		many: 'Цей раунд: {count} задач на йосе до повторення.',
+		other: 'Цей раунд: {count} задачі на йосе до повторення.'
+	},
+	'replay.training.stateLabel': 'Прогрес навчання',
+	'replay.training.state.all': 'Усі',
+	'replay.training.state.new': 'Нове',
+	'replay.training.state.repeat': 'Повторити',
+	'replay.training.state.known': 'Запам’ятав',
+	'replay.training.dueOn': 'знову {day}',
+	'replay.training.practiseSelection': {
+		one: 'Розв’язати {count} вибрану задачу',
+		few: 'Розв’язати {count} вибрані задачі',
+		many: 'Розв’язати {count} вибраних задач',
+		other: 'Розв’язати {count} вибраної задачі'
+	},
+	'replay.training.record': 'спроб: {practised} · влучань: {hits}',
+	'replay.training.teacherPick': 'Тренувати: {phase}',
+	'replay.training.roundPhase': '{phase}: влучань {hits} з {total}',
+	'replay.training.teacher':
+		'Тренер: твій найслабший етап партії – {phase}. З першої спроби останнім часом розв’язано позицій: {hits} з {practised}.',
+	'replay.training.unrated': 'без оцінки: {count}',
+	'replay.import.title': 'Імпортовані партії',
+	'replay.import.hint':
+		'Файли SGF твоїх партій з OGS, Fox або з клубу – чи завершена партія іншого гравця з KGS, щоб на ній вчитися. Файли залишаються на твоєму пристрої.',
+	'replay.import.files': 'Вибрати файли …',
+	'replay.import.folder': 'Вибрати папку …',
+	'replay.import.drop': 'або перетягни їх сюди',
+	'replay.import.reading': 'Читання файлів …',
+	'replay.import.files.count': {
+		one: '{count} файл',
+		few: '{count} файли',
+		many: '{count} файлів',
+		other: '{count} файлу'
+	},
+	'replay.import.ready': 'можна оцінити: {count}',
+	'replay.import.done': 'уже оцінено: {count}',
+	'replay.import.twice': 'повторів: {count}',
+	'replay.import.unfinished': 'без остаточного результату: {count}',
+	'replay.import.broken': 'не читається: {count}',
+	'replay.import.choice': 'Що це за партія: {game}?',
+	'replay.import.choice.mine-black': 'Моя партія чорними ({black})',
+	'replay.import.choice.mine-white': 'Моя партія білими ({white})',
+	'replay.import.choice.study-both': 'Навчальний матеріал – обидва кольори',
+	'replay.import.choice.study-black': 'Навчальний матеріал – чорні ({black})',
+	'replay.import.choice.study-white': 'Навчальний матеріал – білі ({white})',
+	'replay.import.choiceHint':
+		'Твої партії враховуються в розділі «Де ти втрачаєш очки», навчальний матеріал – лише для задач. GoTV запам’ятовує твої імена й наступного разу тебе впізнає.',
+	'replay.import.start': {
+		one: 'Оцінити {count} партію',
+		few: 'Оцінити {count} партії',
+		many: 'Оцінити {count} партій',
+		other: 'Оцінити {count} партії'
+	},
+	'replay.import.cancel': 'Відкинути',
+	'replay.import.running': 'Партія {game} з {total}: {name}',
+	'replay.import.evaluated': {
+		one: 'Оцінено {count} імпортовану партію.',
+		few: 'Оцінено {count} імпортовані партії.',
+		many: 'Оцінено {count} імпортованих партій.',
+		other: 'Оцінено {count} імпортованої партії.'
+	},
+	'replay.import.sourceLabel': 'Джерело',
+	'replay.import.source.own': 'Власні партії',
+	'replay.import.source.material': 'Навчальний матеріал',
+	'replay.import.empty': 'без ходів: {count}',
+	'replay.import.skippedList': 'Пропущені файли',
+	'replay.import.why.unfinished': 'у файлі немає остаточного результату (RE: {result})',
+	'replay.import.why.empty': 'немає ходів – оцінювати нічого (результат: {result})',
+	'replay.import.why.broken': 'не читається як файл SGF',
+	'replay.import.why.twice': 'вибрано двічі',
+	'replay.import.why.done': 'уже оцінена',
+	'replay.import.why.ready': 'можна оцінити',
+	'replay.import.confirm': 'Партію завершено – усе одно оцінити',
+	'replay.import.limit':
+		'Буде оцінено перші {count} з {total} – потім просто вибери файли ще раз, уже оцінені GoTV пропустить.',
+	'replay.import.large': 'завеликі: {count}',
+	'replay.import.unread': 'не прочитано: {count} (щонайбільше 200 за раз)',
+	'replay.import.why.large': 'завеликий для партії (понад 1 МБ)',
+	'replay.import.source': 'імпорт SGF',
+	'replay.import.list.title': 'Імпортовані партії ({count})',
+	'replay.import.list.own': 'Власна партія ({color}) · імпорт SGF',
+	'replay.import.list.material': 'Навчальний матеріал · імпорт SGF',
+	'replay.import.list.open': 'Відкрити',
+	'replay.import.list.save': 'Зберегти SGF',
+	'replay.import.list.noCopy': 'У GoTV немає копії – вибери файл ще раз, і вона додасться.',
+	'replay.import.list.remove': 'Прибрати з тренування …',
+	'replay.import.list.removeWhat':
+		'Буде видалено: задачі з цієї партії ({count}) разом із прогресом навчання, її оцінку та запис у розділі «Де ти втрачаєш очки». Позиції, збережені вручну, копія в GoTV і файл на твоєму комп’ютері залишаться.',
+	'replay.import.list.removeYes': 'Прибрати',
+	'replay.import.takeOver': {
+		one: 'Лише додати ({count})',
+		few: 'Лише додати ({count})',
+		many: 'Лише додати ({count})',
+		other: 'Лише додати ({count})'
+	},
+	'replay.import.openFolder': 'Відкрити папку імпорту',
+	'replay.import.folderHint':
+		'Тут лежать твої імпортовані партії. Файли SGF, які ти скопіюєш сюди сам, з’являться в списку нижче.',
+	'replay.import.folderFailed': 'Не вдалося відкрити папку.',
+	'replay.import.list.notYet': 'Ще не оцінена · імпорт SGF',
+	'replay.import.list.noCopyShort': 'немає копії в GoTV',
+	'replay.import.list.exercises': {
+		one: '{count} задача',
+		few: '{count} задачі',
+		many: '{count} задач',
+		other: '{count} задачі'
+	},
+	'replay.import.list.evaluateNew': {
+		one: 'Оцінити {count} ще не оцінену партію …',
+		few: 'Оцінити {count} ще не оцінені партії …',
+		many: 'Оцінити {count} ще не оцінених партій …',
+		other: 'Оцінити {count} ще не оціненої партії …'
+	},
+	'replay.import.list.delete': 'Видалити копію SGF …',
+	'replay.import.list.deleteWhat':
+		'Копію цієї партії в GoTV буде видалено. Оцінка й задачі залишаться в тренуванні; файл в іншому місці на твоєму комп’ютері теж залишиться.',
+	'replay.import.list.deleteYes': 'Видалити копію',
+	'replay.import.adopt.button': 'Додати до імпортованих партій',
+	'replay.import.adopt.what': 'Що це за партія?',
+	'replay.import.adopt.confirm': 'Додати',
+	'replay.import.adopt.done': 'Додано як «{name}».',
+	'replay.import.adopt.already': 'Уже імпортовано («{name}»).',
+	'replay.import.adopt.toList': 'До імпортованих партій',
+	'replay.import.adopt.failed': 'Не вдалося зберегти копію.',
+	'replay.train.stepLabel': 'Хід за ходом',
+	'replay.train.stepBack': 'На хід менше',
+	'replay.train.stepNext': 'На хід більше',
+	'replay.train.stepOf': '{shown} з {total}',
+	'replay.train.stepAll': 'Увесь варіант',
+	'replay.train.swing': 'Де кращий хід виграє територію?',
+	'replay.train.swingRunning': 'KataGo порівнює території …',
+	'replay.train.swingReady':
+		'Червоне: тут ваш хід втрачає територію порівняно з найкращим ходом KataGo, зелене: тут він виграє.',
+	'replay.train.swingNone':
+		'Різниці в території майже немає – кращий хід цінний іншим (сила, сенте).',
+	'replay.train.swingFailed': 'Порівняння не вдалося.',
+	'replay.training.roundMix': 'Цей раунд · {parts} – спершу ті, що чекають найдовше.',
+	'replay.training.roundPart': '{count}× {phase}',
+	'replay.import.list.deleteFailed': 'Не вдалося видалити копію.',
+	'replay.import.notKept': {
+		one: 'Не вдалося зберегти {count} файл (сховище заповнене?).',
+		few: 'Не вдалося зберегти {count} файли (сховище заповнене?).',
+		many: 'Не вдалося зберегти {count} файлів (сховище заповнене?).',
+		other: 'Не вдалося зберегти {count} файлу (сховище заповнене?).'
+	},
+	'replay.train.unratedSelf':
+		'KataGo не зміг оцінити хід – «Запам’ятав» чи «Повторити пізніше» тепер вирішуєте ви самі.',
+	'replay.repeat.notSaved': {
+		one: 'Не вдалося зберегти {count} відповідь (сховище заповнене?) – ця задача повернеться, як і раніше.',
+		few: 'Не вдалося зберегти {count} відповіді (сховище заповнене?) – ці задачі повернуться, як і раніше.',
+		many: 'Не вдалося зберегти {count} відповідей (сховище заповнене?) – ці задачі повернуться, як і раніше.',
+		other:
+			'Не вдалося зберегти {count} відповіді (сховище заповнене?) – ці задачі повернуться, як і раніше.'
+	},
+	'replay.import.inFolder': 'уже в розділі «Імпортовані партії»',
+	'replay.train.removeTry': 'Прибрати спробу {point}',
+	'replay.train.continueTry': 'Грати далі з {point}',
+	'replay.train.labMove': 'Лабораторія',
+	'replay.train.labUnrated': 'без оцінки',
+	'replay.train.labRating':
+		'шанс на перемогу {percent} %, на {points} оч. гірше за найкращий хід KataGo',
+	'replay.train.hintsHide': 'Сховати підказку',
+	'replay.train.hintsShow': 'Показати підказку',
+	'replay.train.undo': 'Скасувати хід',
+	'replay.train.restart': 'Скинути спроби',
+	'replay.train.prevTask': '‹ Попередня задача',
+	'replay.training.pageTitle': 'Тренування з KataGo – GoTV',
+	'replay.training.intro':
+		'Вчися на власних партіях: KataGo шукає твої помилки, а ти знаходиш кращий хід.',
+	'replay.training.mixed': 'Усі етапи',
+	'replay.training.phase': 'Етап партії',
+	'replay.training.noTasks':
+		'Задач ще немає. Створи їх зі своїх партій або збережи під час відтворення позицію для повторення.',
+	'replay.training.noneInPhase': 'Тут сьогодні повторювати нічого.',
+	'replay.training.how':
+		'Ти бачиш позицію перед своєю помилкою й шукаєш кращий хід. Те, що вже запам’яталося, повернеться пізніше, решта – раніше.',
+	'replay.training.makeTitle': 'Мої партії на KGS',
+	'replay.training.makeHint':
+		'KataGo шукає помилки у твоїх останніх завершених партіях на KGS. Найдорожчі стають задачами, щонайбільше три на партію. Кожна партія один раз завантажується, один раз оцінюється й зберігається. Усе починається лише після твого натискання.',
+	'replay.training.make': 'Створити задачі з моїх партій',
+	'replay.training.allDone': 'Усе оцінено',
+	'replay.training.noGames': 'У твоєму архіві KGS ще немає завершених публічних партій.',
+	'replay.training.login': 'Увійди в KGS – і побачиш тут свої нові партії.',
+	'replay.training.desktopOnly':
+		'Задачі з твоїх партій на KGS є в настільному застосунку. Позиції, збережені під час відтворення, можна тренувати й тут.',
+	'replay.training.running': 'Партія {game} з {total}: проти {name}',
+	'replay.training.stop': 'Зупинити',
+	'replay.training.stopHint': 'Готові партії залишаться, продовжити можна пізніше.',
+	'replay.training.stopped': 'Зупинено.',
+	'replay.training.stoppedOwnGame': 'Зупинено: почалася твоя власна партія.',
+	'replay.training.ownGame': 'Під час твоєї власної партії KataGo не рахує.',
+	'replay.training.netHint':
+		'Кожна партія оцінюється один раз. Сильна модель знаходить твої помилки надійніше – краще завантаж її заздалегідь.',
+	'replay.training.folder': 'Відкрити папку',
+	'replay.training.folderHint': 'Тут лежать твої завантажені партії як файли SGF.',
+	'replay.training.folderFailed': 'Не вдалося відкрити папку.',
+	'replay.training.statsTitle': 'Де ти втрачаєш очки',
+	'replay.training.perGame': 'Партія за партією',
+	'replay.training.gameRow': '{date} · {name}',
+	'replay.training.trend':
+		'Втрати в типовій партії: останнім часом {recent} очок, до того {before} (по {count} партій на 19×19 з тією самою мережею).',
+	'replay.training.statsNote':
+		'Враховуються лише помилки від 2 очок, які KataGo підтвердив пошуком.',
+	'replay.training.toGame': 'До партії',
+	'replay.training.more': {
+		one: 'Оцінити {count} нову партію',
+		few: 'Оцінити {count} нові партії',
+		many: 'Оцінити {count} нових партій',
+		other: 'Оцінити {count} нової партії'
+	},
+	'replay.training.otherNet': {
+		one: 'Оцінити знову {count} партію (модель: {net})',
+		few: 'Оцінити знову {count} партії (модель: {net})',
+		many: 'Оцінити знову {count} партій (модель: {net})',
+		other: 'Оцінити знову {count} партії (модель: {net})'
+	},
+	'replay.training.added': {
+		one: '{count} нова задача.',
+		few: '{count} нові задачі.',
+		many: '{count} нових задач.',
+		other: '{count} нової задачі.'
+	},
+	'replay.training.statsOf': {
+		one: 'Оцінено {count} партію.',
+		few: 'Оцінено {count} партії.',
+		many: 'Оцінено {count} партій.',
+		other: 'Оцінено {count} партії.'
+	},
+	'replay.training.allTasks': {
+		one: 'Усі задачі ({count})',
+		few: 'Усі задачі ({count})',
+		many: 'Усі задачі ({count})',
+		other: 'Усі задачі ({count})'
+	},
+	'replay.training.today': 'останній раз сьогодні о {time}',
+	'replay.training.onDay': 'останній раз {day} о {time}',
+	'replay.training.howMany': 'Останні партії:',
+	'replay.training.state': 'оцінено партій: {done} з {total}',
+	'replay.training.noPace': 'Скільки це триватиме, GoTV покаже після першої партії.',
+	'replay.training.stopping': 'Зупиняється …',
+	'replay.training.elsewhere': 'Партії зараз оцінює інше вікно GoTV.',
+	'replay.training.thisAdd': 'Додати до тренування',
+	'replay.training.thisRunning': 'KataGo шукає твої помилки …',
+	'replay.training.thisDone': 'У тренуванні',
+	'replay.training.thisFailed': 'Зараз не вдалося – спробуй пізніше.',
+	'replay.training.fetching': 'завантажується з KGS …',
+	'replay.training.evaluating': 'KataGo рахує …',
+	'replay.training.seconds': 'близько {count} секунд',
+	'replay.training.secondsLeft': 'лишилося близько {count} секунд',
+	'replay.training.minutes': {
+		one: 'близько {count} хвилини',
+		few: 'близько {count} хвилин',
+		many: 'близько {count} хвилин',
+		other: 'близько {count} хвилини'
+	},
+	'replay.training.left': {
+		one: 'лишилося близько {count} хвилини',
+		few: 'лишилося близько {count} хвилин',
+		many: 'лишилося близько {count} хвилин',
+		other: 'лишилося близько {count} хвилини'
+	},
+	'replay.training.newsGames': {
+		one: '{count} нова партія для оцінки',
+		few: '{count} нові партії для оцінки',
+		many: '{count} нових партій для оцінки',
+		other: '{count} нової партії для оцінки'
+	},
+	'replay.training.newsDue': {
+		one: '{count} задача до повторення',
+		few: '{count} задачі до повторення',
+		many: '{count} задач до повторення',
+		other: '{count} задачі до повторення'
+	},
+	'replay.training.phaseTasks': 'Задачі: {phase} ({count})',
+	'replay.training.cpuHint':
+		'KataGo рахує тут на процесорі. Залишайся на стандартній моделі – b18 була б занадто повільною.',
+	'replay.training.full':
+		'Сховище браузера заповнене. Цю партію не збережено, попередні збережено. Видали старі задачі або зроби резервну копію даних.',
+	'replay.repeat.skip': 'Наступна задача ›',
 	'replay.repeat.title': 'Тренування на сьогодні',
 	'replay.repeat.info': 'Твої збережені помилки · знайди хід KataGo',
 	'replay.repeat.ask':
 		'Задача {number} з {total}: хід {move}, ходять {color} – знайдеш хід кращий, ніж у партії?',
 	'replay.repeat.how': 'Як пройшло?',
-	'replay.repeat.again': 'Ще раз',
+	'replay.repeat.again': 'Повторити пізніше',
 	'replay.repeat.known': 'Запам’ятав',
 	'replay.repeat.start': {
 		one: 'Розв’язати {count} задачу',
@@ -469,9 +838,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Готово.',
 	'replay.repeat.summary': 'Запам’ятав: {known} · повторити: {again}',
 	'replay.repeat.end': 'Назад до списку',
-	'replay.moments.listTitle': 'Збережено для повторення',
+	'replay.moments.listTitle': 'Усі задачі',
 	'replay.moments.noAddress':
-		'Ця партія не має адреси – вона відкриється, лише якщо завантажити її знову; позиція буде в її панелі KataGo.',
+		'Цей старіший запис не має ні адреси, ні збереженої позиції – він відкриється, лише якщо ти сам знову завантажиш партію.',
 	'replay.moments.next': 'Наступний момент',
 	'replay.moments.end': 'Завершити розбір',
 	'replay.graph.mode': 'Крива показує',

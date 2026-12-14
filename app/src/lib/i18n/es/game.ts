@@ -43,6 +43,9 @@ export const game: PartialTranslation<typeof de> = {
 	'game.review.youControl':
 		'Tienes el control: todos los presentes ven tus jugadas y tu navegación.',
 	'game.review.control': 'Control: {name}',
+	'game.screen.waiting':
+		'Esperando a {name}. Si tu rival está conectado, KGS le ha avisado y la partida sigue aquí. Si no viene, ciérrala e inténtalo más tarde.',
+	'game.screen.closeWaiting': 'Cerrar la partida …',
 	'game.screen.adjourned':
 		'Partida aplazada – KGS la interrumpió tras cortarse la conexión. «Continuar» la vuelve a cargar y avisa a tu rival.',
 	'game.screen.resume': 'Continuar',
@@ -107,6 +110,8 @@ export const game: PartialTranslation<typeof de> = {
 	'game.play.leaveTitle': 'Partida sin terminar',
 	'game.play.leaveText':
 		'La partida aún no ha terminado. Si sales ahora, tu rival te espera; puedes reanudarla más tarde en “Jugar”.',
+	'game.play.leaveAdjourned':
+		'Tu rival no está ahora mismo. «Salir» cierra la partida; sigue en «Partidas sin terminar» y puedes intentarlo más tarde. «Abandonar» la termina definitivamente.',
 	'game.play.leaveYes': 'Salir',
 	'game.play.leaveBack': 'Volver a la partida',
 

@@ -104,6 +104,7 @@ export const chat: PartialTranslation<typeof de> = {
 		one: '有 1 局对局无法加载。',
 		other: '有 {count} 局对局无法加载。'
 	},
+	'chat.profile.training': '用我的对局练习',
 	'chat.profile.noTagged': '没有已评注的对局。',
 	'chat.summary.white': '白',
 	'chat.summary.black': '黑',

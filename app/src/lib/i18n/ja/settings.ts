@@ -88,6 +88,15 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.sounds.variant.twoBowls': '2つのボウル',
 	'settings.sounds.variant.drop': 'しずく',
 	'settings.sounds.sample': '試聴',
+	'settings.streamOnLeave': 'ページ切り替え時のライブ配信',
+	'settings.streamOnLeave.hint':
+		'上部のバーでページを切り替えたとき、再生中のライブ配信をどうするか。',
+	'settings.streamOnLeave.window': '別ウィンドウ',
+	'settings.streamOnLeave.window.description':
+		'動画と碁盤を専用のウィンドウで表示し、好きな場所や別の画面に移動できます。プレーヤーは一度再起動します。',
+	'settings.streamOnLeave.mini': 'GoTV 内の小さなウィンドウ',
+	'settings.streamOnLeave.mini.description':
+		'GoTV の隅で途切れずに再生を続け、元のページに戻るとカードの中に戻ります。',
 	'settings.gameWindows': '対局ウィンドウ',
 	'settings.gameWindows.name': '対局を別ウィンドウで開く',
 	'settings.gameWindows.description':

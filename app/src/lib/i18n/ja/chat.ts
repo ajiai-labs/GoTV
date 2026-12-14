@@ -116,6 +116,7 @@ export const chat: PartialTranslation<typeof de> = {
 		one: '{count} 局を読み込めませんでした。',
 		other: '{count} 局を読み込めませんでした。'
 	},
+	'chat.profile.training': '自分の対局から練習',
 	'chat.profile.noTagged': 'コメントした対局はありません。',
 	'chat.summary.white': '白',
 	'chat.summary.black': '黒',
