@@ -1601,6 +1601,8 @@ Nachspielen) = Lernen über viele eigene Partien:
   ein fertiger b18-Download überschreibt keine spätere Wahl (`keepStrongNet`); ein beim Einlesen gelöschtes Modell gilt
   nicht mehr; die Brettspalte in `/stream` ist mindestens 250 px breit. Bewusst offen: `/desktop/katago-net` verlangt
   eine Größenangabe vom Modellserver (er schickt sie).
+  DeepSeek (abgenommen) nannte einen Restfall, ebenfalls offen gelassen: hängt der Worker ohne Fehlermeldung mitten in
+  einer Rechnung, bleibt er geladen - eine feste Obergrenze bräche b18 auf dem Prozessor ab (dort dauert es Minuten).
 - **Phase gilt für die ganze Seite** (Video 12:27): Eröffnung/Mittelspiel/Endspiel filtert auch „Partie für
   Partie“ und die Aufgabenliste; ein Klick auf den Balken wählt ebenfalls, der zweite hebt es auf.
 - **Grafikkarte oder Prozessor** (`model/gpu.ts`): b18 wird nur mit echtem WebGPU-Adapter empfohlen, sonst
