@@ -5,6 +5,7 @@
 //
 // Restoring merges and never deletes: lists are joined, a replayed game
 // keeps its newer state, plain settings come from the file.
+import { mergeLearned } from './learn/progress.ts';
 import { mergeMoments, readKeptMoments } from './learningMoments.ts';
 import { mergeEvaluations, readEvaluations } from './savedEvaluations.ts';
 import { mergeTrainedGames, readTrainedGames } from './trainingGames.ts';
@@ -238,6 +239,8 @@ const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 		...(isPlainObject(own) ? own : {}),
 		...(isPlainObject(incoming) ? incoming : {})
 	}),
+	// Go lernen: solved here or there.
+	'gotv.learn': mergeLearned,
 	// KataGo-Training: the games and exercises of both; an exercise known here
 	// keeps its place in the repetition.
 	'gotv.trainingGames': (own, incoming) =>

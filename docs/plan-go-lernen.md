@@ -198,6 +198,11 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 - Codex und DeepSeek lesen die Aufgaben gegen. Die letzte Prüfung macht der Nutzer (1 Dan) und am besten jemand, der noch
   nie gespielt hat.
 
+## Stand (15.12.2026)
+
+Schritt 1 und 2 gebaut: beide Rechner, Zug-Erklärer, Kapitel 1 (`/lernen`), 1279 Tests in Chromium und WebKit. Jetzt der
+Halt: Der Nutzer probiert Kapitel 1 aus, am besten mit jemandem, der noch nie gespielt hat. Noch nicht auf `master`.
+
 ## Reihenfolge
 
 1. Beide Rechner und Zug-Erklärer mit Tests, noch ohne Seite.

@@ -46,6 +46,7 @@
 		swing = [],
 		preview = [],
 		region = null,
+		glow = [],
 		onhover,
 		coordinates = true,
 		label,
@@ -77,6 +78,8 @@
 		preview?: Array<{ x: number; y: number; color: 'black' | 'white'; n: number }>;
 		// KataGo searches only here (a dashed frame, 05.12.2026).
 		region?: { xMin: number; xMax: number; yMin: number; yMax: number } | null;
+		// Points to look at (Go lernen): a soft ring that pulses.
+		glow?: ReadonlyArray<Point>;
 		// The point under the pointer (or null when it leaves the board).
 		onhover?: (point: Point | null) => unknown;
 		coordinates?: boolean;
@@ -630,6 +633,10 @@
 		/>
 	{/if}
 
+	{#each glow as point (point.x + '-' + point.y)}
+		<circle class="glow" cx={point.x} cy={point.y} r="0.4" />
+	{/each}
+
 	{#each preview as stone (stone.x + '-' + stone.y + '-' + stone.n)}
 		<g class="preview">
 			<circle cx={stone.x} cy={stone.y} r={radius(stone.color)} fill="url(#{uid}-{stone.color})" />
@@ -1028,6 +1035,26 @@
 		stroke-width: 0.08;
 		stroke-dasharray: 0.3 0.15;
 		pointer-events: none;
+	}
+
+	.glow {
+		fill: color-mix(in srgb, var(--accent) 28%, transparent);
+		stroke: var(--accent);
+		stroke-width: 0.07;
+		pointer-events: none;
+		animation: glow 1.4s ease-in-out infinite;
+	}
+
+	@keyframes glow {
+		50% {
+			opacity: 0.45;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.glow {
+			animation: none;
+		}
 	}
 
 	/* KataGo's expected line (05.12.2026). */
