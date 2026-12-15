@@ -1,6 +1,6 @@
 # Go lernen – Entwurf (15.12.2026)
 
-Status: Entwurf, wartet auf die Freigabe des Nutzers. Worktree `shinkgs-lernen`, Branch `feature/go-lernen`.
+Status: Entwurf, von einem zweiten Agenten als Bauendem geprüft, wartet auf die Freigabe des Nutzers. Worktree `shinkgs-lernen`, Branch `feature/go-lernen`.
 
 ## Wozu
 
@@ -8,8 +8,8 @@ Eine Seite für Menschen, die noch nie Go gespielt haben, jung und alt: „Wie f
 Spielregeln, indem man selbst Steine setzt. Nach jedem Zug sagt GoTV, **warum** er gut oder schlecht war, und das
 Programm antwortet auf dem Brett.
 
-**Gelungen ist es, wenn** jemand ohne Vorwissen nach dem Kurs eine Partie auf 9×9 zu Ende spielen und auszählen kann,
-und wenn kein Satz, den GoTV sagt, falsch ist.
+**Gelungen ist es, wenn** jemand ohne Vorwissen danach die Regeln kennt, eine fast fertige Partie auf 9×9 zu Ende
+spielt und auszählt, und wenn kein Satz, den GoTV sagt, falsch ist. (Mein Vorschlag, nicht vom Nutzer gesagt.)
 
 ### Was der Nutzer festgelegt hat
 - Regeln, Gebiet, Leben und Tod, Gebiet und Einfluss. 7×7 und 9×9 für Leben und Tod. Interaktiv, für Jung und Alt.
@@ -30,11 +30,11 @@ meistens stimmt.
 KataGo (kleines Modell b6, im Browser) auf 7×7, 9×9 und 13×13:
 - Es rechnet auf allen drei Größen.
 - **Schicksal einer Gruppe: richtig.** 24 Lehrbuchstellungen (Augenraum 2, 3 und 4 Punkte am Rand, 7×7 und 9×9): Der
-  Dreier lebt nur mit dem Zug in die Mitte (Wert der Gruppe +0,91, sonst −0,98), der Zweier ist tot, der Vierer lebt.
+  Dreier lebt nur mit dem Zug in die Mitte (Wert der Gruppe +0,91, sonst −0,98), der Zweier ist tot, der gerade Vierer lebt.
 - **„Bester Zug“: unbrauchbar für Aufgaben.** In denselben Stellungen nennt KataGo oft einen großen Punkt woanders statt
   des rettenden Zugs.
 
-Folge: Das Skript fragt nie „Was ist der beste Zug?“, sondern „Was passiert mit dieser Gruppe / diesem Gebiet?“.
+Folge: Bei Leben und Tod fragt das Skript nie „Was ist der beste Zug?“, sondern „Was passiert mit dieser Gruppe / diesem Gebiet?“.
 
 ## Wege
 
@@ -47,12 +47,12 @@ Folge: Das Skript fragt nie „Was ist der beste Zug?“, sondern „Was passier
 ## So sieht es aus
 
 ```
-Go lernen                                        12 von 27 geschafft
+Go lernen                                        12 von 28 geschafft
  1 Steine und Freiheiten   ●●●●●●     7×7
  2 Verbinden und Ko        ●●●●●○     7×7
  3 Leben und Tod           ●○○○○○○○   7×7, 9×9
- 4 Gebiet und Zählen       ○○○○       9×9
- 5 Gebiet und Einfluss     ○○○○       13×13
+ 4 Gebiet und Zählen       ○○○○○      9×9
+ 5 Gebiet und Einfluss     ○○○        13×13
                                       [Weiter lernen]
 
 Leben und Tod · 2 von 8                                   [Übersicht]
@@ -81,16 +81,17 @@ Reines TypeScript ohne Oberfläche, `app/src/lib/model/learn/`. Er bekommt Stell
 **Urteil + einen Grund + die Punkte zum Leuchten + eine Folge zum Vorspielen**.
 
 ### Schritt 1 – Tatsachen vom Brett
-Vergleich vorher/nachher, jede Tatsache ist beweisbar:
+Vergleich vorher/nachher, jede Tatsache ist beweisbar. Diese Sätze sagen nur, was
+**jetzt** auf dem Brett steht, nie was daraus wird:
 
 | Tatsache | Beispielsatz |
 |---|---|
 | verboten: Selbstmord, Ko, besetzt | „Hier darfst du nicht setzen: Dein Stein hätte keine Freiheit.“ |
 | Steine gefangen | „Du hast 2 Steine gefangen – sie hatten keine Freiheit mehr.“ |
 | Gegner ins Atari gesetzt | „Atari! Der weiße Stein hat nur noch eine Freiheit.“ |
-| eigene Gruppe aus dem Atari gerettet | „Gerettet – deine Gruppe hat jetzt 3 Freiheiten.“ |
-| eigenes Atari übersehen | „Dein Stein links hatte nur noch eine Freiheit. Weiß fängt ihn.“ |
-| sich selbst ins Atari gesetzt | „Jetzt hast du nur noch eine Freiheit – Weiß kann dich sofort fangen.“ |
+| eigene Gruppe aus dem Atari gerettet | „Deine Gruppe hat jetzt 3 Freiheiten statt einer.“ |
+| eigenes Atari übersehen | „Dein Stein links hat nur noch eine Freiheit.“ |
+| sich selbst ins Atari gesetzt | „Dein Stein hat jetzt nur noch eine Freiheit.“ |
 | eigene Gruppen verbunden | „Verbunden – aus zwei Gruppen ist eine geworden.“ |
 | eigenes Auge zugesetzt | „Du hast dein eigenes Auge gefüllt.“ |
 
@@ -98,49 +99,70 @@ Achtung: `getStoneGroup` (`game/board.ts`) zählt eine Freiheit, die zwei Steine
 eine eigene Zählung verschiedener Punkte.
 
 ### Schritt 2 – Nachrechnen
-- **Fangen, Retten, Leben und Tod: ein exakter Rechner.** Jede Aufgabe nennt den kleinen Bereich, um den es geht
-  (höchstens 9 freie Punkte). Darin rechnet GoTV alle Züge beider Seiten durch, mit Schlagen und Ko: „Schwarz am Zug,
-  lebt die Gruppe?“. Das Ergebnis ist bewiesen, geht ohne Grafikkarte in Millisekunden und auch offline am Handy. Er
-  liefert auch die stärkste Antwort des Gegners und die Folge für „Zeig es mir“.
-- **Gebiet und Einfluss: KataGo.** Die Gebietskarte vor und nach dem Zug, dazu der Unterschied in Punkten zum besten Zug.
-  Hier antwortet KataGo auf dem Brett. Das mitgelieferte kleine Modell genügt.
+- **Leben und Tod: ein exakter Rechner.** Die Aufgabe nennt einen **abgeschlossenen** Bereich (zu Beginn höchstens 9 freie
+  Punkte) und welche Steine drumherum als sicher gelten. Darin rechnet GoTV alle Züge beider Seiten durch, mit Schlagen
+  und Ko. Ergebnis: lebt, tot, Ko, Seki oder unklar. Nur „lebt“ und „tot“ ergeben einen Satz über die Zukunft; Aufgaben,
+  die auf Ko, Seki oder unklar hinauslaufen, nehmen wir nicht (Ausnahme: das Ko-Kapitel, dort ist der Ablauf fest).
+- **Fangen und Retten: ein Verfolgungs-Rechner** auf dem ganzen kleinen Brett. Er verfolgt eine Gruppe mit höchstens zwei
+  Freiheiten: gefangen, wenn der Angreifer sie bei jeder Gegenwehr schlägt; entkommen, wenn sie drei Freiheiten erreicht
+  und die Aufgabe das als Ziel nennt („Bring deine Gruppe auf 3 Freiheiten“); sonst unklar. Der Satz sagt genau das und
+  nicht mehr.
+- Beide brauchen keine Grafikkarte, gehen offline am Handy und liefern die stärkste Antwort des Gegners und die Folge
+  für „Zeig es mir“.
+- **Gebiet und Einfluss: KataGo.** Verglichen werden immer **zwei Züge** in derselben Stellung: deiner und KataGos bester
+  (oder der zweite zur Wahl). Vorher/nachher taugt nicht: KataGos Wert vor dem Zug setzt schon den besten Zug voraus, auch
+  ein perfekter Zug brächte „0 Punkte“. Gezeigt werden die beiden Gebietskarten. Das mitgelieferte Modell genügt.
 
 ### Schritt 3 – Lernziel prüfen
-Jede Aufgabe hat genau eines: `fangen(Gruppe)`, `retten(Gruppe)`, `leben(Gruppe)`, `töten(Gruppe)`, `verbinden(A, B)`,
-`setzen(Punkte)`, `zählen(Ergebnis)`, `Gebiet(höchstens n Punkte hinter dem besten Zug)`, `vergleichen(Zug A, Zug B)`.
+Vier Arten von Aufgaben, weil nicht alles „ein guter Zug“ ist:
+
+| Art | Was man tut | Beispiel |
+|---|---|---|
+| Zug | Steine setzen, bis das Ziel erreicht ist: `fangen`, `auf 3 Freiheiten bringen`, `leben`, `töten`, `verbinden`, `Gebiet` (höchstens 2 Punkte hinter dem besten Zug) | „Rette deine Gruppe.“ |
+| Zeigen | Punkte anklicken, kein Stein | „Zeig alle Freiheiten.“ |
+| Entscheiden | Ja/Nein oder eine von zwei, drei Möglichkeiten | „Muss Schwarz hier noch setzen?“ |
+| Ablauf | fester kleiner Ablauf, auch mit verbotenem Zug und Passen | Ko: zurückschlagen geht nicht → Drohung → Antwort → zurück |
+
 Urteil: **geschafft**, **noch nicht fertig** (richtiger Zug, es geht weiter) oder **klappt nicht**.
 
 ### Schritt 4 – Den einen Grund wählen
 Feste Rangfolge, der erste Treffer gewinnt:
 1. Zug verboten
 2. von Hand geschriebener Text der Aufgabe für genau diesen Zug
-3. Folge für das Lernziel („nur noch ein Auge“, „Weiß entkommt nach rechts“)
+3. bewiesene Folge für das Lernziel („Weiß setzt in die Mitte, dir bleibt nur ein Auge“)
 4. stärkste Tatsache aus Schritt 1 (gefangen, übersehenes Atari, Selbst-Atari, verbunden …)
-5. Gebiet: „Dein Zug sichert die Ecke: etwa 8 Punkte mehr.“
+5. Gebiet: „In der Ecke wären es etwa 6 Punkte mehr gewesen.“ / „Etwa so gut wie KataGos Zug.“
 6. nichts davon: „Das hilft der Gruppe nicht. Schau, was Weiß jetzt macht.“ – und „Zeig es mir“
 
-**Wahrheitsregel:** Ein Satz über die Zukunft („ist gefangen“) kommt nur aus dem exakten Rechner. Aus KataGo kommen nur
+**Wahrheitsregel:** Ein Satz über die Zukunft („ist gefangen“) kommt nur aus einem der beiden Rechner. Aus KataGo kommen nur
 Schätzungen, und der Satz sagt „etwa“. Reicht keines von beidem, gilt Nr. 6 – nie ein geratener Grund.
 
-## Kurs: 27 Aufgaben
+## Kurs: 28 Aufgaben
 
 1. **Steine und Freiheiten (7×7, 6):** einen Stein setzen · Freiheiten zeigen (Mitte 4, Rand 3, Ecke 2) · einen Stein
-   fangen · zwei Steine fangen · aus dem Atari retten · fangen oder retten: was ist dringend?
-2. **Verbinden und Ko (7×7, 6):** verbinden · trennen und fangen · Selbstmord ist verboten · außer man fängt dabei · Ko:
-   nicht sofort zurück · Ko: erst woanders spielen
-3. **Leben und Tod (7×7 und 9×9, 8):** was ein Auge ist · zwei Augen leben · falsches Auge · Dreier retten (Mitte) ·
-   Dreier töten (Mitte) · Vierer lebt schon: woanders spielen · Viererblock ist tot · eine Gruppe auf 9×9 retten
-4. **Gebiet und Zählen (9×9, 4):** Gebiet erkennen (Punkte anklicken) · die letzten Grenzen schließen · tote Steine ·
-   auszählen und Sieger nennen
-5. **Gebiet und Einfluss (13×13, 3):** Ecke, Seite, Mitte: drei Steine, wo machen sie am meisten Gebiet? · eine Mauer:
-   wie weit wirkt sie? (Karte) · sicheres Gebiet oder Einfluss: zwei Züge vergleichen
+   fangen · zwei Steine fangen · aus dem Atari auf 3 Freiheiten · zwei Ataris: den eigenen Stein retten oder fangen?
+2. **Verbinden und Ko (7×7, 6):** verbinden · trennen und einen der beiden fangen · Selbstmord: den verbotenen Punkt
+   ausprobieren · außer man fängt dabei · Ko: ausprobieren, dass man nicht sofort zurückdarf · Ko: Drohung, Antwort,
+   zurückschlagen (Ablauf)
+3. **Leben und Tod (7×7 und 9×9, 8):** ein Auge zeigen · zwei Augen: kann Weiß hier fangen? (Entscheiden) · echtes oder
+   falsches Auge? (Entscheiden) · Dreier retten · Dreier töten · gerader Vierer: muss Schwarz noch setzen? (nein) ·
+   Viererblock: ist er noch zu retten? (nein, mit „Zeig es mir“) · eine eingeschlossene Gruppe auf 9×9 retten
+4. **Gebiet und Zählen (9×9, 5):** Gebiet anklicken · die letzten Grenzen schließen · welche Steine sind tot? · eine fast
+   fertige Partie zu Ende spielen: KataGo antwortet, bis beide passen · auszählen mit Komi und den Sieger nennen
+5. **Gebiet und Einfluss (13×13, 3):** 9 Punkte umzäunen – in der Ecke, an der Seite, in der Mitte: wo brauchst du am
+   wenigsten Steine? (ohne KataGo) · eine Mauer in einer ausgeglichenen Stellung: erst raten, wohin sie wirkt, dann
+   zeigt KataGos Karte es · sicheres Gebiet oder Einfluss: zwei Züge, zwei Karten
 
 Regeln: japanische Zählung (Gebiet und Gefangene) wie auf KGS. Passen und das Partieende gehören in Kapitel 4.
+Komi erklärt erst die letzte Zählaufgabe (6,5 für Weiß, weil Schwarz anfängt). Die Vierer-Form wird immer beim Namen
+genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setzt; der Block ist tot.
 
 ## Einbau
 
 - Seite `/lernen`, Menüpunkt „Go lernen“ bei den GoTV-Seiten. Ohne Anmeldung, auch in der Web-Version und offline.
 - Aufgaben als Daten (`learn/lessons.ts`): Brett, Zugrecht, Bereich, Lernziel, Textschlüssel, Tipp.
+- Neu nötig: Passen (die vorhandenen Zugfunktionen nehmen nur Brettpunkte) und Komi in der Stellung (sonst nimmt
+  `KataGoEngine` 6,5 an).
 - Wiederverwenden: `Board.svelte`, `playVariationMove`/`getMoveError`, `ownershipSquares`, `getKataGoEngine`, Töne.
   Das Analyse-Werkzeug und seine Griffe bleiben unberührt.
 - Fortschritt im Browser (`gotv.learn`), mit in „Meine Daten“.
@@ -152,15 +174,15 @@ Regeln: japanische Zählung (Gebiet und Gefangene) wie auf KGS. Passen und das P
 
 - Rechner: Tests mit den Lehrbuchformen (Zweier, Dreier, Vierer, Viererblock, Fünfer, Ko), gegen eine zweite, einfache
   Vollsuche verglichen.
-- **Jede Aufgabe ist selbst ein Test:** Es gibt eine Lösung, jeder andere Zug im Bereich bekommt ein Urteil und einen Grund,
-  und die genannte Folge lässt sich auf dem Brett spielen.
+- **Jede Aufgabe ist selbst ein Test:** Die richtige Antwort ist bewiesen (oder als Ablauf fest), jede andere bekommt ein
+  Urteil und einen Grund, und jede genannte Folge lässt sich auf dem Brett spielen.
 - Kapitel 4 und 5 einmal mit dem starken Modell b18 gegengeprüft.
 - Codex und DeepSeek lesen die Aufgaben gegen. Die letzte Prüfung macht der Nutzer (1 Dan) und am besten jemand, der noch
   nie gespielt hat.
 
 ## Reihenfolge
 
-1. Rechner und Zug-Erklärer mit Tests, noch ohne Seite.
+1. Beide Rechner und Zug-Erklärer mit Tests, noch ohne Seite.
 2. Seite mit Kapitel 1 – **Halt: der Nutzer probiert es aus**, bevor der Rest entsteht.
 3. Kapitel 2 und 3. 4. Kapitel 4 und 5 mit KataGo. 5. Feinschliff, Übersetzungen, README, dann zusammenführen.
 
