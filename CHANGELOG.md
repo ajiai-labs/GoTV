@@ -1,5 +1,11 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **Neu: Go lernen.** Ein Kurs für alle, die noch nie Go gespielt haben: 28 kurze Aufgaben in fünf Kapiteln (Steine und
+  Freiheiten, Verbinden und Ko, Leben und Tod, Gebiet und Zählen, Gebiet und Einfluss). Du setzt einen Stein, Weiß
+  antwortet, und ein Satz sagt, warum der Zug gut oder schlecht war. Ohne Anmeldung, auch im Browser und offline.
+
 ## Desktop 0.4.18 (15.12.2026)
 
 Änderungen seit `desktop-v0.4.17`:

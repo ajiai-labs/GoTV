@@ -200,8 +200,8 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 
 ## Stand (15.12.2026)
 
-Schritt 1 und 2 gebaut: beide Rechner, Zug-Erklärer, Kapitel 1 (`/lernen`), 1279 Tests in Chromium und WebKit. Jetzt der
-Halt: Der Nutzer probiert Kapitel 1 aus, am besten mit jemandem, der noch nie gespielt hat. Noch nicht auf `master`.
+Alle fünf Kapitel gebaut (der Nutzer nach Kapitel 1: „Ist bisher ganz gut“, „du kannst die anderen Features auch noch
+bauen“). Gegenprüfung durch Codex und DeepSeek läuft; danach Übersetzungen in die neun Sprachen. Noch nicht auf `master`.
 
 ## Reihenfolge
 

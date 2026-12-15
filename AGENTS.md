@@ -1830,6 +1830,21 @@ als spätere Idee (ohne Server nur lokal).
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 
+## Go lernen (15.12.2026)
+
+Wunsch des Nutzers: Regeln, Gebiet, Leben und Tod, Einfluss interaktiv lernen, „für Jung und Alt“; nach jedem Zug erklärt ein
+„Skript“, warum er gut oder schlecht war. Entwurf mit allen Entscheidungen: `docs/plan-go-lernen.md`. Seite `/lernen`
+(`?a=<Aufgabe>`), Logik `app/src/lib/model/learn/`, Ansichten `app/src/lib/ui/learn/` (je Aufgabenart eine).
+- **Wahrheitsregel:** kein Satz darf falsch sein. Sätze über die Zukunft („ist tot“, „lebt“) nur aus `lifeSolver.ts` (alle
+  Züge im abgeschlossenen Bereich, höchstens 9 Punkte, Ko zweimal gerechnet) oder `chase.ts` (Atari-Verfolgung). KataGos
+  bester Zug taugt dafür nicht (zeigt oft woanders hin), seine Gebietskarte schon - immer mit „etwa“/„ungefähr“.
+- **Jede Aufgabe ist ein Test** (`judge.test.ts`): jeder Punkt jeder Aufgabe bekommt genau einen Grund, der auf dem Brett
+  danach stimmt; Antworten und Zahlen in den Texten werden nachgerechnet; kein Fachwort, bevor es erklärt ist (`words`).
+  Neue Aufgaben brauchen dieselbe Prüfung.
+- KataGo nur in 4-4, 5-2, 5-3, nie während der eigenen KGS-Partie (4-4 zählt dann selbst, `endgame.ts`). Kein Spiel gegen
+  KataGo; die Übungspartie (Weg B) ist eine offene Entscheidung des Nutzers.
+- Maskottchen-Entwürfe A/B/C: `docs/mockups/maskottchen/` - der Nutzer wählt noch.
+
 ## Nicht beendete Partien öffnen und schließen (12.12.2026)
 
 Video des Nutzers 11:29 (`kgs-protocol.log` 11:30-11:31): Er öffnet eine nicht beendete Partie, um zu sehen, ob

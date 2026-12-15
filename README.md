@@ -215,6 +215,12 @@ to date. What changed in each version: [CHANGELOG.md](CHANGELOG.md) (in German).
   bewerten", search in one region, "Wo gehen die Punkte verloren?" and a game tree.
   Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)
   (MIT), see `public/katago/NOTICE.txt`.
+- **Go lernen (learn Go):** a course for people who have never played, young or old -
+  28 short tasks on 7×7, 9×9 and 13×13: liberties and capturing, connecting and ko, life
+  and death, territory and counting, influence. You place a stone, White answers, and one
+  sentence says why the move was good or bad. Life and death is worked out exactly, so
+  no reason is a guess; KataGo shows territory and influence. No login, also in the
+  browser version and offline.
 - **One analysis tool you size yourself:** KataGo's suggestions and the game tree stand
   side by side in one box. Pull the **grip ↕** below the tree and the whole box grows with
   it, as far down as you like; pull the **divider ↔** to share the width between list and
