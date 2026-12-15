@@ -38,6 +38,9 @@ Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspe
 nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
 1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
 
+**Erledigt (15.12.):** Desktop-Release **0.4.18** (Wunsch des Nutzers: „Das ist schon mal ganz gut“): neue Steuerung von
+„Heute üben“ (Abschnitt „Steuerung der Übung“). Offen: auf dem Notebook mit dem neuen `.deb` prüfen.
+
 **Erledigt (15.12.):** Desktop-Release **0.4.17** (Wunsch des Nutzers): fehlende Steine in der Linux-App, in Safari und
 auf dem iPad behoben (Abschnitt „Steine fehlten auf dem Brett“), alle Texte in den neun Sprachen. Offen: auf dem
 Notebook des Nutzers mit dem neuen `.deb` nachsehen.

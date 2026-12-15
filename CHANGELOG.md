@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.18 (15.12.2026)
+
+Änderungen seit `desktop-v0.4.17`:
 
 - **Heute üben:** Nach deiner Antwort geht es nur noch mit „Sitzt“ oder „Später wiederholen“ weiter. Vorher verwarf
   „Nächste Aufgabe“ die Antwort. Überspringen kannst du eine Aufgabe, solange du noch nicht geantwortet hast.
