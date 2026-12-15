@@ -41,6 +41,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.mode.label': 'Вигляд',
 	'replay.mode.analysis': 'Аналіз',
 	'replay.mode.training': 'Знайти ходи',
+	'replay.mode.locked': 'Лише після твого ходу – інакше KataGo видасть розв’язок.',
 	'replay.tree.kataGo': 'Пропозиції KataGo в дереві',
 	'replay.view.otherGame': 'Інша партія …',
 	'replay.view.comment': 'Коментар:',

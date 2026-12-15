@@ -92,6 +92,8 @@
 		reviewTitle = '',
 		onLayLine,
 		startEnabled = false,
+		wanted = false,
+		partOnly = false,
 		blocked = false,
 		ownGame = false,
 		layout
@@ -101,6 +103,12 @@
 		// On from the start for this game only (review of an own KGS game after
 		// it ended); the stored default (gotv.katago) is left as it is.
 		startEnabled?: boolean;
+		// Asked for while open ("Analyse" in an exercise): on, the stored
+		// default stays as it is.
+		wanted?: boolean;
+		// An exercise holds the game up to its mistake only: no evaluation of
+		// the "whole game" there.
+		partOnly?: boolean;
 		// A local copy of a game still running on KGS: no KataGo at all (no
 		// help for a running game - decision of 24.11.2026), only a note.
 		blocked?: boolean;
@@ -529,6 +537,10 @@
 			onOwnership?.(nodeId, null);
 		}
 	}
+
+	$effect(() => {
+		if (wanted && !blocked) untrack(() => (enabled = true));
+	});
 
 	$effect(() => {
 		onEnabled?.(enabled && !blocked);
@@ -1077,22 +1089,24 @@
 								open={optionsOpen}
 								onToggle={setOptionsOpen}
 							/>
-							<KataGoGameReport
-								{game}
-								canJump={!!onJump}
-								graph={layout ? null : graph}
-								drillActive={!!drill}
-								{momentCounts}
-								kept={keptHere}
-								onEvaluate={evaluateGame}
-								onStop={() => (stopGame = true)}
-								onStartDrill={() => startDrill(0, game.mistakes, false)}
-								onStartMoments={startMoments}
-								onJumpToKept={jumpToKept}
-								onForget={(move: number) => {
-									if (reviewKey) keptMoments.forget(reviewKey, move);
-								}}
-							/>
+							{#if !partOnly}
+								<KataGoGameReport
+									{game}
+									canJump={!!onJump}
+									graph={layout ? null : graph}
+									drillActive={!!drill}
+									{momentCounts}
+									kept={keptHere}
+									onEvaluate={evaluateGame}
+									onStop={() => (stopGame = true)}
+									onStartDrill={() => startDrill(0, game.mistakes, false)}
+									onStartMoments={startMoments}
+									onJumpToKept={jumpToKept}
+									onForget={(move: number) => {
+										if (reviewKey) keptMoments.forget(reviewKey, move);
+									}}
+								/>
+							{/if}
 						</div>
 						{#if treeView && !drillOpen}
 							<!-- List and tree side by side, the line between them can be

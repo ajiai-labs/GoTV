@@ -40,6 +40,7 @@ export const replay = {
 	'replay.mode.label': 'Ansicht',
 	'replay.mode.analysis': 'Analyse',
 	'replay.mode.training': 'Züge finden',
+	'replay.mode.locked': 'Erst nach deinem Zug – sonst verrät KataGo die Lösung.',
 	'replay.tree.kataGo': 'KataGo-Vorschläge im Baum',
 	'replay.view.otherGame': 'Andere Partie …',
 	'replay.view.comment': 'Kommentar:',

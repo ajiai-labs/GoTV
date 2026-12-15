@@ -17,7 +17,6 @@
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import type { Training } from './training.svelte.ts';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
-	import type { Attempt } from '#lib/model/learningMoments.ts';
 
 	let {
 		training,
@@ -78,21 +77,6 @@
 			maximumFractionDigits: 1
 		});
 	const percent = (value: number) => Math.round(value * 100);
-	// What this answer was, for the exercise's history (13.12.2026).
-	function attempt(): Attempt {
-		const found = !!training.foundByTrying;
-		return {
-			at: Date.now(),
-			hit: !!hit,
-			// Gone on while KataGo still rated it (or could not): neither.
-			rated: hit !== null && (answer?.ratingStatus === 'done' || !answer?.guess),
-			hints: training.hints,
-			found,
-			revealed: training.revealed && !hit && !found,
-			tries: training.tried
-		};
-	}
-
 	let roundInfo = $derived(
 		round
 			? [
@@ -222,38 +206,8 @@
 				{@render verdict()}
 				{@render ratingText()}
 				{@render tryMore()}
-				{#if repeat}
-					{@const how = t(
-						repeat.number < repeat.total ? 'replay.repeat.how' : 'replay.repeat.howLast'
-					)}
-					<p class="row verdict" role="group" aria-label={how}>
-						<strong>{how}</strong>
-						<!-- Highlighted: what the answer suggests; the choice is yours. -->
-						<button
-							type="button"
-							class="small-button"
-							class:primary={hit}
-							disabled={answer.ratingStatus === 'pending'}
-							onclick={() => repeat.onResult('known', attempt())}
-						>
-							{t('replay.repeat.known')}
-						</button>
-						<button
-							type="button"
-							class="small-button"
-							class:primary={!hit}
-							disabled={answer.ratingStatus === 'pending'}
-							onclick={() => repeat.onResult('again', attempt())}
-						>
-							{t('replay.repeat.again')}
-						</button>
-						{#if repeat.onOpenGame}
-							<button type="button" class="link" onclick={() => repeat.onOpenGame?.()}>
-								{t('replay.training.toGame')}
-							</button>
-						{/if}
-					</p>
-				{:else}
+				<!-- In "Heute üben" RepeatVerdict above the tabs leads on. -->
+				{#if !repeat}
 					<p class="row">
 						{#if training.canGoBack}
 							<button type="button" class="small-button" onclick={() => training.prev()}>
@@ -723,16 +677,6 @@
 
 	.near {
 		font-weight: 650;
-	}
-
-	.verdict {
-		padding-top: 10px;
-		border-top: 1px solid var(--rule);
-	}
-
-	.verdict .small-button {
-		padding: 6px 16px;
-		font-size: 1em;
 	}
 
 	.miss,

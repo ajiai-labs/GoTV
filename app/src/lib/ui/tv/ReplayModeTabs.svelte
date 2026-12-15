@@ -1,18 +1,18 @@
 <script lang="ts">
 	// One switch at the board between the analysis and the training "Züge
-	// finden" (Codex, 06.12.2026); during a round the training stays.
+	// finden" (Codex, 06.12.2026); in a round the analysis opens after the answer.
 	import { t } from '#lib/i18n/index.svelte.ts';
 
 	type Mode = 'analysis' | 'training';
 
 	let {
 		mode,
-		running,
+		locked,
 		onMode
 	}: {
 		mode: Mode;
-		// A training round runs: the analysis cannot be chosen.
-		running: boolean;
+		// A question is open: the analysis would give the answer away.
+		locked: boolean;
 		onMode: (mode: Mode) => unknown;
 	} = $props();
 </script>
@@ -22,7 +22,8 @@
 		type="button"
 		role="tab"
 		aria-selected={mode === 'analysis'}
-		disabled={running}
+		disabled={locked}
+		title={locked ? t('replay.mode.locked') : undefined}
 		onclick={() => onMode('analysis')}
 	>
 		{t('replay.mode.analysis')}

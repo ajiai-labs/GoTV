@@ -42,6 +42,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.mode.label': 'Vista',
 	'replay.mode.analysis': 'Análisis',
 	'replay.mode.training': 'Encontrar las jugadas',
+	'replay.mode.locked': 'Después de tu jugada; si no, KataGo revela la solución.',
 	'replay.tree.kataGo': 'Sugerencias de KataGo en el árbol',
 	'replay.view.otherGame': 'Otra partida …',
 	'replay.view.comment': 'Comentario:',

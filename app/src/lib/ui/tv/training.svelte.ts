@@ -137,6 +137,14 @@ export type TrainingSnapshot = {
 	hints: number;
 	revealed: boolean;
 	candidates: Array<Point>;
+	// What the board showed (Codex review, 15.12.2026): the position, a line
+	// and how far it was played.
+	view?: {
+		node: number;
+		compare: 'own' | 'game' | 'best' | null;
+		compareTry: number | null;
+		lineStep: number | null;
+	};
 	// KataGo still rates the answer ("Überspringen" stays possible)
 	pending?: boolean;
 };
@@ -243,6 +251,8 @@ export class Training {
 	// as "nicht bewertet" with "Erneut bewerten".
 	snapshot(): TrainingSnapshot | null {
 		if (!this.question || !this.answer) return null;
+		const tries = this.tries.filter((item) => item.status !== 'pending');
+		const shown = this.compareTry === null ? -1 : tries.indexOf(this.tries[this.compareTry]);
 		const settled = (answer: TrainAnswer): TrainAnswer =>
 			answer.ratingStatus === 'pending' ? { ...answer, ratingStatus: 'failed' } : answer;
 		return {
@@ -250,7 +260,13 @@ export class Training {
 			pending: this.answer.ratingStatus === 'pending',
 			answer: settled(this.answer),
 			answers: this.answers.map(settled),
-			tries: this.tries.filter((item) => item.status !== 'pending'),
+			tries,
+			view: {
+				node: this.#ownNode(),
+				compare: this.compare,
+				compareTry: shown >= 0 ? shown : null,
+				lineStep: this.lineStep
+			},
 			hints: this.hints,
 			revealed: this.revealed,
 			candidates: this.candidates,
@@ -266,6 +282,15 @@ export class Training {
 				rating
 			}))
 		};
+	}
+
+	// The position shown, if the game or the lab has it - a variation of the
+	// analysis is not kept.
+	#ownNode(): number {
+		const node = this.#host.node();
+		const tree = this.#host.tree();
+		const known = !!this.labAt(node) || (!!tree && getMainLine(tree).includes(node));
+		return known ? node : (this.question?.nodeId ?? node);
 	}
 
 	restore(snapshot: TrainingSnapshot) {
@@ -302,7 +327,14 @@ export class Training {
 		// A restore within the same view (back to a task): the round's count
 		// stays as it is now (Codex review).
 		if (!this.answers.length) this.answers = snapshot.answers;
-		this.#host.jump(snapshot.nodeId);
+		// The board as it was left: a lab move under its new number, or a
+		// position of the game.
+		const { view } = snapshot;
+		const node = view ? (ids[view.node] ?? view.node) : snapshot.nodeId;
+		this.#host.jump(this.#host.tree()?.nodes[node] ? node : snapshot.nodeId);
+		this.compare = view?.compare ?? null;
+		this.compareTry = view?.compareTry ?? null;
+		this.lineStep = view?.lineStep ?? null;
 	}
 
 	#clearTries() {
@@ -657,6 +689,7 @@ export class Training {
 		const question = this.question;
 		const tree = this.#host.tree();
 		if (!question || !this.answer || !tree || this.#host.node() !== question.nodeId) return;
+		if (this.answer.ratingStatus === 'pending') return;
 		if (this.answer.guess && at(this.answer.guess, point)) return;
 		if (this.tries.some((item) => at(item.point, point))) return;
 		const engine = this.#host.blocked() ? null : getKataGoEngine();
@@ -670,8 +703,9 @@ export class Training {
 		const epoch = engine.getModelEpoch();
 		const settle = (next: TrainTry) => {
 			if (run !== this.#run || this.question !== question) return;
-			// Taken away meanwhile (×, "neu beginnen"): its result is not used.
-			if (!this.tries.some((item) => at(item.point, point))) return;
+			// Taken away meanwhile (×, "neu beginnen"), perhaps tried again since:
+			// this result is for this try only (Codex review, 15.12.2026).
+			if (!this.tries.includes(pending)) return;
 			if (engine.getModelEpoch() !== epoch) next = { point, rating: null, status: 'failed' };
 			next = { ...next, afterReveal };
 			if (
@@ -682,7 +716,7 @@ export class Training {
 				!findsSolution(this.answer?.rating ?? null)
 			)
 				this.foundTry = next;
-			this.tries = this.tries.map((item) => (at(item.point, point) ? next : item));
+			this.tries = this.tries.map((item) => (item === pending ? next : item));
 		};
 		void this.#rateAt(tree, question, point, group).then(
 			async (rating) => {
@@ -749,6 +783,7 @@ export class Training {
 	// any other position - rated by KataGo like the answer.
 	labMove(point: Point) {
 		if (!this.question || !this.answer || this.#host.blocked()) return;
+		if (this.answer.ratingStatus === 'pending') return;
 		const from = this.#host.node();
 		const played = this.#host.play?.(from, point);
 		if (played) this.#addLab(from, point, played, null);
@@ -772,6 +807,12 @@ export class Training {
 		played: { nodeId: number; color: PlayerColor; created: boolean },
 		known: MoveRating | null
 	) {
+		// Played before: the same lab move shown again. Put in anew it counted as
+		// the record's own and stayed in an export (Codex review, 15.12.2026).
+		if (this.labAt(played.nodeId)) {
+			this.#host.jump(played.nodeId);
+			return;
+		}
 		const move: LabMove = {
 			id: ++this.#labId,
 			nodeId: played.nodeId,
@@ -782,7 +823,7 @@ export class Training {
 			status: known ? 'done' : 'pending',
 			rating: known
 		};
-		this.lab = [...this.lab.filter((item) => item.nodeId !== played.nodeId), move];
+		this.lab = [...this.lab, move];
 		this.#host.jump(played.nodeId);
 		if (known) return;
 		const tree = this.#host.tree();
@@ -890,6 +931,12 @@ export class Training {
 		if (snapshot && this.taskIndex !== null) this.#taskStates[this.taskIndex] = snapshot;
 	}
 
+	// "Analyse" shows KataGo's moves: the solution is seen, as with "Lösung
+	// zeigen".
+	analysed() {
+		if (this.answer) this.revealed = true;
+	}
+
 	reveal() {
 		if (this.answer?.rating) this.revealed = true;
 	}
@@ -932,15 +979,29 @@ export class Training {
 
 	// Show a line (or none): from its first move on, all of it.
 	showLine(line: 'own' | 'game' | 'best' | null) {
+		if (line) this.#toQuestion();
 		this.compareTry = null;
 		this.compare = line;
 		this.lineStep = null;
 	}
 
 	showTry(index: number | null) {
+		if (index !== null) this.#toQuestion();
 		this.compare = null;
 		this.compareTry = index;
 		this.lineStep = null;
+	}
+
+	// Lines and the territory are drawn at the question's position only.
+	#toQuestion() {
+		const question = this.question;
+		if (question && this.#host.node() !== question.nodeId) this.#host.jump(question.nodeId);
+	}
+
+	// The shown line up to this move (the move bar and the arrow keys).
+	setLineStep(step: number) {
+		const total = this.#linePoints().length;
+		this.lineStep = step >= total ? null : Math.max(0, step);
 	}
 
 	// One move of the shown line more or less; past the end: all again.
@@ -974,6 +1035,7 @@ export class Training {
 		const afterBest = playVariationMove(tree, question.nodeId, rating.best);
 		const afterOwn = playVariationMove(tree, question.nodeId, guess);
 		if (!afterBest || !afterOwn) return;
+		this.#toQuestion();
 		const run = ++this.#swingRun;
 		this.swing = { status: 'running', squares: [] };
 		const ask = (game: GameTree, node: number, part: string) =>

@@ -38,8 +38,8 @@ export type RepeatTask = {
 class RepeatSession {
 	queue: Array<KeptMoment> = $state.raw([]);
 	index = $state(0);
-	// answers of this round the browser could not store
-	notSaved = $state(0);
+	// exercises of this round whose answer the browser could not store
+	#unsaved: Record<number, true> = $state.raw({});
 	// Where each exercise of the round stands (answer, tries, lab, hints):
 	// back to it - from its game ("Zur Partie") or with "‹ Vorige Aufgabe" -
 	// it is as it was (13.12.2026). Not reactive: read once per exercise.
@@ -85,7 +85,7 @@ class RepeatSession {
 		this.index = 0;
 		this.results = [];
 		this.attempts = [];
-		this.notSaved = 0;
+		this.#unsaved = {};
 		this.states = {};
 		this.hits = {};
 		this.#rated = null;
@@ -93,6 +93,10 @@ class RepeatSession {
 		this.#attempts = {};
 		this.active = true;
 		this.serial++;
+	}
+
+	get notSaved(): number {
+		return Object.keys(this.#unsaved).length;
 	}
 
 	// Where an exercise stands, whenever that changes.
@@ -127,13 +131,16 @@ class RepeatSession {
 		if (!moment) return;
 		const index = this.index;
 		const earlier = this.#chosen[index];
-		if (earlier?.result === result) {
+		// KataGo rated the first answer only now ("Erneut bewerten"): the entry
+		// gets it (Codex review, 15.12.2026).
+		const ratedSince = earlier?.attempt?.rated === false && !!attempt && attempt.rated !== false;
+		if (earlier?.result === result && !ratedSince && !this.#unsaved[index]) {
 			this.index++;
 			return;
 		}
 		// The first answer is the one that counts, also for a new verdict.
-		const counted = earlier ? earlier.attempt : attempt;
-		if (!earlier && counted && counted.rated !== false) {
+		const counted = earlier && !ratedSince ? earlier.attempt : attempt;
+		if ((!earlier || ratedSince) && counted && counted.rated !== false) {
 			this.#attempts[index] = { phase: phaseOfMoment(moment), hit: counted.hit };
 			this.attempts = Object.values(this.#attempts);
 		}
@@ -160,7 +167,8 @@ class RepeatSession {
 			const saved = keptMoments.list.find(
 				(item) => item.game === next.game && item.move === next.move
 			);
-			if (!saved || saved.due !== next.due) this.notSaved++;
+			const { [index]: _before, ...others } = this.#unsaved;
+			this.#unsaved = !saved || saved.due !== next.due ? { ...others, [index]: true } : others;
 		}
 		const results = [...this.results];
 		results[index] = result;

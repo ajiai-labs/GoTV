@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keptMoments } from './keptMoments.svelte.ts';
 import { repeatSession } from './repeatSession.svelte.ts';
 import type { KeptMoment } from '#lib/model/learningMoments.ts';
@@ -103,5 +103,34 @@ describe('repeatSession', () => {
 		expect(after().history?.[0].hit).toBe(true); // the first answer counts
 		expect(repeatSession.results).toEqual(['again']);
 		expect(repeatSession.attempts).toHaveLength(1);
+	});
+
+	it('takes a later rating of the first answer, and stores again what did not fit (Codex, 15.12.2026)', () => {
+		const now = 100 * DAY;
+		keptMoments.keep(moment(1, now - 9));
+		repeatSession.start(null, now);
+		const attempt = { at: now, hit: false, hints: 0, found: false, revealed: false, tries: 0 };
+		const stored = () => keptMoments.list[0];
+		// KataGo could not rate it: your own verdict, no hit and no miss.
+		repeatSession.answer('known', now, { ...attempt, rated: false });
+		expect(repeatSession.attempts).toEqual([]);
+		// Back, "Erneut bewerten": the entry has the rating now, once.
+		repeatSession.back();
+		repeatSession.answer('known', now, { ...attempt, at: now + 1, hit: true, rated: true });
+		expect(stored().history).toMatchObject([{ hit: true, rated: true }]);
+		expect(repeatSession.attempts).toHaveLength(1);
+
+		// A full storage: said, and the same verdict stores it once there is room.
+		repeatSession.start(stored(), now);
+		const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+			throw new Error('full');
+		});
+		repeatSession.answer('again', now, attempt);
+		expect(repeatSession.notSaved).toBe(1);
+		full.mockRestore();
+		repeatSession.back();
+		repeatSession.answer('again', now, attempt);
+		expect(repeatSession.notSaved).toBe(0);
+		expect(stored().box).toBe(0);
 	});
 });

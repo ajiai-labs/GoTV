@@ -39,6 +39,7 @@ export const replay: Translation<typeof de> = {
 	'replay.mode.label': 'View',
 	'replay.mode.analysis': 'Analysis',
 	'replay.mode.training': 'Find the moves',
+	'replay.mode.locked': 'After your move – otherwise KataGo gives the solution away.',
 	'replay.tree.kataGo': 'KataGo’s suggestions in the tree',
 	'replay.view.otherGame': 'Other game …',
 	'replay.view.comment': 'Comment:',

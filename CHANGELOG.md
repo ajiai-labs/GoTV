@@ -4,6 +4,10 @@
 
 - **Heute üben:** Nach deiner Antwort geht es nur noch mit „Sitzt“ oder „Später wiederholen“ weiter. Vorher verwarf
   „Nächste Aufgabe“ die Antwort. Überspringen kannst du eine Aufgabe, solange du noch nicht geantwortet hast.
+- **Heute üben: „Analyse“ geht nach deiner Antwort auf** (blieb vorher grau) und zeigt KataGos ganze Analyse der
+  Stellung. „Sitzt“ und „Später wiederholen“ stehen immer an derselben Stelle, auch dort.
+- Die Pfeiltasten und die Zugleiste spielen eine gezeigte Folge („Dein Zug“, „Partie“, „KataGo“) Zug für Zug. Beim
+  Zurückblättern zu einer Aufgabe steht das Brett so da, wie du es verlassen hast.
 - **Was sitzt, kommt nicht wieder.** Bisher legte GoTV es nach 1, 3, 7 … Tagen erneut vor. Unter „Alle Aufgaben“ →
   „Sitzt“ kannst du es weiter üben.
 - Bis 1 Punkt hinter KataGos bestem Zug zählt als Treffer (bisher 0,5). Ein Zug, der nicht trifft, aber besser ist als

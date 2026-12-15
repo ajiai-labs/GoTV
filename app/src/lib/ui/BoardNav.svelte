@@ -6,11 +6,14 @@
 	let {
 		move = $bindable(),
 		total,
-		latest = null
+		latest = null,
+		disabled = false
 	}: {
 		move: number;
 		total: number;
 		latest?: number | null;
+		// The board stands still (an open training question).
+		disabled?: boolean;
 	} = $props();
 
 	let last = $derived(latest ?? total);
@@ -20,6 +23,7 @@
 	}
 
 	function onkey(event: KeyboardEvent) {
+		if (disabled) return;
 		const target = event.target as HTMLElement | null;
 		if (target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"]')) {
 			return;
@@ -44,7 +48,7 @@
 		class="button"
 		onclick={() => go(0)}
 		aria-label={t('app.boardNav.first')}
-		disabled={move === 0}
+		disabled={disabled || move === 0}
 	>
 		⏮
 	</button>
@@ -52,7 +56,7 @@
 		class="button"
 		onclick={() => go(move - 1)}
 		aria-label={t('app.boardNav.back')}
-		disabled={move === 0}
+		disabled={disabled || move === 0}
 	>
 		◀
 	</button>
@@ -60,6 +64,7 @@
 		type="range"
 		min="0"
 		max={last}
+		{disabled}
 		value={move}
 		oninput={(e) => go(Number(e.currentTarget.value))}
 		aria-label={t('app.boardNav.choose')}
@@ -69,7 +74,7 @@
 		class="button"
 		onclick={() => go(move + 1)}
 		aria-label={t('app.boardNav.forward')}
-		disabled={move === last}
+		disabled={disabled || move === last}
 	>
 		▶
 	</button>
@@ -77,7 +82,7 @@
 		class="button"
 		onclick={() => go(last)}
 		aria-label={latest !== null ? t('app.boardNav.current') : t('app.boardNav.last')}
-		disabled={move === last}
+		disabled={disabled || move === last}
 	>
 		⏭
 	</button>

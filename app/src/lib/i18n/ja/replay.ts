@@ -41,6 +41,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.mode.label': '表示',
 	'replay.mode.analysis': '分析',
 	'replay.mode.training': '手を見つける',
+	'replay.mode.locked':
+		'あなたの着手の後に使えます – 先に見ると KataGo が答えを明かしてしまいます。',
 	'replay.tree.kataGo': 'ツリーに KataGo の候補',
 	'replay.view.otherGame': '別の対局 …',
 	'replay.view.comment': 'コメント:',

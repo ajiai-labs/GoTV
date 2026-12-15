@@ -38,6 +38,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.mode.label': '视图',
 	'replay.mode.analysis': '分析',
 	'replay.mode.training': '找着法',
+	'replay.mode.locked': '先下出你的一手——否则 KataGo 会泄露答案。',
 	'replay.tree.kataGo': '在棋谱树中显示 KataGo 建议',
 	'replay.view.otherGame': '其他对局 …',
 	'replay.view.comment': '评注：',

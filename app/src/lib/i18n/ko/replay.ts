@@ -40,6 +40,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.mode.label': '보기',
 	'replay.mode.analysis': '분석',
 	'replay.mode.training': '수 찾기',
+	'replay.mode.locked': '먼저 수를 둔 뒤에 열립니다 – 아니면 KataGo가 정답을 알려 주게 됩니다.',
 	'replay.tree.kataGo': '트리에 KataGo 제안 표시',
 	'replay.view.otherGame': '다른 대국 …',
 	'replay.view.comment': '코멘트:',

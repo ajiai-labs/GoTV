@@ -65,6 +65,7 @@
 		saveFlag
 	} from './replayView.ts';
 	import ReplayInfo from './ReplayInfo.svelte';
+	import RepeatVerdict from './RepeatVerdict.svelte';
 	import ReplayNavigation from './ReplayNavigation.svelte';
 	import ReplayComments from './ReplayComments.svelte';
 	import ReplayToolbar from './ReplayToolbar.svelte';
@@ -82,7 +83,7 @@
 	import { moveGameData } from './moveGameData.ts';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
 	import TrainingPanel from './TrainingPanel.svelte';
-	import { Training } from './training.svelte.ts';
+	import { Training, type TrainQuestion } from './training.svelte.ts';
 	import { RatedMoves } from './ratedMoves.svelte.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { isMomentKept } from '#lib/model/learningMoments.ts';
@@ -656,6 +657,26 @@
 		if (kataGoBlocked) untrack(() => training.stop());
 	});
 
+	// "Analyse" in a round (user, 15.12.2026: it stayed greyed out): once the
+	// question is answered KataGo's whole analysis of the position opens,
+	// "Züge finden" leads back to the exercise as it was. The next question
+	// starts with the exercise again.
+	let analysedQuestion = $state.raw<TrainQuestion | null>(null);
+	let canAnalyse = $derived(!!training.answer && training.answer.ratingStatus !== 'pending');
+	let analysing = $derived(
+		training.running && canAnalyse && analysedQuestion === training.question
+	);
+	// The board belongs to the exercise.
+	let exercising = $derived(training.running && !analysing);
+
+	// After the answer a line is on the board.
+	let lineShown = $derived(
+		exercising &&
+			training.lineLength > 0 &&
+			(training.compare !== null || training.compareTry !== null) &&
+			training.question?.nodeId === currentNode
+	);
+
 	// Moving by hand: not while a question waits or the other side plays.
 	function userJump(nodeId: number) {
 		if (training.open || training.waiting) return;
@@ -702,12 +723,17 @@
 	});
 
 	function onClickPoint(loc: Point, color: PlayerColor | null) {
-		if (training.running) {
+		if (exercising) {
 			// A round: a click answers the open question, nothing else - and
 			// says why nothing happens otherwise (user's video, 06.12.2026).
 			if (training.open) {
 				moveNotice = null;
-				if (!color) training.guess(loc);
+				if (color || !tree) return;
+				// Only the first answer counts: never an illegal one (Codex
+				// review, 15.12.2026).
+				const moveError = getMoveError(tree, currentNode, loc);
+				if (moveError) moveNotice = MOVE_NOTICE[moveError];
+				else training.guess(loc);
 			} else if (training.answer) {
 				// After the answer the lab (user, 13.12.2026): in the question's
 				// position a tried move, anywhere else a move of a whole line -
@@ -938,7 +964,7 @@
 	let mainLine = $derived(tree ? getMainLine(tree) : []);
 	// KataGo's moves stay hidden in a round until the solution may show (found
 	// or "Lösung zeigen") - in the panel and in the tree alike (13.12.2026).
-	let hidesSolution = $derived(training.running && (!training.answer || !training.solutionShown));
+	let hidesSolution = $derived(exercising && (!training.answer || !training.solutionShown));
 	let branchPoint = $derived(tree ? getBranchPoint(tree, currentNode) : null);
 	let comment = $derived(
 		noChat && mainLine.includes(currentNode) ? null : getNodeComment(tree, currentNode)
@@ -965,8 +991,18 @@
 			trainOnOpen || (!embedded && loadFlag(MODE_KEY, 'training')) ? 'training' : 'analysis'
 		)
 	);
-	let mode = $derived(training.running ? 'training' : sideMode);
+	let mode = $derived(training.running ? (analysing ? 'analysis' : 'training') : sideMode);
 	function setMode(next: 'analysis' | 'training') {
+		if (training.running) {
+			if (next === 'analysis' && canAnalyse) {
+				training.analysed();
+				analysedQuestion = training.question;
+			} else if (next === 'training' && analysing) {
+				analysedQuestion = null;
+				training.backToQuestion();
+			}
+			return;
+		}
 		sideMode = next;
 		saveFlag(MODE_KEY, next);
 	}
@@ -1024,6 +1060,7 @@
 		const first = getColorToPlay(tree, currentNode);
 		const other = first === 'black' ? 'white' : 'black';
 		const trainPoints =
+			exercising &&
 			(training.compare || training.compareTry !== null) &&
 			training.question?.nodeId === currentNode
 				? training.comparePoints()
@@ -1110,13 +1147,13 @@
 {#snippet navigation()}
 	<ReplayNavigation
 		notice={moveNotice}
-		variation={tree && typeof branchPoint === 'number' && !training.running
+		variation={tree && typeof branchPoint === 'number' && !exercising
 			? {
 					move: mainLine.indexOf(branchPoint),
 					color: t(COLOR_LABEL[getColorToPlay(tree, currentNode)])
 				}
 			: null}
-		continuations={!training.running && !drillOpen ? continuations : []}
+		continuations={!exercising && !drillOpen ? continuations : []}
 		{onReturnToGame}
 		{onRemoveVariation}
 		{onShowContinuation}
@@ -1233,32 +1270,49 @@
 		<Board
 			board={position.board}
 			markup={position.markup}
-			labels={training.running
+			labels={exercising
 				? training.compare || training.compareTry !== null
 					? []
 					: trainingLabels
 				: preview.length
 					? []
 					: labels}
-			ownership={training.running ? [] : ownership}
-			swing={training.running
+			ownership={exercising ? [] : ownership}
+			swing={exercising
 				? training.swing && training.question?.nodeId === currentNode
 					? training.swing.squares
 					: []
 				: kataGoSwingMap?.nodeId === currentNode
 					? kataGoSwingMap.squares
 					: []}
-			preview={training.running && !training.compare && training.compareTry === null ? [] : preview}
-			region={training.running ? training.hintArea : regionShown}
+			preview={exercising && !training.compare && training.compareTry === null ? [] : preview}
+			region={exercising
+				? training.question?.nodeId === currentNode
+					? training.hintArea
+					: null
+				: regionShown}
 			onhover={(point: Point | null) => (hoverPoint = point)}
 			label={boardLabel}
 			zoomable
 			onpoint={onClickPoint}
 		/>
-		<BoardNav
-			bind:move={() => moveNum, (move: number) => userJump(line[move])}
-			total={Math.max(0, line.length - 1)}
-		/>
+		{#if lineShown}
+			<!-- A line is shown ("Dein Zug", "Partie", "KataGo"): the move bar and
+			     the arrow keys play it, not the game behind it. -->
+			<BoardNav
+				bind:move={
+					() => training.lineStep ?? training.lineLength,
+					(step: number) => training.setLineStep(step)
+				}
+				total={training.lineLength}
+			/>
+		{:else}
+			<BoardNav
+				bind:move={() => moveNum, (move: number) => userJump(line[move])}
+				total={Math.max(0, line.length - 1)}
+				disabled={training.open || training.waiting}
+			/>
+		{/if}
 		{#if tappedPreview && !compact}
 			<p class="tap-hint muted" role="status">{t('replay.tablet.tapAgain')}</p>
 		{/if}
@@ -1291,6 +1345,8 @@
 					treeView={treeBox}
 					nodeId={currentNode}
 					startEnabled={kataGoStart && !kataGoBlocked}
+					wanted={analysing}
+					partOnly={!!repeat}
 					blocked={kataGoBlocked}
 					ownGame={ownGameRunning}
 					onMoves={onKataGoMoves}
@@ -1350,7 +1406,10 @@
 								{#if !embedded && sourcesOpen}
 									{@render sources()}
 								{/if}
-								<ReplayModeTabs {mode} running={training.running} onMode={setMode} />
+								{#if repeat}
+									<RepeatVerdict {training} {repeat} />
+								{/if}
+								<ReplayModeTabs {mode} locked={training.running && !canAnalyse} onMode={setMode} />
 								{@render navigation()}
 								{#if mode === 'analysis'}
 									{@render controls()}
@@ -1593,6 +1652,7 @@
 			order: 2;
 		}
 
+		.side > :global(.verdict),
 		.side > :global(.mode-tabs) {
 			order: 3;
 		}

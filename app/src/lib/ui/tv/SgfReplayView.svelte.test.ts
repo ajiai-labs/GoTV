@@ -677,7 +677,10 @@ describe('SgfReplayView', () => {
 			// No tree while the question is open (Codex, 06.12.2026).
 			expect(container.querySelector('.tree')).toBeNull();
 			// The board stays while the question is open (no peeking ahead).
-			await next();
+			await expect.element(page.getByRole('button', { name: 'Ein Zug vor' })).toBeDisabled();
+			document.body.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+			);
 			await expect.element(ask1).toBeVisible();
 			// The game's move A9 (aa).
 			clickPoint(container, 0, 0);
@@ -1255,6 +1258,100 @@ describe('SgfReplayView', () => {
 			.poll(() => again.container.querySelectorAll('.tree .node, .tree [data-node]').length)
 			.toBeGreaterThan(0);
 		await page.getByRole('button', { name: 'Versuche zurücksetzen' }).click();
+	});
+
+	it('Heute üben: the arrow keys play the shown line, and the board comes back as left (Codex, 15.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		const best = { ...candidate(2, 2, 5, 0.6), pv: ['C7', 'D6', 'E5'] };
+		vi.spyOn(engine, 'analyze').mockResolvedValue(analysisOf([best, candidate(4, 4, -3, 0.3)]));
+		const tree = '(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])';
+		const onState = vi.fn();
+		const first = await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 2, onResult: vi.fn(), onState }
+		});
+		clickPoint(first.container, 2, 2);
+		await page.getByRole('button', { name: 'Dein Zug', exact: true }).click();
+		const stones = (root: Element) => root.querySelectorAll('.preview text').length;
+		await expect.poll(() => stones(first.container)).toBe(3);
+		const press = (key: string) =>
+			document.body.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+		press('ArrowLeft');
+		await expect.element(page.getByText('2 von 3')).toBeVisible();
+		expect(stones(first.container)).toBe(2);
+		press('Home');
+		await expect.poll(() => stones(first.container)).toBe(0);
+		press('ArrowRight');
+		await expect.poll(() => stones(first.container)).toBe(1);
+		const snapshot = onState.mock.lastCall?.[0] as TrainingSnapshot;
+		await first.unmount();
+		const again = await render(SgfReplayView, {
+			initialTree: parseSgf(tree),
+			repeat: { move: 2, number: 1, total: 2, onResult: vi.fn(), resume: snapshot }
+		});
+		await expect.element(page.getByText('1 von 3')).toBeVisible();
+		expect(stones(again.container)).toBe(1);
+	});
+
+	it('Heute üben: after the answer "Analyse" opens KataGo\'s analysis, and leads back (user, 15.12.2026)', async () => {
+		window.localStorage.removeItem('gotv.katago');
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue(
+			analysisOf([candidate(2, 2, 5, 0.6), candidate(4, 4, -3, 0.3)])
+		);
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(candidate(point.x, point.y, point.x === 2 ? 5 : -4, 0.4))
+		);
+		const onResult = vi.fn();
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])'),
+			repeat: { move: 2, number: 1, total: 1, onResult }
+		});
+		const analysis = page.getByRole('tab', { name: 'Analyse' });
+		// Before the answer it would give it away.
+		await expect.element(analysis).toBeDisabled();
+		clickPoint(container, 0, 8);
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug\./)).toBeVisible();
+		await expect.element(analysis).toBeEnabled();
+		await analysis.click();
+		// KataGo is on, its moves in the list and on the board.
+		await expect.element(page.getByRole('button', { name: 'Variante 1 (C7) legen' })).toBeVisible();
+		await expect.poll(() => container.querySelectorAll('.label').length).toBeGreaterThan(1);
+		// A click plays a variation, as in Nachspielen.
+		clickPoint(container, 6, 6);
+		await expect.element(page.getByRole('button', { name: 'Zurück zur Partie' })).toBeVisible();
+		// The exercise holds a part of the game only.
+		expect(page.getByRole('button', { name: 'Ganze Partie auswerten' }).query()).toBeNull();
+		// "Sitzt" and "Später wiederholen" are here too.
+		await expect.element(page.getByRole('button', { name: 'Sitzt' })).toBeVisible();
+		// Back: the exercise as it was, the solution counts as seen.
+		await page.getByRole('tab', { name: 'Züge finden' }).click();
+		await expect.element(page.getByText(/Punkte hinter KataGos bestem Zug C7/)).toBeVisible();
+		await page.getByRole('button', { name: 'Später wiederholen' }).click();
+		expect(onResult.mock.lastCall?.[1]).toMatchObject({ hit: false, revealed: true, tries: 0 });
+		// Neither the switch nor the chosen tab of Nachspielen changed.
+		expect(window.localStorage.getItem('gotv.katago')).toBeNull();
+	});
+
+	it('Heute üben: an illegal point is no answer, and a second click while KataGo rates no try (Codex, 15.12.2026)', async () => {
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockReturnValue(new Promise(() => {}));
+		const onState = vi.fn();
+		// A9 is an eye of white: suicide for black.
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b]AW[ab][ba];B[ee];W[ff];B[gg])'),
+			repeat: { move: 2, number: 1, total: 1, onResult: vi.fn(), onState }
+		});
+		await expect.element(page.getByText(/Aufgabe 1 von 1: Zug 3/)).toBeVisible();
+		clickPoint(container, 0, 0);
+		await expect.element(page.getByText(/Aufgabe 1 von 1: Zug 3/)).toBeVisible();
+		expect(analyze).not.toHaveBeenCalled();
+		clickPoint(container, 2, 2);
+		await expect.element(page.getByText('KataGo bewertet deinen Zug …')).toBeVisible();
+		clickPoint(container, 3, 3);
+		const snapshot = onState.mock.lastCall?.[0] as TrainingSnapshot;
+		expect(snapshot).toMatchObject({ pending: true, tried: 0 });
+		expect(analyze).toHaveBeenCalledTimes(1);
 	});
 
 	it('Heute üben: placing the solution after "Lösung zeigen" is not finding it (Codex, 13.12.2026)', async () => {

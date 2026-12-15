@@ -1804,6 +1804,18 @@ als spätere Idee (ohne Server nur lokal).
   Rot; Zähler über die Runde im Kopf (`repeatSession.hits`); Baum beim Üben `snug` (so hoch wie seine Reihen, ohne
   Griff, gespeicherte Höhe bleibt). Rotes KGS-Band beim Üben nicht, wenn KGS seit dem Start nie geantwortet hat
   (`clientState.heard`, alte Anmeldung abgelaufen); ein echter Abbruch meldet sich weiter.
+  **„Analyse“ in der Übung** (Nutzer: „bleibt ausgegraut, das war der Fehler“): nach der bewerteten Antwort offen
+  (`canAnalyse`, `analysing`, `exercising` in `SgfReplayView`), KataGo geht dafür von selbst an (`KataGoPanel wanted`, der
+  gespeicherte Schalter bleibt), zählt als „Lösung angesehen“, „Züge finden“ führt zurück; ohne „Ganze Partie auswerten“
+  (`partOnly`: die Aufgabe enthält nur die Partie bis zum Fehler). „Sitzt“/„Später wiederholen“ in `RepeatVerdict.svelte`
+  über den Reitern, in beiden Ansichten an derselben Stelle.
+  Nach Codex (Steuerung geprüft, Befunde im Code nachgeprüft): illegaler Punkt ist keine Antwort; während der Bewertung
+  kein Versuch/Laborzug; Zugleiste bei offener Frage gesperrt (`BoardNav disabled`), bei gezeigter Folge spielt sie samt
+  Pfeiltasten die Folge (`lineShown`, `setLineStep`), eine Folge springt zur Ausgangsstellung; Rückkehr zu einer Aufgabe
+  mit Brett, Folge und Schritt (`snapshot.view`); derselbe Versuch zweimal weitergespielt blieb als „Partiezug“ im
+  SGF-Export; alte Suche überschrieb einen neuen Versuch am selben Punkt; „Erneut bewerten“ kommt in den Lernstand;
+  nicht Gespeichertes speichert dasselbe Urteil noch einmal. Codex' Vorschlag „Nächste Aufgabe“ als einziger Knopf mit
+  automatischem Urteil bewusst nicht: der Nutzer will selbst „Sitzt“ oder „Wiederholen“ sagen.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 
