@@ -1,6 +1,6 @@
 # Go lernen – Entwurf (15.12.2026)
 
-Status: Entwurf, von einem zweiten Agenten als Bauendem geprüft, wartet auf die Freigabe des Nutzers. Worktree `shinkgs-lernen`, Branch `feature/go-lernen`.
+Status: freigegeben zum Bau bis Kapitel 1 (15.12.2026, nach zwei Prüfungen; die zweite hat der Nutzer eingebracht). Worktree `shinkgs-lernen`, Branch `feature/go-lernen`.
 
 ## Wozu
 
@@ -101,7 +101,8 @@ eine eigene Zählung verschiedener Punkte.
 ### Schritt 2 – Nachrechnen
 - **Leben und Tod: ein exakter Rechner.** Die Aufgabe nennt einen **abgeschlossenen** Bereich (zu Beginn höchstens 9 freie
   Punkte) und welche Steine drumherum als sicher gelten. Darin rechnet GoTV alle Züge beider Seiten durch, mit Schlagen
-  und Ko. Ergebnis: lebt, tot, Ko, Seki oder unklar. Nur „lebt“ und „tot“ ergeben einen Satz über die Zukunft; Aufgaben,
+  und Ko. Ergebnis: lebt, tot, Ko, Seki oder unklar. Ein Zug außerhalb des
+  Bereichs, oder einer, der mehr als den Bereich betrifft, ergibt „außerhalb“ – der Typ erzwingt es, es wird nie geraten. Nur „lebt“ und „tot“ ergeben einen Satz über die Zukunft; Aufgaben,
   die auf Ko, Seki oder unklar hinauslaufen, nehmen wir nicht (Ausnahme: das Ko-Kapitel, dort ist der Ablauf fest).
 - **Fangen und Retten: ein Verfolgungs-Rechner** auf dem ganzen kleinen Brett. Er verfolgt eine Gruppe mit höchstens zwei
   Freiheiten: gefangen, wenn der Angreifer sie bei jeder Gegenwehr schlägt; entkommen, wenn sie drei Freiheiten erreicht
@@ -135,7 +136,14 @@ Feste Rangfolge, der erste Treffer gewinnt:
 6. nichts davon: „Das hilft der Gruppe nicht. Schau, was Weiß jetzt macht.“ – und „Zeig es mir“
 
 **Wahrheitsregel:** Ein Satz über die Zukunft („ist gefangen“) kommt nur aus einem der beiden Rechner. Aus KataGo kommen nur
-Schätzungen, und der Satz sagt „etwa“. Reicht keines von beidem, gilt Nr. 6 – nie ein geratener Grund.
+Schätzungen, und der Satz sagt „etwa“. Reicht keines von beidem (unklar, außerhalb), gilt Nr. 6 – nie ein
+geratener Grund. Das ist kein Vorsatz, sondern so gebaut: Die Satzbausteine über die Zukunft nehmen nur ein bewiesenes
+Ergebnis entgegen.
+
+**Wortliste:** Jede Aufgabe nennt die Fachwörter, die sie neu erklärt. Ein Satz darf nur Wörter benutzen, die bis dahin
+erklärt sind; sonst nimmt der Erklärer die Umschreibung („Der weiße Stein hat nur noch eine Freiheit“ statt „Atari!“).
+„Freiheit“ ab 1.2, „gefangen“ ab 1.3, „Atari“ ab 1.5, „Ko“ ab 2.5, „Auge“ ab 3.1, „Gebiet“ ab 4.1, „Komi“ ab 4.5,
+„Einfluss“ ab 5.2. Ein Test geht alle Aufgaben durch. Wer Kapitel überspringt, bekommt das Wort beim ersten Mal erklärt.
 
 ## Kurs: 28 Aufgaben
 
@@ -147,13 +155,17 @@ Schätzungen, und der Satz sagt „etwa“. Reicht keines von beidem, gilt Nr. 6
 3. **Leben und Tod (7×7 und 9×9, 8):** ein Auge zeigen · zwei Augen: kann Weiß hier fangen? (Entscheiden) · echtes oder
    falsches Auge? (Entscheiden) · Dreier retten · Dreier töten · gerader Vierer: muss Schwarz noch setzen? (nein) ·
    Viererblock: ist er noch zu retten? (nein, mit „Zeig es mir“) · eine eingeschlossene Gruppe auf 9×9 retten
-4. **Gebiet und Zählen (9×9, 5):** Gebiet anklicken · die letzten Grenzen schließen · welche Steine sind tot? · eine fast
+4. **Gebiet und Zählen (9×9, 5):** Gebiet anklicken · die letzten Grenzen schließen · tote Steine anklicken (die richtigen sind je Aufgabe
+   hinterlegt) · eine fast
    fertige Partie zu Ende spielen: KataGo antwortet, bis beide passen · auszählen mit Komi und den Sieger nennen
 5. **Gebiet und Einfluss (13×13, 3):** 9 Punkte umzäunen – in der Ecke, an der Seite, in der Mitte: wo brauchst du am
    wenigsten Steine? (ohne KataGo) · eine Mauer in einer ausgeglichenen Stellung: erst raten, wohin sie wirkt, dann
    zeigt KataGos Karte es · sicheres Gebiet oder Einfluss: zwei Züge, zwei Karten
 
-Regeln: japanische Zählung (Gebiet und Gefangene) wie auf KGS. Passen und das Partieende gehören in Kapitel 4.
+Regeln: japanische Zählung (Gebiet und Gefangene) wie auf KGS. Beim Zählen entscheidet allein die je Aufgabe hinterlegte
+richtige Zählung (tote Steine, Gebiet, Gefangene). KataGos Karte darf daneben stehen („so sieht KataGo es“), entscheidet
+aber nie. Auch die fast fertige Partie endet so, dass ihr Ergebnis nach den letzten Grenzen feststeht.
+ Passen und das Partieende gehören in Kapitel 4.
 Komi erklärt erst die letzte Zählaufgabe (6,5 für Weiß, weil Schwarz anfängt). Die Vierer-Form wird immer beim Namen
 genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setzt; der Block ist tot.
 
@@ -168,10 +180,16 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 - Fortschritt im Browser (`gotv.learn`), mit in „Meine Daten“.
 - Läuft gerade die eigene KGS-Partie, gibt es auch hier kein KataGo (Kapitel 4 und 5 sagen das).
 - Texte Deutsch und Englisch; die neun anderen Sprachen, wenn der Kurs steht.
-- Handy: Brett oben, Satz und Knöpfe darunter, ohne Scrollen bei 390 × 844.
+- Handy: Brett oben, Satz und Knöpfe darunter, ohne Scrollen bei 390 × 844. 13×13 ergibt dort nur rund 28 px
+  je Punkt: Kapitel 5 ohne Koordinaten, mit dem vorhandenen Brett-Zoom (zwei Finger) und Vorschau-Stein beim Tippen.
 
 ## Wie wir sicher sind, dass es stimmt
 
+- **Feste Teststellungen:** die 24 geprüften Stellungen (Zweier, Dreier, gerader Vierer; 7×7 und 9×9) mit KataGos Wert als
+  Kommentar, dazu neu Viererblock, T, geknickter Vierer, Fünfer. So lässt sich der Vergleich nach einem Umbau des Workers
+  wiederholen.
+- **Ko eigens:** „nicht sofort zurück“ und „Drohung, Antwort, zurück“ als eigene Tests über mehrere Züge; jeder muss
+  fehlschlagen, wenn die Ko-Regel im Rechner fehlt.
 - Rechner: Tests mit den Lehrbuchformen (Zweier, Dreier, Vierer, Viererblock, Fünfer, Ko), gegen eine zweite, einfache
   Vollsuche verglichen.
 - **Jede Aufgabe ist selbst ein Test:** Die richtige Antwort ist bewiesen (oder als Ablauf fest), jede andere bekommt ein
@@ -189,3 +207,8 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 ## Dem Bauenden überlassen
 Dateischnitt, Suchverfahren des Rechners, genaue Stellungen und Formulierungen, Übergänge und Farben (nur Variablen aus
 `app.css`, alle vier Designs, `docs/neubau-regeln.md`).
+
+## Später: Übungspartie (Weg B, nicht entschieden)
+Der eigentliche Aufwand wäre, KataGo **schwächer** zu machen: Auch das kleine Modell schlägt jeden Anfänger. Möglich wären
+sehr wenige Visits mit Zufall unter den ersten Zügen (spielt stark und macht dann unsinnige Fehler) oder KataGos
+Human-SL-Netz, das Menschen einer Spielstärke nachahmt (eigene Datei, Größe und Eignung für den Worker ungeprüft).
