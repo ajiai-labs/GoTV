@@ -105,6 +105,12 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
   und lädt, kann GoTV nicht als „läuft noch“ erkennen (`RE[?]` heißt nur „unbekannt“). GoTV selbst
   exportiert, verlinkt und kopiert laufende Partien nie mit KataGo; mehr lässt sich ohne Server
   nicht prüfen - kein Befund.
+- **Analyse-Werkzeug nicht beschneiden** (Nutzer 15.12.2026: „eines der besten Features von dem Analyse-Tool, von der
+  GUI-Steuerung her“ - „nicht dass das irgendwie mal umgebaut wird“): Der Griff ↕ unter dem Spielbaum zieht das ganze
+  Analyse-Fenster beliebig weit nach unten, der Teiler ↔ teilt Liste und Baum, der ↔ neben dem Brett das Brett; alle
+  merken sich ihre Stellung. Es gibt EIN Werkzeug (`KataGoPanel` mit `GameTreeView`) für Nachspielen, Live-Beispiel und
+  „Analyse“ in der Übung. Griffe nie entfernen, ausblenden oder deckeln, auch nicht „nur beim Üben“ - Umbauten daran
+  vorher mit dem Nutzer besprechen. Steht auch in der README.
 - Branch `feature/go-tv`, ein Commit pro abgeschlossenem Schritt, Conventional Commits.
   Pushen: jeden abgeschlossenen Schritt auf `feature/go-tv` UND `master` (Fast-Forward,
   `git push origin feature/go-tv:master`) - Wunsch des Nutzers seit 23.11.2026 (vorher galt

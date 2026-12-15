@@ -215,6 +215,14 @@ to date. What changed in each version: [CHANGELOG.md](CHANGELOG.md) (in German).
   bewerten", search in one region, "Wo gehen die Punkte verloren?" and a game tree.
   Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)
   (MIT), see `public/katago/NOTICE.txt`.
+- **One analysis tool you size yourself:** KataGo's suggestions and the game tree stand
+  side by side in one box. Pull the **grip ↕** below the tree and the whole box grows with
+  it, as far down as you like; pull the **divider ↔** to share the width between list and
+  tree, and the one beside the board to make the board bigger. GoTV remembers all three.
+  It is the same tool everywhere - in Nachspielen and behind "Analyse" in an exercise of
+  KataGo-Training. *For contributors: this is a core feature of the interface. Please do not
+  remove, hide or limit the grips when changing the layout; tests in
+  `GameTreeView.svelte.test.ts` and `SgfReplayView.svelte.test.ts` guard the grip ↕.*
 - **Nachspielen, your way:** click the board to try your own moves (a side
   line; "Zurück zur Partie" returns), lay KataGo's expected line as a
   variation (a click on its move in the list) and step through it, switch between game
