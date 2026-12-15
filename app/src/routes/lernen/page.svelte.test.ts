@@ -75,7 +75,9 @@ describe('Go lernen', () => {
 		click(container, 0, 0);
 		// While white's answer is on its way, another click does nothing.
 		click(container, 4, 3);
-		await expect.element(page.getByText(/Weiß hat sich herausgebaut/)).toBeVisible();
+		await expect
+			.element(page.getByText(/^Weiß ist entkommen und hat jetzt 3 Freiheiten/))
+			.toBeVisible();
 		expect(stones(container, 'black')).toBe(4);
 		expect(stones(container, 'white')).toBe(2);
 		expect(localStorage.getItem('gotv.learn')).toBeNull();

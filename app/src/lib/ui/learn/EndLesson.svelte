@@ -108,6 +108,7 @@
 		{#if note}<p>{t(note)}</p>{/if}
 		{#if phase === 'done'}
 			<p class="good">{t('learn.4-4.done', points)}</p>
+			<p>{t('learn.4-4.end')}</p>
 		{:else if phase === 'open'}
 			<p>{t('learn.4-4.open')}</p>
 		{/if}

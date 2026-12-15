@@ -43,9 +43,9 @@ export const learn: Translation<typeof german> = {
 		other: 'Out of atari! Your two stones have {count} liberties together.'
 	},
 	'learn.why.stillFree': {
-		one: 'White built on where there was room: one liberty now. Play on the last liberty before White does.',
+		one: 'White ran on and has one liberty now. Better: play on the last liberty right away.',
 		other:
-			'White built its way out and has {count} liberties now. Play on the last liberty before White does.'
+			'White got away and has {count} liberties now. You had to play on the last liberty before White did.'
 	},
 	'learn.why.leftAlone': 'White played on your stone’s last liberty. It is captured.',
 	'learn.why.leftInAtari':
@@ -136,7 +136,7 @@ export const learn: Translation<typeof german> = {
 	'learn.2-4.tip': 'The white stones have only the corner point left.',
 	'learn.2-5.ask': 'White has just captured a stone of yours there. Take back at once!',
 	'learn.2-5.intro': 'Two stones could capture each other here again and again. This is called ko.',
-	'learn.2-5.tip': 'Play on the empty point between the three white stones.',
+	'learn.2-5.tip': 'Play on the empty point between the four white stones.',
 	'learn.2-5.done':
 		'Not at once! In a ko you have to play somewhere else first. Otherwise it would go back and forth forever.',
 	'learn.2-5.wrong': 'Try it exactly where your stone was.',
@@ -149,7 +149,7 @@ export const learn: Translation<typeof german> = {
 	'learn.2-6.wrong': 'That does not threaten the white stone below yet. Play right next to it.',
 	'learn.2-6.back': 'Now take back in the ko.',
 	'learn.2-6.done': 'Taken back! Now White may not retake at once and has to find a threat first.',
-	'learn.2-6.wrongBack': 'Play on the empty point between the three white stones above.',
+	'learn.2-6.wrongBack': 'Play on the empty point between the four white stones above.',
 	'learn.3-1.ask': 'Click on the eye of the black group.',
 	'learn.3-1.intro': 'A free point fully surrounded by your connected stones is called an eye.',
 	'learn.3-1.tip': 'The eye lies in the middle of the group.',
@@ -217,6 +217,8 @@ export const learn: Translation<typeof german> = {
 		'At the top and at the bottom the borders are still open. Close them. When a move gains nothing any more, you pass. When both pass, it is over.',
 	'learn.4-4.tip': 'Play at the top or bottom edge where Black and White meet.',
 	'learn.4-4.done': 'The end: both have passed. Black has {black} points, White {white}.',
+	'learn.4-4.end':
+		'In real games single points between Black and White often stay empty. They belong to nobody and do not count.',
 	'learn.4-4.open':
 		'Both have passed, but one area is still open: both colours touch free points there.',
 	'learn.4-5.ask': 'Count: how many points does Black have?',

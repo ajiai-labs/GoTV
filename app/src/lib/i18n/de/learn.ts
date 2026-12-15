@@ -43,9 +43,9 @@ export const learn = {
 		other: 'Raus aus dem Atari! Deine beiden Steine haben zusammen {count} Freiheiten.'
 	},
 	'learn.why.stillFree': {
-		one: 'Weiß hat dort weitergebaut, wo noch Platz war: jetzt eine Freiheit. Setz auf die letzte Freiheit, bevor Weiß es tut.',
+		one: 'Weiß ist weitergelaufen und hat jetzt eine Freiheit. Besser: gleich auf die letzte Freiheit setzen.',
 		other:
-			'Weiß hat sich herausgebaut und hat jetzt {count} Freiheiten. Setz auf die letzte Freiheit, bevor Weiß es tut.'
+			'Weiß ist entkommen und hat jetzt {count} Freiheiten. Du hättest auf die letzte Freiheit setzen müssen, bevor Weiß es tut.'
 	},
 	'learn.why.leftAlone': 'Weiß hat auf die letzte Freiheit deines Steins gesetzt. Er ist gefangen.',
 	'learn.why.leftInAtari':
@@ -139,7 +139,7 @@ export const learn = {
 	'learn.2-4.tip': 'Die weißen Steine haben nur noch den Punkt in der Ecke.',
 	'learn.2-5.ask': 'Weiß hat dort eben einen Stein von dir gefangen. Schlag sofort zurück!',
 	'learn.2-5.intro': 'Zwei Steine könnten sich hier immer wieder gegenseitig fangen. Das heißt Ko.',
-	'learn.2-5.tip': 'Setz auf den leeren Punkt zwischen den drei weißen Steinen.',
+	'learn.2-5.tip': 'Setz auf den leeren Punkt zwischen den vier weißen Steinen.',
 	'learn.2-5.done':
 		'Geht nicht sofort! Beim Ko musst du erst woanders setzen. Sonst ginge es ewig hin und her.',
 	'learn.2-5.wrong': 'Versuch es genau dort, wo dein Stein lag.',
@@ -153,7 +153,7 @@ export const learn = {
 	'learn.2-6.back': 'Jetzt schlag beim Ko zurück.',
 	'learn.2-6.done':
 		'Zurückgeschlagen! Jetzt darf Weiß nicht sofort und muss erst selbst eine Drohung finden.',
-	'learn.2-6.wrongBack': 'Setz auf den leeren Punkt zwischen den drei weißen Steinen oben.',
+	'learn.2-6.wrongBack': 'Setz auf den leeren Punkt zwischen den vier weißen Steinen oben.',
 	'learn.3-1.ask': 'Klick auf das Auge der schwarzen Gruppe.',
 	'learn.3-1.intro':
 		'Ein freier Punkt, ganz von deinen verbundenen Steinen umschlossen, heißt Auge.',
@@ -226,6 +226,8 @@ export const learn = {
 		'Oben und unten sind die Grenzen noch offen. Schließ sie. Bringt ein Zug nichts mehr, passt du. Passen beide, ist Schluss.',
 	'learn.4-4.tip': 'Setz oben oder unten an den Rand, dort wo Schwarz und Weiß sich treffen.',
 	'learn.4-4.done': 'Ende: Beide haben gepasst. Schwarz hat {black} Punkte, Weiß {white}.',
+	'learn.4-4.end':
+		'In echten Partien bleiben oft einzelne Punkte zwischen Schwarz und Weiß frei. Sie gehören niemandem und zählen nicht.',
 	'learn.4-4.open':
 		'Beide haben gepasst, aber ein Bereich ist noch offen: Dort grenzen beide Farben an freie Punkte.',
 	'learn.4-5.ask': 'Zähl aus: Wie viele Punkte hat Schwarz?',
