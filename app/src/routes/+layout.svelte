@@ -264,6 +264,17 @@
 		!!appState.currentUser &&
 			(appState.clientState.status === 'loggedOut' || appState.clientState.network !== 'online')
 	);
+	// "Heute üben" needs no KGS: yesterday's session, expired before GoTV was
+	// opened, is no red warning above the exercise (user's video, 15.12.2026).
+	// A connection lost meanwhile still is - an opponent may be waiting.
+	let expiredWhilePractising = $derived(
+		isCurrent('/training') &&
+			page.url.searchParams.get('ueben') === '1' &&
+			appState.clientState.status === 'loggedOut' &&
+			!appState.clientState.heard &&
+			!appState.logoutError &&
+			!hasOwnRunningGame(appState)
+	);
 </script>
 
 <svelte:head>
@@ -364,7 +375,7 @@
 			</div>
 		</header>{/if}
 
-	{#if offline}
+	{#if offline && !expiredWhilePractising}
 		<OfflineAlert />
 	{/if}
 

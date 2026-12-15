@@ -48,7 +48,7 @@ describe('repeatSession', () => {
 		expect(repeatSession.finished).toBe(true);
 		expect(repeatSession.results).toEqual(['known', 'again', 'known']);
 		const stored = (move: number) => keptMoments.list.find((m) => m.move === move);
-		expect(stored(2)).toMatchObject({ box: 1, due: now + DAY });
+		expect(stored(2)).toMatchObject({ box: 1, due: now });
 		expect(stored(5)).toMatchObject({ box: 0, due: now + 10 * 60 * 1000 });
 		expect(stored(3)).toMatchObject({ due: now + DAY });
 	});

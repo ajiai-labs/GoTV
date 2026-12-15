@@ -544,7 +544,7 @@ export const replay = {
 		'Noch keine Aufgaben. Erstelle sie aus deinen Partien oder merke dir beim Nachspielen eine Stellung zum Wiederholen.',
 	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',
 	'replay.training.how':
-		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, kommt später wieder, der Rest früher.',
+		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, ist erledigt – der Rest kommt wieder.',
 	'replay.training.makeTitle': 'Meine Partien auf KGS',
 	'replay.training.makeHint':
 		'KataGo sucht die Fehler in deinen letzten beendeten KGS-Partien. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird einmal geholt, einmal ausgewertet und gespeichert. Es beginnt nur, wenn du klickst.',
@@ -619,7 +619,9 @@ export const replay = {
 	'replay.repeat.info': 'Deine gemerkten Fehler · gesucht ist KataGos Zug',
 	'replay.repeat.ask':
 		'Aufgabe {number} von {total}: Zug {move}, {color} ist am Zug – findest du einen besseren Zug als in der Partie?',
-	'replay.repeat.how': 'Wie war es?',
+	'replay.repeat.how': 'Weiter zur nächsten Aufgabe – der Zug:',
+	'replay.repeat.howLast': 'Runde abschließen – der Zug:',
+	'replay.repeat.hits': 'bisher {hits} von {total} getroffen',
 	'replay.repeat.again': 'Später wiederholen',
 	'replay.repeat.known': 'Sitzt',
 	'replay.repeat.start': {
@@ -673,6 +675,8 @@ export const replay = {
 	'replay.train.judging': 'KataGo prüft, ob dein Zug zählt …',
 	'replay.train.hitGame': 'Getroffen – {point} ist der Partiezug!',
 	'replay.train.hitKataGo': 'Getroffen – {point} ist so gut wie KataGos bester Zug!',
+	'replay.train.hitNear': 'Getroffen – {point} ist fast so gut wie KataGos bester Zug.',
+	'replay.train.beatsGame': 'Besser als in der Partie – KataGo kennt noch einen stärkeren Zug.',
 	'replay.train.miss': 'Nicht getroffen – die Partie spielte {game}.',
 	'replay.train.missKataGo':
 		'Nicht getroffen – KataGo empfiehlt {best}, die Partie spielte {game}.',
@@ -706,7 +710,7 @@ export const replay = {
 	'replay.train.backFirst':
 		'Weitere Züge probierst du in der Stellung der Aufgabe – „Zur Ausgangsstellung“.',
 	'replay.train.tryMore':
-		'Labor: Ein Klick in der Ausgangsstellung probiert einen Zug, anderswo (oder mit „Weiterspielen“) spielst du eine ganze Folge mit beiden Farben – KataGo bewertet jeden Zug. Gezählt wird nur deine erste Antwort.',
+		'Findest du noch einen besseren Zug? Klick aufs Brett, KataGo bewertet jeden. Gezählt wird nur deine erste Antwort.',
 	'replay.train.tries': 'Deine Züge',
 	'replay.train.tryLine': 'Folge dieses Zugs zeigen',
 	'replay.train.tryBetterThanGame': 'besser als die Partie',

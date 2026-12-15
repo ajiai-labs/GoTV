@@ -7,6 +7,7 @@ import { getInitialState } from '#lib/model/appState.ts';
 import { resetGraphicsCardForTests } from '#lib/model/gpu.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameSummary } from '#lib/model/types.ts';
+import { dueMoments } from '#lib/model/learningMoments.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { STRONG_NET } from '#lib/model/kataGoNet.ts';
 import { strongNet } from '#lib/ui/tv/strongNet.svelte.ts';
@@ -384,7 +385,9 @@ describe('KataGo-Training', () => {
 		await expect.element(states.getByRole('button', { name: 'Neu 1' })).toBeVisible();
 		await expect.element(states.getByRole('button', { name: 'Wiederholen 1' })).toBeVisible();
 		await expect.element(states.getByRole('button', { name: 'Sitzt 2' })).toBeVisible();
-		await expect.element(list.getByText(/^Sitzt · wieder am/).first()).toBeVisible();
+		// What you know does not come again (user, 15.12.2026): no date there.
+		await expect.element(list.getByText('Sitzt', { exact: true }).first()).toBeVisible();
+		expect(list.getByText(/wieder am/).query()).toBeNull();
 		await states.getByRole('button', { name: 'Sitzt 2' }).click();
 		await list.getByRole('button', { name: 'Diese 2 Aufgaben üben' }).click();
 		expect(repeatSession.queue.map((item) => item.move).sort()).toEqual([160, 95]);
@@ -492,6 +495,68 @@ describe('KataGo-Training', () => {
 		await expect.element(page.getByText('Eröffnung 1 von 1 getroffen')).toBeVisible();
 	});
 
+	it('one way on after the answer, counted over the round; "Sitzt" is done with it (user, 15.12.2026)', async () => {
+		const kata = (x: number, y: number, scoreLead: number) => ({
+			x,
+			y,
+			winRate: 0.5,
+			scoreLead,
+			visits: 60,
+			pointsLost: 0,
+			order: 0,
+			pv: []
+		});
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockResolvedValue({
+			winRate: 0.5,
+			scoreLead: 0,
+			visits: 100,
+			toPlay: 'black',
+			backend: 'wasm',
+			// 0.7 points behind is a hit; 2 behind, but better than the game's move.
+			moves: [kata(3, 3, 5), kata(2, 2, 4.3), kata(4, 4, 3)]
+		});
+		vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+			Promise.resolve(kata(point.x, point.y, -4))
+		);
+		const sgf = '(;SZ[19]PB[andy1975]PW[kim];B[aa];W[bb];B[sa];W[sb];B[sc])';
+		store([moment(2, { sgf }), moment(4, { sgf, savedAt: 2 })], []);
+		mocked.url = new URL('http://localhost/training?ueben=1');
+		const { container } = await render(Page);
+		const click = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 19 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		await expect.element(page.getByText(/Aufgabe 1 von 2: Zug/)).toBeVisible();
+		// Open: skipping, once on the page.
+		expect(page.getByRole('button', { name: 'Überspringen' }).elements()).toHaveLength(1);
+		click(2, 2);
+		await expect.element(page.getByText(/^Getroffen – C17 ist fast so gut/)).toBeVisible();
+		await expect.element(page.getByText(/bisher 1 von 1 getroffen/)).toBeVisible();
+		// Answered: on with your verdict only - no button that drops the answer.
+		expect(page.getByRole('button', { name: /Überspringen|Nächste Aufgabe/ }).query()).toBeNull();
+		await page
+			.getByRole('group', { name: /^Weiter zur nächsten Aufgabe/ })
+			.getByRole('button', { name: 'Sitzt' })
+			.click();
+
+		await expect.element(page.getByText(/Aufgabe 2 von 2: Zug/)).toBeVisible();
+		click(4, 4);
+		await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+		await expect.element(page.getByText(/bisher 1 von 2 getroffen/)).toBeVisible();
+		// Back to the first: judged already, so it just goes on.
+		await page.getByRole('button', { name: '‹ Vorige Aufgabe' }).click();
+		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
+		await page
+			.getByRole('group', { name: /^Runde abschließen/ })
+			.getByRole('button', { name: 'Später wiederholen' })
+			.click();
+		await expect.element(page.getByText('Geschafft.')).toBeVisible();
+		// The known one is not due any more, however long you wait.
+		const open = dueMoments(keptMoments.list, Date.now() + 365 * 86_400_000);
+		expect(open).toHaveLength(1);
+	});
+
 	it('counts new games for the menu only once the training is used, else exercises due', () => {
 		store([moment(2), moment(90, { due: Date.now() + 1e9 })], []);
 		expect(trainingNews(Date.now())).toEqual({ games: 0, due: 1 });
@@ -528,7 +593,7 @@ describe('KataGo-Training', () => {
 		expect(fetch.mock.calls[0][0]).toBe(URL_1);
 		expect(analyze).not.toHaveBeenCalled();
 		// Never stuck in the round.
-		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
+		await page.getByRole('button', { name: 'Überspringen' }).click();
 		await expect.element(page.getByText('Geschafft.')).toBeVisible();
 		await open.unmount();
 
@@ -556,7 +621,7 @@ describe('KataGo-Training', () => {
 			.mockReturnValueOnce(new Promise((done) => (late = done)))
 			.mockImplementation(() => Promise.resolve(finished()));
 		await render(Page);
-		await page.getByRole('button', { name: 'Nächste Aufgabe ›' }).click();
+		await page.getByRole('button', { name: 'Überspringen' }).click();
 		await expect.element(page.getByText(/Aufgabe 2 von 2: Zug 3/)).toBeVisible();
 		late(finished());
 		await new Promise((done) => setTimeout(done, 50));

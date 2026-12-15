@@ -343,6 +343,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo проверяет, засчитывается ли ваш ход …',
 	'replay.train.hitGame': 'Попадание – {point} это ход из партии!',
 	'replay.train.hitKataGo': 'Попадание – {point} не хуже лучшего хода KataGo!',
+	'replay.train.hitNear': 'Попадание – {point} почти не хуже лучшего хода KataGo.',
+	'replay.train.beatsGame': 'Лучше, чем в партии, – но KataGo знает ход ещё сильнее.',
 	'replay.train.miss': 'Мимо – в партии сыграно {game}.',
 	'replay.train.missKataGo': 'Мимо – KataGo советует {best}, в партии сыграно {game}.',
 	'replay.train.ratingPending': 'KataGo оценивает ваш ход …',
@@ -375,7 +377,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.backFirst':
 		'Другие ходы можно попробовать в позиции задачи – «К исходной позиции».',
 	'replay.train.tryMore':
-		'Лаборатория: щелчок в исходной позиции пробует ход, в другом месте (или через «Играть дальше») вы играете целый вариант за обе стороны – KataGo оценивает каждый ход. Засчитывается только ваш первый ответ.',
+		'Найдёшь ход ещё лучше? Щёлкни по доске, KataGo оценит каждый. Засчитывается только твой первый ответ.',
 	'replay.train.tries': 'Ваши ходы',
 	'replay.train.tryLine': 'Показать вариант после этого хода',
 	'replay.train.tryBetterThanGame': 'лучше, чем в партии',
@@ -712,7 +714,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Задач пока нет. Создай их из своих партий или сохрани при просмотре партии позицию для повторения.',
 	'replay.training.noneInPhase': 'Здесь сегодня повторять нечего.',
 	'replay.training.how':
-		'Ты видишь позицию перед своей ошибкой и ищешь ход получше. То, что уже запомнилось, вернётся позже, остальное – раньше.',
+		'Ты видишь позицию перед своей ошибкой и ищешь ход получше. То, что уже запомнилось, засчитано, остальное вернётся.',
 	'replay.training.makeTitle': 'Мои партии на KGS',
 	'replay.training.makeHint':
 		'KataGo ищет ошибки в твоих последних оконченных партиях на KGS. Самые дорогие становятся задачами, не больше трёх на партию. Каждая партия один раз загружается, один раз оценивается и сохраняется. Всё начинается только по твоему нажатию.',
@@ -820,7 +822,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': 'Твои сохранённые ошибки · найди ход KataGo',
 	'replay.repeat.ask':
 		'Задача {number} из {total}: ход {move}, ходят {color} – найдёшь ход лучше, чем в партии?',
-	'replay.repeat.how': 'Как прошло?',
+	'replay.repeat.how': 'К следующей задаче – этот ход:',
+	'replay.repeat.howLast': 'Завершить серию – этот ход:',
+	'replay.repeat.hits': 'пока угадано {hits} из {total}',
 	'replay.repeat.again': 'Повторить позже',
 	'replay.repeat.known': 'Запомнил',
 	'replay.repeat.start': {

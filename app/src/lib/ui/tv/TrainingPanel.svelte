@@ -6,6 +6,8 @@
 	import { formatPoint } from '#lib/model/KataGoEngine.ts';
 	import {
 		answerHit,
+		beatsGame,
+		findsSolution,
 		trainSummary,
 		type TrainSide,
 		type TrainSource,
@@ -208,28 +210,25 @@
 								: t('replay.train.ask', { move: question.move, color: colorName(question.color) })}
 					</strong>
 				</p>
-				<p class="row">
-					<button type="button" class="small-button" onclick={() => training.guess(null)}>
-						{t('replay.train.skip')}
-					</button>
-				</p>
+				<!-- In "Heute üben" the head skips (one button for it). -->
+				{#if !repeat}
+					<p class="row">
+						<button type="button" class="small-button" onclick={() => training.guess(null)}>
+							{t('replay.train.skip')}
+						</button>
+					</p>
+				{/if}
 			{:else if question && answer}
 				{@render verdict()}
 				{@render ratingText()}
 				{@render tryMore()}
 				{#if repeat}
-					<p class="row" role="group" aria-label={t('replay.repeat.how')}>
-						<span class="choice">{t('replay.repeat.how')}</span>
+					{@const how = t(
+						repeat.number < repeat.total ? 'replay.repeat.how' : 'replay.repeat.howLast'
+					)}
+					<p class="row verdict" role="group" aria-label={how}>
+						<strong>{how}</strong>
 						<!-- Highlighted: what the answer suggests; the choice is yours. -->
-						<button
-							type="button"
-							class="small-button"
-							class:primary={!hit}
-							disabled={answer.ratingStatus === 'pending'}
-							onclick={() => repeat.onResult('again', attempt())}
-						>
-							{t('replay.repeat.again')}
-						</button>
 						<button
 							type="button"
 							class="small-button"
@@ -238,6 +237,15 @@
 							onclick={() => repeat.onResult('known', attempt())}
 						>
 							{t('replay.repeat.known')}
+						</button>
+						<button
+							type="button"
+							class="small-button"
+							class:primary={!hit}
+							disabled={answer.ratingStatus === 'pending'}
+							onclick={() => repeat.onResult('again', attempt())}
+						>
+							{t('replay.repeat.again')}
 						</button>
 						{#if repeat.onOpenGame}
 							<button type="button" class="link" onclick={() => repeat.onOpenGame?.()}>
@@ -276,7 +284,8 @@
 				<p class="muted" role="status">{t('replay.train.waitTask')}</p>
 			{/if}
 
-			{#if summary.decided || summary.open}
+			<!-- "Heute üben" counts over the round, in its head. -->
+			{#if !repeat && (summary.decided || summary.open)}
 				<p class="score">
 					{t('replay.train.score', {
 						hits: summary.hits,
@@ -344,12 +353,15 @@
 			<p class="muted" role="status">{t('replay.train.judging')}</p>
 		{:else if hit}
 			<p class="hit" role="status">
-				{answer.gamePoint &&
-				answer.guess.x === answer.gamePoint.x &&
-				answer.guess.y === answer.gamePoint.y
+				{round.target !== 'kataGo' && answer.gamePoint && samePoint(answer.guess, answer.gamePoint)
 					? t('replay.train.hitGame', { point: game })
-					: t('replay.train.hitKataGo', { point: point(answer.guess) })}
+					: rating && rating.behindBest >= 0.05
+						? t('replay.train.hitNear', { point: point(answer.guess) })
+						: t('replay.train.hitKataGo', { point: point(answer.guess) })}
 			</p>
+		{:else if round.target !== 'game' && beatsGame(rating)}
+			<!-- Better than the mistake, not yet the best: no red (user, 15.12.2026). -->
+			<p class="near" role="status">{t('replay.train.beatsGame')}</p>
 		{:else}
 			<p class="miss" role="status">
 				{round.target !== 'game' &&
@@ -409,7 +421,7 @@
 			<p class="row" role="group" aria-label={t('replay.train.showLine')}>
 				<span class="choice">{t('replay.train.showLine')}</span>
 				{#each ['own', 'game', 'best'] as const as line (line)}
-					{#if (line !== 'game' || rating.moves.game) && (line !== 'best' || training.solutionShown)}
+					{#if (line !== 'game' || rating.moves.game) && (line !== 'best' || (training.solutionShown && !samePoint(rating.point, rating.best)))}
 						<button
 							type="button"
 							class="small-button"
@@ -502,7 +514,7 @@
 						<button
 							type="button"
 							class="small-button"
-							class:better={!!tried && tried.behindBest <= 0.5}
+							class:better={findsSolution(tried)}
 							aria-pressed={training.compareTry === index}
 							disabled={!tried}
 							title={tried ? t('replay.train.tryLine') : undefined}
@@ -707,6 +719,20 @@
 	.better {
 		color: var(--tone-good, #2e8b57);
 		font-weight: 650;
+	}
+
+	.near {
+		font-weight: 650;
+	}
+
+	.verdict {
+		padding-top: 10px;
+		border-top: 1px solid var(--rule);
+	}
+
+	.verdict .small-button {
+		padding: 6px 16px;
+		font-size: 1em;
 	}
 
 	.miss,

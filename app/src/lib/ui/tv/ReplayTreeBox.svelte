@@ -21,6 +21,7 @@
 		mistakes,
 		bookmarkMoves,
 		fitHeight,
+		snug = false,
 		hideKataGoLines
 	}: {
 		tree: GameTree;
@@ -37,6 +38,7 @@
 		mistakes: Array<number>;
 		bookmarkMoves: Array<number>;
 		fitHeight: number | null;
+		snug?: boolean;
 		hideKataGoLines: boolean;
 	} = $props();
 </script>
@@ -61,6 +63,7 @@
 		{mistakes}
 		{bookmarkMoves}
 		{fitHeight}
+		{snug}
 		{hideKataGoLines}
 	/>
 </details>

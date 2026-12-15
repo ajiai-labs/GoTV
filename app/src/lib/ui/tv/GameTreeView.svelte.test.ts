@@ -85,6 +85,23 @@ describe('GameTreeView', () => {
 		localStorage.removeItem('gotv.treeBox');
 	});
 
+	it('while practising as high as its rows, whatever height was chosen before (user, 15.12.2026)', async () => {
+		localStorage.setItem('gotv.treeBox', '1200');
+		const { container } = await render(GameTreeView, {
+			tree: { ...TREE, currentLine: MAIN },
+			currentNode: MAIN[0],
+			onJump: vi.fn(),
+			fitHeight: 300,
+			snug: true
+		});
+		const box = () => container.querySelector<HTMLElement>('.tree')!.getBoundingClientRect().height;
+		expect(box()).toBeLessThan(150);
+		expect(page.getByRole('slider', { name: /Höhe des Spielbaums/ }).query()).toBeNull();
+		// The height chosen for Nachspielen stays stored.
+		expect(localStorage.getItem('gotv.treeBox')).toBe('1200');
+		localStorage.removeItem('gotv.treeBox');
+	});
+
 	it('hides laid KataGo lines when KataGo is blocked (Codex, 06.12.2026)', async () => {
 		const withLine = parseSgf('(;SZ[9];B[aa](;W[bb])(;W[cc]C[KataGo-Variante: C7];B[dd]))');
 		const main = getMainLine(withLine);

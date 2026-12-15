@@ -342,6 +342,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo sprawdza, czy twój ruch się liczy …',
 	'replay.train.hitGame': 'Trafione – {point} to ruch z partii!',
 	'replay.train.hitKataGo': 'Trafione – {point} jest tak dobry jak najlepszy ruch KataGo!',
+	'replay.train.hitNear': 'Trafione – {point} jest prawie tak dobry jak najlepszy ruch KataGo.',
+	'replay.train.beatsGame': 'Lepiej niż w partii – KataGo zna jeszcze silniejszy ruch.',
 	'replay.train.miss': 'Nie trafione – w partii zagrano {game}.',
 	'replay.train.missKataGo': 'Nie trafione – KataGo poleca {best}, w partii zagrano {game}.',
 	'replay.train.ratingPending': 'KataGo ocenia twój ruch …',
@@ -375,7 +377,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.backFirst':
 		'Kolejne ruchy wypróbujesz w pozycji z zadania – „Do pozycji wyjściowej”.',
 	'replay.train.tryMore':
-		'Laboratorium: kliknięcie w pozycji wyjściowej próbuje ruchu, gdzie indziej (lub przez „Graj dalej”) grasz całą sekwencję oboma kolorami – KataGo ocenia każdy ruch. Liczy się tylko twoja pierwsza odpowiedź.',
+		'Znajdziesz jeszcze lepszy ruch? Kliknij planszę, KataGo oceni każdy. Liczy się tylko twoja pierwsza odpowiedź.',
 	'replay.train.tries': 'Twoje ruchy',
 	'replay.train.tryLine': 'Pokaż sekwencję tego ruchu',
 	'replay.train.tryBetterThanGame': 'lepszy niż w partii',
@@ -714,7 +716,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Jeszcze brak zadań. Utwórz je ze swoich partii albo podczas odtwarzania zapisz pozycję do powtórki.',
 	'replay.training.noneInPhase': 'Dziś nie ma tu nic do powtórki.',
 	'replay.training.how':
-		'Widzisz pozycję przed swoim błędem i szukasz lepszego ruchu. To, co już umiesz, wraca później, reszta wcześniej.',
+		'Widzisz pozycję przed swoim błędem i szukasz lepszego ruchu. To, co już umiesz, jest zaliczone, reszta wraca.',
 	'replay.training.makeTitle': 'Moje partie na KGS',
 	'replay.training.makeHint':
 		'KataGo szuka błędów w twoich ostatnich zakończonych partiach na KGS. Z najkosztowniejszych powstają zadania, najwyżej trzy na partię. Każda partia jest raz pobierana, raz oceniana i zapisywana. Zaczyna się to dopiero po twoim kliknięciu.',
@@ -822,7 +824,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': 'Twoje zapisane błędy · znajdź ruch KataGo',
 	'replay.repeat.ask':
 		'Zadanie {number} z {total}: ruch {move}, gra {color} – znajdziesz lepszy ruch niż w partii?',
-	'replay.repeat.how': 'Jak poszło?',
+	'replay.repeat.how': 'Do następnego zadania – ten ruch:',
+	'replay.repeat.howLast': 'Zakończ rundę – ten ruch:',
+	'replay.repeat.hits': 'dotąd trafione: {hits} z {total}',
 	'replay.repeat.again': 'Powtórz później',
 	'replay.repeat.known': 'Umiem',
 	'replay.repeat.start': {

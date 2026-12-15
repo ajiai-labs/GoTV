@@ -70,7 +70,8 @@ export class KgsClient {
 		const isSameState =
 			nextState.status === this.state.status &&
 			nextState.network === this.state.network &&
-			nextState.retryTimes === this.state.retryTimes;
+			nextState.retryTimes === this.state.retryTimes &&
+			!!nextState.heard === !!this.state.heard;
 
 		if (isSameState) {
 			return;
@@ -252,7 +253,12 @@ export class KgsClient {
 				}
 			}
 
-			const nextState: KgsClientState = { ...this.state, network: 'online', retryTimes: 0 };
+			const nextState: KgsClientState = {
+				...this.state,
+				network: 'online',
+				retryTimes: 0,
+				heard: true
+			};
 
 			if (messages.find((msg) => msg.type === 'LOGOUT')) {
 				nextState.status = 'loggedOut';

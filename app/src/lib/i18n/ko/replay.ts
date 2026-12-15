@@ -303,6 +303,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo가 당신의 수가 인정되는지 확인하는 중 …',
 	'replay.train.hitGame': '정답 – {point}이(가) 실전 수입니다!',
 	'replay.train.hitKataGo': '정답 – {point}은(는) KataGo의 최선의 수만큼 좋습니다!',
+	'replay.train.hitNear': '정답 – {point}은(는) KataGo의 최선의 수와 거의 비슷하게 좋습니다.',
+	'replay.train.beatsGame': '실전보다 좋습니다 – KataGo는 더 강한 수를 알고 있습니다.',
 	'replay.train.miss': '오답 – 실전은 {game}.',
 	'replay.train.missKataGo': '오답 – KataGo는 {best}을(를) 추천, 실전은 {game}.',
 	'replay.train.ratingPending': 'KataGo가 당신의 수를 평가하는 중 …',
@@ -334,7 +336,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'아직 문제가 없습니다 – KataGo가 찾는 중입니다(진행 상황은 「수 찾기」에 표시). 바로 맞히려면 「모든 수」를 고르세요.',
 	'replay.train.backFirst': '다른 수는 문제의 국면에서 시도하세요 – “원래 국면으로”.',
 	'replay.train.tryMore':
-		'실험실: 원래 국면에서 클릭하면 한 수를 시도합니다. 다른 국면에서는(또는 “… 이어 두기”로) 흑백을 모두 두며 수순을 이어 갑니다 – KataGo가 모든 수를 평가합니다. 첫 번째 답만 집계됩니다.',
+		'더 좋은 수를 찾을 수 있나요? 바둑판을 클릭하면 KataGo가 모든 수를 평가합니다. 첫 번째 답만 집계됩니다.',
 	'replay.train.tries': '당신의 수',
 	'replay.train.tryLine': '이 수의 수순 보기',
 	'replay.train.tryBetterThanGame': '실전보다 좋음',
@@ -611,7 +613,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'아직 문제가 없습니다. 내 대국으로 만들거나, 복기하면서 국면을 복습용으로 저장하세요.',
 	'replay.training.noneInPhase': '여기에는 오늘 복습할 것이 없습니다.',
 	'replay.training.how':
-		'실수하기 직전의 국면을 보고 더 좋은 수를 찾습니다. 익힌 것은 나중에, 나머지는 더 일찍 다시 나옵니다.',
+		'실수하기 직전의 국면을 보고 더 좋은 수를 찾습니다. 익힌 것은 끝난 것으로 보고, 나머지는 다시 나옵니다.',
 	'replay.training.makeTitle': 'KGS에서 둔 내 대국',
 	'replay.training.makeHint':
 		'KataGo가 최근에 끝난 KGS 대국에서 실수를 찾습니다. 손해가 가장 큰 것이 문제가 되며, 한 대국에 최대 세 개입니다. 각 대국은 한 번만 가져와 한 번만 분석하고 저장합니다. 클릭할 때만 시작합니다.',
@@ -679,7 +681,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': '저장한 내 실수 · KataGo의 수를 찾기',
 	'replay.repeat.ask':
 		'문제 {number}/{total}: {move}수, {color} 차례 – 실전보다 좋은 수를 찾을 수 있나요?',
-	'replay.repeat.how': '어땠나요?',
+	'replay.repeat.how': '다음 문제로 – 이 수는:',
+	'replay.repeat.howLast': '연습 마치기 – 이 수는:',
+	'replay.repeat.hits': '지금까지 {total}문제 중 {hits}문제 정답',
 	'replay.repeat.again': '나중에 다시',
 	'replay.repeat.known': '익혔음',
 	'replay.repeat.start': {

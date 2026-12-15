@@ -36,6 +36,8 @@
 		})
 	);
 
+	let hits = $derived(Object.values(repeatSession.hits));
+
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.filter((result) => result === 'again').length);
 	// Due after this round (a "Nochmal" comes back in a few minutes).
@@ -51,15 +53,22 @@
 				total: repeatSession.queue.length
 			})}
 			· {t(PHASE_NAMES[phaseOfMoment(repeatSession.current)])}
+			{#if hits.length}
+				· {t('replay.repeat.hits', { hits: hits.filter(Boolean).length, total: hits.length })}
+			{/if}
 		</p>
 		{#if repeatSession.index > 0}
 			<button type="button" class="button" onclick={() => repeatSession.back()}>
 				{t('replay.train.prevTask')}
 			</button>
 		{/if}
-		<button type="button" class="button" onclick={() => repeatSession.skip()}>
-			{t('replay.repeat.skip')}
-		</button>
+		<!-- Answered, it goes on with "Sitzt" or "Später wiederholen" below: one
+		     way on, and no answer lost (user, 15.12.2026). -->
+		{#if !repeatSession.judging}
+			<button type="button" class="button" onclick={() => repeatSession.skip()}>
+				{t(repeatSession.judged ? 'replay.repeat.skip' : 'replay.train.skip')}
+			</button>
+		{/if}
 	{:else if !repeatSession.queue.length}
 		<p role="status">{t('replay.repeat.noneDue')}</p>
 	{:else}

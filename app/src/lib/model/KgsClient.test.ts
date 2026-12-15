@@ -1,6 +1,7 @@
 // The receive loop must survive an empty KGS answer after a reconnect
 // (network switch, standby) - it used to read the last message of an empty
 // list, throw, and never poll again.
+import { getInitialState, prepareSavedAppState } from './appState';
 import { KgsClient } from './KgsClient';
 
 describe('KgsClient.poll', () => {
@@ -81,6 +82,25 @@ describe('KgsClient.poll', () => {
 		vi.spyOn(quiet, '_receiveMessages').mockRejectedValue({ type: 'noClient' });
 		await quiet.poll();
 		expect(quiet.state).toMatchObject({ status: 'loggedOut', lostAfterNetworkError: false });
+	});
+
+	it('knows a session that had expired before GoTV was opened (user, 15.12.2026)', async () => {
+		// Restored from the last time: KGS has not answered yet.
+		const saved = prepareSavedAppState(
+			getInitialState({ status: 'loggedIn', network: 'online', retryTimes: 0, heard: true })
+		).clientState;
+		const old = new KgsClient(saved);
+		vi.spyOn(old, '_receiveMessages').mockRejectedValue({ type: 'noClient' });
+		await old.poll();
+		expect(old.state).toMatchObject({ status: 'loggedOut', heard: false });
+		// Lost while in use: that one is worth a warning everywhere.
+		const live = new KgsClient(saved);
+		vi.spyOn(live, '_receiveMessages')
+			.mockResolvedValueOnce([])
+			.mockRejectedValue({ type: 'noClient' });
+		await live.poll();
+		await vi.advanceTimersByTimeAsync(10);
+		expect(live.state).toMatchObject({ status: 'loggedOut', heard: true });
 	});
 
 	it('drops a late answer of the old session after logging in again', async () => {

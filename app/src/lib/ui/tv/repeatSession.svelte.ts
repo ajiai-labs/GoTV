@@ -12,6 +12,7 @@ import {
 } from '#lib/model/learningMoments.ts';
 import type { GamePhase } from '#lib/model/myGames.ts';
 import { keptMoments } from './keptMoments.svelte.ts';
+import { answerHit } from '#lib/model/training.ts';
 import type { TrainingSnapshot } from './training.svelte.ts';
 
 export const REPEAT_COUNT = 3;
@@ -43,6 +44,12 @@ class RepeatSession {
 	// back to it - from its game ("Zur Partie") or with "‹ Vorige Aufgabe" -
 	// it is as it was (13.12.2026). Not reactive: read once per exercise.
 	states: Record<number, TrainingSnapshot> = {};
+	// The first answers of the round, over all its exercises (15.12.2026: the
+	// count began anew with each one): a hit or not, once KataGo rated it.
+	hits: Record<number, boolean> = $state.raw({});
+	// The exercise answered and rated: on it goes with "Sitzt" or "Später
+	// wiederholen" only, so no answer is lost (user's video, 15.12.2026).
+	#rated: number | null = $state(null);
 	// The verdict per exercise of the round, and the exercise as it was
 	// before it: a second "Sitzt" changes nothing, another verdict replaces
 	// the first instead of counting twice (Codex idea, 13.12.2026).
@@ -80,10 +87,31 @@ class RepeatSession {
 		this.attempts = [];
 		this.notSaved = 0;
 		this.states = {};
+		this.hits = {};
+		this.#rated = null;
 		this.#chosen = {};
 		this.#attempts = {};
 		this.active = true;
 		this.serial++;
+	}
+
+	// Where an exercise stands, whenever that changes.
+	report(index: number, snapshot: TrainingSnapshot | null) {
+		if (!snapshot) return;
+		this.states[index] = snapshot;
+		if (!snapshot.pending && index === this.index) this.#rated = index;
+		const hit = answerHit(snapshot.answer, 'kataGo');
+		if (hit !== null && this.hits[index] !== hit) this.hits = { ...this.hits, [index]: hit };
+	}
+
+	// Answered, and waiting for your verdict.
+	get judging(): boolean {
+		return this.#rated === this.index && !this.results[this.index];
+	}
+
+	// Your verdict was given before (back with "‹ Vorige Aufgabe").
+	get judged(): boolean {
+		return !!this.results[this.index];
 	}
 
 	get current(): KeptMoment | null {

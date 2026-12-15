@@ -530,7 +530,7 @@ export const replay: Translation<typeof de> = {
 		'No exercises yet. Make some from your games, or keep a position to repeat while replaying.',
 	'replay.training.noneInPhase': 'Nothing is due here today.',
 	'replay.training.how':
-		'You see the position before your mistake and look for the better move. What you know comes back later, the rest sooner.',
+		'You see the position before your mistake and look for the better move. What you know is done – the rest comes back.',
 	'replay.training.makeTitle': 'My games on KGS',
 	'replay.training.makeHint':
 		'KataGo looks for the mistakes in your latest finished KGS games. The costliest become exercises, at most three per game. Each game is fetched once, evaluated once and kept. It only starts when you click.',
@@ -599,7 +599,9 @@ export const replay: Translation<typeof de> = {
 	'replay.repeat.info': 'Your kept mistakes · find KataGo’s move',
 	'replay.repeat.ask':
 		'Task {number} of {total}: move {move}, {color} to play – can you find a better move than the game?',
-	'replay.repeat.how': 'How did it go?',
+	'replay.repeat.how': 'On to the next exercise – this move:',
+	'replay.repeat.howLast': 'Finish the round – this move:',
+	'replay.repeat.hits': '{hits} of {total} hit so far',
 	'replay.repeat.again': 'Repeat later',
 	'replay.repeat.known': 'Got it',
 	'replay.repeat.start': {
@@ -653,6 +655,8 @@ export const replay: Translation<typeof de> = {
 	'replay.train.judging': 'KataGo is checking whether your move counts …',
 	'replay.train.hitGame': 'Hit – {point} is the game move!',
 	'replay.train.hitKataGo': 'Hit – {point} is as good as KataGo’s best move!',
+	'replay.train.hitNear': 'Hit – {point} is almost as good as KataGo’s best move.',
+	'replay.train.beatsGame': 'Better than in the game – KataGo knows a stronger move still.',
 	'replay.train.miss': 'Missed – the game played {game}.',
 	'replay.train.missKataGo': 'Missed – KataGo recommends {best}, the game played {game}.',
 	'replay.train.ratingPending': 'KataGo is rating your move …',
@@ -685,7 +689,7 @@ export const replay: Translation<typeof de> = {
 	'replay.train.backFirst':
 		'Try more moves in the position of the exercise – “Back to the position”.',
 	'replay.train.tryMore':
-		'Lab: a click in the starting position tries a move; elsewhere (or with “Play on”) you play a whole line with both colours – KataGo rates every move. Only your first answer counts.',
+		'Can you find a better move still? Click on the board, KataGo rates every one. Only your first answer counts.',
 	'replay.train.tries': 'Your moves',
 	'replay.train.tryLine': 'Show this move’s line',
 	'replay.train.tryBetterThanGame': 'better than the game',

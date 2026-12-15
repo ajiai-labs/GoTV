@@ -287,6 +287,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo 正在判断你的着法是否算数 …',
 	'replay.train.hitGame': '命中——{point} 就是实战着法！',
 	'replay.train.hitKataGo': '命中——{point} 与 KataGo 的最佳着法一样好！',
+	'replay.train.hitNear': '命中——{point} 几乎与 KataGo 的最佳着法一样好。',
+	'replay.train.beatsGame': '比实战更好——KataGo 还有更强的一手。',
 	'replay.train.miss': '未命中——实战下在 {game}。',
 	'replay.train.missKataGo': '未命中——KataGo 推荐 {best}，实战下在 {game}。',
 	'replay.train.ratingPending': 'KataGo 正在评估你的着法 …',
@@ -318,7 +320,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'还没有题目——KataGo 仍在寻找（进度见“找着法”）。想马上猜，请选“每一手”。',
 	'replay.train.backFirst': '请在题目的局面中试下其他着法——“回到原局面”。',
 	'replay.train.tryMore':
-		'实验室：在原局面中点击可试下一手；在其他局面（或用“从 … 继续下”）可以代双方下出整个变化——KataGo 会评估每一手。只有你的第一个答案计入成绩。',
+		'还能找到更好的一手吗？点击棋盘，KataGo 会评估每一手。只有你的第一个答案计入成绩。',
 	'replay.train.tries': '你的着法',
 	'replay.train.tryLine': '显示这一手的变化',
 	'replay.train.tryBetterThanGame': '比实战好',
@@ -589,7 +591,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.noTasks': '还没有题目。用你的对局生成题目，或在复盘时把局面保存下来以便复习。',
 	'replay.training.noneInPhase': '这里今天没有待复习的题目。',
 	'replay.training.how':
-		'你会看到失误之前的局面，并寻找更好的着法。记住了的以后再出现，其余的会更早出现。',
+		'你会看到失误之前的局面，并寻找更好的着法。记住了的就算完成，其余的会再次出现。',
 	'replay.training.makeTitle': '我在 KGS 上的对局',
 	'replay.training.makeHint':
 		'KataGo 在你最近结束的 KGS 对局中寻找失误。损失最大的会成为题目，每局最多三题。每局棋只获取一次、分析一次，并保存下来。只有你点击后才会开始。',
@@ -652,7 +654,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': '你保存的失误 · 找出 KataGo 的着法',
 	'replay.repeat.ask':
 		'第 {number}/{total} 题：第 {move} 手，{color}走 – 你能找到比实战更好的着法吗？',
-	'replay.repeat.how': '感觉如何？',
+	'replay.repeat.how': '进入下一题——这一手：',
+	'replay.repeat.howLast': '结束本轮——这一手：',
+	'replay.repeat.hits': '目前命中 {hits}/{total}',
 	'replay.repeat.again': '稍后再练',
 	'replay.repeat.known': '记住了',
 	'replay.repeat.start': {

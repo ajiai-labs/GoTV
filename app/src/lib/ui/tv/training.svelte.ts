@@ -137,6 +137,8 @@ export type TrainingSnapshot = {
 	hints: number;
 	revealed: boolean;
 	candidates: Array<Point>;
+	// KataGo still rates the answer ("Überspringen" stays possible)
+	pending?: boolean;
 };
 
 export class Training {
@@ -245,6 +247,7 @@ export class Training {
 			answer.ratingStatus === 'pending' ? { ...answer, ratingStatus: 'failed' } : answer;
 		return {
 			nodeId: this.question.nodeId,
+			pending: this.answer.ratingStatus === 'pending',
 			answer: settled(this.answer),
 			answers: this.answers.map(settled),
 			tries: this.tries.filter((item) => item.status !== 'pending'),

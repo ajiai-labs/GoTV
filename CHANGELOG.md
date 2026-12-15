@@ -1,5 +1,16 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- **Heute üben:** Nach deiner Antwort geht es nur noch mit „Sitzt“ oder „Später wiederholen“ weiter. Vorher verwarf
+  „Nächste Aufgabe“ die Antwort. Überspringen kannst du eine Aufgabe, solange du noch nicht geantwortet hast.
+- **Was sitzt, kommt nicht wieder.** Bisher legte GoTV es nach 1, 3, 7 … Tagen erneut vor. Unter „Alle Aufgaben“ →
+  „Sitzt“ kannst du es weiter üben.
+- Bis 1 Punkt hinter KataGos bestem Zug zählt als Treffer (bisher 0,5). Ein Zug, der nicht trifft, aber besser ist als
+  der Partiezug, steht nicht mehr rot da.
+- Die Treffer zählen über die ganze Runde, der Spielbaum ist beim Üben nur so hoch wie nötig, und eine alte,
+  abgelaufene KGS-Anmeldung zeigt dort kein rotes Band mehr.
+
 ## Desktop 0.4.17 (15.12.2026)
 
 Änderungen seit `desktop-v0.4.16`:

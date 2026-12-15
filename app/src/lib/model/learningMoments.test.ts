@@ -4,6 +4,8 @@ import {
 	attemptsOf,
 	weakestPhase,
 	canRepeat,
+	dueLater,
+	momentStatus,
 	dueMoments,
 	forgetMoment,
 	isMomentKept,
@@ -117,17 +119,19 @@ describe('learning moments', () => {
 			expect(dueMoments(list, 6000).map((m) => m.move)).toEqual([1, 3]);
 		});
 
-		it('"Sitzt" waits longer each time, "Nochmal" comes again today', () => {
+		it('"Sitzt" never comes again by itself, "Später wiederholen" today (user, 15.12.2026)', () => {
 			const now = 10 * DAY;
-			const first = repeatMoment(kept(1), 'known', now);
-			expect(first).toMatchObject({ box: 1, due: now + DAY });
-			const second = repeatMoment(first, 'known', now);
-			expect(second).toMatchObject({ box: 2, due: now + 3 * DAY });
-			const again = repeatMoment(second, 'again', now);
+			const known = repeatMoment(kept(1), 'known', now);
+			expect(momentStatus(known)).toBe('known');
+			expect(dueMoments([known], now + 365 * DAY)).toEqual([]);
+			// Answered "Sitzt" before this rule, its old date reached: done too.
+			const old = kept(2, { box: 2, due: now - 1 });
+			expect(dueMoments([old], now)).toEqual([]);
+			expect(dueLater({ ...old, due: now + DAY }, now)).toBeNull();
+			// Taken back: it is open again.
+			const again = repeatMoment(known, 'again', now);
 			expect(again).toMatchObject({ box: 0, due: now + AGAIN_MS });
-			let last = second;
-			for (let i = 0; i < 10; i++) last = repeatMoment(last, 'known', now);
-			expect(last).toMatchObject({ box: 5, due: now + 60 * DAY });
+			expect(dueMoments([again], now + AGAIN_MS)).toHaveLength(1);
 		});
 
 		it('stores the new state in its place', () => {

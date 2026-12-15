@@ -306,6 +306,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo があなたの手を判定しています …',
 	'replay.train.hitGame': '正解 – {point} が本譜の手です！',
 	'replay.train.hitKataGo': '正解 – {point} は KataGo の最善手と同等です！',
+	'replay.train.hitNear': '正解 – {point} は KataGo の最善手とほぼ同等です。',
+	'replay.train.beatsGame': '本譜より良い手です – KataGo にはさらに強い手があります。',
 	'replay.train.miss': '不正解 – 本譜は {game}。',
 	'replay.train.missKataGo': '不正解 – KataGo の推奨は {best}、本譜は {game}。',
 	'replay.train.ratingPending': 'KataGo があなたの手を評価しています …',
@@ -337,7 +339,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'まだ問題がありません – KataGo が探しています（進み具合は「手を見つける」に表示）。すぐに当てるなら「全部の手」を選んでください。',
 	'replay.train.backFirst': 'ほかの手は問題の局面で試してください – 「元の局面へ」。',
 	'replay.train.tryMore':
-		'ラボ: 元の局面をクリックすると一手を試せます。それ以外の局面（または「… から打ち進める」）では両方の色で手順を続けて打てます – KataGo がすべての手を評価します。数えるのは最初の答えだけです。',
+		'もっと良い手は見つかりますか？盤をクリックすると、KataGo がすべての手を評価します。数えるのは最初の答えだけです。',
 	'replay.train.tries': 'あなたの手',
 	'replay.train.tryLine': 'この手の変化を表示',
 	'replay.train.tryBetterThanGame': '本譜より良い',
@@ -618,7 +620,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'まだ問題がありません。自分の対局から作るか、棋譜再生中に局面を復習用に保存してください。',
 	'replay.training.noneInPhase': 'ここには今日の復習はありません。',
 	'replay.training.how':
-		'ミスをする前の局面が出るので、より良い手を探してください。覚えたものは後で、それ以外は早めにまた出ます。',
+		'ミスをする前の局面が出るので、より良い手を探してください。覚えたものは完了、それ以外はまた出ます。',
 	'replay.training.makeTitle': 'KGS の自分の対局',
 	'replay.training.makeHint':
 		'KataGo が最近終局した KGS の対局からミスを探します。損の大きいものが問題になります（1 局につき最大 3 問）。各対局の取得と評価は一度だけで、結果は保存されます。クリックしたときだけ始まります。',
@@ -689,7 +691,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': '保存した自分のミス · KataGoの手を探す',
 	'replay.repeat.ask':
 		'問題 {number}/{total}: {move}手目、{color}の番 – 対局より良い手を見つけられますか？',
-	'replay.repeat.how': 'どうでしたか？',
+	'replay.repeat.how': '次の問題へ – この手は：',
+	'replay.repeat.howLast': '練習を終える – この手は：',
+	'replay.repeat.hits': 'ここまで {total} 問中 {hits} 問正解',
 	'replay.repeat.again': 'あとでもう一度',
 	'replay.repeat.known': '覚えた',
 	'replay.repeat.start': {

@@ -435,6 +435,9 @@ export type KgsClientState = {
 	// The session ended right after a broken connection (KGS answered the
 	// next request with a non-200, 06.12.2026) - not a logout elsewhere.
 	lostAfterNetworkError?: boolean;
+	// KGS answered a poll since GoTV was opened: without it a lost session is
+	// only yesterday's one that expired (15.12.2026).
+	heard?: boolean;
 };
 export type Preferences = {
 	username?: string;

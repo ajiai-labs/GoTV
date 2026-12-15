@@ -44,7 +44,8 @@ export type KeptMoment = {
 	// "Meine Fehler wiederholen" (07.12.2026): the position itself as a small
 	// SGF (positionSgf), so it opens without an address; older entries lack it.
 	sgf?: string | null;
-	// Repetition: the box (0 = new or "Nochmal") and when it is due again.
+	// Repetition: the box (0: "Später wiederholen", 1 or more: "Sitzt") and
+	// when it is due again.
 	box?: number;
 	due?: number;
 	// Made by KataGo-Training from an own game, not kept by hand (12.12.2026).
@@ -86,11 +87,8 @@ function isAttempt(value: unknown): value is Attempt {
 	);
 }
 
-// Days until a position comes again after "Sitzt", by its box.
-export const REPEAT_DAYS = [1, 3, 7, 21, 60];
 // "Nochmal": again later today.
 export const AGAIN_MS = 10 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isKept(value: unknown): value is KeptMoment {
 	const moment = value as KeptMoment | null;
@@ -253,10 +251,14 @@ export function dueAt(moment: KeptMoment): number {
 	return moment.due ?? moment.savedAt;
 }
 
-// The positions due now, the longest waiting first ("Heute üben").
+// The positions due now, the longest waiting first ("Heute üben"). What was
+// answered "Sitzt" does not come again by itself (user, 15.12.2026; before,
+// it came after 1, 3, 7 … days) - "Alle Aufgaben" still practises it.
 export function dueMoments(list: Array<KeptMoment>, now: number): Array<KeptMoment> {
 	return list
-		.filter((moment) => canRepeat(moment) && dueAt(moment) <= now)
+		.filter(
+			(moment) => canRepeat(moment) && momentStatus(moment) !== 'known' && dueAt(moment) <= now
+		)
 		.sort((a, b) => dueAt(a) - dueAt(b));
 }
 
@@ -269,8 +271,9 @@ export function momentStatus(moment: KeptMoment): MomentStatus {
 	return moment.box >= 1 ? 'known' : 'repeat';
 }
 
-// When it is due again; null: now (or never answered).
+// When it is due again; null: now, never answered, or known.
 export function dueLater(moment: KeptMoment, now: number): number | null {
+	if (momentStatus(moment) === 'known') return null;
 	return typeof moment.due === 'number' && moment.due > now ? moment.due : null;
 }
 
@@ -287,8 +290,8 @@ export function fromDifferentGames(moments: Array<KeptMoment>): Array<KeptMoment
 	return [...first, ...others];
 }
 
-// After an answer: "Sitzt" moves it a box up (later again), "Nochmal" back
-// to the first box, due again in a few minutes.
+// After an answer: "Sitzt" is done with it (due: when that was), "Später
+// wiederholen" brings it again in a few minutes.
 export function repeatMoment(
 	moment: KeptMoment,
 	result: 'again' | 'known',
@@ -299,8 +302,7 @@ export function repeatMoment(
 		? { history: [...(moment.history ?? []), attempt].slice(-MAX_HISTORY) }
 		: {};
 	if (result === 'again') return { ...moment, ...history, box: 0, due: now + AGAIN_MS };
-	const box = Math.min((moment.box ?? 0) + 1, REPEAT_DAYS.length);
-	return { ...moment, ...history, box, due: now + REPEAT_DAYS[box - 1] * DAY_MS };
+	return { ...moment, ...history, box: 1, due: now };
 }
 
 const isRated = (attempt: Attempt) => attempt.rated !== false;

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
 	answerHit,
+	beatsGame,
+	findsSolution,
 	hintRegion,
 	keyMoveTask,
 	loadDoneMoves,
@@ -96,6 +98,22 @@ describe('Züge finden', () => {
 			skipped: 1,
 			percent: 67
 		});
+	});
+
+	it('within one point of the best is a hit: two searches differ by as much (user, 15.12.2026)', () => {
+		const rated = (behind: number, game = -3) =>
+			answer({
+				rating: rateMove(move(3, 3, 0), move(4, 4, game), move(1, 1, -behind), 'black'),
+				ratingStatus: 'done'
+			});
+		expect(answerHit(rated(0.7), 'kataGo')).toBe(true);
+		expect(answerHit(rated(1.04), 'kataGo')).toBe(true); // shown as 1,0
+		expect(answerHit(rated(1.2), 'kataGo')).toBe(false);
+		expect(findsSolution(rated(0.7).rating)).toBe(true);
+		// No hit, but a better move than the mistake in the game.
+		expect(beatsGame(rated(1.5).rating)).toBe(true);
+		expect(beatsGame(rated(2.5).rating)).toBe(false);
+		expect(beatsGame(rated(0.7).rating)).toBe(false);
 	});
 
 	it('finds key moves by target, and leaves out a pass ranked first', () => {

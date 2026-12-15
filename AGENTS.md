@@ -1794,6 +1794,16 @@ als spätere Idee (ohne Server nur lokal).
   Training: Pfeiltasten im Baum springen nicht in verborgene KataGo-Äste, eine nicht bewertbare Antwort sagt
   „deine eigene Einschätzung“, ein voller Speicher nimmt auch die Kurve zurück und die Runde nennt nicht
   gespeicherte Antworten; „Heute üben“ plant die Uhr nach einem gekappten Timer neu und startet genau die gezeigte Runde.
+- **Steuerung der Übung (15.12.2026, Video und Worte des Nutzers):** Ablauf „KataGo wertet meine Partien aus → Aufgaben →
+  mein Zug → Dein Zug/Partie/KataGo vergleichen und weiter probieren → „Sitzt“ oder „Später wiederholen“ → nächste
+  Aufgabe“. Nach der Antwort gibt es nur diese zwei Knöpfe („Weiter zur nächsten Aufgabe – der Zug:“, am Ende „Runde
+  abschließen“); „Nächste Aufgabe ›“ im Kopf verwarf die Antwort, dort steht jetzt „Überspringen“ nur vor der Antwort
+  (und solange KataGo noch bewertet), „Nächste Aufgabe ›“ nur bei schon beurteilten (`repeatSession.judging/judged`).
+  **„Sitzt“ = erledigt** (`dueMoments` lässt es aus, kein 1/3/7/21/60-Tage-Plan mehr; üben weiter über „Alle Aufgaben“).
+  Treffer bis 1,0 Punkte (`KATAGO_HIT`, wie angezeigt gerundet), `beatsGame` (≥ 1 Punkt besser als der Partiezug) ohne
+  Rot; Zähler über die Runde im Kopf (`repeatSession.hits`); Baum beim Üben `snug` (so hoch wie seine Reihen, ohne
+  Griff, gespeicherte Höhe bleibt). Rotes KGS-Band beim Üben nicht, wenn KGS seit dem Start nie geantwortet hat
+  (`clientState.heard`, alte Anmeldung abgelaufen); ein echter Abbruch meldet sich weiter.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 

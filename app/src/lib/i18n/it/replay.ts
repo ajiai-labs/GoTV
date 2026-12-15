@@ -315,6 +315,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo verifica se la tua mossa vale …',
 	'replay.train.hitGame': 'Colpito – {point} è la mossa della partita!',
 	'replay.train.hitKataGo': 'Colpito – {point} vale quanto la mossa migliore di KataGo!',
+	'replay.train.hitNear': 'Colpito – {point} è quasi buona quanto la mossa migliore di KataGo.',
+	'replay.train.beatsGame': 'Meglio che nella partita – KataGo conosce una mossa ancora più forte.',
 	'replay.train.miss': 'Mancato – la partita ha giocato {game}.',
 	'replay.train.missKataGo': 'Mancato – KataGo consiglia {best}, la partita ha giocato {game}.',
 	'replay.train.ratingPending': 'KataGo valuta la tua mossa …',
@@ -349,7 +351,7 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.backFirst':
 		'Prova altre mosse nella posizione dell’esercizio – «Torna alla posizione iniziale».',
 	'replay.train.tryMore':
-		'Laboratorio: un clic nella posizione iniziale prova una mossa; altrove (o con «Continua») giochi un’intera sequenza con entrambi i colori – KataGo valuta ogni mossa. Conta solo la tua prima risposta.',
+		'Trovi una mossa ancora migliore? Fai clic sul goban, KataGo le valuta tutte. Conta solo la tua prima risposta.',
 	'replay.train.tries': 'Le tue mosse',
 	'replay.train.tryLine': 'Mostra la sequenza di questa mossa',
 	'replay.train.tryBetterThanGame': 'meglio della partita',
@@ -638,7 +640,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Ancora nessun esercizio. Creane dalle tue partite oppure conserva una posizione da ripetere mentre rivedi una partita.',
 	'replay.training.noneInPhase': 'Qui oggi non c’è niente da ripassare.',
 	'replay.training.how':
-		'Vedi la posizione prima del tuo errore e cerchi la mossa migliore. Ciò che sai torna più tardi, il resto prima.',
+		'Vedi la posizione prima del tuo errore e cerchi la mossa migliore. Ciò che sai è concluso, il resto ritorna.',
 	'replay.training.makeTitle': 'Le mie partite su KGS',
 	'replay.training.makeHint':
 		'KataGo cerca gli errori nelle tue ultime partite KGS finite. I più costosi diventano esercizi, al massimo tre per partita. Ogni partita viene scaricata una volta, valutata una volta e salvata. Inizia solo quando clicchi.',
@@ -713,7 +715,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': 'I tuoi errori salvati · trova la mossa di KataGo',
 	'replay.repeat.ask':
 		'Esercizio {number} di {total}: mossa {move}, tocca al {color} – trovi di meglio della partita?',
-	'replay.repeat.how': 'Com’è andata?',
+	'replay.repeat.how': 'Al prossimo esercizio – questa mossa:',
+	'replay.repeat.howLast': 'Concludi il giro – questa mossa:',
+	'replay.repeat.hits': 'finora {hits} su {total} colpite',
 	'replay.repeat.again': 'Ripeti più tardi',
 	'replay.repeat.known': 'Fatto',
 	'replay.repeat.start': {

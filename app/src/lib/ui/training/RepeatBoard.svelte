@@ -99,7 +99,7 @@
 		else if (copy && moment) app.openSgfText(copy, moment.move);
 	}
 	const keepState = (index: number) => (snapshot: TrainingSnapshot | null) => {
-		if (snapshot) repeatSession.states[index] = snapshot;
+		repeatSession.report(index, snapshot);
 	};
 </script>
 

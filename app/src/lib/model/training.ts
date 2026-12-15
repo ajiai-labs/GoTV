@@ -12,8 +12,12 @@ export type TrainSource = 'every' | 'key';
 export type TrainTarget = 'game' | 'kataGo' | 'either';
 export type TrainSide = PlayerColor | 'both';
 
-// Within this many points of KataGo's best a move counts as KataGo's.
-export const KATAGO_HIT = 0.5;
+// Within this many points of KataGo's best a move counts as KataGo's. One
+// point: two quick searches differ by as much (user's video, 15.12.2026: 0.7
+// points behind was a red miss). Rounded as shown, so "1,0" is a hit.
+export const KATAGO_HIT = 1;
+const nearBest = (rating: MoveRating) =>
+	Math.round(Math.abs(rating.behindBest) * 10) / 10 <= KATAGO_HIT || rating.behindBest < 0;
 // The next best move must be this many points worse for a key move.
 export const KEY_GAP = 3;
 // The game move may be this far behind KataGo's best and still be "best".
@@ -93,7 +97,12 @@ export type TrainTry = {
 
 // A move this close to KataGo's best (or better) found the solution.
 export function findsSolution(rating: MoveRating | null): boolean {
-	return !!rating && rating.behindBest <= KATAGO_HIT;
+	return !!rating && nearBest(rating);
+}
+
+// Not found, but clearly better than the game's move (the mistake).
+export function beatsGame(rating: MoveRating | null): boolean {
+	return !!rating && !nearBest(rating) && rating.vsGame !== null && rating.vsGame >= KATAGO_HIT;
 }
 
 // The area around KataGo's best move, as a first hint: 7 x 7 points, inside
@@ -131,7 +140,7 @@ export function answerHit(answer: TrainAnswer, target: TrainTarget): boolean | n
 	// Not rated (yet, or KataGo could not): neither a hit nor a miss - the
 	// same rule everywhere (Codex review, 13.12.2026).
 	if (answer.ratingStatus !== 'done' || !answer.rating) return null;
-	return answer.rating.behindBest <= KATAGO_HIT;
+	return nearBest(answer.rating);
 }
 
 export function trainSummary(

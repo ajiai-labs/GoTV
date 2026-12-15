@@ -343,6 +343,8 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.judging': 'KataGo перевіряє, чи зараховується ваш хід …',
 	'replay.train.hitGame': 'Влучання – {point} це хід із партії!',
 	'replay.train.hitKataGo': 'Влучання – {point} не гірший за найкращий хід KataGo!',
+	'replay.train.hitNear': 'Влучання – {point} майже такий самий добрий, як найкращий хід KataGo.',
+	'replay.train.beatsGame': 'Краще, ніж у партії, – але KataGo знає ще сильніший хід.',
 	'replay.train.miss': 'Мимо – у партії зіграно {game}.',
 	'replay.train.missKataGo': 'Мимо – KataGo радить {best}, у партії зіграно {game}.',
 	'replay.train.ratingPending': 'KataGo оцінює ваш хід …',
@@ -374,7 +376,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Задачі ще немає – KataGo ще шукає (поступ у «Знайти ходи»). Щоб вгадувати одразу, оберіть «Кожен хід».',
 	'replay.train.backFirst': 'Інші ходи можна спробувати в позиції задачі – «До вихідної позиції».',
 	'replay.train.tryMore':
-		'Лабораторія: клік у вихідній позиції пробує хід, в іншому місці (або через «Грати далі») ви граєте цілий варіант за обидві сторони – KataGo оцінює кожен хід. Зараховується лише ваша перша відповідь.',
+		'Знайдеш ще кращий хід? Клацни на дошці, KataGo оцінить кожен. Зараховується лише твоя перша відповідь.',
 	'replay.train.tries': 'Ваші ходи',
 	'replay.train.tryLine': 'Показати варіант після цього ходу',
 	'replay.train.tryBetterThanGame': 'краще, ніж у партії',
@@ -710,7 +712,7 @@ export const replay: PartialTranslation<typeof de> = {
 		'Задач ще немає. Створи їх зі своїх партій або збережи під час відтворення позицію для повторення.',
 	'replay.training.noneInPhase': 'Тут сьогодні повторювати нічого.',
 	'replay.training.how':
-		'Ти бачиш позицію перед своєю помилкою й шукаєш кращий хід. Те, що вже запам’яталося, повернеться пізніше, решта – раніше.',
+		'Ти бачиш позицію перед своєю помилкою й шукаєш кращий хід. Те, що вже запам’яталося, зараховано, решта повернеться.',
 	'replay.training.makeTitle': 'Мої партії на KGS',
 	'replay.training.makeHint':
 		'KataGo шукає помилки у твоїх останніх завершених партіях на KGS. Найдорожчі стають задачами, щонайбільше три на партію. Кожна партія один раз завантажується, один раз оцінюється й зберігається. Усе починається лише після твого натискання.',
@@ -818,7 +820,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.info': 'Твої збережені помилки · знайди хід KataGo',
 	'replay.repeat.ask':
 		'Задача {number} з {total}: хід {move}, ходять {color} – знайдеш хід кращий, ніж у партії?',
-	'replay.repeat.how': 'Як пройшло?',
+	'replay.repeat.how': 'До наступної задачі – цей хід:',
+	'replay.repeat.howLast': 'Завершити серію – цей хід:',
+	'replay.repeat.hits': 'поки влучено {hits} з {total}',
 	'replay.repeat.again': 'Повторити пізніше',
 	'replay.repeat.known': 'Запам’ятав',
 	'replay.repeat.start': {
