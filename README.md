@@ -56,6 +56,12 @@ version, which updates with every change on `master`. From version 0.3.0 the des
 app says at start when a newer version is out ("Update herunterladen" opens the
 download); "Einstellungen → Über GoTV" shows the version and checks by hand.
 
+**Stones missing on the board? Fixed in 0.4.17.** In the Linux app (`.deb` and AppImage),
+in Safari and on the iPad some stones were not drawn, most visibly at the start of a
+handicap game; the position itself was always right. If you use the Linux app in version
+0.4.16 or older, please download the new version above. The browser version is already up
+to date. What changed in each version: [CHANGELOG.md](CHANGELOG.md) (in German).
+
 ## What GoTV does
 
 - **Live:** tournaments that are running right now - with the official
@@ -204,7 +210,7 @@ download); "Einstellungen → Über GoTV" shows the version and checks by hand.
   moves on the board, and how the game's move compares ("Die Partie
   spielte F3: laut KataGo 1,2 Punkte schlechter als C17"). It runs on the graphics
   card (WebGPU) or the processor (WASM), on any device and without a server; the
-  panel says which. The strong b18 model comes with one click in the desktop apps ("KataGo-Modell"), in the web version from a file - GoTV
+  panel says which. It takes graphics memory only while it is needed and frees it shortly after. The strong b18 model comes with one click in the desktop apps ("KataGo-Modell"), in the web version from a file - GoTV
   recommends it only where a graphics card computes. More tools: territory map, "Zug
   bewerten", search in one region, "Wo gehen die Punkte verloren?" and a game tree.
   Engine: [Web KaTrain](https://github.com/Sir-Teo/web-katrain)

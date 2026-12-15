@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.17 (15.12.2026)
+
+Änderungen seit `desktop-v0.4.16`:
 
 - **Behoben: fehlende Steine auf dem Brett** in der Linux-App (.deb/AppImage), in Safari und auf dem iPad. Vor allem in der
   unteren Bretthälfte wurden Steine nicht gezeichnet, am deutlichsten am Anfang einer Vorgabepartie.

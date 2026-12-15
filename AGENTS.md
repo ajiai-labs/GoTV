@@ -31,12 +31,16 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (14.12.2026)
+## Letzter Stand (15.12.2026)
 
 **Als Nächstes (Wunsch des Nutzers 14.12.):** Beim KataGo-Modell (`KataGoModel.svelte`, Download von b18) die
 Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspeicher, 98 MB Download, ohne Grafikkarte
 nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
 1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
+
+**Erledigt (15.12.):** Desktop-Release **0.4.17** (Wunsch des Nutzers): fehlende Steine in der Linux-App, in Safari und
+auf dem iPad behoben (Abschnitt „Steine fehlten auf dem Brett“), alle Texte in den neun Sprachen. Offen: auf dem
+Notebook des Nutzers mit dem neuen `.deb` nachsehen.
 
 **Erledigt (14.12.):** Desktop-Release **0.4.16** (Wunsch des Nutzers): KataGo liegt nur im Grafikspeicher, wenn es
 gebraucht wird; Korrekturen aus drei Codex-Runden und einer DeepSeek-Prüfung (Bereich ab `561f7e5`). Offen: warum
