@@ -39,8 +39,9 @@
 		// Height of the box that ends level with the board's lower edge (the
 		// parent measures it), null when there is no such edge (one column).
 		fitHeight?: number | null;
-		// While practising: as high as its rows, at most level with the board,
-		// no grip (user's video, 15.12.2026: an almost empty box over the edge).
+		// Beside an open exercise: by itself as high as its rows (user's video,
+		// 15.12.2026: an almost empty box over the edge); the grip still pulls it
+		// to any height.
 		snug?: boolean;
 		// KataGo is blocked (a game still being played): laid KataGo lines
 		// are not shown either (Codex, 06.12.2026, Fair Play).
@@ -56,6 +57,7 @@
 	// edge it snaps back to it. The stones have their own slider (no steps),
 	// − / + and Ctrl + mouse wheel. Both remembered in this browser.
 	const BOX_KEY = 'gotv.treeBox'; // 'auto' or a height in px
+	const SNUG_KEY = 'gotv.treeBoxExercise'; // the same beside an open exercise
 	const HEIGHT_MIN = 60;
 	const HEIGHT_MAX = 1200;
 	const HEIGHT_DEFAULT = 180; // no board edge to follow (one column)
@@ -97,21 +99,28 @@
 	}
 
 	// A height the user chose, or null: level with the board.
-	function loadBox(): number | null {
-		const saved = Number(load(BOX_KEY));
+	function loadBox(key: string): number | null {
+		const saved = Number(load(key));
 		return saved ? clampHeight(saved) : null;
 	}
 
 	let zoom = $state(loadZoom());
-	let chosenHeight = $state<number | null>(loadBox());
+	// The exercise has its own height: a tall one chosen for the analysis would
+	// stand nearly empty below its question.
+	let chosenHeights = $state<Record<string, number | null>>({
+		[BOX_KEY]: loadBox(BOX_KEY),
+		[SNUG_KEY]: loadBox(SNUG_KEY)
+	});
+	let boxKey = $derived(snug ? SNUG_KEY : BOX_KEY);
+	let chosenHeight = $derived(chosenHeights[boxKey]);
 	let fits = $derived(fitHeight !== null && fitHeight >= HEIGHT_MIN);
 	const SNUG_ROOM = 22; // border and a scrollbar below the rows
 	let boxHeight = $derived.by(() => {
+		if (chosenHeight !== null) return chosenHeight;
 		const level = fits ? clampHeight(fitHeight as number) : HEIGHT_DEFAULT;
-		if (snug) return Math.min(level, clampHeight(height * CELL * zoom + SNUG_ROOM));
-		return chosenHeight ?? level;
+		return snug ? Math.min(level, clampHeight(height * CELL * zoom + SNUG_ROOM)) : level;
 	});
-	let level = $derived(chosenHeight === null && fits);
+	let level = $derived(chosenHeight === null && fits && !snug);
 
 	function setZoom(next: number) {
 		const value = clampZoom(next);
@@ -137,9 +146,11 @@
 
 	// null: level with the board again.
 	function setHeight(value: number | null) {
-		if (value !== null && fits && Math.abs(value - (fitHeight as number)) <= SNAP_PX) value = null;
-		chosenHeight = value === null ? null : clampHeight(value);
-		remember(BOX_KEY, chosenHeight === null ? 'auto' : String(chosenHeight));
+		if (!snug && value !== null && fits && Math.abs(value - (fitHeight as number)) <= SNAP_PX)
+			value = null;
+		const next = value === null ? null : clampHeight(value);
+		chosenHeights[boxKey] = next;
+		remember(boxKey, next === null ? 'auto' : String(next));
 	}
 
 	let dragStart: { y: number; height: number } | null = null;
@@ -440,33 +451,31 @@
 		</svg>
 	</div>
 	<div class="tree-bar">
-		{#if !snug}
-			<!-- The grip (user, 06.12.2026: visibly something to drag): the box's
+		<!-- The grip (user, 06.12.2026: visibly something to drag): the box's
 		     height, level with the board by default. -->
-			<div
-				class="tree-grip"
-				class:dragging
-				class:level
-				role="slider"
-				tabindex="0"
-				aria-label={t('replay.tree.resize')}
-				aria-orientation="vertical"
-				aria-valuemin={HEIGHT_MIN}
-				aria-valuemax={HEIGHT_MAX}
-				aria-valuenow={boxHeight}
-				aria-valuetext={level
-					? t('replay.tree.heightLevel', { height: boxHeight })
-					: t('replay.tree.heightPx', { height: boxHeight })}
-				title={t('replay.tree.resizeHint')}
-				onpointerdown={onGripDown}
-				onpointermove={onGripMove}
-				onpointerup={onGripUp}
-				onpointercancel={onGripUp}
-				onkeydown={onGripKey}
-			>
-				<span class="grip-mark" aria-hidden="true">↕</span>
-			</div>
-		{/if}
+		<div
+			class="tree-grip"
+			class:dragging
+			class:level
+			role="slider"
+			tabindex="0"
+			aria-label={t('replay.tree.resize')}
+			aria-orientation="vertical"
+			aria-valuemin={HEIGHT_MIN}
+			aria-valuemax={HEIGHT_MAX}
+			aria-valuenow={boxHeight}
+			aria-valuetext={level
+				? t('replay.tree.heightLevel', { height: boxHeight })
+				: t('replay.tree.heightPx', { height: boxHeight })}
+			title={t('replay.tree.resizeHint')}
+			onpointerdown={onGripDown}
+			onpointermove={onGripMove}
+			onpointerup={onGripUp}
+			onpointercancel={onGripUp}
+			onkeydown={onGripKey}
+		>
+			<span class="grip-mark" aria-hidden="true">↕</span>
+		</div>
 		<span class="tree-zoom" role="group" aria-label={t('replay.tree.zoom')}>
 			<button
 				type="button"

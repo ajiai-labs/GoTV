@@ -1194,7 +1194,7 @@
 			mistakes={mistakeNodes}
 			bookmarkMoves={bookmarks.map((bookmark) => bookmark.move)}
 			fitHeight={treeFit}
-			snug={training.running}
+			snug={exercising}
 			hideKataGoLines={kataGoBlocked || hidesSolution}
 		/>
 	{/if}

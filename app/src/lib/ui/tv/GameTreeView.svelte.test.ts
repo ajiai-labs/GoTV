@@ -85,21 +85,37 @@ describe('GameTreeView', () => {
 		localStorage.removeItem('gotv.treeBox');
 	});
 
-	it('while practising as high as its rows, whatever height was chosen before (user, 15.12.2026)', async () => {
-		localStorage.setItem('gotv.treeBox', '1200');
-		const { container } = await render(GameTreeView, {
+	it('beside an exercise as high as its rows, the grip pulls it to any height (user, 15.12.2026)', async () => {
+		localStorage.setItem('gotv.treeBox', '700');
+		localStorage.removeItem('gotv.treeBoxExercise');
+		const props = $state({
 			tree: { ...TREE, currentLine: MAIN },
 			currentNode: MAIN[0],
 			onJump: vi.fn(),
 			fitHeight: 300,
 			snug: true
 		});
+		const { container } = await render(GameTreeView, props);
 		const box = () => container.querySelector<HTMLElement>('.tree')!.getBoundingClientRect().height;
-		expect(box()).toBeLessThan(150);
-		expect(page.getByRole('slider', { name: /Höhe des Spielbaums/ }).query()).toBeNull();
-		// The height chosen for Nachspielen stays stored.
-		expect(localStorage.getItem('gotv.treeBox')).toBe('1200');
+		const rows = box();
+		expect(rows).toBeLessThan(150);
+		// Pulled down with the mouse, past the board's edge too.
+		const grip = page.getByRole('slider', { name: /Höhe des Spielbaums/ }).element();
+		const drag = (type: string, clientY: number) =>
+			grip.dispatchEvent(new PointerEvent(type, { clientY, bubbles: true, pointerId: 1 }));
+		grip.setPointerCapture = () => {};
+		drag('pointerdown', 100);
+		drag('pointermove', 500);
+		drag('pointerup', 500);
+		await expect.poll(box).toBe(rows + 400);
+		// The analysis keeps its own height, as in Nachspielen.
+		props.snug = false;
+		await expect.poll(box).toBe(700);
+		expect(localStorage.getItem('gotv.treeBox')).toBe('700');
+		props.snug = true;
+		await expect.poll(box).toBe(rows + 400);
 		localStorage.removeItem('gotv.treeBox');
+		localStorage.removeItem('gotv.treeBoxExercise');
 	});
 
 	it('hides laid KataGo lines when KataGo is blocked (Codex, 06.12.2026)', async () => {

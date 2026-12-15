@@ -1322,6 +1322,8 @@ describe('SgfReplayView', () => {
 		await expect.element(page.getByRole('button', { name: 'Zurück zur Partie' })).toBeVisible();
 		// The exercise holds a part of the game only.
 		expect(page.getByRole('button', { name: 'Ganze Partie auswerten' }).query()).toBeNull();
+		// The same tool as in Nachspielen: the tree is pulled to any height.
+		await expect.element(page.getByRole('slider', { name: /Höhe des Spielbaums/ })).toBeVisible();
 		// "Sitzt" and "Später wiederholen" are here too.
 		await expect.element(page.getByRole('button', { name: 'Sitzt' })).toBeVisible();
 		// Back: the exercise as it was, the solution counts as seen.

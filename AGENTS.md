@@ -1801,8 +1801,10 @@ als spätere Idee (ohne Server nur lokal).
   (und solange KataGo noch bewertet), „Nächste Aufgabe ›“ nur bei schon beurteilten (`repeatSession.judging/judged`).
   **„Sitzt“ = erledigt** (`dueMoments` lässt es aus, kein 1/3/7/21/60-Tage-Plan mehr; üben weiter über „Alle Aufgaben“).
   Treffer bis 1,0 Punkte (`KATAGO_HIT`, wie angezeigt gerundet), `beatsGame` (≥ 1 Punkt besser als der Partiezug) ohne
-  Rot; Zähler über die Runde im Kopf (`repeatSession.hits`); Baum beim Üben `snug` (so hoch wie seine Reihen, ohne
-  Griff, gespeicherte Höhe bleibt). Rotes KGS-Band beim Üben nicht, wenn KGS seit dem Start nie geantwortet hat
+  Rot; Zähler über die Runde im Kopf (`repeatSession.hits`); Baum bei der Aufgabe `snug` (von selbst so hoch wie seine
+  Reihen, eigene gespeicherte Höhe `gotv.treeBoxExercise`). **Der Griff ↕ bleibt überall** (Nutzer 15.12.: „die Funktion
+  möchte ich wieder drin haben“ - er fehlte einen Commit lang); „Analyse“ in der Übung ist dasselbe Werkzeug mit
+  derselben Höhe wie beim Nachspielen - dort nichts wegnehmen. Rotes KGS-Band beim Üben nicht, wenn KGS seit dem Start nie geantwortet hat
   (`clientState.heard`, alte Anmeldung abgelaufen); ein echter Abbruch meldet sich weiter.
   **„Analyse“ in der Übung** (Nutzer: „bleibt ausgegraut, das war der Fehler“): nach der bewerteten Antwort offen
   (`canAnalyse`, `analysing`, `exercising` in `SgfReplayView`), KataGo geht dafür von selbst an (`KataGoPanel wanted`, der
