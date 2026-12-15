@@ -122,6 +122,11 @@
 		ghost: phase === 'ask' ? LEARNER : null,
 		onpoint
 	}}
+	mood={phase === 'done'
+		? 'happy'
+		: phase === 'missed' || reason?.key.startsWith('learn.illegal.')
+			? 'oops'
+			: 'calm'}
 	hint={phase === 'ask' ? { on: hint, toggle: toggleHint } : null}
 	tip={again ? task.tips?.[0] : undefined}
 >

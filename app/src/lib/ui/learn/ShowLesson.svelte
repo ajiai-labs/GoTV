@@ -27,8 +27,12 @@
 	const timers = createTimers();
 	onDestroy(() => timers.clear());
 
+	// the last click was none of the points looked for
+	let missed = $state(false);
+
 	function reset() {
 		timers.clear();
+		missed = false;
 		phase = 'ask';
 		picked = [];
 		reason = null;
@@ -42,6 +46,7 @@
 		if (result === 'again') return;
 		shown = false;
 		reason = why;
+		missed = result === 'wrong';
 		if (result === 'wrong') return;
 		hint = false;
 		picked = [...picked, ...found];
@@ -72,6 +77,7 @@
 	{number}
 	{total}
 	board={{ board: fromRows(shownBoard.rows).board, glow: picked, onpoint }}
+	mood={phase === 'done' ? 'happy' : missed ? 'oops' : 'calm'}
 	hint={phase === 'ask' ? { on: hint, toggle: () => (hint = !hint) } : null}
 >
 	{#snippet says()}

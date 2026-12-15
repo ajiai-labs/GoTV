@@ -24,11 +24,14 @@
 	const timers = createTimers();
 	onDestroy(() => timers.clear());
 
+	let missed = $state(false);
+
 	function onpoint(point: Point) {
 		if (phase !== 'ask') return;
 		const verdict = judgeStep(task, index, position, point);
 		reason = verdict.reason;
-		if (verdict.result !== 'done') return;
+		missed = verdict.result !== 'done';
+		if (missed) return;
 		hint = false;
 		if (verdict.after !== position) {
 			position = verdict.after;
@@ -70,6 +73,7 @@
 		ghost: phase === 'ask' ? LEARNER : null,
 		onpoint
 	}}
+	mood={phase === 'done' ? 'happy' : missed ? 'oops' : 'calm'}
 	hint={phase === 'ask' ? { on: hint, toggle: () => (hint = !hint) } : null}
 	tip={index ? task.tips?.[index - 1] : undefined}
 >

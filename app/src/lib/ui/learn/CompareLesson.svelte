@@ -88,6 +88,7 @@
 		ownership: result && shown !== null ? ownershipSquares(result.maps[shown], position.board) : [],
 		onpoint
 	}}
+	mood={verdict ? 'happy' : found === 'wait' && !blocked ? 'thinks' : 'calm'}
 	hint={both ? null : { on: hint, toggle: () => (hint = !hint) }}
 >
 	{#snippet says()}

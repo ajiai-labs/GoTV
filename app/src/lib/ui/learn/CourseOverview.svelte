@@ -5,6 +5,7 @@
 	import { config } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { CHAPTERS, TASKS } from '#lib/model/learn/tasks.ts';
+	import Mascot from './Mascot.svelte';
 
 	let {
 		done,
@@ -18,8 +19,13 @@
 	let next = $derived(TASKS.find((task) => !done.includes(task.id)) ?? TASKS[0]);
 </script>
 
-<h1>{t('learn.title')}</h1>
-<p class="intro">{t('learn.intro')}</p>
+<div class="welcome">
+	<div class="mascot"><Mascot mood="happy" /></div>
+	<div>
+		<h1>{t('learn.title')}</h1>
+		<p class="intro">{t('learn.intro')}</p>
+	</div>
+</div>
 
 <div class="go">
 	<!-- The address comes from resolve() (routes/lernen). -->
@@ -76,6 +82,14 @@
 </ol>
 
 <style>
+	.welcome {
+		display: grid;
+		grid-template-columns: clamp(80px, 12vw, 130px) minmax(0, 1fr);
+		gap: clamp(12px, 2vw, 24px);
+		align-items: center;
+		max-width: 760px;
+	}
+
 	.intro {
 		max-width: 60ch;
 		font-size: 1.1em;

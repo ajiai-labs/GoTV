@@ -399,6 +399,27 @@ describe('Go lernen', () => {
 		await expect.poll(() => stones(container, 'black')).toBe(0);
 	});
 
+	it('the mascot: calm, not yet, thinking along, happy', async () => {
+		open('1-3');
+		const { container } = await render(Page);
+		const mood = () => container.querySelector('[data-mood]')?.getAttribute('data-mood');
+		await expect.element(button('Tipp')).toBeVisible();
+		expect(mood()).toBe('calm');
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 7 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		at(0, 0);
+		await expect.poll(mood).toBe('oops');
+		await button('Nochmal').click();
+		await button('Tipp').click();
+		expect(mood()).toBe('thinks');
+		at(4, 3);
+		await expect.poll(mood).toBe('happy');
+		// Only a picture: what it means is said in words.
+		expect(container.querySelector('[data-mood]')?.getAttribute('aria-hidden')).toBe('true');
+	});
+
 	it('who starts in the middle gets the words explained, and only then', async () => {
 		open('3-4');
 		const first = await render(Page);

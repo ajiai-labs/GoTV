@@ -8,7 +8,8 @@
 	import type { Point } from '#lib/model/types.ts';
 	import Board from '#lib/ui/Board.svelte';
 	import { media } from '#lib/ui/media.svelte.ts';
-	import { WORDS_CONTEXT, type LessonBoard } from './timers.ts';
+	import Mascot from './Mascot.svelte';
+	import { WORDS_CONTEXT, type LessonBoard, type Mood } from './timers.ts';
 
 	let {
 		id,
@@ -18,6 +19,7 @@
 		board,
 		hint = null,
 		tip = `learn.${id}.tip` as MessageKey,
+		mood = 'calm',
 		says,
 		buttons
 	}: {
@@ -31,6 +33,8 @@
 		hint?: { on: boolean; toggle: () => unknown } | null;
 		// the hint's sentence, where a later step has its own
 		tip?: MessageKey;
+		// of the mascot; with a hint open it thinks along
+		mood?: Mood;
 		says: Snippet;
 		buttons: Snippet;
 	} = $props();
@@ -125,12 +129,15 @@
 			</p>
 		{/if}
 
-		<div class="says" role="status">
-			{@render says()}
-			{#if tapped}<p>{t('app.board.tapAgain')}</p>{/if}
-			{#if hint?.on}
-				<p class="tip">{t(tip)}</p>
-			{/if}
+		<div class="talk">
+			<div class="mascot"><Mascot mood={hint?.on ? 'thinks' : mood} /></div>
+			<div class="says" role="status">
+				{@render says()}
+				{#if tapped}<p>{t('app.board.tapAgain')}</p>{/if}
+				{#if hint?.on}
+					<p class="tip">{t(tip)}</p>
+				{/if}
+			</div>
 		</div>
 
 		<div class="buttons">
@@ -198,11 +205,29 @@
 	}
 
 	/* Keeps its place, so the buttons do not jump when a sentence comes. */
+	.talk {
+		display: grid;
+		grid-template-columns: 84px minmax(0, 1fr);
+		gap: 12px;
+		align-items: start;
+		min-height: 6.4em;
+	}
+
 	.says {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		min-height: 6em;
+	}
+
+	/* What it says: a speech bubble, none while it says nothing. */
+	.says:has(:global(p)) {
+		padding: 10px 14px;
+		border-radius: 4px 16px 16px 16px;
+		background: var(--accent-soft);
+	}
+
+	:global([data-design='oldschool']) .says {
+		border-radius: 0;
 	}
 
 	.says :global(.good) {
@@ -248,8 +273,14 @@
 			font-size: 1.35em;
 		}
 
-		.says {
+		.talk {
+			grid-template-columns: 58px minmax(0, 1fr);
+			gap: 8px;
 			min-height: 5.6em;
+		}
+
+		.says:has(:global(p)) {
+			padding: 6px 10px;
 		}
 	}
 </style>

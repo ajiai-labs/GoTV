@@ -101,6 +101,13 @@
 		ghost: phase === 'ask' ? LEARNER : null,
 		onpoint
 	}}
+	mood={phase === 'done'
+		? 'happy'
+		: phase === 'open'
+			? 'oops'
+			: phase === 'wait'
+				? 'thinks'
+				: 'calm'}
 	hint={phase === 'ask' ? { on: hint, toggle: () => (hint = !hint) } : null}
 >
 	{#snippet says()}

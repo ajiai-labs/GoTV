@@ -1845,6 +1845,10 @@ Wunsch des Nutzers: Regeln, Gebiet, Leben und Tod, Einfluss interaktiv lernen, �
   KataGo; die Übungspartie (Weg B) ist eine offene Entscheidung des Nutzers.
 - Maskottchen-Entwürfe A/B/C: `docs/mockups/maskottchen/` - der Nutzer wählt noch.
 
+Maskottchen (Entwurf A „Das Logo lebt“, vom Nutzer am 15.12.2026 gewählt): `ui/learn/Mascot.svelte`, vier Stimmungen
+(`Mood`: geschafft, noch nicht, Tipp/KataGo rechnet, ruhig), spricht in einer Sprechblase neben dem Brett; reine Zierde
+(`aria-hidden`), die Bedeutung steht immer im Text. Entwürfe: `docs/mockups/maskottchen/`.
+
 Menüpunkt abwählbar (Nutzer 15.12.2026: „wenn man die Regeln schon kennt“): Einstellungen → „Menü-Anordnung“ → „Go lernen“ im
 Menü zeigen (`ui/learnMenu.svelte.ts`, `gotv.learnMenu`, Vorgabe an, überall, auch ohne Anmeldung); `/lernen` und der
 Fortschritt bleiben.

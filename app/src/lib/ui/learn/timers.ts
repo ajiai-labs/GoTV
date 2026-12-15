@@ -23,6 +23,10 @@ export const WORDS_CONTEXT = 'learn-words';
 export const ANSWER_MS = 900;
 export const SHOW_MS = 1100;
 
+// What the mascot makes of it: solved, not yet, a hint or KataGo at work, or
+// just there.
+export type Mood = 'happy' | 'oops' | 'thinks' | 'calm';
+
 // What a lesson shows on its board (props of Board.svelte).
 export type LessonBoard = {
 	board: BoardState;

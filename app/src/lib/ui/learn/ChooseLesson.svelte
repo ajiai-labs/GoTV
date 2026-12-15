@@ -104,6 +104,7 @@
 		glow: shownMap ? [] : (task.glow ?? []),
 		ownership: shownMap ? ownershipSquares(shownMap, position.board) : []
 	}}
+	mood={chosen === null ? 'calm' : right ? 'happy' : 'oops'}
 	hint={chosen === null ? { on: hint, toggle: () => (hint = !hint) } : null}
 	tip={index ? task.tips?.[index - 1] : undefined}
 >
