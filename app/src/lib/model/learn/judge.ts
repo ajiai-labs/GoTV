@@ -6,8 +6,9 @@ import type { MessageKey } from '../../i18n/index.svelte.ts';
 import type { Point } from '../types.ts';
 import { solveChase } from './chase.ts';
 import { moveFacts, type MoveFacts } from './facts.ts';
-import type { Move } from './lifeSolver.ts';
+import { solveLife, type Move } from './lifeSolver.ts';
 import {
+	fromRows,
 	groupAt,
 	hasPoint,
 	neighbours,
@@ -18,19 +19,23 @@ import {
 } from './position.ts';
 import {
 	LEARNER,
-	libertiesToShow,
 	startOf,
+	wantedPoints,
 	wordsAt,
+	type Goal,
 	type MoveTask,
 	type ShowTask,
+	type StepsTask,
 	type Word
 } from './tasks.ts';
+import { areaAt, isSettled, territory } from './territory.ts';
 
 export type Reason = { key: MessageKey; params?: Record<string, number> };
 export type Verdict = {
-	result: 'done' | 'no' | 'illegal';
+	// more: right so far, the goal takes another move
+	result: 'done' | 'more' | 'no' | 'illegal';
 	reason: Reason;
-	glow: Array<Point>;
+	glow: ReadonlyArray<Point>;
 	// the board after the move (null: not allowed), and after the answer
 	after: Position | null;
 	reply: (Move & { after: Position }) | null;
@@ -59,10 +64,22 @@ export function judge(task: MoveTask, position: Position, p: Point): Verdict {
 			reply: null
 		};
 	}
-	const reply = answer(task, facts.after);
+	const reply = answer(task.goal, facts.after);
+	if (reply && task.goal.type === 'either' && forced(task.goal.targets, facts.after)) {
+		const left = task.goal.targets.filter(
+			(target) => groupAt(reply.after.board, target)?.liberties.length === 1
+		);
+		return {
+			result: 'more',
+			reason: { key: 'learn.why.cutBoth' },
+			glow: left,
+			after: facts.after,
+			reply
+		};
+	}
 	const shown = reply?.after ?? facts.after;
 	const note = task.notes?.find((item) => samePoint(item.at, p));
-	const found = whyNot(task, shown, wordsAt(task.id));
+	const found = whyNot(task, shown, wordsAt(task.id), !!reply);
 	return {
 		result: 'no',
 		reason: note ? { key: note.key } : found.reason,
@@ -72,74 +89,205 @@ export function judge(task: MoveTask, position: Position, p: Point): Verdict {
 	};
 }
 
-function reached(task: MoveTask, facts: MoveFacts): boolean {
+function reached(task: MoveTask, { after, captured }: MoveFacts): boolean {
 	const { goal } = task;
-	if (goal.type === 'place') return true;
-	if (goal.type === 'capture') return hasPoint(facts.captured, goal.target);
-	return (groupAt(facts.after.board, goal.target)?.liberties.length ?? 0) >= goal.least;
+	switch (goal.type) {
+		case 'place':
+			return true;
+		case 'capture':
+			return hasPoint(captured, goal.target);
+		case 'either':
+			return goal.targets.some((target) => hasPoint(captured, target));
+		case 'liberties':
+			return (groupAt(after.board, goal.target)?.liberties.length ?? 0) >= goal.least;
+		case 'connect':
+			return hasPoint(groupAt(after.board, goal.stones[0])?.stones ?? [], goal.stones[1]);
+		case 'life':
+			return fate(goal, after) === 'lives';
+		case 'kill':
+			return fate(goal, after) === 'dead';
+		case 'close':
+			return isSettled(after.board) && territory(after.board, LEARNER).length >= goal.points;
+	}
+}
+
+type LifeGoal = Extract<Goal, { type: 'life' | 'kill' }>;
+const lifeProblem = ({ region, target }: LifeGoal, { board }: Position) => ({
+	board,
+	region,
+	target,
+	toPlay: OPPONENT
+});
+const fate = (goal: LifeGoal, after: Position) => solveLife(lifeProblem(goal, after)).status;
+
+// Whatever white plays, one of the two is taken with the next move: every
+// answer is tried.
+function forced(targets: ReadonlyArray<Point>, after: Position): boolean {
+	const falls = (position: Position) =>
+		targets.some((target) => {
+			const group = groupAt(position.board, target);
+			return group?.liberties.length === 1 && play(position, group.liberties[0], LEARNER).ok;
+		});
+	return (
+		falls({ ...after, ko: null }) &&
+		after.board.every((row, y) =>
+			row.every((_, x) => {
+				const played = play(after, { x, y }, OPPONENT);
+				return !played.ok || falls(played.position);
+			})
+		)
+	);
 }
 
 function praise(task: MoveTask, facts: MoveFacts): { reason: Reason; glow: Array<Point> } {
 	const { goal } = task;
-	if (goal.type === 'place') return { reason: { key: 'learn.why.placed' }, glow: [] };
-	if (goal.type === 'capture')
-		return {
-			reason: { key: 'learn.why.captured', params: { count: facts.captured.length } },
-			glow: facts.captured
-		};
-	const liberties = groupAt(facts.after.board, goal.target)?.liberties ?? [];
-	return {
-		reason: { key: 'learn.why.away', params: { count: liberties.length } },
-		glow: liberties
-	};
+	const { board } = facts.after;
+	switch (goal.type) {
+		case 'place':
+			return { reason: { key: 'learn.why.placed' }, glow: [] };
+		case 'capture':
+		case 'either':
+			return {
+				reason: { key: 'learn.why.captured', params: { count: facts.captured.length } },
+				glow: facts.captured
+			};
+		case 'liberties': {
+			const liberties = groupAt(board, goal.target)?.liberties ?? [];
+			return {
+				reason: { key: 'learn.why.away', params: { count: liberties.length } },
+				glow: liberties
+			};
+		}
+		case 'connect':
+			return {
+				reason: { key: 'learn.why.connected' },
+				glow: groupAt(board, goal.stones[0])?.stones ?? []
+			};
+		case 'life':
+			return { reason: { key: 'learn.why.lives' }, glow: free(goal, facts.after) };
+		case 'kill':
+			return { reason: { key: 'learn.why.killed' }, glow: free(goal, facts.after) };
+		case 'close': {
+			const own = territory(board, LEARNER);
+			return { reason: { key: 'learn.why.closed', params: { count: own.length } }, glow: own };
+		}
+	}
 }
 
+const free = (goal: LifeGoal, { board }: Position) => goal.region.filter((p) => !board[p.y][p.x]);
+
 // White's best answer to a move that missed the goal: run with the stone that
-// should have been taken, or take the one left behind.
-function answer(task: MoveTask, after: Position): Verdict['reply'] {
-	const { goal } = task;
-	if (goal.type === 'place') return null;
-	const chase = solveChase(after, goal.target, OPPONENT);
-	const move = chase.line[0];
-	const played = move && play(after, move.point, move.color);
-	return played?.ok ? { ...move, after: played.position } : null;
+// should have been taken, take the one left behind, cut, come in.
+function answer(goal: Goal, after: Position): Verdict['reply'] {
+	const point = answerPoint(goal, after);
+	const played = point && play(after, point, OPPONENT);
+	return point && played?.ok ? { color: OPPONENT, point, after: played.position } : null;
+}
+
+function answerPoint(goal: Goal, after: Position): Point | null {
+	switch (goal.type) {
+		case 'place':
+			return null;
+		case 'capture':
+		case 'liberties':
+			return solveChase(after, goal.target, OPPONENT).line[0]?.point ?? null;
+		case 'either': {
+			// Both out of danger with one stone, else save the first one.
+			const [a, b] = goal.targets.map((target) => groupAt(after.board, target));
+			const shared = a?.liberties.find((p) => b && hasPoint(b.liberties, p));
+			return shared ?? solveChase(after, goal.targets[0], OPPONENT).line[0]?.point ?? null;
+		}
+		case 'connect': {
+			const [a, b] = goal.stones.map((stone) => groupAt(after.board, stone));
+			return a?.liberties.find((p) => b && hasPoint(b.liberties, p)) ?? null;
+		}
+		case 'life':
+		case 'kill':
+			return solveLife(lifeProblem(goal, after)).line[0]?.point ?? null;
+		case 'close':
+			return isSettled(after.board) ? null : goal.gap;
+	}
 }
 
 function whyNot(
 	task: MoveTask,
 	shown: Position,
-	words: Set<Word>
-): { reason: Reason; glow: Array<Point> } {
+	words: Set<Word>,
+	answered: boolean
+): { reason: Reason; glow: ReadonlyArray<Point> } {
 	const { goal } = task;
-	if (goal.type !== 'place') {
-		const group = groupAt(shown.board, goal.target);
-		// The learner's own stone: taken by the answer.
-		if (goal.type === 'liberties' && !group)
-			return {
-				reason: { key: words.has('atari') ? 'learn.why.leftInAtari' : 'learn.why.leftAlone' },
-				glow: [goal.target]
-			};
-		if (goal.type === 'capture' && group)
-			return {
-				reason: { key: 'learn.why.stillFree', params: { count: group.liberties.length } },
-				glow: group.liberties
-			};
+	switch (goal.type) {
+		case 'liberties':
+			// The learner's own stone: taken by the answer.
+			if (!groupAt(shown.board, goal.target))
+				return {
+					reason: { key: words.has('atari') ? 'learn.why.leftInAtari' : 'learn.why.leftAlone' },
+					glow: [goal.target]
+				};
+			break;
+		case 'capture': {
+			const group = groupAt(shown.board, goal.target);
+			if (group)
+				return {
+					reason: {
+						key: answered ? 'learn.why.stillFree' : 'learn.why.lastLiberty',
+						params: { count: group.liberties.length }
+					},
+					glow: group.liberties
+				};
+			break;
+		}
+		case 'either':
+			if (hasPoint(groupAt(shown.board, goal.targets[0])?.stones ?? [], goal.targets[1]))
+				return { reason: { key: 'learn.why.joined' }, glow: goal.targets };
+			break;
+		case 'connect':
+			return { reason: { key: 'learn.why.cutOff' }, glow: goal.stones };
+		case 'life':
+			if (fate(goal, shown) === 'dead' || !groupAt(shown.board, goal.target))
+				return { reason: { key: 'learn.why.died' }, glow: free(goal, shown) };
+			break;
+		case 'kill':
+			if (solveLife({ ...lifeProblem(goal, shown), toPlay: LEARNER }).status === 'lives')
+				return { reason: { key: 'learn.why.itLives' }, glow: free(goal, shown) };
+			break;
+		case 'close': {
+			if (!isSettled(shown.board)) return { reason: { key: 'learn.why.cameIn' }, glow: [goal.gap] };
+			const count = goal.points - territory(shown.board, LEARNER).length;
+			return { reason: { key: 'learn.why.closedSmall', params: { count } }, glow: [goal.gap] };
+		}
 	}
 	return { reason: { key: 'learn.why.notYet' }, glow: [] };
 }
 
-// "Zeig es mir": the move that solves it.
-export function solution(task: MoveTask): Move | null {
-	const start = startOf(task);
-	const size = start.board.length;
-	const all = start.board.flatMap((row, y) => row.map((_, x) => ({ x, y })));
-	const point = [...task.hint, ...all].find(
-		(p) => p.x < size && judge(task, start, p).result === 'done'
-	);
-	return point ? { color: LEARNER, point } : null;
+// "Zeig es mir": the learner's moves that solve it, one after the other, with
+// white's answers as judge() gives them.
+export function solution(task: MoveTask): Array<Point> {
+	const moves: Array<Point> = [];
+	let position = startOf(task);
+	for (let i = 0; i < 4; i++) {
+		const all = position.board.flatMap((row, y) => row.map((_, x) => ({ x, y })));
+		const options = [...(i ? [] : task.hint), ...all].map((p) => ({
+			p,
+			verdict: judge(task, position, p)
+		}));
+		const found =
+			options.find((o) => o.verdict.result === 'done') ??
+			options.find((o) => o.verdict.result === 'more');
+		if (!found) return [];
+		moves.push(found.p);
+		if (found.verdict.result === 'done') return moves;
+		position = found.verdict.reply?.after ?? position;
+	}
+	return [];
 }
 
-export type ShowVerdict = { result: 'right' | 'again' | 'wrong'; reason: Reason | null };
+export type ShowVerdict = {
+	result: 'right' | 'again' | 'wrong';
+	reason: Reason | null;
+	// what the click found: the point, or its whole area
+	found: ReadonlyArray<Point>;
+};
 
 export function judgeShow(
 	task: ShowTask,
@@ -147,17 +295,63 @@ export function judgeShow(
 	picked: ReadonlyArray<Point>,
 	p: Point
 ): ShowVerdict {
-	const wanted = libertiesToShow(task, index);
-	if (hasPoint(picked, p)) return { result: 'again', reason: null };
-	if (hasPoint(wanted, p)) return { result: 'right', reason: null };
-	const { rows, of } = task.boards[index];
-	if (samePoint(of, p)) return { result: 'wrong', reason: { key: 'learn.show.stone' } };
-	const diagonal = Math.abs(p.x - of.x) === 1 && Math.abs(p.y - of.y) === 1;
-	const beside = neighbours(of, rows.length).length;
-	return {
+	const nothing = { found: [] };
+	if (hasPoint(picked, p)) return { result: 'again', reason: null, ...nothing };
+	const { rows, of, areas } = task.boards[index];
+	if (hasPoint(wantedPoints(task, index), p))
+		return {
+			result: 'right',
+			reason: null,
+			found: areas ? (areaAt(fromRows(rows).board, p)?.points ?? []) : [p]
+		};
+	const wrong = (key: Reason['key']): ShowVerdict => ({
 		result: 'wrong',
-		reason: diagonal
-			? { key: 'learn.show.diagonal' }
-			: { key: 'learn.show.far', params: { count: beside } }
+		reason: { key },
+		...nothing
+	});
+	if (!of) return wrong(task.wrong ?? 'learn.why.notYet');
+	if (samePoint(of, p)) return wrong('learn.show.stone');
+	const diagonal = Math.abs(p.x - of.x) === 1 && Math.abs(p.y - of.y) === 1;
+	return wrong(diagonal ? 'learn.show.diagonal' : 'learn.show.far');
+}
+
+// One step of a little story: refused as it should be, played (with white's
+// answer when a group was threatened), or not what is asked.
+export type StepVerdict = {
+	result: 'done' | 'wrong' | 'illegal';
+	reason: Reason;
+	after: Position;
+	reply: (Move & { after: Position }) | null;
+};
+
+export function judgeStep(
+	task: StepsTask,
+	index: number,
+	position: Position,
+	p: Point
+): StepVerdict {
+	const step = task.steps[index];
+	const stay = { after: position, reply: null };
+	const played = play(position, p, LEARNER);
+	if (step.forbidden) {
+		const refused = !played.ok && played.error === step.forbidden && hasPoint(step.points, p);
+		return refused
+			? { result: 'done', reason: { key: step.done }, ...stay }
+			: { result: 'wrong', reason: { key: step.wrong }, ...stay };
+	}
+	if (!played.ok)
+		return { result: 'illegal', reason: { key: `learn.illegal.${played.error}` }, ...stay };
+	if (!hasPoint(step.points, p)) return { result: 'wrong', reason: { key: step.wrong }, ...stay };
+	const after = played.position;
+	const saved = step.threatens && solveChase(after, step.threatens, OPPONENT).line[0]?.point;
+	const answered = saved && play(after, saved, OPPONENT);
+	return {
+		result: 'done',
+		reason: { key: step.done },
+		after,
+		reply:
+			saved && answered && answered.ok
+				? { color: OPPONENT, point: saved, after: answered.position }
+				: null
 	};
 }
