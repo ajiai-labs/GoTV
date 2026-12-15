@@ -99,7 +99,7 @@ export const learn = {
 	'learn.noKataGo':
 		'KataGo rechnet gerade nicht, zum Beispiel weil deine KGS-Partie läuft. Die Karte fehlt deshalb.',
 	'learn.why.cutBoth':
-		'Getrennt, und beide sind im Atari! Weiß kann nur einen retten. Fang jetzt den anderen.',
+		'Getrennt! Weiß konnte nur einen Stein retten. Der leuchtende hat nur noch eine Freiheit. Fang ihn.',
 	'learn.why.joined':
 		'Weiß hat die zwei Steine verbunden. Setz genau dazwischen, bevor Weiß es tut.',
 	'learn.why.connected':
@@ -145,7 +145,7 @@ export const learn = {
 	'learn.2-5.wrong': 'Versuch es genau dort, wo dein Stein lag.',
 	'learn.2-6.ask': 'Ko! Setz erst woanders: Bedrohe den weißen Stein unten.',
 	'learn.2-6.intro':
-		'Drohst du woanders etwas an, muss Weiß antworten. Danach darfst du beim Ko zurückschlagen.',
+		'Drohst du woanders etwas an, antwortet Weiß meist dort. Danach darfst du beim Ko zurückschlagen.',
 	'learn.2-6.tip': 'Nimm dem weißen Stein unten eine Freiheit weg.',
 	'learn.2-6.threat':
 		'Atari! Weiß rettet seinen Stein. Jetzt sieht das Brett anders aus – du darfst zurückschlagen.',
@@ -205,11 +205,11 @@ export const learn = {
 	'learn.3-8.tip': 'Welcher Punkt berührt die meisten anderen freien Punkte?',
 	'learn.4-1.ask': 'Klick alle Gebiete von Schwarz an.',
 	'learn.4-1.intro':
-		'Freie Punkte, die nur von einer Farbe umschlossen sind, sind Gebiet. Am Ende gewinnt, wer mehr davon hat.',
+		'Freie Punkte, die nur von einer Farbe umschlossen sind, sind Gebiet. Jeder davon zählt am Ende einen Punkt.',
 	'learn.4-1.tip': 'Schwarz hat zwei Gebiete: eines oben links, eines unten rechts.',
 	'learn.4-1.wrong':
 		'Dieser Punkt gehört nicht Schwarz. Such freie Punkte, an die nur schwarze Steine grenzen.',
-	'learn.4-1.end': 'Genau. Jeder freie Punkt darin zählt einen Punkt.',
+	'learn.4-1.end': 'Genau. Schwarz hat hier 6 und 9 Punkte, zusammen 15.',
 	'learn.4-2.ask': 'Mach deine Grenze zu.',
 	'learn.4-2.intro':
 		'Links ist dein Gebiet, rechts das von Weiß. Aber deine Mauer hat noch ein Loch.',
@@ -225,11 +225,12 @@ export const learn = {
 	'learn.4-4.intro':
 		'Oben und unten sind die Grenzen noch offen. Schließ sie. Bringt ein Zug nichts mehr, passt du. Passen beide, ist Schluss.',
 	'learn.4-4.tip': 'Setz oben oder unten an den Rand, dort wo Schwarz und Weiß sich treffen.',
-	'learn.4-4.done': 'Ende: Beide haben gepasst. Schwarz hat {black} Punkte, Weiß {white}.',
+	'learn.4-4.done':
+		'Ende: Beide haben gepasst. Auf dem Brett hat Schwarz {black} Punkte, Weiß {white}.',
 	'learn.4-4.end':
 		'In echten Partien bleiben oft einzelne Punkte zwischen Schwarz und Weiß frei. Sie gehören niemandem und zählen nicht.',
 	'learn.4-4.open':
-		'Beide haben gepasst, aber ein Bereich ist noch offen: Dort grenzen beide Farben an freie Punkte.',
+		'Beide haben gepasst, aber es ist noch etwas offen: eine Grenze oder ein Stein, den man fangen kann.',
 	'learn.4-5.ask': 'Zähl aus: Wie viele Punkte hat Schwarz?',
 	'learn.4-5.intro':
 		'Gebiet und gefangene Steine zählen zusammen. Weiß bekommt 6,5 Punkte dazu, weil Schwarz anfangen durfte. Das heißt Komi.',
@@ -263,15 +264,16 @@ export const learn = {
 	'learn.5-2.left': 'Links, zum Rand hin',
 	'learn.5-2.right': 'Rechts, zur Mitte hin',
 	'learn.5-2.yes':
-		'Genau! Links hat Weiß den Rand schon. Rechts ist viel Platz, dort hilft die Mauer. So sieht KataGo es ungefähr:',
+		'Genau! Links steht Weiß schon am Rand. Rechts ist viel freier Platz, dort hilft die Mauer mehr.',
 	'learn.5-2.no':
-		'Eher rechts: Links hat Weiß den Rand schon, dort ist nichts mehr zu holen. So sieht KataGo es ungefähr:',
+		'Eher rechts: Links steht Weiß schon am Rand. Rechts ist viel freier Platz, dort hilft die Mauer mehr.',
 	'learn.5-3.ask': 'Rand oder Mitte? Klick A oder B an und vergleiche.',
 	'learn.5-3.intro':
-		'A liegt am Rand und sichert Gebiet. B liegt in der Mitte und bringt Einfluss. Es gibt kein Falsch.',
+		'A liegt am Rand, B in der Mitte. Am Rand entsteht leichter Gebiet, in der Mitte eher Einfluss. Es gibt kein Falsch.',
 	'learn.5-3.tip': 'Klick beide nacheinander an und schau, wie sich die Karte ändert.',
-	'learn.5-3.a': 'A macht links am Rand eher festes Gebiet.',
-	'learn.5-3.b': 'B macht die Mitte eher schwarz, aber wenig davon ist schon sicher.',
+	'learn.5-3.a': 'So schätzt KataGo das Brett nach A: Der linke Rand wird eher schwarz.',
+	'learn.5-3.b':
+		'So schätzt KataGo das Brett nach B: Die Mitte wird eher schwarz, aber wenig davon ist schon sicher.',
 	'learn.5-3.even': 'KataGo findet beide etwa gleich gut.',
 	'learn.5-3.aBetter': {
 		one: 'KataGo findet A etwa {count} Punkt besser.',
@@ -284,5 +286,26 @@ export const learn = {
 	'learn.finished':
 		'Geschafft! Du kennst die Regeln und kannst deine erste Partie spielen. Viel Spaß!',
 	'learn.goReplay': 'Berühmte Partien ansehen',
-	'learn.goPlay': 'Auf KGS spielen'
+	'learn.goPlay': 'Auf KGS spielen',
+	'learn.2-2.tip2': 'Setz auf die letzte Freiheit des leuchtenden Steins.',
+	'learn.2-6.tip2': 'Setz auf den leuchtenden Punkt: Dort lag vorhin dein Stein.',
+	'learn.4-5.tip2': 'Rechne bei Weiß Gebiet, gefangenen Stein und Komi zusammen.',
+	'learn.4-4.more': 'Weiß hat geantwortet. Schau, ob oben oder unten noch etwas offen ist.',
+	'learn.4-4.shut': 'Alle Grenzen sind zu. Jetzt bringt kein Zug mehr Punkte: Du kannst passen.',
+	'learn.map': 'So schätzt KataGo das Brett ein. Größere Quadrate sind sicherer.',
+	'learn.cursor': 'Spalte {x}, Reihe {y}: {what}',
+	'learn.cursor.empty': 'frei',
+	'learn.cursor.lit': 'frei, leuchtet',
+	'learn.cursor.black': 'schwarzer Stein',
+	'learn.cursor.white': 'weißer Stein',
+	'learn.keys': 'Go-Brett. Mit den Pfeiltasten bewegst du dich, mit Enter setzt du.',
+	'learn.word.liberty': 'Freiheit: ein freier Punkt direkt neben einem Stein.',
+	'learn.word.captured': 'Gefangen: ohne Freiheit kommt ein Stein vom Brett.',
+	'learn.word.atari': 'Atari: nur noch eine Freiheit.',
+	'learn.word.ko': 'Ko: Man darf einen Stein nicht sofort zurückschlagen.',
+	'learn.word.eye': 'Auge: ein freier Punkt, ganz von Steinen einer Gruppe umschlossen.',
+	'learn.word.alive': 'Eine Gruppe lebt, wenn niemand sie mehr fangen kann. Sonst ist sie tot.',
+	'learn.word.territory': 'Gebiet: freie Punkte, die nur eine Farbe umschließt.',
+	'learn.word.komi': 'Komi: 6,5 Punkte extra für Weiß.',
+	'learn.word.influence': 'Einfluss: Wirkung von Steinen auf das leere Brett.'
 } satisfies Record<string, Message>;

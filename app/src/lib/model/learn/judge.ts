@@ -103,11 +103,12 @@ function reached(task: MoveTask, { after, captured }: MoveFacts): boolean {
 }
 
 type LifeGoal = Extract<Goal, { type: 'life' | 'kill' }>;
-const lifeProblem = ({ region, target }: LifeGoal, { board }: Position) => ({
+const lifeProblem = ({ region, target }: LifeGoal, { board, ko }: Position) => ({
 	board,
 	region,
 	target,
-	toPlay: OPPONENT
+	toPlay: OPPONENT,
+	ko
 });
 const fate = (goal: LifeGoal, after: Position) => solveLife(lifeProblem(goal, after)).status;
 
@@ -175,18 +176,21 @@ function answer(goal: Goal, after: Position): Verdict['reply'] {
 	return point && played?.ok ? { color: OPPONENT, point, after: played.position } : null;
 }
 
+// White's first move of a line, if it is white's move at all.
+const first = ([move]: Array<Move>): Point | null => (move?.color === OPPONENT ? move.point : null);
+
 function answerPoint(goal: Goal, after: Position): Point | null {
 	switch (goal.type) {
 		case 'place':
 			return null;
 		case 'capture':
 		case 'liberties':
-			return solveChase(after, goal.target, OPPONENT).line[0]?.point ?? null;
+			return first(solveChase(after, goal.target, OPPONENT).line);
 		case 'either': {
 			// Both out of danger with one stone, else save the first one.
 			const [a, b] = goal.targets.map((target) => groupAt(after.board, target));
 			const shared = a?.liberties.find((p) => b && hasPoint(b.liberties, p));
-			return shared ?? solveChase(after, goal.targets[0], OPPONENT).line[0]?.point ?? null;
+			return shared ?? first(solveChase(after, goal.targets[0], OPPONENT).line);
 		}
 		case 'connect': {
 			const [a, b] = goal.stones.map((stone) => groupAt(after.board, stone));
@@ -194,7 +198,7 @@ function answerPoint(goal: Goal, after: Position): Point | null {
 		}
 		case 'life':
 		case 'kill':
-			return solveLife(lifeProblem(goal, after)).line[0]?.point ?? null;
+			return first(solveLife(lifeProblem(goal, after)).line);
 		case 'close':
 			return isSettled(after.board) ? null : goal.gap;
 	}
@@ -235,7 +239,11 @@ function whyNot(
 		case 'connect':
 			return { reason: { key: 'learn.why.cutOff' }, glow: goal.stones };
 		case 'life':
-			if (fate(goal, shown) === 'dead' || !groupAt(shown.board, goal.target))
+			// The learner's move now, and still no way to live.
+			if (
+				!groupAt(shown.board, goal.target) ||
+				solveLife({ ...lifeProblem(goal, shown), toPlay: LEARNER }).status === 'dead'
+			)
 				return { reason: { key: 'learn.why.died' }, glow: free(goal, shown) };
 			break;
 		case 'kill':
@@ -253,12 +261,12 @@ function whyNot(
 
 // "Zeig es mir": the learner's moves that solve it, one after the other, with
 // white's answers as judge() gives them.
-export function solution(task: MoveTask): Array<Point> {
+export function solution(task: MoveTask, from = startOf(task)): Array<Point> {
 	const moves: Array<Point> = [];
-	let position = startOf(task);
+	let position = from;
 	for (let i = 0; i < 4; i++) {
 		const all = position.board.flatMap((row, y) => row.map((_, x) => ({ x, y })));
-		const options = [...(i ? [] : task.hint), ...all].map((p) => ({
+		const options = [...all].map((p) => ({
 			p,
 			verdict: judge(task, position, p)
 		}));
@@ -326,8 +334,9 @@ export function judgeStep(
 	const played = play(position, p, LEARNER);
 	if (step.forbidden) {
 		const refused = !played.ok && played.error === step.forbidden && hasPoint(step.points, p);
-		return refused
-			? { result: 'done', reason: { key: step.done }, ...stay }
+		if (refused) return { result: 'done', reason: { key: step.done }, ...stay };
+		return !played.ok && played.error === 'taken'
+			? { result: 'illegal', reason: { key: 'learn.illegal.taken' }, ...stay }
 			: { result: 'wrong', reason: { key: step.wrong }, ...stay };
 	}
 	if (!played.ok)

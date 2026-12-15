@@ -17,9 +17,10 @@ export function loadLearned(): Array<string> {
 	}
 }
 
-// Returns the list with the task, also when it could not be stored.
+// Returns everything solved, also when it could not be stored. What another
+// tab or a restored backup stored meanwhile stays.
 export function markLearned(done: ReadonlyArray<string>, id: string): Array<string> {
-	const next = done.includes(id) ? [...done] : [...done, id];
+	const next = [...new Set([...loadLearned(), ...done, id])];
 	try {
 		localStorage.setItem(KEY, JSON.stringify({ done: next }));
 	} catch {
@@ -27,6 +28,8 @@ export function markLearned(done: ReadonlyArray<string>, id: string): Array<stri
 	}
 	return next;
 }
+
+export const isLearnKey = (key: string | null): boolean => key === null || key === KEY;
 
 // A backup: solved here or there is solved.
 export function mergeLearned(own: unknown, incoming: unknown): { done: Array<string> } {

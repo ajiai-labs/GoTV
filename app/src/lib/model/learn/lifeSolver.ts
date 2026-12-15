@@ -16,10 +16,13 @@ export type LifeProblem = {
 	// a stone of the group whose life is asked
 	target: Point;
 	toPlay: PlayerColor;
+	// a point the side to play may not retake at once
+	ko?: Point | null;
 };
 export type Move = { color: PlayerColor; point: Point };
-export type LifeStatus = 'lives' | 'dead' | 'ko' | 'seki' | 'unclear';
-// `line`: both sides at their best from here (passes left out).
+export type LifeStatus = 'lives' | 'dead' | 'ko' | 'unclear';
+// `line`: both sides at their best from here, every move allowed by the real
+// ko rule. Passes are left out: the colour says whose move it is.
 export type LifeResult = { status: LifeStatus; line: Array<Move> };
 
 const MAX_REGION = 9;
@@ -27,7 +30,9 @@ const MAX_NODES = 400_000;
 const MAX_LINE = 12;
 const PASS = -1;
 const DEAD = 0;
-const SEKI = 1;
+// Passed with attacker stones inside: seki, or stones not worth taking. Not
+// told apart here, so it ends as "unclear".
+const OPEN = 1;
 const LIVES = 2;
 
 const EMPTY = 0;
@@ -121,7 +126,7 @@ class Search {
 		if (state.cells[this.target] !== DEFENDER) return { value: DEAD, depends: Infinity };
 		if (state.passes >= 2) {
 			const inside = this.region.some((p) => state.cells[p] === ATTACKER);
-			return { value: inside ? SEKI : LIVES, depends: Infinity };
+			return { value: inside ? OPEN : LIVES, depends: Infinity };
 		}
 		const key = `${state.cells.join('')}${state.side}${state.passes}${state.ko}`;
 		const known = this.#known.get(key);
@@ -162,6 +167,8 @@ class Search {
 			const value = this.value(state);
 			const wins = state.side === DEFENDER ? value === LIVES : value === DEAD;
 			const options = this.moves(state)
+				// Here nobody may retake a ko at once, also not the favoured side.
+				.filter((move) => move === PASS || move !== state.ko)
 				.map((move) => ({ move, next: this.after(state, move) }))
 				.filter((o): o is { move: number; next: State } => !!o.next)
 				.filter((o) => this.value(o.next) === value);
@@ -190,7 +197,7 @@ class Search {
 
 export function solveLife(problem: LifeProblem): LifeResult {
 	const unclear: LifeResult = { status: 'unclear', line: [] };
-	const { board, region, target, toPlay } = problem;
+	const { board, region, target, toPlay, ko } = problem;
 	const size = board.length;
 	const group = groupAt(board, target);
 	if (!group || region.length > MAX_REGION) return unclear;
@@ -208,7 +215,7 @@ export function solveLife(problem: LifeProblem): LifeResult {
 	);
 	const start: State = {
 		cells,
-		ko: PASS,
+		ko: ko ? ko.y * size + ko.x : PASS,
 		side: toPlay === attacker ? ATTACKER : DEFENDER,
 		passes: 0
 	};
@@ -219,14 +226,17 @@ export function solveLife(problem: LifeProblem): LifeResult {
 		);
 		const value = kind.value(start);
 		if (value !== attack.value(start)) return { status: 'ko', line: [] };
+		if (value === OPEN) return unclear;
 		let color = toPlay;
 		const line: Array<Move> = [];
-		for (const move of attack.line(start)) {
+		// From the search in which the winner may not retake a ko at once: what it
+		// plays there it may really play.
+		for (const move of (value === LIVES ? attack : kind).line(start)) {
 			if (move !== PASS)
 				line.push({ color, point: { x: move % size, y: Math.floor(move / size) } });
 			color = other(color);
 		}
-		return { status: value === LIVES ? 'lives' : value === SEKI ? 'seki' : 'dead', line };
+		return { status: value === LIVES ? 'lives' : 'dead', line };
 	} catch (error) {
 		if (error instanceof TooBig) return unclear;
 		throw error;

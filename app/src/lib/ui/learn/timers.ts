@@ -16,6 +16,9 @@ export function createTimers() {
 	};
 }
 
+// LessonTask -> LessonFrame: the words to explain.
+export const WORDS_CONTEXT = 'learn-words';
+
 // The answer of the opponent comes after a moment, so one sees both moves.
 export const ANSWER_MS = 900;
 export const SHOW_MS = 1100;

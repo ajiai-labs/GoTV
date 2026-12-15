@@ -64,6 +64,41 @@ describe('learn: life and death, worked out', () => {
 		expect(solveLife(won).status).toBe('lives');
 	});
 
+	it('a ko that stands already: the point may not be retaken at once', () => {
+		// White has just taken at (1,0); black would need that point at once.
+		const problem: LifeProblem = {
+			board: fromRows(['O.O....', 'XO.....', 'XO.....', 'XXO....', '.XO....', 'XXO....', 'OO.....'])
+				.board,
+			region: [
+				{ x: 0, y: 0 },
+				{ x: 1, y: 0 },
+				{ x: 0, y: 4 }
+			],
+			target: { x: 0, y: 1 },
+			toPlay: 'black',
+			ko: { x: 1, y: 0 }
+		};
+		const { line } = solveLife(problem);
+		expect(line[0]?.point).not.toEqual({ x: 1, y: 0 });
+	});
+
+	it('stones left inside are no proof of anything', () => {
+		// Two eyes, and a third space white may sit in: alive, but the search
+		// ends with a white stone inside - it must not call that a seki.
+		const problem: LifeProblem = {
+			board: fromRows(['.X.X.OO', 'XXXXXO.', 'OOOOOO.', '.......', '.......', '.......', '.......'])
+				.board,
+			region: [
+				{ x: 0, y: 0 },
+				{ x: 2, y: 0 },
+				{ x: 4, y: 0 }
+			],
+			target: { x: 1, y: 0 },
+			toPlay: 'white'
+		};
+		expect(['lives', 'unclear']).toContain(solveLife(problem).status);
+	});
+
 	it('does not answer for an open space, a big one, or no group', () => {
 		const three = eyeSpace(7, row(3), 'black');
 		expect(solveLife({ ...three, region: three.region.slice(1) }).status).toBe('unclear');
@@ -109,7 +144,7 @@ describe('learn: life and death, worked out', () => {
 			const toPlay: PlayerColor = random() < 0.5 ? 'black' : 'white';
 			const problem = eyeSpace(9, space, toPlay);
 			const { status } = solveLife(problem);
-			if (status === 'ko' || status === 'seki') continue;
+			if (status === 'ko' || status === 'unclear') continue;
 			checked++;
 			expect(plain(problem), `${JSON.stringify(space)} ${toPlay}`).toBe(status === 'lives');
 		}

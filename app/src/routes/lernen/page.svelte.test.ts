@@ -22,6 +22,8 @@ vi.mock('#lib/model/game/ownGame.ts', { spy: true });
 
 import * as ownGame from '#lib/model/game/ownGame.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
+import { TASKS } from '#lib/model/learn/tasks.ts';
+import { media } from '#lib/ui/media.svelte.ts';
 import Page from './+page.svelte';
 
 const open = (id: string | null) =>
@@ -42,6 +44,7 @@ describe('Go lernen', () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		vi.mocked(ownGame.hasOwnRunningGame).mockReset();
+		media.coarse = false;
 		localStorage.clear();
 	});
 
@@ -158,7 +161,9 @@ describe('Go lernen', () => {
 		open('2-2');
 		const { container } = await render(Page);
 		click(container, 3, 3);
-		await expect.element(page.getByText(/^Getrennt, und beide sind im Atari/)).toBeVisible();
+		await expect
+			.element(page.getByText(/^Getrennt! Weiß konnte nur einen Stein retten/))
+			.toBeVisible();
 		const glow = container.querySelector('circle.glow')!;
 		const [x, y] = [Number(glow.getAttribute('cx')), Number(glow.getAttribute('cy'))];
 		// The stone that glows has one liberty left, beside it.
@@ -233,7 +238,7 @@ describe('Go lernen', () => {
 		at(1, 1);
 		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(6);
 		at(7, 7);
-		await expect.element(page.getByText(/^Genau. Jeder freie Punkt/)).toBeVisible();
+		await expect.element(page.getByText(/^Genau. Schwarz hat hier 6 und 9 Punkte/)).toBeVisible();
 	});
 
 	it('4-5: count, then komi decides', async () => {
@@ -304,11 +309,117 @@ describe('Go lernen', () => {
 		const { container } = await render(Page);
 		await button('A').click();
 		await expect.poll(() => container.querySelectorAll('.owner').length).toBeGreaterThan(100);
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
 		expect(page.getByText(/KataGo findet/).query()).toBeNull();
 		await button('B').click();
 		await expect.element(page.getByText('KataGo findet B etwa 2 Punkte besser.')).toBeVisible();
 		await button('Weiter').click();
 		expect(mocked.goto).toHaveBeenCalledWith('/lernen');
+	});
+
+	it('5-3: not solved before the maps are there, also with two quick clicks (Codex)', async () => {
+		const answers: Array<(reason: Error) => void> = [];
+		const analyze = vi
+			.spyOn(getKataGoEngine(), 'analyze')
+			.mockImplementation(() => new Promise((_done, fail) => answers.push(fail)));
+		open('5-3');
+		const { unmount } = await render(Page);
+		await button('A').click();
+		await button('B').click();
+		expect(button('Weiter').query()).toBeNull();
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
+		expect(analyze).toHaveBeenCalledTimes(1);
+		// KataGo fails: on it goes, but uncounted.
+		answers[0](new Error('failed'));
+		await expect.element(button('Weiter')).toBeVisible();
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
+		await unmount();
+	});
+
+	it('leaving a task ends what KataGo computes for it', async () => {
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'analyze').mockReturnValue(new Promise(() => {}));
+		const cancel = vi.spyOn(engine, 'cancelGroup');
+		open('5-2');
+		const { unmount } = await render(Page);
+		await button('Rechts, zur Mitte hin').click();
+		await expect.element(page.getByText('KataGo überlegt …')).toBeVisible();
+		cancel.mockClear();
+		await unmount();
+		expect(cancel).toHaveBeenCalledWith('learn-');
+	});
+
+	it('5-2: no map while the own KGS game runs', async () => {
+		const analyze = vi.spyOn(getKataGoEngine(), 'analyze');
+		vi.mocked(ownGame.hasOwnRunningGame).mockReturnValue(true);
+		open('5-2');
+		const { container } = await render(Page);
+		await button('Rechts, zur Mitte hin').click();
+		await expect.element(page.getByText(/^KataGo rechnet gerade nicht/)).toBeVisible();
+		expect(analyze).not.toHaveBeenCalled();
+		expect(container.querySelectorAll('.owner')).toHaveLength(0);
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('1-3 by keyboard only: move, hear, play (Codex)', async () => {
+		open('1-3');
+		const { container } = await render(Page);
+		const board = page.getByRole('application');
+		(board.element() as HTMLElement).focus({ focusVisible: true });
+		const press = (key: string) =>
+			board.element().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+		press('ArrowRight');
+		await expect
+			.poll(() => container.querySelector('[aria-live="assertive"]')?.textContent)
+			.toBe('Spalte 5, Reihe 4: frei');
+		press('ArrowLeft');
+		await expect
+			.poll(() => container.querySelector('[aria-live="assertive"]')?.textContent)
+			.toBe('Spalte 4, Reihe 4: weißer Stein');
+		press('ArrowRight');
+		press('Enter');
+		await expect.element(page.getByText(/^Gefangen! Der weiße Stein/)).toBeVisible();
+	});
+
+	it('13x13 on a phone: the first tap shows, the second one plays', async () => {
+		media.coarse = true;
+		open('5-1');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 13 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		at(0, 9);
+		await expect.element(page.getByText(/^Nochmal auf denselben Punkt tippen/)).toBeVisible();
+		expect(stones(container, 'black')).toBe(0);
+		at(0, 9);
+		await expect.poll(() => stones(container, 'black')).toBe(1);
+		// Taking it back needs one tap.
+		at(0, 9);
+		await expect.poll(() => stones(container, 'black')).toBe(0);
+	});
+
+	it('who starts in the middle gets the words explained, and only then', async () => {
+		open('3-4');
+		const first = await render(Page);
+		await expect.element(page.getByText(/Auge: ein freier Punkt, ganz von Steinen/)).toBeVisible();
+		await first.unmount();
+		localStorage.setItem('gotv.learn', '{"done":["1-1","1-2","1-3","1-5","3-1","3-2"]}');
+		await render(Page);
+		await expect.element(page.getByRole('heading', { name: /^Rette deine Gruppe/ })).toBeVisible();
+		expect(page.getByText(/Auge: ein freier Punkt/).query()).toBeNull();
+	});
+
+	it('finished is who solved all 28, wherever the last one was', async () => {
+		open(null);
+		localStorage.setItem('gotv.learn', JSON.stringify({ done: ['5-3'] }));
+		const first = await render(Page);
+		await expect.element(page.getByText('1 von 28 geschafft')).toBeVisible();
+		expect(page.getByText(/^Geschafft! Du kennst die Regeln/).query()).toBeNull();
+		await first.unmount();
+		localStorage.setItem('gotv.learn', JSON.stringify({ done: TASKS.map((task) => task.id) }));
+		await render(Page);
+		await expect.element(page.getByText(/^Geschafft! Du kennst die Regeln/)).toBeVisible();
 	});
 
 	it('1-6 leads on to the next chapter', async () => {

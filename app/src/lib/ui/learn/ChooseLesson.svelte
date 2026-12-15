@@ -3,7 +3,7 @@
 	// why - a line played out, or KataGo's map.
 	import { onDestroy, untrack } from 'svelte';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
-	import { kataGoMap } from '#lib/model/learn/kataGo.ts';
+	import { cancelKataGo, kataGoMap } from '#lib/model/learn/kataGo.ts';
 	import { fromRows, play, type Position } from '#lib/model/learn/position.ts';
 	import type { ChooseTask } from '#lib/model/learn/tasks.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
@@ -33,11 +33,14 @@
 	let isLast = $derived(index === task.questions.length - 1);
 
 	const timers = createTimers();
-	let alive = true;
+	// counts the tries: a map for an earlier one is not used
+	let run = 0;
 	onDestroy(() => {
-		alive = false;
+		run++;
 		timers.clear();
 	});
+	// KataGo's map, unless your own KGS game runs meanwhile.
+	let shownMap = $derived(chosen !== null && !blocked && Array.isArray(map) ? map : null);
 
 	function choose(option: number) {
 		if (chosen !== null) return;
@@ -50,6 +53,9 @@
 	}
 
 	function playLine() {
+		timers.clear();
+		position = fromRows(task.rows);
+		last = null;
 		(task.line ?? []).forEach((move, i) =>
 			timers.later(ANSWER_MS * (i + 1), () => {
 				const played = play(position, move.point, move.color);
@@ -62,18 +68,20 @@
 	}
 
 	async function showMap() {
-		if (Array.isArray(map)) return;
-		if (blocked) {
-			map = 'none';
-			return;
-		}
+		if (Array.isArray(map) || blocked) return;
+		const mine = ++run;
 		map = 'wait';
 		const found = await kataGoMap(position, 'black').catch(() => 'none' as const);
-		if (alive) map = found;
+		if (mine === run) map = found;
 	}
 
 	function again() {
 		timers.clear();
+		if (!Array.isArray(map)) {
+			run++;
+			map = null;
+			cancelKataGo();
+		}
 		chosen = null;
 		position = fromRows(task.rows);
 		last = null;
@@ -93,13 +101,11 @@
 	board={{
 		board: position.board,
 		lastMove: last,
-		glow: Array.isArray(map) && chosen !== null ? [] : (task.glow ?? []),
-		ownership:
-			chosen !== null && map && typeof map === 'object'
-				? ownershipSquares([...map], position.board)
-				: []
+		glow: shownMap ? [] : (task.glow ?? []),
+		ownership: shownMap ? ownershipSquares(shownMap, position.board) : []
 	}}
 	hint={chosen === null ? { on: hint, toggle: () => (hint = !hint) } : null}
+	tip={index ? task.tips?.[index - 1] : undefined}
 >
 	{#snippet says()}
 		{#if task.count}
@@ -113,8 +119,17 @@
 		{/if}
 		{#if chosen !== null}
 			<p class:good={right}>{t(right ? question.yes : question.no)}</p>
-			{#if map === 'wait'}<p class="muted">{t('learn.thinking')}</p>{/if}
-			{#if map === 'none'}<p class="muted">{t('learn.noKataGo')}</p>{/if}
+			{#if task.map}
+				<p class="muted">
+					{t(
+						shownMap
+							? 'learn.map'
+							: map === 'wait' && !blocked
+								? 'learn.thinking'
+								: 'learn.noKataGo'
+					)}
+				</p>
+			{/if}
 		{/if}
 	{/snippet}
 	{#snippet buttons()}
@@ -132,6 +147,9 @@
 			<button type="button" class="button button-primary" onclick={again}>
 				{t('learn.retry')}
 			</button>
+		{/if}
+		{#if chosen !== null && isLast && task.line}
+			<button type="button" class="button" onclick={playLine}>{t('learn.showMe')}</button>
 		{/if}
 	{/snippet}
 </LessonFrame>

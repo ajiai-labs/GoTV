@@ -5,13 +5,12 @@ import { getKataGoEngine } from '../KataGoEngine.ts';
 import { getMainLine } from '../ReplayVariation.ts';
 import { parseSgf } from '../sgf.ts';
 import type { PlayerColor, Point } from '../types.ts';
-import { simpleAnswer } from './endgame.ts';
+import { isOver, openPoints, simpleAnswer } from './endgame.ts';
 import { hasPoint, other, play, type Position } from './position.ts';
-import { openPoints } from './endgame.ts';
-import { isSettled } from './territory.ts';
 
 const KOMI = 6.5;
 const VISITS = 200;
+const GROUP = 'learn-';
 const LETTERS = 'abcdefghijklmnopqrs';
 
 export function toSgf({ board }: Position, toPlay: PlayerColor): string {
@@ -30,10 +29,19 @@ async function analyse(position: Position, toPlay: PlayerColor) {
 	if (!engine) throw new Error('no engine');
 	const tree = parseSgf(toSgf(position, toPlay));
 	return engine.analyze(tree, getMainLine(tree)[0], VISITS, true, {
-		group: `learn-${++asked}`
+		group: `${GROUP}${++asked}`
 	});
 }
 let asked = 0;
+// counts the cancellations: a second search of a comparison does not start
+let canceled = 0;
+
+// The lesson was left, starts over, or your own KGS game began: what is still
+// being computed for it ends (its promises reject).
+export function cancelKataGo() {
+	canceled++;
+	getKataGoEngine()?.cancelGroup(GROUP);
+}
 
 // Who the points belong to, from -1 (white) to 1 (black), row by row.
 export async function kataGoMap(position: Position, toPlay: PlayerColor): Promise<Array<number>> {
@@ -44,7 +52,7 @@ export async function kataGoMap(position: Position, toPlay: PlayerColor): Promis
 
 // White's answer in the endgame; null: passes.
 export async function kataGoAnswer(position: Position, color: PlayerColor): Promise<Point | null> {
-	if (isSettled(position.board)) return null;
+	if (isOver(position)) return null;
 	const { moves } = await analyse(position, color);
 	const open = openPoints(position);
 	const best = moves.find((move) => !move.pass && hasPoint(open, move));
@@ -64,7 +72,10 @@ export async function compareMoves(
 		if (!played.ok) throw new Error(played.error);
 		return played.position;
 	});
-	const [a, b] = [await analyse(after[0], other(color)), await analyse(after[1], other(color))];
+	const run = canceled;
+	const a = await analyse(after[0], other(color));
+	if (run !== canceled) throw new Error('canceled');
+	const b = await analyse(after[1], other(color));
 	const lead = (value: number) => (color === 'black' ? value : -value);
 	return {
 		maps: [a, b].map((analysis) => [...(analysis.ownership ?? [])]),

@@ -71,6 +71,7 @@
 		onpoint
 	}}
 	hint={phase === 'ask' ? { on: hint, toggle: () => (hint = !hint) } : null}
+	tip={index ? task.tips?.[index - 1] : undefined}
 >
 	{#snippet says()}
 		{#if reason}<p class:good={phase === 'done'}>{t(reason.key, reason.params)}</p>{/if}

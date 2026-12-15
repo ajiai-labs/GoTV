@@ -4,7 +4,7 @@ import { en } from '#lib/i18n/en.ts';
 import { formatMessage, type MessageKey } from '#lib/i18n/index.svelte.ts';
 import type { Point } from '../types.ts';
 import { solveChase } from './chase.ts';
-import { simpleAnswer } from './endgame.ts';
+import { isOver, simpleAnswer } from './endgame.ts';
 import { bestFence, fieldPoints, isFenced } from './fence.ts';
 import { judge, judgeShow, judgeStep, solution, type Reason } from './judge.ts';
 import { solveLife } from './lifeSolver.ts';
@@ -16,6 +16,7 @@ import {
 	startOf,
 	taskById,
 	TASKS,
+	USES,
 	wantedPoints,
 	wordsAt,
 	type ChooseTask,
@@ -318,6 +319,21 @@ describe('learn: every task is a test', () => {
 			for (const p of fence) expect(isFenced(put(fence.filter((q) => q !== p)), field)).toBe(false);
 			expect(isFenced(put([...fence, fieldPoints(field)[4]]), field)).toBe(false);
 		}
+		// A stone on a marked point and another point inside instead (Codex).
+		const corner = task.boards[0];
+		const trick = [
+			{ x: 2, y: 10 },
+			{ x: 0, y: 9 },
+			{ x: 1, y: 9 },
+			{ x: 3, y: 11 },
+			{ x: 4, y: 12 }
+		];
+		const board = Array.from({ length: 13 }, (_, y) =>
+			Array.from({ length: 13 }, (__, x) =>
+				hasPoint(trick, { x, y }) ? ('black' as const) : undefined
+			)
+		);
+		expect(isFenced(board, corner)).toBe(false);
 	});
 
 	it('4-4: both by counting alone: the borders get shut, white passes then', () => {
@@ -325,7 +341,7 @@ describe('learn: every task is a test', () => {
 		let position = fromRows(task.rows);
 		let color: 'black' | 'white' = 'black';
 		let moves = 0;
-		for (; !isSettled(position.board) && moves < 20; moves++) {
+		for (; !isOver(position) && moves < 20; moves++) {
 			const point = simpleAnswer(position, color);
 			if (!point) throw new Error('no answer');
 			const played = play(position, point, color);
@@ -338,6 +354,31 @@ describe('learn: every task is a test', () => {
 		expect(simpleAnswer(position, color)).toBeNull();
 		const { black, white } = score(position, task.prisoners);
 		expect(black + white).toBeGreaterThan(50);
+	});
+
+	it('4-4: not over while a stone can be taken (Codex)', () => {
+		let position = fromRows(get<EndTask>('4-4').rows);
+		for (const [x, y, color] of [
+			[3, 0, 'black'],
+			[4, 8, 'white'],
+			[3, 8, 'black'],
+			[4, 0, 'white']
+		] as const) {
+			const played = play(position, { x, y }, color);
+			if (!played.ok) throw new Error(played.error);
+			position = played.position;
+		}
+		// Every border is shut, but both white stones stand in atari.
+		expect(isSettled(position.board)).toBe(true);
+		expect(isOver(position)).toBe(false);
+		expect(simpleAnswer(position, 'white')).not.toBeNull();
+	});
+
+	it('2-3: a stone there is a taken point, not one to play on', () => {
+		const task = get<StepsTask>('2-3');
+		expect(judgeStep(task, 0, startOf(task), { x: 2, y: 2 }).reason.key).toBe(
+			'learn.illegal.taken'
+		);
 	});
 
 	it('5-3: both moves can be played', () => {
@@ -353,6 +394,16 @@ describe('learn: every task is a test', () => {
 				const pattern = WORDS.find(([w]) => w === word)![1];
 				expect(text(`learn.${task.id}.intro` as MessageKey), word).toMatch(pattern);
 			}
+		}
+		// Who starts in the middle gets every earlier word explained.
+		for (const task of TASKS) {
+			const texts = Object.keys(de).filter((key) => key.startsWith(`learn.${task.id}.`));
+			const said = texts.map((key) => text(key as MessageKey, { count: 2 })).join(' ');
+			const needed = WORDS.filter(
+				([word, pattern]) => pattern.test(said) && !task.words?.includes(word)
+			).map(([word]) => word);
+			expect([...(USES[task.id] ?? [])].sort(), task.id).toEqual(expect.arrayContaining(needed));
+			for (const tip of task.tips ?? []) checkText(task.id, tip);
 		}
 		for (const key of Object.keys(de).filter((k) => k.startsWith('learn.')))
 			expect(en[key as MessageKey], key).toBeTruthy();

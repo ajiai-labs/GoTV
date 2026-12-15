@@ -3,11 +3,11 @@
 	// answers (while your own KGS game runs: plain counting, endgame.ts).
 	import { onDestroy, untrack } from 'svelte';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { simpleAnswer } from '#lib/model/learn/endgame.ts';
+	import { isOver, simpleAnswer } from '#lib/model/learn/endgame.ts';
 	import { kataGoAnswer } from '#lib/model/learn/kataGo.ts';
 	import { fromRows, play, type Position } from '#lib/model/learn/position.ts';
 	import { LEARNER, type EndTask } from '#lib/model/learn/tasks.ts';
-	import { isSettled, score, territory } from '#lib/model/learn/territory.ts';
+	import { score, territory } from '#lib/model/learn/territory.ts';
 	import type { PlayerColor, Point } from '#lib/model/types.ts';
 	import { playStoneClick } from '#lib/sound/gameSounds.ts';
 	import LessonFrame from './LessonFrame.svelte';
@@ -64,7 +64,7 @@
 		const point = blocked ? simple() : await kataGoAnswer(position, 'white').catch(simple);
 		if (mine !== run) return;
 		if (point && put(point, 'white')) {
-			note = null;
+			note = isOver(position) ? 'learn.4-4.shut' : 'learn.4-4.more';
 			phase = 'ask';
 			return;
 		}
@@ -75,7 +75,7 @@
 			return;
 		}
 		note = null;
-		phase = isSettled(position.board) ? 'done' : 'open';
+		phase = isOver(position) ? 'done' : 'open';
 		if (phase === 'done') onDone();
 	}
 

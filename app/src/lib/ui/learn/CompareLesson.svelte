@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Two moves to look at: KataGo's map after each, and about how far apart
 	// they are. No wrong answer - done once both were seen.
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { compareMoves } from '#lib/model/learn/kataGo.ts';
 	import { fromRows, play, samePoint } from '#lib/model/learn/position.ts';
@@ -28,8 +28,8 @@
 	let seen = $state.raw<ReadonlyArray<number>>([]);
 	let found = $state.raw<Awaited<ReturnType<typeof compareMoves>> | 'wait' | 'none' | null>(null);
 	let hint = $state(false);
-	let alive = true;
-	onDestroy(() => (alive = false));
+	let left = false;
+	onDestroy(() => (left = true));
 
 	let start = $derived(fromRows(task.rows));
 	let position = $derived.by(() => {
@@ -38,24 +38,29 @@
 		return played.ok ? played.position : start;
 	});
 	let both = $derived(seen.length === task.moves.length);
-	let map = $derived(shown !== null && found && typeof found === 'object' ? found.maps[shown] : []);
+	// The maps, unless your own KGS game runs meanwhile.
+	let result = $derived(!blocked && found && typeof found === 'object' ? found : null);
 
 	function show(index: number) {
-		if (shown === index) return;
-		shown = index;
 		hint = false;
-		playStoneClick();
+		if (shown !== index) playStoneClick();
+		shown = index;
 		if (!seen.includes(index)) seen = [...seen, index];
-		if (both) onDone();
-		if (!found) void ask();
+		void ask();
 	}
 
+	// Once; again after a failure or when your own game is over.
 	async function ask() {
-		found = blocked ? 'none' : 'wait';
-		if (blocked) return;
-		const result = await compareMoves(start, task.moves, LEARNER).catch(() => 'none' as const);
-		if (alive) found = result;
+		if (blocked || found === 'wait' || result) return;
+		found = 'wait';
+		const maps = await compareMoves(start, task.moves, LEARNER).catch(() => 'none' as const);
+		if (!left) found = maps;
 	}
+
+	// Solved is it when both maps were there to compare.
+	$effect(() => {
+		if (both && result) untrack(onDone);
+	});
 
 	function onpoint(point: Point) {
 		const index = task.moves.findIndex((move) => samePoint(move, point));
@@ -63,10 +68,10 @@
 	}
 
 	let verdict = $derived.by(() => {
-		if (!both || !found || typeof found !== 'object') return null;
-		if (Math.abs(found.ahead) < EVEN) return t('learn.5-3.even');
-		const count = Math.round(Math.abs(found.ahead));
-		return t(found.ahead > 0 ? 'learn.5-3.aBetter' : 'learn.5-3.bBetter', { count });
+		if (!both || !result) return null;
+		if (Math.abs(result.ahead) < EVEN) return t('learn.5-3.even');
+		const count = Math.round(Math.abs(result.ahead));
+		return t(result.ahead > 0 ? 'learn.5-3.aBetter' : 'learn.5-3.bBetter', { count });
 	});
 </script>
 
@@ -80,21 +85,25 @@
 		labels: task.moves
 			.map((move, i) => ({ ...move, text: NAMES[i] }))
 			.filter((_, i) => i !== shown),
-		ownership: ownershipSquares(map, position.board),
+		ownership: result && shown !== null ? ownershipSquares(result.maps[shown], position.board) : [],
 		onpoint
 	}}
 	hint={both ? null : { on: hint, toggle: () => (hint = !hint) }}
 >
 	{#snippet says()}
 		{#if shown !== null}
-			<p>{t(shown === 0 ? 'learn.5-3.a' : 'learn.5-3.b')}</p>
+			{#if result}
+				<p>{t(shown === 0 ? 'learn.5-3.a' : 'learn.5-3.b')}</p>
+			{:else}
+				<p class="muted">
+					{t(found === 'wait' && !blocked ? 'learn.thinking' : 'learn.noKataGo')}
+				</p>
+			{/if}
 		{/if}
-		{#if found === 'wait'}<p class="muted">{t('learn.thinking')}</p>{/if}
-		{#if found === 'none'}<p class="muted">{t('learn.noKataGo')}</p>{/if}
 		{#if verdict}<p class="good">{verdict}</p>{/if}
 	{/snippet}
 	{#snippet buttons()}
-		{#if both}
+		{#if both && (result || found !== 'wait' || blocked)}
 			<button type="button" class="button button-primary" onclick={onNext}>
 				{t('learn.next')}
 			</button>

@@ -97,7 +97,7 @@ export const learn: Translation<typeof german> = {
 	'learn.noKataGo':
 		'KataGo is not computing right now, for example because your KGS game is running. So the map is missing.',
 	'learn.why.cutBoth':
-		'Cut, and both are in atari! White can save only one. Now capture the other.',
+		'Cut! White could save only one stone. The glowing one has only one liberty left. Capture it.',
 	'learn.why.joined':
 		'White has connected the two stones. Play right between them before White does.',
 	'learn.why.connected': 'Connected! Your stones are one group now and share all liberties.',
@@ -142,7 +142,7 @@ export const learn: Translation<typeof german> = {
 	'learn.2-5.wrong': 'Try it exactly where your stone was.',
 	'learn.2-6.ask': 'Ko! Play elsewhere first: threaten the white stone below.',
 	'learn.2-6.intro':
-		'If you threaten something elsewhere, White has to answer. After that you may take back in the ko.',
+		'If you threaten something elsewhere, White usually answers there. After that you may take back in the ko.',
 	'learn.2-6.tip': 'Take a liberty away from the white stone below.',
 	'learn.2-6.threat':
 		'Atari! White saves the stone. Now the board looks different – you may take back.',
@@ -198,10 +198,10 @@ export const learn: Translation<typeof german> = {
 	'learn.3-8.tip': 'Which point touches the most other free points?',
 	'learn.4-1.ask': 'Click all of Black’s territories.',
 	'learn.4-1.intro':
-		'Free points surrounded by one colour only are territory. In the end, whoever has more of it wins.',
+		'Free points surrounded by one colour only are territory. Each of them counts one point in the end.',
 	'learn.4-1.tip': 'Black has two territories: one at the upper left, one at the lower right.',
 	'learn.4-1.wrong': 'This point is not Black’s. Find free points that only black stones touch.',
-	'learn.4-1.end': 'Right. Every free point inside counts one point.',
+	'learn.4-1.end': 'Right. Black has 6 and 9 points here, 15 together.',
 	'learn.4-2.ask': 'Close your border.',
 	'learn.4-2.intro':
 		'Your territory is on the left, White’s on the right. But your wall still has a gap.',
@@ -216,11 +216,12 @@ export const learn: Translation<typeof german> = {
 	'learn.4-4.intro':
 		'At the top and at the bottom the borders are still open. Close them. When a move gains nothing any more, you pass. When both pass, it is over.',
 	'learn.4-4.tip': 'Play at the top or bottom edge where Black and White meet.',
-	'learn.4-4.done': 'The end: both have passed. Black has {black} points, White {white}.',
+	'learn.4-4.done':
+		'The end: both have passed. On the board Black has {black} points, White {white}.',
 	'learn.4-4.end':
 		'In real games single points between Black and White often stay empty. They belong to nobody and do not count.',
 	'learn.4-4.open':
-		'Both have passed, but one area is still open: both colours touch free points there.',
+		'Both have passed, but something is still open: a border, or a stone that can be captured.',
 	'learn.4-5.ask': 'Count: how many points does Black have?',
 	'learn.4-5.intro':
 		'Territory and captured stones count together. White gets 6.5 points extra because Black was allowed to start. This is called komi.',
@@ -253,15 +254,17 @@ export const learn: Translation<typeof german> = {
 	'learn.5-2.left': 'Left, towards the edge',
 	'learn.5-2.right': 'Right, towards the middle',
 	'learn.5-2.yes':
-		'Right! On the left White holds the edge already. On the right there is a lot of room, that is where the wall helps. This is roughly how KataGo sees it:',
+		'Right! On the left White stands at the edge already. On the right there is a lot of open space, that is where the wall helps more.',
 	'learn.5-2.no':
-		'Rather the right: on the left White holds the edge already, nothing is left to gain there. This is roughly how KataGo sees it:',
+		'Rather the right: on the left White stands at the edge already. On the right there is a lot of open space, that is where the wall helps more.',
 	'learn.5-3.ask': 'Edge or middle? Click A or B and compare.',
 	'learn.5-3.intro':
-		'A is at the edge and secures territory. B is in the middle and gives influence. There is no wrong answer.',
+		'A is at the edge, B in the middle. Territory comes more easily at the edge, influence rather in the middle. There is no wrong answer.',
 	'learn.5-3.tip': 'Click both, one after the other, and watch how the map changes.',
-	'learn.5-3.a': 'A makes rather solid territory along the left edge.',
-	'learn.5-3.b': 'B makes the middle rather black, but little of it is safe yet.',
+	'learn.5-3.a':
+		'This is how KataGo estimates the board after A: the left edge turns rather black.',
+	'learn.5-3.b':
+		'This is how KataGo estimates the board after B: the middle turns rather black, but little of it is safe yet.',
 	'learn.5-3.even': 'KataGo finds both about equally good.',
 	'learn.5-3.aBetter': {
 		one: 'KataGo finds A about {count} point better.',
@@ -273,5 +276,26 @@ export const learn: Translation<typeof german> = {
 	},
 	'learn.finished': 'You made it! You know the rules and can play your first game. Have fun!',
 	'learn.goReplay': 'Watch famous games',
-	'learn.goPlay': 'Play on KGS'
+	'learn.goPlay': 'Play on KGS',
+	'learn.2-2.tip2': 'Play on the last liberty of the glowing stone.',
+	'learn.2-6.tip2': 'Play on the glowing point: your stone was there before.',
+	'learn.4-5.tip2': 'For White add up territory, the captured stone and komi.',
+	'learn.4-4.more': 'White has answered. See whether something is still open at the top or bottom.',
+	'learn.4-4.shut': 'All borders are closed. No move gains points any more: you can pass.',
+	'learn.map': 'This is how KataGo estimates the board. Bigger squares are safer.',
+	'learn.cursor': 'Column {x}, row {y}: {what}',
+	'learn.cursor.empty': 'free',
+	'learn.cursor.lit': 'free, glowing',
+	'learn.cursor.black': 'black stone',
+	'learn.cursor.white': 'white stone',
+	'learn.keys': 'Go board. Move with the arrow keys, play with Enter.',
+	'learn.word.liberty': 'Liberty: a free point right next to a stone.',
+	'learn.word.captured': 'Captured: a stone without a liberty comes off the board.',
+	'learn.word.atari': 'Atari: only one liberty left.',
+	'learn.word.ko': 'Ko: a stone may not be taken back at once.',
+	'learn.word.eye': 'Eye: a free point fully surrounded by stones of one group.',
+	'learn.word.alive': 'A group is alive when nobody can capture it any more. Otherwise it is dead.',
+	'learn.word.territory': 'Territory: free points surrounded by one colour only.',
+	'learn.word.komi': 'Komi: 6.5 points extra for White.',
+	'learn.word.influence': 'Influence: the effect of stones on the empty board.'
 };

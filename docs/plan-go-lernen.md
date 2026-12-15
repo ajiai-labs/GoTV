@@ -201,7 +201,11 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 ## Stand (15.12.2026)
 
 Alle fünf Kapitel gebaut (der Nutzer nach Kapitel 1: „Ist bisher ganz gut“, „du kannst die anderen Features auch noch
-bauen“). Gegenprüfung durch Codex und DeepSeek läuft; danach Übersetzungen in die neun Sprachen. Noch nicht auf `master`.
+bauen“). Gegengelesen von DeepSeek (alle 28 Stellungen nachgespielt) und Codex (Code), Befunde behoben. Offen:
+Zusammenführen mit `master` und Übersetzungen in die neun Sprachen, wenn der Nutzer zustimmt.
+
+Bewusst so gelassen: Ein Zug weit weg vom Bereich (3-4 bis 3-8) bekommt den Grund des Bereichs – der Rechner beweist ihn
+auch dann, weil die Steine außen als sicher gelten. „Seki“ meldet der Rechner nicht mehr, sondern „unklar“.
 
 ## Reihenfolge
 

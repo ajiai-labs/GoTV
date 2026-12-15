@@ -22,6 +22,8 @@
 	let glow = $state.raw<ReadonlyArray<Point>>([]);
 	let hint = $state(false);
 	let shown = $state(false);
+	// the second move of the goal is to be found (2-2)
+	let again = $state(false);
 
 	const timers = createTimers();
 	onDestroy(() => timers.clear());
@@ -35,6 +37,7 @@
 		glow = [];
 		hint = false;
 		shown = false;
+		again = false;
 	}
 
 	function put(after: Position, point: Point) {
@@ -75,6 +78,7 @@
 		hint = false;
 		move(point, (result) => {
 			phase = result === 'done' ? 'done' : result === 'more' ? 'ask' : 'missed';
+			again = result === 'more';
 			if (result === 'done') onDone();
 		});
 	}
@@ -103,7 +107,7 @@
 
 	function toggleHint() {
 		hint = !hint;
-		glow = hint ? task.hint : [];
+		glow = !hint ? [] : again ? solution(task, position).slice(0, 1) : task.hint;
 	}
 </script>
 
@@ -119,6 +123,7 @@
 		onpoint
 	}}
 	hint={phase === 'ask' ? { on: hint, toggle: toggleHint } : null}
+	tip={again ? task.tips?.[0] : undefined}
 >
 	{#snippet says()}
 		{#if shown}<p>{t('learn.shown')}</p>{/if}

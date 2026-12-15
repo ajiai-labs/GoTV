@@ -17,6 +17,8 @@ type TaskBase = {
 	id: string;
 	// new words, explained by this task's intro
 	words?: ReadonlyArray<Word>;
+	// hint sentences of the later steps or questions (the first: `.tip`)
+	tips?: ReadonlyArray<MessageKey>;
 };
 
 export type Goal =
@@ -119,7 +121,7 @@ export type CompareTask = TaskBase & {
 };
 
 export type Task = MoveTask | ShowTask | ChooseTask | StepsTask | FenceTask | EndTask | CompareTask;
-export type Chapter = { id: number; size: string; tasks: ReadonlyArray<Task> };
+export type Chapter = { id: 1 | 2 | 3 | 4 | 5; size: string; tasks: ReadonlyArray<Task> };
 
 export const LEARNER: PlayerColor = 'black';
 
@@ -203,6 +205,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 			},
 			{
 				id: '2-2',
+				tips: ['learn.2-2.tip2'],
 				kind: 'move',
 				rows: ['.......', '...X...', '..XO...', '.XO....', '.......', '.......', '.......'],
 				goal: { type: 'either', targets: [at(2, 3), at(3, 2)] },
@@ -247,6 +250,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 			},
 			{
 				id: '2-6',
+				tips: ['learn.2-6.tip2'],
 				kind: 'steps',
 				rows: ['.......', '..OX...', '.O.OX..', '..OX...', '.......', '...XO..', '....X..'],
 				ko: at(2, 2),
@@ -473,6 +477,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 			},
 			{
 				id: '4-5',
+				tips: ['learn.4-5.tip2'],
 				kind: 'choose',
 				words: ['komi'],
 				rows: [
@@ -588,6 +593,36 @@ export function taskById(id: string | null): Task | null {
 export function nextTask(id: string): Task | null {
 	return TASKS[TASKS.findIndex((task) => task.id === id) + 1] ?? null;
 }
+
+// Words of earlier tasks the texts of a task use: who jumps in there gets them
+// explained in a line (judge.test.ts keeps the list complete).
+export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
+	'1-3': ['liberty'],
+	'1-4': ['liberty'],
+	'1-5': ['liberty', 'captured'],
+	'1-6': ['liberty', 'atari'],
+	'2-2': ['liberty'],
+	'2-3': ['liberty'],
+	'2-4': ['liberty'],
+	'2-5': ['captured'],
+	'2-6': ['liberty', 'atari', 'ko'],
+	'3-1': ['liberty'],
+	'3-2': ['eye'],
+	'3-3': ['captured', 'eye'],
+	'3-4': ['eye'],
+	'3-5': ['eye'],
+	'3-6': ['alive'],
+	'3-7': ['eye', 'alive'],
+	'4-2': ['territory'],
+	'4-3': ['captured', 'alive', 'territory'],
+	'4-5': ['captured', 'territory'],
+	'5-1': ['territory'],
+	'5-3': ['territory', 'influence']
+};
+
+// The task that explains a word.
+export const explains = (word: Word): Task | undefined =>
+	TASKS.find((task) => task.words?.includes(word));
 
 // The words explained up to and with this task.
 export function wordsAt(id: string): Set<Word> {

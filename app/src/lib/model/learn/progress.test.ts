@@ -14,6 +14,13 @@ describe('learn: progress', () => {
 		expect(loadLearned()).toEqual(['1-1']);
 	});
 
+	it('two tabs: neither loses what the other one stored', () => {
+		const [a, b] = [loadLearned(), loadLearned()];
+		markLearned(a, '1-1');
+		expect(markLearned(b, '1-2')).toEqual(['1-1', '1-2']);
+		expect(loadLearned()).toEqual(['1-1', '1-2']);
+	});
+
 	it('a broken entry is no progress, full storage no error', () => {
 		for (const broken of ['{', '[]', '{"done":7}', 'null']) {
 			localStorage.setItem('gotv.learn', broken);

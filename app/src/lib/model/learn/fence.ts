@@ -1,6 +1,7 @@
 // "Umzäune 9 Punkte": the marked points are fenced in when black stones alone
 // stand between them and the rest of the board.
 import type { BoardState, Point } from '../types.ts';
+import { hasPoint } from './position.ts';
 import { LEARNER, type FenceTask } from './tasks.ts';
 import { areaAt } from './territory.ts';
 
@@ -15,7 +16,12 @@ export const fieldPoints = ({ x, y, width, height }: Field): Array<Point> =>
 export function isFenced(board: BoardState, field: Field): boolean {
 	const points = fieldPoints(field);
 	const area = areaAt(board, points[0]);
-	return area?.owner === LEARNER && area.points.length === points.length;
+	// Exactly the marked points, all free: a stone on one of them is none.
+	return (
+		area?.owner === LEARNER &&
+		area.points.length === points.length &&
+		points.every((p) => hasPoint(area.points, p))
+	);
 }
 
 // The fence with the fewest stones: every free neighbour of the field.

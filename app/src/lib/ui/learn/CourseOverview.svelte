@@ -8,16 +8,11 @@
 
 	let {
 		done,
-		finished,
 		hrefOf
 	}: {
 		done: ReadonlyArray<string>;
-		// just came from the last task
-		finished: boolean;
 		hrefOf: (id: string) => string;
 	} = $props();
-
-	const chapterName = (id: number) => t(`learn.chapter.${id}` as MessageKey);
 
 	let solved = $derived(TASKS.filter((task) => done.includes(task.id)).length);
 	let next = $derived(TASKS.find((task) => !done.includes(task.id)) ?? TASKS[0]);
@@ -34,7 +29,7 @@
 	</a>
 	<span class="muted">{t('learn.progress', { done: solved, total: TASKS.length })}</span>
 </div>
-{#if finished}
+{#if solved === TASKS.length}
 	<div class="finished" role="status">
 		<p>{t('learn.finished')}</p>
 		<p>
@@ -52,7 +47,10 @@
 		<li class="panel">
 			<details open={chapter.tasks.includes(next)}>
 				<summary>
-					<h2>{chapter.id} {chapterName(chapter.id)} <span class="muted">{chapter.size}</span></h2>
+					<h2>
+						{chapter.id}
+						{t(`learn.chapter.${chapter.id}`)} <span class="muted">{chapter.size}</span>
+					</h2>
 					<span class="muted">
 						{t('learn.taskOf', { number: ready, total: chapter.tasks.length })}
 					</span>
