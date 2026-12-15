@@ -8,6 +8,7 @@ export const app: Translation<typeof de> = {
 	'app.nav.channels': 'Channels',
 	'app.nav.replay': 'Replay',
 	'app.nav.training': 'KataGo training',
+	'app.nav.learn': 'Learn Go',
 	'app.nav.watch': 'Watch',
 	'app.nav.play': 'Play',
 	'app.nav.chat': 'Chat',
