@@ -11,8 +11,6 @@ export const learn = {
 	'learn.start': 'Los geht’s',
 	'learn.continue': 'Weiter lernen',
 	'learn.again': 'Von vorn',
-	'learn.soon': 'kommt noch',
-	'learn.chapterDone': 'geschafft',
 	'learn.chapter.1': 'Steine und Freiheiten',
 	'learn.chapter.2': 'Verbinden und Ko',
 	'learn.chapter.3': 'Leben und Tod',
@@ -163,14 +161,14 @@ export const learn = {
 	'learn.3-1.wrong': 'Das ist kein Auge. Such den freien Punkt, den Schwarz ringsum einschließt.',
 	'learn.3-1.end':
 		'Genau. In ein Auge darf Weiß nicht setzen, solange die Gruppe außen noch Freiheiten hat.',
-	'learn.3-2.ask': 'Kann Weiß diese schwarze Gruppe fangen?',
+	'learn.3-2.ask': 'Lebt diese schwarze Gruppe?',
 	'learn.3-2.intro':
 		'Außen ist sie ganz umzingelt. Innen hat sie zwei Augen. Eine Gruppe, die niemand mehr fangen kann, lebt.',
 	'learn.3-2.tip': 'Weiß müsste beide Augen gleichzeitig füllen.',
 	'learn.3-2.yes':
 		'Richtig! Weiß darf in keins der beiden Augen setzen: Das andere bleibt immer frei. Die Gruppe lebt.',
 	'learn.3-2.no':
-		'Schau noch mal: Setzt Weiß in ein Auge, hat Schwarz noch das andere. Deshalb darf Weiß dort gar nicht setzen.',
+		'Doch! Setzt Weiß in ein Auge, hat Schwarz noch das andere. Deshalb darf Weiß dort gar nicht setzen.',
 	'learn.3-3.ask': 'Ist der leuchtende Punkt ein echtes Auge?',
 	'learn.3-3.intro': 'Ein Auge ist nur echt, wenn die Steine darum herum wirklich zusammenhängen.',
 	'learn.3-3.tip': 'Hängt der schwarze Stein links oben mit den anderen zusammen?',
@@ -229,7 +227,7 @@ export const learn = {
 	'learn.4-4.tip': 'Setz oben oder unten an den Rand, dort wo Schwarz und Weiß sich treffen.',
 	'learn.4-4.done': 'Ende: Beide haben gepasst. Schwarz hat {black} Punkte, Weiß {white}.',
 	'learn.4-4.open':
-		'Beide haben gepasst, aber eine Grenze ist noch offen. Dort weiß niemand, wem die Punkte gehören.',
+		'Beide haben gepasst, aber ein Bereich ist noch offen: Dort grenzen beide Farben an freie Punkte.',
 	'learn.4-5.ask': 'Zähl aus: Wie viele Punkte hat Schwarz?',
 	'learn.4-5.intro':
 		'Gebiet und gefangene Steine zählen zusammen. Weiß bekommt 6,5 Punkte dazu, weil Schwarz anfangen durfte. Das heißt Komi.',

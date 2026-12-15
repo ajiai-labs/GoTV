@@ -7,16 +7,7 @@ import type { Point } from '../types.ts';
 import { solveChase } from './chase.ts';
 import { moveFacts, type MoveFacts } from './facts.ts';
 import { solveLife, type Move } from './lifeSolver.ts';
-import {
-	fromRows,
-	groupAt,
-	hasPoint,
-	neighbours,
-	other,
-	play,
-	samePoint,
-	type Position
-} from './position.ts';
+import { fromRows, groupAt, hasPoint, other, play, samePoint, type Position } from './position.ts';
 import {
 	LEARNER,
 	startOf,

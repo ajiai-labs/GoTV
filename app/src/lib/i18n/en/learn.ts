@@ -11,8 +11,6 @@ export const learn: Translation<typeof german> = {
 	'learn.start': 'Let’s go',
 	'learn.continue': 'Go on learning',
 	'learn.again': 'Start again',
-	'learn.soon': 'coming later',
-	'learn.chapterDone': 'done',
 	'learn.chapter.1': 'Stones and liberties',
 	'learn.chapter.2': 'Connecting and ko',
 	'learn.chapter.3': 'Life and death',
@@ -158,14 +156,14 @@ export const learn: Translation<typeof german> = {
 	'learn.3-1.wrong': 'That is not an eye. Find the free point Black surrounds on all sides.',
 	'learn.3-1.end':
 		'Right. White may not play into an eye as long as the group has liberties outside.',
-	'learn.3-2.ask': 'Can White capture this black group?',
+	'learn.3-2.ask': 'Is this black group alive?',
 	'learn.3-2.intro':
 		'Outside it is completely surrounded. Inside it has two eyes. A group nobody can capture any more is alive.',
 	'learn.3-2.tip': 'White would have to fill both eyes at the same time.',
 	'learn.3-2.yes':
 		'Right! White may not play into either eye: the other one always stays free. The group is alive.',
 	'learn.3-2.no':
-		'Look again: if White plays into one eye, Black still has the other. That is why White may not play there at all.',
+		'It is! If White plays into one eye, Black still has the other. That is why White may not play there at all.',
 	'learn.3-3.ask': 'Is the glowing point a real eye?',
 	'learn.3-3.intro': 'An eye is only real if the stones around it truly hang together.',
 	'learn.3-3.tip': 'Is the black stone at the upper left connected to the others?',
@@ -220,7 +218,7 @@ export const learn: Translation<typeof german> = {
 	'learn.4-4.tip': 'Play at the top or bottom edge where Black and White meet.',
 	'learn.4-4.done': 'The end: both have passed. Black has {black} points, White {white}.',
 	'learn.4-4.open':
-		'Both have passed, but a border is still open. Nobody knows whose points those are.',
+		'Both have passed, but one area is still open: both colours touch free points there.',
 	'learn.4-5.ask': 'Count: how many points does Black have?',
 	'learn.4-5.intro':
 		'Territory and captured stones count together. White gets 6.5 points extra because Black was allowed to start. This is called komi.',

@@ -1,6 +1,8 @@
 <script lang="ts">
 	// The chapters of "Go lernen": what is done, and every task to open - no
-	// order to keep to. Chapters still to come are named, not hidden.
+	// order to keep to. Open is the chapter one is at.
+	import { resolve } from '$app/paths';
+	import { config } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { CHAPTERS, TASKS } from '#lib/model/learn/tasks.ts';
 
@@ -15,12 +17,6 @@
 		hrefOf: (id: string) => string;
 	} = $props();
 
-	const COMING: ReadonlyArray<{ id: number; size: string }> = [
-		{ id: 2, size: '7×7' },
-		{ id: 3, size: '7×7, 9×9' },
-		{ id: 4, size: '9×9' },
-		{ id: 5, size: '13×13' }
-	];
 	const chapterName = (id: number) => t(`learn.chapter.${id}` as MessageKey);
 
 	let solved = $derived(TASKS.filter((task) => done.includes(task.id)).length);
@@ -39,34 +35,44 @@
 	<span class="muted">{t('learn.progress', { done: solved, total: TASKS.length })}</span>
 </div>
 {#if finished}
-	<p class="finished" role="status">{t('learn.finished')}</p>
+	<div class="finished" role="status">
+		<p>{t('learn.finished')}</p>
+		<p>
+			<a class="button" href={resolve('/nachspielen')}>{t('learn.goReplay')}</a>
+			{#if !config.guestOnly}
+				<a class="button" href={resolve('/spielen')}>{t('learn.goPlay')}</a>
+			{/if}
+		</p>
+	</div>
 {/if}
 
 <ol class="chapters">
 	{#each CHAPTERS as chapter (chapter.id)}
+		{@const ready = chapter.tasks.filter((task) => done.includes(task.id)).length}
 		<li class="panel">
-			<h2>{chapter.id} {chapterName(chapter.id)} <span class="muted">{chapter.size}</span></h2>
-			<ul class="tasks">
-				{#each chapter.tasks as task, i (task.id)}
-					{@const ready = done.includes(task.id)}
-					<li>
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-						<a href={hrefOf(task.id)} class:ready>
-							<span class="dot" aria-hidden="true">{ready ? '✓' : i + 1}</span>
-							<span>{t(`learn.${task.id}.ask` as MessageKey)}</span>
-							<span class="visually-hidden">
-								– {t(ready ? 'learn.taskDone' : 'learn.taskOpen')}
-							</span>
-						</a>
-					</li>
-				{/each}
-			</ul>
-		</li>
-	{/each}
-	{#each COMING as chapter (chapter.id)}
-		<li class="panel coming">
-			<h2>{chapter.id} {chapterName(chapter.id)} <span class="muted">{chapter.size}</span></h2>
-			<span class="muted">{t('learn.soon')}</span>
+			<details open={chapter.tasks.includes(next)}>
+				<summary>
+					<h2>{chapter.id} {chapterName(chapter.id)} <span class="muted">{chapter.size}</span></h2>
+					<span class="muted">
+						{t('learn.taskOf', { number: ready, total: chapter.tasks.length })}
+					</span>
+				</summary>
+				<ul class="tasks">
+					{#each chapter.tasks as task, i (task.id)}
+						{@const ready = done.includes(task.id)}
+						<li>
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+							<a href={hrefOf(task.id)} class:ready>
+								<span class="dot" aria-hidden="true">{ready ? '✓' : i + 1}</span>
+								<span>{t(`learn.${task.id}.ask` as MessageKey)}</span>
+								<span class="visually-hidden">
+									– {t(ready ? 'learn.taskDone' : 'learn.taskOpen')}
+								</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</details>
 		</li>
 	{/each}
 </ol>
@@ -109,11 +115,15 @@
 		padding: 14px 18px;
 	}
 
-	.coming {
+	summary {
 		display: flex;
 		align-items: baseline;
-		justify-content: space-between;
 		gap: 12px;
+		cursor: pointer;
+	}
+
+	summary > .muted {
+		margin-left: auto;
 	}
 
 	h2 {

@@ -294,7 +294,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 					{
 						key: 'learn.3-2.ask',
 						options: [{ key: 'learn.yes' }, { key: 'learn.no' }],
-						right: 1,
+						right: 0,
 						yes: 'learn.3-2.yes',
 						no: 'learn.3-2.no'
 					}
@@ -308,8 +308,8 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				questions: [
 					{
 						key: 'learn.3-3.ask',
-						options: [{ key: 'learn.3-3.real' }, { key: 'learn.3-3.false' }],
-						right: 1,
+						options: [{ key: 'learn.3-3.false' }, { key: 'learn.3-3.real' }],
+						right: 0,
 						yes: 'learn.3-3.yes',
 						no: 'learn.3-3.no'
 					}

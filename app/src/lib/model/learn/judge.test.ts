@@ -237,6 +237,14 @@ describe('learn: every task is a test', () => {
 		}
 	});
 
+	it('"no" is not always the answer', () => {
+		const answers = ofKind('choose').flatMap((task) =>
+			task.questions.map((question) => question.right)
+		);
+		expect(answers.filter((right) => right === 0).length).toBeGreaterThanOrEqual(2);
+		expect(answers.filter((right) => right === 1).length).toBeGreaterThanOrEqual(2);
+	});
+
 	it('3-3: the left stone hangs alone and is taken in the false eye', () => {
 		const task = get<ChooseTask>('3-3');
 		const { board } = fromRows(task.rows);

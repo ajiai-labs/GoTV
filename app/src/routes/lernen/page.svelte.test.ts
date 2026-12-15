@@ -18,6 +18,10 @@ vi.mock('$app/state', () => ({
 	}
 }));
 
+vi.mock('#lib/model/game/ownGame.ts', { spy: true });
+
+import * as ownGame from '#lib/model/game/ownGame.ts';
+import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import Page from './+page.svelte';
 
 const open = (id: string | null) =>
@@ -35,18 +39,25 @@ describe('Go lernen', () => {
 		localStorage.clear();
 		mocked.goto.mockClear();
 	});
-	afterEach(() => localStorage.clear());
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.mocked(ownGame.hasOwnRunningGame).mockReset();
+		localStorage.clear();
+	});
 
-	it('the overview: chapter 1 to open, the others named', async () => {
+	it('the overview: every chapter, open where one is', async () => {
 		localStorage.setItem('gotv.learn', '{"done":["1-1","1-2"]}');
 		open(null);
-		await render(Page);
-		await expect.element(page.getByText('2 von 6 geschafft')).toBeVisible();
+		const { container } = await render(Page);
+		await expect.element(page.getByText('2 von 28 geschafft')).toBeVisible();
 		await expect
 			.element(page.getByRole('link', { name: 'Weiter lernen' }))
 			.toHaveAttribute('href', '/lernen?a=1-3');
 		await expect.element(page.getByRole('link', { name: /^Fang den weißen Stein/ })).toBeVisible();
-		expect(page.getByText('kommt noch').elements()).toHaveLength(4);
+		expect(container.querySelectorAll('details')).toHaveLength(5);
+		expect(container.querySelectorAll('details[open]')).toHaveLength(1);
+		await page.getByText(/Leben und Tod/).click();
+		await expect.element(page.getByRole('link', { name: /^Rette deine Gruppe/ })).toBeVisible();
 	});
 
 	it('an unknown task shows the overview', async () => {
@@ -141,7 +152,164 @@ describe('Go lernen', () => {
 		expect(localStorage.getItem('gotv.learn')).toBe('{"done":["1-2"]}');
 	});
 
-	it('the last task leads back to the overview', async () => {
+	it('2-2: cut, white saves one, take the other', async () => {
+		open('2-2');
+		const { container } = await render(Page);
+		click(container, 3, 3);
+		await expect.element(page.getByText(/^Getrennt, und beide sind im Atari/)).toBeVisible();
+		const glow = container.querySelector('circle.glow')!;
+		const [x, y] = [Number(glow.getAttribute('cx')), Number(glow.getAttribute('cy'))];
+		// The stone that glows has one liberty left, beside it.
+		for (const [dx, dy] of [
+			[1, 0],
+			[0, 1],
+			[-1, 0],
+			[0, -1]
+		]) {
+			if (page.getByRole('button', { name: 'Weiter', exact: true }).query()) break;
+			click(container, x + dx, y + dy);
+			await new Promise((done) => setTimeout(done, 50));
+		}
+		await expect.element(button('Weiter')).toBeVisible();
+		expect(localStorage.getItem('gotv.learn')).toBe('{"done":["2-2"]}');
+	});
+
+	it('2-6: the ko story - not at once, threaten, take back', async () => {
+		open('2-6');
+		const { container } = await render(Page);
+		click(container, 2, 2);
+		await expect
+			.element(page.getByText(/Hier darfst du nicht sofort zurückschlagen/))
+			.toBeVisible();
+		click(container, 4, 4);
+		await expect
+			.element(page.getByRole('heading', { name: 'Jetzt schlag beim Ko zurück.' }))
+			.toBeVisible();
+		click(container, 2, 2);
+		await expect.element(page.getByText(/^Zurückgeschlagen!/)).toBeVisible();
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('2-3: the forbidden move is refused, and that solves it', async () => {
+		open('2-3');
+		const { container } = await render(Page);
+		click(container, 0, 0);
+		await expect.element(page.getByText(/^Dort dürftest du setzen/)).toBeVisible();
+		expect(stones(container, 'black')).toBe(0);
+		click(container, 3, 3);
+		await expect
+			.element(page.getByText(/^Geht nicht! Dein Stein hätte dort keine Freiheit/))
+			.toBeVisible();
+		expect(stones(container, 'black')).toBe(0);
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('3-7: a wrong answer says why and shows it, the right one counts', async () => {
+		open('3-7');
+		const { container } = await render(Page);
+		const before = stones(container, 'white');
+		await button('Ja').click();
+		await expect.element(page.getByText(/^Leider nicht/)).toBeVisible();
+		await expect.poll(() => stones(container, 'white'), { timeout: 4000 }).toBe(before + 1);
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
+		await button('Nochmal').click();
+		expect(stones(container, 'white')).toBe(before);
+		await button('Nein').click();
+		await expect.element(page.getByText(/^Richtig, sie ist tot/)).toBeVisible();
+		expect(localStorage.getItem('gotv.learn')).toBe('{"done":["3-7"]}');
+	});
+
+	it('4-1: one click shows a whole territory', async () => {
+		open('4-1');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 9 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		at(8, 0);
+		await expect.element(page.getByText(/^Dieser Punkt gehört nicht Schwarz/)).toBeVisible();
+		at(1, 1);
+		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(6);
+		at(7, 7);
+		await expect.element(page.getByText(/^Genau. Jeder freie Punkt/)).toBeVisible();
+	});
+
+	it('4-5: count, then komi decides', async () => {
+		open('4-5');
+		await render(Page);
+		await expect.element(page.getByText(/Komi für Weiß: 6,5/)).toBeVisible();
+		await button('27 Punkte').click();
+		await button('Weiter').click();
+		await expect.element(page.getByRole('heading', { name: /Wer gewinnt mit Komi/ })).toBeVisible();
+		await button('Weiß').click();
+		await expect.element(page.getByText(/gewinnt mit einem halben Punkt/)).toBeVisible();
+	});
+
+	it('4-4: while the own game runs white answers by counting, without KataGo', async () => {
+		const asked = vi.spyOn(getKataGoEngine(), 'analyze');
+		vi.spyOn(ownGame, 'hasOwnRunningGame').mockReturnValue(true);
+		open('4-4');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 9 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		const white = stones(container, 'white');
+		at(4, 0);
+		await expect.poll(() => stones(container, 'white')).toBe(white + 1);
+		expect(asked).not.toHaveBeenCalled();
+		// Passing with the border still open: white goes on.
+		await button('Passen').click();
+		await expect.poll(() => stones(container, 'white')).toBe(white + 2);
+	});
+
+	it('5-1: fence in, a stone can be taken back', async () => {
+		open('5-1');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 13 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		at(8, 8);
+		at(8, 8);
+		expect(stones(container, 'black')).toBe(0);
+		for (const i of [0, 1, 2]) {
+			at(i, 9);
+			at(3, 10 + i);
+		}
+		await expect
+			.element(page.getByText('Umzäunt mit 6 Steinen – weniger geht nicht.'))
+			.toBeVisible();
+		await button('Weiter').click();
+		expect(stones(container, 'black')).toBe(0);
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
+	});
+
+	it('5-3: both moves looked at, KataGo says how far apart they are', async () => {
+		const analysis = (lead: number) => ({
+			winRate: 0.5,
+			scoreLead: lead,
+			visits: 200,
+			toPlay: 'white' as const,
+			backend: 'wasm',
+			moves: [],
+			ownership: Array.from({ length: 169 }, () => 0.9)
+		});
+		vi.spyOn(getKataGoEngine(), 'analyze')
+			.mockResolvedValueOnce(analysis(1))
+			.mockResolvedValueOnce(analysis(3.2));
+		open('5-3');
+		const { container } = await render(Page);
+		await button('A').click();
+		await expect.poll(() => container.querySelectorAll('.owner').length).toBeGreaterThan(100);
+		expect(page.getByText(/KataGo findet/).query()).toBeNull();
+		await button('B').click();
+		await expect.element(page.getByText('KataGo findet B etwa 2 Punkte besser.')).toBeVisible();
+		await button('Weiter').click();
+		expect(mocked.goto).toHaveBeenCalledWith('/lernen');
+	});
+
+	it('1-6 leads on to the next chapter', async () => {
 		open('1-6');
 		const { container } = await render(Page);
 		click(container, 2, 3);
@@ -149,6 +317,6 @@ describe('Go lernen', () => {
 		await button('Nochmal').click();
 		click(container, 3, 5);
 		await button('Weiter').click();
-		expect(mocked.goto).toHaveBeenCalledWith('/lernen');
+		expect(mocked.goto).toHaveBeenCalledWith('/lernen?a=2-1');
 	});
 });
