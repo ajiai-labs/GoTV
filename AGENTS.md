@@ -1845,6 +1845,10 @@ Wunsch des Nutzers: Regeln, Gebiet, Leben und Tod, Einfluss interaktiv lernen, �
   KataGo; die Übungspartie (Weg B) ist eine offene Entscheidung des Nutzers.
 - Maskottchen-Entwürfe A/B/C: `docs/mockups/maskottchen/` - der Nutzer wählt noch.
 
+Menüpunkt abwählbar (Nutzer 15.12.2026: „wenn man die Regeln schon kennt“): Einstellungen → „Menü-Anordnung“ → „Go lernen“ im
+Menü zeigen (`ui/learnMenu.svelte.ts`, `gotv.learnMenu`, Vorgabe an, überall, auch ohne Anmeldung); `/lernen` und der
+Fortschritt bleiben.
+
 ## Nicht beendete Partien öffnen und schließen (12.12.2026)
 
 Video des Nutzers 11:29 (`kgs-protocol.log` 11:30-11:31): Er öffnet eine nicht beendete Partie, um zu sehen, ob

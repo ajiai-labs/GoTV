@@ -27,6 +27,7 @@
 	import ScriptUpdateBanner from '#lib/ui/update/ScriptUpdateBanner.svelte';
 	import { DESKTOP_VERSION } from '#lib/desktopUpdate.ts';
 	import MailboxNotice from '#lib/ui/community/MailboxNotice.svelte';
+	import { learnMenu } from '#lib/ui/learnMenu.svelte.ts';
 	import { effectiveNavOrder, navOrder } from '#lib/ui/navOrder.svelte.ts';
 	import type { NavOrder } from '#lib/ui/navOrder.svelte.ts';
 	import { fetchTvEvents, hasLiveBroadcast } from '#lib/model/tv.ts';
@@ -288,7 +289,7 @@
 </svelte:head>
 
 {#snippet tvNav()}
-	{#each tvSections as section (section.path)}
+	{#each tvSections.filter(({ path }) => path !== '/lernen' || learnMenu.shown) as section (section.path)}
 		{@const live = section.path === '/' && liveNow}
 		<a
 			href={resolve(section.path)}

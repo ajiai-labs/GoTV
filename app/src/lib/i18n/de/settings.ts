@@ -57,6 +57,9 @@ export const settings = {
 	'settings.design.oldschool.name': 'Classic',
 	'settings.design.oldschool.description':
 		'Wie klassische Go-Programme: graue Fenster, Holzbrett mit plastischen Steinen.',
+	'settings.learnMenu.name': '„Go lernen“ im Menü zeigen',
+	'settings.learnMenu.description':
+		'Der Kurs für Anfänger. Kennst du die Regeln schon, nimm den Haken weg – dein Fortschritt bleibt gespeichert.',
 	'settings.sounds': 'Töne beim Spielen',
 	'settings.soundsHint':
 		'Für deine eigenen KGS-Partien – damit du hörst, wenn es weitergeht, auch wenn du gerade nicht vor dem Bildschirm sitzt.',

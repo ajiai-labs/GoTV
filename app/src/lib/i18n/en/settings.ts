@@ -58,6 +58,9 @@ export const settings: Translation<typeof de> = {
 	'settings.design.oldschool.name': 'Classic',
 	'settings.design.oldschool.description':
 		'Like classic Go programs: grey windows, a wooden board with shaded stones.',
+	'settings.learnMenu.name': 'Show “Learn Go” in the menu',
+	'settings.learnMenu.description':
+		'The course for beginners. If you know the rules already, untick it – your progress stays saved.',
 	'settings.sounds': 'Sounds while playing',
 	'settings.soundsHint':
 		'For your own KGS games – so you hear when it goes on, even away from the screen.',

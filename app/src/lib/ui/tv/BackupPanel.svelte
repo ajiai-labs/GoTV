@@ -8,6 +8,7 @@
 		font: 'replay.backup.setting.font',
 		language: 'replay.backup.setting.language',
 		navOrder: 'replay.backup.setting.navOrder',
+		learnMenu: 'replay.backup.setting.learnMenu',
 		sounds: 'replay.backup.setting.sounds',
 		stoneSound: 'replay.backup.setting.stoneSound',
 		startSound: 'replay.backup.setting.startSound',
