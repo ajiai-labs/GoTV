@@ -695,6 +695,18 @@
   ],
   "videos": [
     {
+      "channel": "jupptube-youtube",
+      "video_id": "8xIWdxDISz0",
+      "title": "Löcher noch und nöcher!",
+      "published": "2026-12-15T15:57:24Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "keO_FE1OJbA",
+      "title": "【第5局】第52期天元戦挑戦手合五番勝負【一力遼天元（2勝）－井山裕太碁聖（2勝）】",
+      "published": "2026-12-15T08:55:27Z"
+    },
+    {
       "channel": "egf-youtube",
       "video_id": "vrQLRs3VTwI",
       "title": "Velika Gorica Tournament Round 4 | Review by Andrii Kravets 4p",
@@ -749,6 +761,12 @@
       "published": "2026-12-10T22:21:32Z"
     },
     {
+      "channel": "aga-youtube",
+      "video_id": "jhNhTf3gf6c",
+      "title": "2027 U.S. Go Congress | See You in Seattle",
+      "published": "2026-12-10T20:46:24Z"
+    },
+    {
       "channel": "jupptube-youtube",
       "video_id": "trZMxA4GR40",
       "title": "Es gibt sonne und soche: Fake 8 Dans?!",
@@ -791,18 +809,6 @@
       "published": "2026-12-05T03:00:36Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "tfAlPk9cxPU",
-      "title": "Liリーグは1/29開幕式！ 吉原ver（チームセンコーグループ）",
-      "published": "2026-12-04T22:00:32Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "7TnEIaHz100",
-      "title": "Trivial?!",
-      "published": "2026-12-04T15:30:39Z"
-    },
-    {
       "channel": "baduk-tv",
       "video_id": "JAEmHWBXnKw",
       "title": "Nashville Hot Wings",
@@ -837,12 +843,6 @@
       "video_id": "rVlpYkO6wXs",
       "title": "2026 NAGF Pro Championship ROUND 2",
       "published": "2026-10-17T21:29:49Z"
-    },
-    {
-      "channel": "aga-youtube",
-      "video_id": "yXsR-1iB_1c",
-      "title": "2026 NAGF Pro Championship ROUND 1",
-      "published": "2026-10-16T22:05:26Z"
     }
   ]
 }
