@@ -9,6 +9,7 @@ export const app = {
 	'app.nav.channels': 'Kanäle',
 	'app.nav.replay': 'Nachspielen',
 	'app.nav.training': 'KataGo-Training',
+	'app.nav.learn': 'Go lernen',
 	'app.nav.watch': 'Beobachten',
 	'app.nav.play': 'Spielen',
 	'app.nav.chat': 'Chat',

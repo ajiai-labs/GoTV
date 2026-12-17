@@ -19,7 +19,7 @@
 	} from '#lib/sound/gameSounds.ts';
 	import type { GameSoundKind, GameSoundPrefs } from '#lib/sound/gameSounds.ts';
 	import { navOrder } from '#lib/ui/navOrder.svelte.ts';
-	import type { NavOrder } from '#lib/ui/navOrder.svelte.ts';
+	import { learnMenu } from '#lib/ui/learnMenu.svelte.ts';
 	import {
 		LANGUAGES,
 		isMachineTranslated,
@@ -44,34 +44,20 @@
 		'oldschool-dark': { bg: '#3a3833', ink: '#e8e4dc', board: '#c8962b', accent: '#3d6bb3' }
 	} as const;
 
-	const ORDERS: Array<{ id: NavOrder; groups: Array<Array<string>> }> = [
-		{
-			id: 'gotv',
-			groups: [
-				[
-					'app.nav.live',
-					'app.nav.calendar',
-					'app.nav.channels',
-					'app.nav.replay',
-					'app.nav.training'
-				],
-				['app.nav.watch', 'app.nav.play', 'app.nav.chat', 'app.nav.search']
-			]
-		},
-		{
-			id: 'kgs',
-			groups: [
-				['app.nav.watch', 'app.nav.play', 'app.nav.chat', 'app.nav.search'],
-				[
-					'app.nav.live',
-					'app.nav.calendar',
-					'app.nav.channels',
-					'app.nav.replay',
-					'app.nav.training'
-				]
-			]
-		}
-	];
+	// What the menu shows, in both orders.
+	const KGS_ITEMS = ['app.nav.watch', 'app.nav.play', 'app.nav.chat', 'app.nav.search'] as const;
+	let tvItems = $derived([
+		'app.nav.live',
+		'app.nav.calendar',
+		'app.nav.channels',
+		'app.nav.replay',
+		'app.nav.training',
+		...(learnMenu.shown ? (['app.nav.learn'] as const) : [])
+	] as const);
+	let orders = $derived([
+		{ id: 'gotv', groups: [tvItems, KGS_ITEMS] },
+		{ id: 'kgs', groups: [KGS_ITEMS, tvItems] }
+	] as const);
 
 	// KGS games in their own windows (gameWindows.ts).
 	let gameWindows = $state(typeof localStorage === 'undefined' ? true : loadGameWindows());
@@ -160,7 +146,7 @@
 	<legend>{t('settings.navOrder')}</legend>
 	<p class="muted">{t('settings.navOrderHint')}</p>
 	<div class="choices">
-		{#each ORDERS as option (option.id)}
+		{#each orders as option (option.id)}
 			<label class="choice" class:chosen={navOrder.current === option.id}>
 				<input
 					type="radio"
@@ -173,13 +159,24 @@
 				<span class="order" aria-hidden="true">
 					{#each option.groups as group, index (index)}
 						{#if index}<span class="sep">|</span>{/if}
-						{group.map((key) => t(key as 'app.nav.live')).join(' · ')}
+						{group.map((key) => t(key)).join(' · ')}
 					{/each}
 				</span>
 				<span class="muted">{t(`settings.navOrder.${option.id}.description`)}</span>
 			</label>
 		{/each}
 	</div>
+	<label class="sound-switch learn-menu">
+		<input
+			type="checkbox"
+			checked={learnMenu.shown}
+			onchange={(event) => learnMenu.set(event.currentTarget.checked)}
+		/>
+		<span>
+			<span class="name">{t('settings.learnMenu.name')}</span>
+			<span class="muted">{t('settings.learnMenu.description')}</span>
+		</span>
+	</label>
 </fieldset>
 
 {#if !config.guestOnly}
@@ -389,6 +386,10 @@
 		display: flex;
 		align-items: flex-start;
 		gap: 10px;
+	}
+
+	.learn-menu {
+		margin-top: 14px;
 	}
 
 	.sound-switch input {

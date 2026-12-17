@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { language } from '#lib/i18n/index.svelte.ts';
 import Page from './+page.svelte';
+import { learnMenu } from '#lib/ui/learnMenu.svelte.ts';
 import { navOrder } from '#lib/ui/navOrder.svelte.ts';
 
 describe('Einstellungen', () => {
@@ -59,6 +60,23 @@ describe('Einstellungen', () => {
 		await select.selectOptions('system');
 		expect(window.localStorage.getItem('gotv.language')).toBe('system');
 		expect(language.choice).toBe('system');
+	});
+
+	it('takes "Go lernen" out of the menu and back, the progress stays', async () => {
+		localStorage.setItem('gotv.learn', '{"done":["1-1"]}');
+		const { container } = await render(Page);
+		const preview = () => container.querySelector('.order')?.textContent;
+		const box = page.getByRole('checkbox', { name: /Go lernen/ });
+		await expect.element(box).toBeChecked();
+		expect(preview()).toContain('Go lernen');
+		await box.click();
+		expect(learnMenu.shown).toBe(false);
+		expect(localStorage.getItem('gotv.learnMenu')).toBe('0');
+		expect(preview()).not.toContain('Go lernen');
+		expect(localStorage.getItem('gotv.learn')).toBe('{"done":["1-1"]}');
+		await box.click();
+		expect(learnMenu.shown).toBe(true);
+		expect(localStorage.getItem('gotv.learnMenu')).toBe('1');
 	});
 
 	it('switches the menu order and remembers it', async () => {

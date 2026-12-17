@@ -27,11 +27,13 @@
 	import ScriptUpdateBanner from '#lib/ui/update/ScriptUpdateBanner.svelte';
 	import { DESKTOP_VERSION } from '#lib/desktopUpdate.ts';
 	import MailboxNotice from '#lib/ui/community/MailboxNotice.svelte';
+	import { learnMenu } from '#lib/ui/learnMenu.svelte.ts';
 	import { effectiveNavOrder, navOrder } from '#lib/ui/navOrder.svelte.ts';
 	import type { NavOrder } from '#lib/ui/navOrder.svelte.ts';
 	import { fetchTvEvents, hasLiveBroadcast } from '#lib/model/tv.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import type { LayoutProps } from './$types';
+	import { taskById } from '#lib/model/learn/tasks.ts';
 	import { asksBeforeClose, joinWindowFamily } from '#lib/windowFamily.ts';
 	import { trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
 	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
@@ -44,7 +46,8 @@
 		{ path: '/kalender', name: 'app.nav.calendar' },
 		{ path: '/kanaele', name: 'app.nav.channels' },
 		{ path: '/nachspielen', name: 'app.nav.replay' },
-		{ path: '/training', name: 'app.nav.training' }
+		{ path: '/training', name: 'app.nav.training' },
+		{ path: '/lernen', name: 'app.nav.learn' }
 	] as const;
 
 	const kgsSections = [
@@ -179,9 +182,14 @@
 	let practising = $derived(
 		page.route.id === '/training' && page.url.searchParams.get('ueben') === '1'
 	);
+	// Go lernen: a task is open (its board).
+	let learning = $derived(
+		page.route.id === '/lernen' && !!taskById(page.url.searchParams.get('a'))
+	);
 	let wideBoard = $derived(
 		page.route.id === '/nachspielen' ||
 			practising ||
+			learning ||
 			page.route.id === '/partie' ||
 			page.route.id === '/bretter' ||
 			page.route.id === '/stream' ||
@@ -264,12 +272,11 @@
 		!!appState.currentUser &&
 			(appState.clientState.status === 'loggedOut' || appState.clientState.network !== 'online')
 	);
-	// "Heute üben" needs no KGS: yesterday's session, expired before GoTV was
+	// "Heute üben" and "Go lernen" need no KGS: yesterday's session, expired before GoTV was
 	// opened, is no red warning above the exercise (user's video, 15.12.2026).
 	// A connection lost meanwhile still is - an opponent may be waiting.
 	let expiredWhilePractising = $derived(
-		isCurrent('/training') &&
-			page.url.searchParams.get('ueben') === '1' &&
+		(practising || page.route.id === '/lernen') &&
 			appState.clientState.status === 'loggedOut' &&
 			!appState.clientState.heard &&
 			!appState.logoutError &&
@@ -282,7 +289,7 @@
 </svelte:head>
 
 {#snippet tvNav()}
-	{#each tvSections as section (section.path)}
+	{#each tvSections.filter(({ path }) => path !== '/lernen' || learnMenu.shown) as section (section.path)}
 		{@const live = section.path === '/' && liveNow}
 		<a
 			href={resolve(section.path)}

@@ -309,6 +309,7 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.setting.font': 'font',
 	'replay.backup.setting.language': 'language',
 	'replay.backup.setting.navOrder': 'menu',
+	'replay.backup.setting.learnMenu': '“Learn Go” in the menu',
 	'replay.backup.setting.sounds': 'sounds',
 	'replay.backup.setting.stoneSound': 'stone click sound',
 	'replay.backup.setting.startSound': 'game start sound',

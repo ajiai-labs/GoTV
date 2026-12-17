@@ -320,6 +320,7 @@ export const replay = {
 	'replay.backup.setting.font': 'Schrift',
 	'replay.backup.setting.language': 'Sprache',
 	'replay.backup.setting.navOrder': 'Menü',
+	'replay.backup.setting.learnMenu': '„Go lernen“ im Menü',
 	'replay.backup.setting.sounds': 'Töne',
 	'replay.backup.setting.stoneSound': 'Klang des Steinklicks',
 	'replay.backup.setting.startSound': 'Klang des Partiebeginns',
