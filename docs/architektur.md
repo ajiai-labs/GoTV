@@ -10,6 +10,7 @@ Stand: 12.12.2026. Überblick für alle, die neu dazukommen. Entscheidungen mit 
 | **Live, Kalender, Kanäle** | Go-Turniere mit offiziellem Stream und Brett daneben, Termine, Go-Kanäle |
 | **Nachspielen** | eine Partie untersuchen: Varianten, KataGo, Gewinnkurve, Züge finden |
 | **KataGo-Training** | aus vielen eigenen Partien lernen: Aufgaben, Wiederholung, Statistik |
+| **Go lernen** | Kurs für Anfänger: 28 Aufgaben in fünf Kapiteln, ohne Anmeldung; im Menü abschaltbar |
 | **Beobachten, Spielen, Chat, Suche** | vollständiger KGS-Client (nur Desktop-Apps) |
 
 ## Drei Auslieferungen, eine Oberfläche
@@ -52,7 +53,10 @@ KGS ──► KgsClient ──► AppActions ──► AppStore (ein Zustand) �
 ```
 
 - `app/src/lib/model/` – reine Logik ohne Oberfläche, mit Tests daneben.
-- `app/src/lib/ui/` – Bausteine nach Bereich: `game/`, `chat/`, `user/`, `tv/`, `training/`, `board/`.
+- `app/src/lib/ui/` – Bausteine nach Bereich: `game/`, `chat/`, `user/`, `tv/`, `training/`, `board/`, `learn/`.
+- `model/learn/` – Go lernen: Aufgaben (`tasks.ts`), Urteil (`judge.ts`), exakter Leben-und-Tod-Rechner
+  (`lifeSolver.ts`); kein Satz über die Zukunft, den nicht der Rechner oder `chase.ts` beweist. KataGo nur als
+  Schätzung in drei Aufgaben zu Gebiet und Einfluss. Plan und Regeln: `docs/plan-go-lernen.md`.
 - `app/src/routes/` – eine Seite je Bereich.
 - `windowLink.ts`, `windowFamily.ts` – mehrere Fenster, eine KGS-Verbindung.
 - `channelGuard.ts` – das eine Tor für Anfragen an KGS-Kanäle (KGS beendet sonst die ganze Sitzung).

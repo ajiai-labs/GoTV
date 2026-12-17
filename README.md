@@ -219,8 +219,9 @@ to date. What changed in each version: [CHANGELOG.md](CHANGELOG.md) (in German).
   28 short tasks on 7×7, 9×9 and 13×13: liberties and capturing, connecting and ko, life
   and death, territory and counting, influence. You place a stone, White answers, and one
   sentence says why the move was good or bad. Life and death is worked out exactly, so
-  no reason is a guess; KataGo shows territory and influence. No login, also in the
-  browser version and offline.
+  no reason is a guess; KataGo shows territory and influence. The GoTV mascot stands
+  beside the board and says it. No login, also in the browser version and offline. Know
+  the rules already? Settings → "Menü-Anordnung" hides it from the menu.
 - **One analysis tool you size yourself:** KataGo's suggestions and the game tree stand
   side by side in one box. Pull the **grip ↕** below the tree and the whole box grows with
   it, as far down as you like; pull the **divider ↔** to share the width between list and
@@ -271,15 +272,24 @@ board, clam shell and slate stones, design "Modern dunkel":
 
 <img src="./docs/screenshots/app/nachspielen-katago.png" width="800" alt="Replay of the EM 2026 final at move 88 with KataGo's five best moves">
 
-**KataGo-Training** - what is due today, exercises from your own games and where your
-points go (names made up, the positions are classic games):
+**KataGo-Training** - what is due today, the KataGo model, where your points go and all
+exercises (for the picture, the five games Lee Sedol – AlphaGo 2016 imported as "my games"):
 
-<img src="./docs/screenshots/app/training.png" width="800" alt="KataGo training: exercises due, evaluation of the latest games and points lost by part of the game">
+<img src="./docs/screenshots/app/training.png" width="800" alt="KataGo training: exercises due, model choice, points lost by part of the game and game by game, list of exercises">
 
-**An exercise** - the position before your mistake; after your move KataGo compares it
-with the move you played then and its own best move:
+**An exercise** - the position before the mistake. After your move KataGo compares it with
+the game move and, once you ask for the solution, its own best move; then "Got it" or
+"Repeat later":
 
-<img src="./docs/screenshots/app/training-aufgabe.png" width="800" alt="Exercise on the board with KataGo's verdict on the move">
+<img src="./docs/screenshots/app/training-aufgabe.png" width="800" alt="Exercise on the board: your move, the game move and KataGo's best move with win chance and points, buttons Got it and Repeat later">
+
+**Go lernen** - the course for beginners: five chapters, your progress, "Go on learning":
+
+<img src="./docs/screenshots/app/lernen.png" width="800" alt="Learn Go overview with the mascot, 9 of 28 tasks done and the chapters">
+
+**A task** - you capture, White's stone comes off, and the mascot says why:
+
+<img src="./docs/screenshots/app/lernen-aufgabe.png" width="800" alt="Learn Go task on a 7x7 board: the white stone is captured, the mascot explains in a speech bubble">
 
 **Kalender** - tournaments as a month sheet (or a list by region), ▶ marks games to
 replay; background tone "Warmes Papier":
@@ -316,10 +326,14 @@ can be practised in the browser version too.
    erstellen". KataGo looks for your mistakes; the costliest become exercises, at most
    three per game. Nothing starts by itself, each game is fetched and evaluated once, and
    you can stop at any time. Later the button says "2 neue Partien auswerten".
-2. **Practise:** "Heute üben" asks three positions, mixed or only opening, middle game or
-   endgame. You see the position before your mistake and look for a better move; nearly
-   equal moves count as well. "Zur Partie" opens the whole game there.
-3. **Repeat:** "Sitzt" brings a position back after 1, 3, 7, 21 and 60 days, "Nochmal" soon.
+2. **Practise:** "Heute üben" asks three positions, from all parts of the game or only
+   opening, middle game or endgame. You see the position before your mistake and look for
+   a better move; up to one point behind KataGo's best counts as a hit. Only your first
+   answer counts - after it the board stays open like a lab: try more moves, play a line
+   with both colours, compare "Dein Zug", "Partie" and "KataGo" move by move, open
+   "Analyse" for KataGo's full view. "Zur Partie" opens the whole game there.
+3. **Decide:** after your answer it goes on only with "Sitzt" (done, it does not come
+   again - "Alle Aufgaben" still has it) or "Später wiederholen" (comes back soon).
 4. **Imported games:** SGF files from OGS, Fox or the club – or another player's KGS game
    as study material – go through the same evaluation ("Importierte Partien"). Your own
    count in your statistics, study material only gives exercises.

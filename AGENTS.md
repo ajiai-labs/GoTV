@@ -41,6 +41,10 @@ nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen 
 **Erledigt (17.12.):** Desktop-Release **0.4.19** (Nutzer: „committen, pushen und taggen“): **Go lernen** (Abschnitt
 „Go lernen (15.12.2026)“) mit Schalter im Menü und Maskottchen, aus dem Worktree `feature/go-lernen` zusammengeführt.
 Offen: `learn.*`, `settings.learnMenu.*`, `replay.backup.setting.learnMenu` in die neun Sprachen (bis dahin Englisch).
+README-Bilder (17.12., Nutzer: auf Englisch): `training.png`, `training-aufgabe.png` neu, `lernen.png`,
+`lernen-aufgabe.png` dazu - Playwright gegen den Dev-Server (1280x800, `gotv.language` = en, WebGPU-Schalter wie
+`launch-gotv`); Training aus den fünf Partien Lee Sedol – AlphaGo (`public/tv/klassiker/`) als „eigene Partien“ importiert
+(`gotv.myNames` = Lee Sedol), kein KGS-Konto im Bild. Die übrigen README-Bilder sind noch deutsch.
 
 **Erledigt (15.12.):** Desktop-Release **0.4.18** (Wunsch des Nutzers: „Das ist schon mal ganz gut“): neue Steuerung von
 „Heute üben“ (Abschnitt „Steuerung der Übung“). Offen: auf dem Notebook mit dem neuen `.deb` prüfen.
