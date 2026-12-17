@@ -1,11 +1,14 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.19 (17.12.2026)
+
+Änderungen seit `desktop-v0.4.18`:
 
 - **Neu: Go lernen.** Ein Kurs für alle, die noch nie Go gespielt haben: 28 kurze Aufgaben in fünf Kapiteln (Steine und
   Freiheiten, Verbinden und Ko, Leben und Tod, Gebiet und Zählen, Gebiet und Einfluss). Du setzt einen Stein, Weiß
   antwortet, und ein Satz sagt, warum der Zug gut oder schlecht war. Ohne Anmeldung, auch im Browser und offline. Das GoTV-Maskottchen begleitet dich.
 - **Go lernen abwählbar:** Einstellungen → „Menü-Anordnung“ → „Go lernen“ im Menü zeigen. Der Fortschritt bleibt.
+- Go lernen gibt es auf Deutsch und Englisch; in den neun anderen Sprachen erscheint der Kurs vorerst auf Englisch.
 
 ## Desktop 0.4.18 (15.12.2026)
 

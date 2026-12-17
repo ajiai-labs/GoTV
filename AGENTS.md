@@ -31,12 +31,16 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (15.12.2026)
+## Letzter Stand (17.12.2026)
 
 **Als Nächstes (Wunsch des Nutzers 14.12.):** Beim KataGo-Modell (`KataGoModel.svelte`, Download von b18) die
 Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspeicher, 98 MB Download, ohne Grafikkarte
 nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
 1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
+
+**Erledigt (17.12.):** Desktop-Release **0.4.19** (Nutzer: „committen, pushen und taggen“): **Go lernen** (Abschnitt
+„Go lernen (15.12.2026)“) mit Schalter im Menü und Maskottchen, aus dem Worktree `feature/go-lernen` zusammengeführt.
+Offen: `learn.*`, `settings.learnMenu.*`, `replay.backup.setting.learnMenu` in die neun Sprachen (bis dahin Englisch).
 
 **Erledigt (15.12.):** Desktop-Release **0.4.18** (Wunsch des Nutzers: „Das ist schon mal ganz gut“): neue Steuerung von
 „Heute üben“ (Abschnitt „Steuerung der Übung“). Offen: auf dem Notebook mit dem neuen `.deb` prüfen.

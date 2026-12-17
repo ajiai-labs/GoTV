@@ -198,11 +198,12 @@ genannt: gerade, geknickt und Zickzack leben; das T entscheidet, wer zuerst setz
 - Codex und DeepSeek lesen die Aufgaben gegen. Die letzte Prüfung macht der Nutzer (1 Dan) und am besten jemand, der noch
   nie gespielt hat.
 
-## Stand (15.12.2026)
+## Stand (17.12.2026)
 
 Alle fünf Kapitel gebaut (der Nutzer nach Kapitel 1: „Ist bisher ganz gut“, „du kannst die anderen Features auch noch
-bauen“). Gegengelesen von DeepSeek (alle 28 Stellungen nachgespielt) und Codex (Code), Befunde behoben. Offen:
-Zusammenführen mit `master` und Übersetzungen in die neun Sprachen, wenn der Nutzer zustimmt.
+bauen“). Gegengelesen von DeepSeek (alle 28 Stellungen nachgespielt) und Codex (Code), Befunde behoben. Am 17.12.2026
+mit `master` zusammengeführt und als Desktop 0.4.19 veröffentlicht (mit Menü-Schalter und Maskottchen). Offen:
+Übersetzungen in die neun Sprachen.
 
 Bewusst so gelassen: Ein Zug weit weg vom Bereich (3-4 bis 3-8) bekommt den Grund des Bereichs – der Rechner beweist ihn
 auch dann, weil die Steine außen als sicher gelten. „Seki“ meldet der Rechner nicht mehr, sondern „unklar“.
