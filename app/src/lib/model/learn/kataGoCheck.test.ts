@@ -1,0 +1,112 @@
+// Every claim of the course checked against KataGo b18 (kataGoCheck.json, made by
+// tools/learn-katago-check.mjs). Nutzer 18.12.2026: the boards must all be worked through by
+// KataGo, else they are wrong. A board changed without a new run fails here first.
+// Per point of a map: X/O living stone, x/o dead stone, +/- black's/white's point, . open.
+import { describe, expect, it } from 'vitest';
+import type { Point } from '../types.ts';
+import check from './kataGoCheck.json';
+import { groupAt, fromRows } from './position.ts';
+import {
+	TASKS,
+	taskById,
+	wantedPoints,
+	type ChooseTask,
+	type MoveTask,
+	type ShowTask
+} from './tasks.ts';
+import { territory } from './territory.ts';
+
+type Look = { map: Array<string>; top: Array<string> };
+type Board = { rows: Array<string>; black: Look; white: Look };
+const boards = check.tasks as Record<string, Array<Board>>;
+const at = (look: Look, p: Point) => look.map[p.y][p.x];
+const both = (board: Board) => [board.black, board.white];
+const groupOf = (rows: ReadonlyArray<string>, p: Point) =>
+	groupAt(fromRows(rows).board, p)?.stones ?? [];
+
+describe('Go lernen against KataGo b18', () => {
+	it('was worked out on the boards the course has now', () => {
+		for (const task of TASKS) {
+			const rows =
+				'rows' in task
+					? [task.rows]
+					: 'boards' in task
+						? task.boards.flatMap((b) => ('rows' in b ? [b.rows] : []))
+						: [];
+			expect(
+				boards[task.id]?.map((board) => board.rows),
+				task.id
+			).toEqual(rows.map((r) => [...r]));
+		}
+	});
+
+	it('4-1: every point to click is black territory, whoever moves first', () => {
+		const task = taskById('4-1') as ShowTask;
+		for (const look of both(boards['4-1'][0]))
+			for (const p of wantedPoints(task, 0)) expect(at(look, p)).toBe('+');
+	});
+
+	it('4-3: exactly the stones to click are dead, whoever moves first', () => {
+		const task = taskById('4-3') as ShowTask;
+		const dead = wantedPoints(task, 0);
+		for (const look of both(boards['4-3'][0]))
+			look.map.forEach((row, y) =>
+				[...row].forEach((c, x) => {
+					if (c === 'x' || c === 'o') expect(dead).toContainEqual({ x, y });
+				})
+			);
+		for (const look of both(boards['4-3'][0]))
+			for (const p of dead) expect(at(look, p)).toMatch(/[xo]/);
+	});
+
+	it('3-2 and 3-6 live, 3-7 is dead, whoever moves first', () => {
+		for (const [id, state] of [
+			['3-2', 'X'],
+			['3-6', 'X'],
+			['3-7', 'x']
+		] as const) {
+			const task = taskById(id) as ChooseTask;
+			const black = task.rows.flatMap((row, y) =>
+				[...row].flatMap((c, x) => (c === 'X' ? [{ x, y }] : []))
+			);
+			for (const look of both(boards[id][0]))
+				for (const p of black) expect(at(look, p), id).toBe(state);
+		}
+	});
+
+	it('3-3: with white to move the point is no black eye', () => {
+		expect(at(boards['3-3'][0].white, { x: 3, y: 0 })).not.toBe('+');
+		expect(at(boards['3-3'][0].black, { x: 3, y: 0 })).toBe('+');
+	});
+
+	it('3-4, 3-8: black lives if black moves first, dies if white does; 3-5 the other way', () => {
+		for (const id of ['3-4', '3-8', '3-5']) {
+			const task = taskById(id) as MoveTask;
+			if (task.goal.type !== 'life' && task.goal.type !== 'kill') throw new Error(id);
+			const stones = groupOf(task.rows, task.goal.target);
+			const [mover, other] =
+				task.goal.type === 'life' ? (['X', 'x'] as const) : (['o', 'O'] as const);
+			for (const p of stones) {
+				expect(at(boards[id][0].black, p), id).toBe(mover);
+				expect(at(boards[id][0].white, p), id).toBe(other);
+			}
+		}
+	});
+
+	it('4-2: the territory is only whole once black closes the hole', () => {
+		const task = taskById('4-2') as MoveTask;
+		if (task.goal.type !== 'close') throw new Error('4-2');
+		const count = (look: Look) => look.map.join('').split('+').length - 1;
+		expect(count(boards['4-2'][0].black)).toBeGreaterThanOrEqual(task.goal.points);
+		expect(count(boards['4-2'][0].white)).toBeLessThan(task.goal.points);
+	});
+
+	it('4-5: the board is settled the way the course counts it', () => {
+		const task = taskById('4-5') as ChooseTask;
+		const { board } = fromRows(task.rows);
+		for (const look of both(boards['4-5'][0])) {
+			for (const p of territory(board, 'black')) expect(at(look, p)).toBe('+');
+			for (const p of territory(board, 'white')) expect(at(look, p)).toBe('-');
+		}
+	});
+});

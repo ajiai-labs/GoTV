@@ -405,16 +405,18 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				words: ['territory'],
 				boards: [
 					{
+						// One group per colour around two areas: the other side
+						// cannot break in, whoever moves first (KataGo b18, 18.12.2026).
 						rows: [
 							'...XO....',
 							'...XO....',
+							'...XO....',
 							'XXXXO....',
-							'OOOOO....',
-							'....OOOOO',
-							'....OXXXX',
-							'OOOOOX...',
-							'....OX...',
-							'....OX...'
+							'...XO....',
+							'...XO....',
+							'...XOOOOO',
+							'...XO....',
+							'...XO....'
 						],
 						areas: 'black'
 					}
@@ -443,16 +445,17 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				kind: 'show',
 				boards: [
 					{
+						// 4-1 with one stone in each other's territory
 						rows: [
 							'...XO....',
 							'.O.XO....',
 							'...XO....',
 							'XXXXO....',
-							'OOOOO....',
-							'.....OOOO',
-							'.....O...',
-							'.....O.X.',
-							'.....O...'
+							'...XO....',
+							'...XO....',
+							'...XOOOOO',
+							'...XO..X.',
+							'...XO....'
 						],
 						points: [at(1, 1), at(7, 7)]
 					}

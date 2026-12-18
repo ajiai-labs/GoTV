@@ -6,7 +6,7 @@ import { getMainLine } from '../ReplayVariation.ts';
 import { parseSgf } from '../sgf.ts';
 import type { PlayerColor, Point } from '../types.ts';
 import { isOver, movesLeft, simpleAnswer } from './endgame.ts';
-import { hasPoint, other, play, type Position } from './position.ts';
+import { groupAt, hasPoint, other, play, type Position } from './position.ts';
 
 const KOMI = 6.5;
 const VISITS = 200;
@@ -58,7 +58,7 @@ export async function kataGoAnswer(position: Position, color: PlayerColor): Prom
 	if (isOver(position)) return null;
 	const { moves } = await analyse(position, color, ANSWER_VISITS);
 	// A pass while a border is open would end the game half done.
-	return pickAnswer(moves, movesLeft(position), color) ?? simpleAnswer(position, color);
+	return pickAnswer(moves, position, color) ?? simpleAnswer(position, color);
 }
 
 // A move KataGo looked at less than this share of its first choice has no
@@ -69,19 +69,30 @@ const SURE_VISITS = 0.1;
 // every move looks alike to it and it gives stones away for nothing. A
 // lesson wants the points kept - so the candidate with the best score for
 // the side to move, on an open point, never a pass (Nutzer 18.12.2026).
+// And never a stone put into atari by its own move unless it takes: this
+// engine scores like area counting, where a stone lost in the other's
+// territory costs nothing - in the course (prisoners count) it costs a point.
 export function pickAnswer(
 	moves: ReadonlyArray<KataGoMove>,
-	open: ReadonlyArray<Point>,
-	color: PlayerColor
+	position: Position,
+	color: PlayerColor,
+	open: ReadonlyArray<Point> = movesLeft(position)
 ): Point | null {
 	const most = Math.max(0, ...moves.map((move) => move.visits));
 	const forMe = (move: KataGoMove) => (color === 'black' ? move.scoreLead : -move.scoreLead);
 	let best: KataGoMove | null = null;
 	for (const move of moves) {
 		if (move.pass || !hasPoint(open, move) || move.visits < most * SURE_VISITS) continue;
+		if (putsItselfInAtari(position, move, color)) continue;
 		if (!best || forMe(move) > forMe(best)) best = move;
 	}
 	return best && { x: best.x, y: best.y };
+}
+
+function putsItselfInAtari(position: Position, point: Point, color: PlayerColor): boolean {
+	const played = play(position, point, color);
+	if (!played.ok || played.captured.length) return false;
+	return groupAt(played.position.board, point)?.liberties.length === 1;
 }
 
 // Both moves in the same position: the map after each, and how many points

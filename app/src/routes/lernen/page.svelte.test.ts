@@ -236,9 +236,9 @@ describe('Go lernen', () => {
 		at(8, 0);
 		await expect.element(page.getByText(/^Dieser Punkt gehört nicht Schwarz/)).toBeVisible();
 		at(1, 1);
-		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(6);
-		at(7, 7);
-		await expect.element(page.getByText(/^Genau. Schwarz hat hier 6 und 9 Punkte/)).toBeVisible();
+		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(9);
+		at(1, 7);
+		await expect.element(page.getByText(/^Genau. Schwarz hat hier 9 und 15 Punkte/)).toBeVisible();
 	});
 
 	it('4-5: count, then komi decides', async () => {

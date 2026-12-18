@@ -206,10 +206,10 @@ export const learn = {
 	'learn.4-1.ask': 'Klick alle Gebiete von Schwarz an.',
 	'learn.4-1.intro':
 		'Freie Punkte, die nur von einer Farbe umschlossen sind, sind Gebiet. Jeder davon zählt am Ende einen Punkt.',
-	'learn.4-1.tip': 'Schwarz hat zwei Gebiete: eines oben links, eines unten rechts.',
+	'learn.4-1.tip': 'Schwarz hat zwei Gebiete: eines oben, eines unten.',
 	'learn.4-1.wrong':
 		'Dieser Punkt gehört nicht Schwarz. Such freie Punkte, an die nur schwarze Steine grenzen.',
-	'learn.4-1.end': 'Genau. Schwarz hat hier 6 und 9 Punkte, zusammen 15.',
+	'learn.4-1.end': 'Genau. Schwarz hat hier 9 und 15 Punkte, zusammen 24.',
 	'learn.4-2.ask': 'Mach deine Grenze zu.',
 	'learn.4-2.intro':
 		'Links ist dein Gebiet, rechts das von Weiß. Aber deine Mauer hat noch ein Loch.',
