@@ -38,6 +38,15 @@ Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspe
 nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
 1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
 
+**To-do (Nutzer 18.12.2026):**
+1. Weitere „unlogische“ Beispiele in Go lernen: der Nutzer nennt sie (Nummer oder Bild). Vorher alle 28 Aufgaben einmal mit
+   KataGo durchrechnen (Ablauf im Plan `docs/plan-go-lernen-ausbau.md`, Worktree `shinkgs-lernen-ausbau`, Abschnitt „Wie wir
+   sicher sind“) - Befund 4-4 behoben (Abschnitt „Go lernen“).
+2. Ausbau Go lernen: Plan wartet auf Freigabe und Codex' Gegenprüfung.
+3. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
+   WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
+   false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
+
 **Erledigt (17.12.):** Desktop-Release **0.4.19** (Nutzer: „committen, pushen und taggen“): **Go lernen** (Abschnitt
 „Go lernen (15.12.2026)“) mit Schalter im Menü und Maskottchen, aus dem Worktree `feature/go-lernen` zusammengeführt.
 Offen: `learn.*`, `settings.learnMenu.*`, `replay.backup.setting.learnMenu` in die neun Sprachen (bis dahin Englisch).
@@ -1852,6 +1861,13 @@ Wunsch des Nutzers: Regeln, Gebiet, Leben und Tod, Einfluss interaktiv lernen, �
 - KataGo nur in 4-4, 5-2, 5-3, nie während der eigenen KGS-Partie (4-4 zählt dann selbst, `endgame.ts`). Kein Spiel gegen
   KataGo; die Übungspartie (Weg B) ist eine offene Entscheidung des Nutzers.
 - Maskottchen-Entwürfe A/B/C: `docs/mockups/maskottchen/` - der Nutzer wählt noch.
+- **4-4 (Partie zu Ende spielen), Befund des Nutzers 18.12.2026:** Weiß passte, obwohl Schwarz auf G8 schneiden konnte (E9 F9
+  gegen F8 G9) - alle Flächen hatten einen Besitzer, die Grenze galt als zu. Jetzt `cutPoints` in `endgame.ts`: sind die
+  Flächen verteilt, ist ein Punkt, an dem ein nicht sofort schlagbarer Stein eine Kette des anderen ins Atari setzt, noch
+  offen; die Zählhilfe füllt den, der die meisten eigenen Steine verbindet (G8, nicht H9). Danach verschenkte KataGo Steine:
+  es spielt auf Gewinnchance, und nach dem Schnitt stand Schwarz bei 99 %. Jetzt wählt `pickAnswer` den Vorschlag mit den
+  meisten Punkten für Weiß (nur Züge mit mindestens 10 % der Visits des besten), Antwort mit 800 statt 200 Visits (bei 200
+  sah H9 so gut aus wie J6 und kostete einen Stein).
 
 Maskottchen (Entwurf A „Das Logo lebt“, vom Nutzer am 15.12.2026 gewählt): `ui/learn/Mascot.svelte`, vier Stimmungen
 (`Mood`: geschafft, noch nicht, Tipp/KataGo rechnet, ruhig), spricht in einer Sprechblase neben dem Brett; reine Zierde

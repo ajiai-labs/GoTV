@@ -1,7 +1,7 @@
 // KataGo in the course: its territory map and its answers in the last tasks.
 // Estimates only - the sentences around them say "etwa". Never while your own
 // KGS game runs (the page asks for that before).
-import { getKataGoEngine } from '../KataGoEngine.ts';
+import { getKataGoEngine, type KataGoMove } from '../KataGoEngine.ts';
 import { getMainLine } from '../ReplayVariation.ts';
 import { parseSgf } from '../sgf.ts';
 import type { PlayerColor, Point } from '../types.ts';
@@ -10,6 +10,9 @@ import { hasPoint, other, play, type Position } from './position.ts';
 
 const KOMI = 6.5;
 const VISITS = 200;
+// White's answer: at 200 visits the scores of two moves still differ by
+// chance (H9 looked as good as J6 and gave a stone away), at 800 they don't.
+const ANSWER_VISITS = 800;
 const GROUP = 'learn-';
 const LETTERS = 'abcdefghijklmnopqrs';
 
@@ -24,11 +27,11 @@ export function toSgf({ board }: Position, toPlay: PlayerColor): string {
 	}${white && `AW${white}`})`;
 }
 
-async function analyse(position: Position, toPlay: PlayerColor) {
+async function analyse(position: Position, toPlay: PlayerColor, visits = VISITS) {
 	const engine = getKataGoEngine();
 	if (!engine) throw new Error('no engine');
 	const tree = parseSgf(toSgf(position, toPlay));
-	return engine.analyze(tree, getMainLine(tree)[0], VISITS, true, {
+	return engine.analyze(tree, getMainLine(tree)[0], visits, true, {
 		group: `${GROUP}${++asked}`
 	});
 }
@@ -53,11 +56,32 @@ export async function kataGoMap(position: Position, toPlay: PlayerColor): Promis
 // White's answer in the endgame; null: passes.
 export async function kataGoAnswer(position: Position, color: PlayerColor): Promise<Point | null> {
 	if (isOver(position)) return null;
-	const { moves } = await analyse(position, color);
-	const open = movesLeft(position);
-	const best = moves.find((move) => !move.pass && hasPoint(open, move));
+	const { moves } = await analyse(position, color, ANSWER_VISITS);
 	// A pass while a border is open would end the game half done.
-	return best && !moves[0].pass ? { x: best.x, y: best.y } : simpleAnswer(position, color);
+	return pickAnswer(moves, movesLeft(position), color) ?? simpleAnswer(position, color);
+}
+
+// A move KataGo looked at less than this share of its first choice has no
+// score to trust.
+const SURE_VISITS = 0.1;
+
+// KataGo plays for the win: once a game is decided (black 99 % after a cut)
+// every move looks alike to it and it gives stones away for nothing. A
+// lesson wants the points kept - so the candidate with the best score for
+// the side to move, on an open point, never a pass (Nutzer 18.12.2026).
+export function pickAnswer(
+	moves: ReadonlyArray<KataGoMove>,
+	open: ReadonlyArray<Point>,
+	color: PlayerColor
+): Point | null {
+	const most = Math.max(0, ...moves.map((move) => move.visits));
+	const forMe = (move: KataGoMove) => (color === 'black' ? move.scoreLead : -move.scoreLead);
+	let best: KataGoMove | null = null;
+	for (const move of moves) {
+		if (move.pass || !hasPoint(open, move) || move.visits < most * SURE_VISITS) continue;
+		if (!best || forMe(move) > forMe(best)) best = move;
+	}
+	return best && { x: best.x, y: best.y };
 }
 
 // Both moves in the same position: the map after each, and how many points
