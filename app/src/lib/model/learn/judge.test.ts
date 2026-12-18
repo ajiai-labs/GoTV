@@ -29,7 +29,7 @@ import {
 	type Task,
 	type Word
 } from './tasks.ts';
-import { isSettled, score, territory } from './territory.ts';
+import { areasOf, isSettled, score, territory } from './territory.ts';
 
 const points = (size: number): Array<Point> =>
 	Array.from({ length: size * size }, (_, i) => ({ x: i % size, y: Math.floor(i / size) }));
@@ -166,13 +166,28 @@ describe('learn: every task is a test', () => {
 		checkText(task.id, `learn.${task.id}.end` as MessageKey);
 	});
 
-	it('1-2: 4, 3 and 2 liberties; 4-1: two territories, 6 and 9 points', () => {
+	it('1-2: 4, 3 and 2 liberties; 4-1: two territories, 9 and 15 points', () => {
 		const liberties = get<ShowTask>('1-2');
 		expect(liberties.boards.map((_, i) => wantedPoints(liberties, i).length)).toEqual([4, 3, 2]);
 		const task = get<ShowTask>('4-1');
-		expect(judgeShow(task, 0, [], { x: 0, y: 0 }).found).toHaveLength(6);
-		expect(judgeShow(task, 0, [], { x: 8, y: 8 }).found).toHaveLength(9);
-		expect(wantedPoints(task, 0)).toHaveLength(15);
+		expect(judgeShow(task, 0, [], { x: 0, y: 0 }).found).toHaveLength(9);
+		expect(judgeShow(task, 0, [], { x: 0, y: 8 }).found).toHaveLength(15);
+		expect(wantedPoints(task, 0)).toHaveLength(24);
+	});
+
+	// A territory is only one if the other side cannot break in, whoever moves
+	// first. Until 18.12.2026 the black corners of 4-1 had no liberty outside
+	// and lived only if black answered (2×3: dead, 3×3: ko - Nutzer, KataGo).
+	// Now each colour is one group around two areas of its own.
+	it('4-1: each colour is one group around two own areas', () => {
+		const { board } = fromRows(get<ShowTask>('4-1').boards[0].rows);
+		for (const color of ['black', 'white'] as const) {
+			const stones = board.flatMap((row, y) =>
+				row.flatMap((c, x) => (c === color ? [{ x, y }] : []))
+			);
+			expect(groupAt(board, stones[0])?.stones).toHaveLength(stones.length);
+			expect(areasOf(board).filter((area) => area.owner === color)).toHaveLength(2);
+		}
 	});
 
 	it('3-1: the eye is one; 4-3: the dead stones are proved dead', () => {
@@ -181,10 +196,17 @@ describe('learn: every task is a test', () => {
 		expect(play(eye, { x: 3, y: 2 }, 'white')).toEqual({ ok: false, error: 'suicide' });
 		const { board } = fromRows(get<ShowTask>('4-3').boards[0].rows);
 		const square = (x: number, y: number) => points(3).map((p) => ({ x: p.x + x, y: p.y + y }));
+		const bottom = points(4).flatMap((p) => (p.y < 2 ? [{ x: p.x + 5, y: p.y + 7 }] : []));
 		const white = { board, region: square(0, 0), target: { x: 1, y: 1 } };
-		const black = { board, region: square(6, 6), target: { x: 7, y: 7 } };
+		const black = { board, region: bottom, target: { x: 7, y: 7 } };
 		expect(solveLife({ ...white, toPlay: 'white' }).status).toBe('dead');
 		expect(solveLife({ ...black, toPlay: 'black' }).status).toBe('dead');
+		// The walls around them are the safe groups of 4-1: without the two
+		// dead stones it is the same board.
+		const without = board.map((row, y) =>
+			row.map((c, x) => ((x === 1 && y === 1) || (x === 7 && y === 7) ? undefined : c))
+		);
+		expect(without).toEqual(fromRows(get<ShowTask>('4-1').boards[0].rows).board);
 	});
 
 	it.each(ofKind('choose'))('$id: texts, and a line that can be played', (task: ChooseTask) => {

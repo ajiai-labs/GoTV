@@ -199,9 +199,9 @@ export const learn: Translation<typeof german> = {
 	'learn.4-1.ask': 'Click all of Black’s territories.',
 	'learn.4-1.intro':
 		'Free points surrounded by one colour only are territory. Each of them counts one point in the end.',
-	'learn.4-1.tip': 'Black has two territories: one at the upper left, one at the lower right.',
+	'learn.4-1.tip': 'Black has two territories: one at the top, one at the bottom.',
 	'learn.4-1.wrong': 'This point is not Black’s. Find free points that only black stones touch.',
-	'learn.4-1.end': 'Right. Black has 6 and 9 points here, 15 together.',
+	'learn.4-1.end': 'Right. Black has 9 and 15 points here, 24 together.',
 	'learn.4-2.ask': 'Close your border.',
 	'learn.4-2.intro':
 		'Your territory is on the left, White’s on the right. But your wall still has a gap.',
