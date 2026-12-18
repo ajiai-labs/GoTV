@@ -695,16 +695,52 @@
   ],
   "videos": [
     {
+      "channel": "nihonkiin-youtube",
+      "video_id": "NwvOFtsmRp0",
+      "title": "【第4局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
+      "published": "2026-12-18T07:39:36Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "8bKZWPPjH6U",
+      "title": "【第4局2日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
+      "published": "2026-12-18T07:37:33Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "iey9WW4phNA",
+      "title": "【第3局2日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
+      "published": "2026-12-18T07:30:54Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "jXRDuAEfMsc",
+      "title": "【第3局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
+      "published": "2026-12-18T07:28:56Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "RknUk6hzMCU",
+      "title": "【有志棋士応援】第2回新韓銀行世界棋仙戦【2026/12/18】",
+      "published": "2026-12-18T07:27:19Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "cSksXbwl4RI",
+      "title": "【第2局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
+      "published": "2026-12-18T07:20:05Z"
+    },
+    {
+      "channel": "jupptube-youtube",
+      "video_id": "7kyuMGmEeNo",
+      "title": "Viele Gruppen machen viele Punkte??",
+      "published": "2026-12-17T16:00:16Z"
+    },
+    {
       "channel": "jupptube-youtube",
       "video_id": "8xIWdxDISz0",
       "title": "Löcher noch und nöcher!",
       "published": "2026-12-15T15:57:24Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "keO_FE1OJbA",
-      "title": "【第5局】第52期天元戦挑戦手合五番勝負【一力遼天元（2勝）－井山裕太碁聖（2勝）】",
-      "published": "2026-12-15T08:55:27Z"
     },
     {
       "channel": "egf-youtube",
@@ -743,12 +779,6 @@
       "published": "2026-12-13T23:00:19Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "BKwf_3Fygqc",
-      "title": "関西囲碁オープントーナメント2026決勝＆大盤解説会",
-      "published": "2026-12-13T07:33:34Z"
-    },
-    {
       "channel": "jupptube-youtube",
       "video_id": "zEr6MaTgo1o",
       "title": "Bescheidenheit ist keine Gier!",
@@ -779,36 +809,6 @@
       "published": "2026-12-08T22:17:23Z"
     },
     {
-      "channel": "nihonkiin-youtube",
-      "video_id": "q--RbEAansU",
-      "title": "【第4局】第52期天元戦挑戦手合五番勝負【一力遼天元（1勝）－井山裕太碁聖（2勝）】",
-      "published": "2026-12-08T09:04:52Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "4tZ_tulpJZQ",
-      "title": "Jupp ist wieder da?!",
-      "published": "2026-12-06T22:48:19Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "gfhO9fojyNw",
-      "title": "Liリーグは1/29開幕式！ 鈴木ver（チーム囲碁・将棋チャンネル）",
-      "published": "2026-12-05T09:00:30Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "wlDlWJ1PGS0",
-      "title": "【有志棋士応援】呉清源杯世界女子囲碁オープン戦【2026/12/5】",
-      "published": "2026-12-05T08:39:30Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "pUNW-ow5Qqo",
-      "title": "Liリーグは1/29開幕式！下島ver（チーム名古屋）",
-      "published": "2026-12-05T03:00:36Z"
-    },
-    {
       "channel": "baduk-tv",
       "video_id": "JAEmHWBXnKw",
       "title": "Nashville Hot Wings",
@@ -831,12 +831,6 @@
       "video_id": "9eptpf5OC80",
       "title": "Review party with Ali Jabarin 3p | Pandanet Go European Team Championship R2",
       "published": "2026-11-11T11:38:59Z"
-    },
-    {
-      "channel": "aga-youtube",
-      "video_id": "CnknYkpXJF4",
-      "title": "2026 NAGF Pro Championship Final",
-      "published": "2026-10-18T21:38:56Z"
     }
   ]
 }
