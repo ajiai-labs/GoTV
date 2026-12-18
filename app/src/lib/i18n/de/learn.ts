@@ -497,5 +497,16 @@ export const learn = {
 	'learn.pool.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
 	'learn.pool.yesWho': 'Richtig, Weiß gewinnt.',
 	'learn.pool.noWho':
-		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.'
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.round.title': 'Alles gemischt',
+	'learn.round.intro':
+		'Fünf Stellungen aus allem, was du gelernt hast – ohne zu sagen, worum es geht. Zählt nicht zum Fortschritt.',
+	'learn.round.easy': 'Leicht',
+	'learn.round.medium': 'Mittel',
+	'learn.round.hard': 'Schwer',
+	'learn.round.summary': '{solved} von {total} geschafft, {clean} ohne Tipp',
+	'learn.round.missed': 'Diese schaust du dir noch einmal an:',
+	'learn.round.again': 'Nochmal ansehen',
+	'learn.round.more': 'Noch eine Runde',
+	'learn.round.goOn': 'So geht es weiter:'
 } satisfies Record<string, Message>;

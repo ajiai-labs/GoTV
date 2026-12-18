@@ -45,4 +45,7 @@ export type LessonProps<T> = {
 	// solved (counted once, the first time)
 	onDone: () => unknown;
 	onNext: () => unknown;
+	// the mixed round hears whether a hint or "Zeig es mir" was used
+	onTip?: () => unknown;
+	onShowMe?: () => unknown;
 };

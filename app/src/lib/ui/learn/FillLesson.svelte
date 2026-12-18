@@ -21,7 +21,7 @@
 	import PrisonerStones from './PrisonerStones.svelte';
 	import type { LessonProps } from './timers.ts';
 
-	let { task, number, total, onDone, onNext }: LessonProps<FillTask> = $props();
+	let { task, number, total, onDone, onNext, onTip, onShowMe }: LessonProps<FillTask> = $props();
 
 	const start = untrack(() => startFill(task));
 	let fill = $state.raw<FillState>(start);
@@ -94,7 +94,13 @@
 
 	// "Zeig es mir": one tap, one step.
 	function showMe() {
+		onShowMe?.();
 		if (targets.length) onpoint(targets[0]);
+	}
+
+	function toggleHint() {
+		hint = !hint;
+		if (hint) onTip?.();
 	}
 
 	function choose(option: number) {
@@ -123,7 +129,7 @@
 		onpoint
 	}}
 	mood={finished ? 'happy' : reason || (chosen !== null && !right) ? 'oops' : 'calm'}
-	hint={targets.length ? { on: hint, toggle: () => (hint = !hint) } : null}
+	hint={targets.length ? { on: hint, toggle: toggleHint } : null}
 >
 	{#snippet says()}
 		<PrisonerStones

@@ -6,15 +6,18 @@
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { fromRows } from '#lib/model/learn/position.ts';
 	import { CHAPTERS, NEW_TASKS, TASKS, type Task } from '#lib/model/learn/tasks.ts';
+	import type { Level } from '#lib/model/learn/round.ts';
 	import Board from '#lib/ui/Board.svelte';
 	import Mascot from './Mascot.svelte';
 
 	let {
 		done,
-		hrefOf
+		hrefOf,
+		roundHrefOf
 	}: {
 		done: ReadonlyArray<string>;
 		hrefOf: (id: string) => string;
+		roundHrefOf: (level: Level) => string;
 	} = $props();
 
 	let solved = $derived(TASKS.filter((task) => done.includes(task.id)).length);
@@ -89,6 +92,19 @@
 							</li>
 						{/each}
 					</ul>
+					<div class="round">
+						<h3>{t('learn.round.title')}</h3>
+						<p class="muted">{t('learn.round.intro')}</p>
+						<p class="levels">
+							{#each ['easy', 'medium', 'hard'] as const as level, i (level)}
+								<!-- The address comes from resolve() (routes/lernen). -->
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+								<a class="button" class:button-primary={i === 0} href={roundHrefOf(level)}>
+									{t(`learn.round.${level}`)}
+								</a>
+							{/each}
+						</p>
+					</div>
 				{:else}
 					<ul class="tasks">
 						{#each chapter.tasks as task, i (task.id)}
@@ -115,6 +131,20 @@
 </ol>
 
 <style>
+	.round {
+		margin-top: 16px;
+	}
+
+	.levels {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.levels a {
+		text-decoration: none;
+	}
+
 	.new {
 		margin-left: 6px;
 		padding: 0 6px;

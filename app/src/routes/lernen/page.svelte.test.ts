@@ -22,6 +22,8 @@ vi.mock('#lib/model/game/ownGame.ts', { spy: true });
 
 import * as ownGame from '#lib/model/game/ownGame.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
+import { solution } from '#lib/model/learn/judge.ts';
+import { poolItem } from '#lib/model/learn/pool.ts';
 import { NEW_TASKS, TASKS } from '#lib/model/learn/tasks.ts';
 import { media } from '#lib/ui/media.svelte.ts';
 import Page from './+page.svelte';
@@ -35,6 +37,8 @@ const click = (container: Element, x: number, y: number) =>
 const stones = (container: Element, color: 'black' | 'white') =>
 	container.querySelectorAll(`circle.stone.${color}`).length;
 const button = (name: string) => page.getByRole('button', { name, exact: true });
+const SHOWN = 'Jetzt du!';
+type Stored = { done: Array<string>; results: Record<string, { solved: boolean }> };
 
 describe('Go lernen', () => {
 	beforeEach(() => {
@@ -137,6 +141,86 @@ describe('Go lernen', () => {
 		await expect
 			.element(page.getByText('Nimm die toten Steine vom Brett: Tipp sie an.'))
 			.toBeVisible();
+	});
+
+	it('the overview offers "Alles gemischt" in three levels, easy first', async () => {
+		open(null);
+		await render(Page);
+		await page.getByText(/Jetzt selbst/).click();
+		await expect
+			.element(page.getByRole('link', { name: 'Leicht' }))
+			.toHaveAttribute('href', '/lernen?runde=easy');
+		await expect.element(page.getByRole('link', { name: 'Schwer' })).toBeVisible();
+	});
+
+	// Solves the position shown, the way a learner would: the moves of the
+	// solution, or the right answers of a counting task.
+	async function solveShown(container: Element) {
+		const id = container.querySelector('[data-pool]')!.getAttribute('data-pool');
+		const item = poolItem(id)!;
+		if (item.task.kind === 'move') {
+			const size = item.task.rows.length;
+			for (const p of solution(item.task))
+				container
+					.querySelectorAll('rect.hit')
+					[p.y * size + p.x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		} else {
+			for (const question of item.task.questions ?? []) {
+				const option = question.options[question.right];
+				await page
+					.getByRole('button', {
+						name:
+							option.n === undefined
+								? option.key === 'learn.white'
+									? 'Weiß'
+									: 'Schwarz'
+								: `${option.n} Punkte`,
+						exact: true
+					})
+					.click();
+				await button('Weiter').click();
+			}
+			return id;
+		}
+		await button('Weiter').click();
+		return id;
+	}
+
+	it('a round of five: the summary counts the solved, "Zeig es mir" makes one missed, the course stays', async () => {
+		localStorage.setItem('gotv.learn', '{"done":["1-1"]}');
+		mocked.url = new URL('http://localhost/lernen?runde=easy');
+		const { container } = await render(Page);
+		// the first board with moves: "Zeig es mir" first, then solved by hand
+		let last = '';
+		for (let i = 0; i < 5; i++) {
+			const id = container.querySelector('[data-pool]')!.getAttribute('data-pool')!;
+			if (!last && poolItem(id)!.task.kind === 'move') {
+				last = id;
+				await button('Zeig es mir').click();
+				await expect.element(page.getByText(SHOWN)).toBeVisible();
+			}
+			await solveShown(container);
+		}
+		await expect.element(page.getByText('4 von 5 geschafft, 4 ohne Tipp')).toBeVisible();
+		await expect.element(button('Nochmal ansehen')).toBeVisible();
+		const stored = JSON.parse(localStorage.getItem('gotv.learn')!) as Stored;
+		expect(stored.done).toEqual(['1-1']);
+		expect(Object.keys(stored.results)).toHaveLength(5);
+		expect(stored.results[last].solved).toBe(false);
+		await button('Noch eine Runde').click();
+		await expect
+			.poll(() => container.querySelector('[data-pool]')?.getAttribute('data-pool'))
+			.toBe(last);
+	});
+
+	it('leaving a round in the middle counts the open position as missed', async () => {
+		mocked.url = new URL('http://localhost/lernen?runde=hard');
+		const { container, unmount } = await render(Page);
+		const id = container.querySelector('[data-pool]')!.getAttribute('data-pool')!;
+		await unmount();
+		expect((JSON.parse(localStorage.getItem('gotv.learn')!) as Stored).results[id].solved).toBe(
+			false
+		);
 	});
 
 	it('an unknown task shows the overview', async () => {

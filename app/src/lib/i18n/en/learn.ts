@@ -481,5 +481,16 @@ export const learn: Translation<typeof german> = {
 	'learn.pool.yes': 'Right.',
 	'learn.pool.who': 'White gets {komi} points komi on top. Who wins?',
 	'learn.pool.yesWho': 'Right, White wins.',
-	'learn.pool.noWho': 'White wins: add the {komi} points komi to White’s free points.'
+	'learn.pool.noWho': 'White wins: add the {komi} points komi to White’s free points.',
+	'learn.round.title': 'All mixed',
+	'learn.round.intro':
+		'Five positions from everything you have learnt – without saying what it is about. Does not count for your progress.',
+	'learn.round.easy': 'Easy',
+	'learn.round.medium': 'Medium',
+	'learn.round.hard': 'Hard',
+	'learn.round.summary': '{solved} of {total} done, {clean} without a hint',
+	'learn.round.missed': 'Have another look at these:',
+	'learn.round.again': 'Look again',
+	'learn.round.more': 'Another round',
+	'learn.round.goOn': 'How to go on:'
 };

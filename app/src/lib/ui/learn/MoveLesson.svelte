@@ -11,7 +11,7 @@
 	import LessonFrame from './LessonFrame.svelte';
 	import { ANSWER_MS, createTimers, SHOW_MS, type LessonProps } from './timers.ts';
 
-	let { task, number, total, onDone, onNext }: LessonProps<MoveTask> = $props();
+	let { task, number, total, onDone, onNext, onTip, onShowMe }: LessonProps<MoveTask> = $props();
 
 	// ask: the learner's turn; answer: white's move is on its way; missed /
 	// done: told why; show: "Zeig es mir" plays.
@@ -87,6 +87,7 @@
 	// white's answer); after the last one the learner's turn again.
 	let showing = $state(0);
 	function showStep() {
+		onShowMe?.();
 		const moves = solution(task);
 		if (showing === 0) reset();
 		if (showing >= moves.length) return;
@@ -105,6 +106,7 @@
 
 	// "Zeig es mir": from the start, then the learner's turn again.
 	function showMe() {
+		onShowMe?.();
 		reset();
 		phase = 'show';
 		const moves = solution(task);
@@ -127,6 +129,7 @@
 
 	function toggleHint() {
 		hint = !hint;
+		if (hint) onTip?.();
 		glow = !hint ? [] : again ? solution(task, position).slice(0, 1) : task.hint;
 	}
 </script>
