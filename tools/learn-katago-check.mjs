@@ -44,7 +44,8 @@ await page.route("**/__learn-check-net.bin.gz", (route) =>
 await page.goto(`${url}/katago/NOTICE.txt`);
 const tasks = await page.evaluate(async (visits) => {
   const { TASKS } = await import("/src/lib/model/learn/tasks.ts");
-  const { fromRows } = await import("/src/lib/model/learn/position.ts");
+  const { fromRows, toRows } = await import("/src/lib/model/learn/position.ts");
+  const { examEndings } = await import("/src/lib/model/learn/exam.ts");
   const { toSgf } = await import("/src/lib/model/learn/kataGo.ts");
   const { getKataGoEngine } = await import("/src/lib/model/KataGoEngine.ts");
   const { parseSgf } = await import("/src/lib/model/sgf.ts");
@@ -96,6 +97,10 @@ const tasks = await page.evaluate(async (visits) => {
         ? task.boards.flatMap((b) =>
             Array.isArray(b) ? [b] : b.rows ? [b.rows] : [],
           )
+        : []),
+      // the final test: every ending the fixed answers can lead to
+      ...(task.kind === "exam"
+        ? examEndings(task).map((e) => toRows(e.position))
         : []),
     ];
     out[task.id] = [];

@@ -5,7 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from '../types.ts';
 import check from './kataGoCheck.json';
-import { groupAt, fromRows } from './position.ts';
+import { examEndings, examFill } from './exam.ts';
+import { groupAt, fromRows, toRows } from './position.ts';
 import {
 	TASKS,
 	taskById,
@@ -29,6 +30,7 @@ function boardsOf(task: Task): Array<ReadonlyArray<string>> {
 	return [
 		...('rows' in task ? [task.rows] : []),
 		...(task.kind === 'move' && task.then ? [task.then.rows] : []),
+		...(task.kind === 'exam' ? examEndings(task).map((e) => toRows(e.position)) : []),
 		...(task.kind === 'pick'
 			? [...task.boards]
 			: task.kind === 'show'
@@ -177,14 +179,24 @@ describe('Go lernen against KataGo b18', () => {
 		expect(count(boards['4-2'][0].white)).toBeLessThan(task.goal.points);
 	});
 
-	it('every counting board (fill): territory as counted, exactly the named stones dead', () => {
-		for (const task of TASKS) {
-			if (task.kind !== 'fill') continue;
-			const board = withoutDead(fromRows(task.rows).board, task.dead ?? []);
+	it('every counting board (fill, endings of the final test): territory as counted, exactly the named stones dead', () => {
+		const counted = TASKS.flatMap((task) =>
+			task.kind === 'fill'
+				? [{ task, worked: boards[task.id][0] }]
+				: task.kind === 'exam'
+					? examEndings(task).map((ending, i) => ({
+							task: examFill(task, ending),
+							worked: boards[task.id][i + 1]
+						}))
+					: []
+		);
+		expect(counted.length).toBeGreaterThan(2);
+		for (const { task, worked } of counted) {
+			const field = withoutDead(fromRows(task.rows).board, task.dead ?? []);
 			// the point of a dead stone is territory too: KataGo shows the stone dead there
-			for (const look of both(boards[task.id][0])) {
-				for (const p of territory(board, 'black')) expect(at(look, p), task.id).toMatch(/[+o]/);
-				for (const p of territory(board, 'white')) expect(at(look, p), task.id).toMatch(/[-x]/);
+			for (const look of both(worked)) {
+				for (const p of territory(field, 'black')) expect(at(look, p), task.id).toMatch(/[+o]/);
+				for (const p of territory(field, 'white')) expect(at(look, p), task.id).toMatch(/[-x]/);
 				look.map.forEach((row, y) =>
 					[...row].forEach((c, x) => {
 						const named = (task.dead ?? []).some((p) => p.x === x && p.y === y);

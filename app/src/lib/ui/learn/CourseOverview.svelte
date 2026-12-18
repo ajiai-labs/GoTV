@@ -5,7 +5,7 @@
 	import { config } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { fromRows } from '#lib/model/learn/position.ts';
-	import { CHAPTERS, TASKS, type Task } from '#lib/model/learn/tasks.ts';
+	import { CHAPTERS, NEW_TASKS, TASKS, type Task } from '#lib/model/learn/tasks.ts';
 	import Board from '#lib/ui/Board.svelte';
 	import Mascot from './Mascot.svelte';
 
@@ -19,6 +19,8 @@
 
 	let solved = $derived(TASKS.filter((task) => done.includes(task.id)).length);
 	let next = $derived(TASKS.find((task) => !done.includes(task.id)) ?? TASKS[0]);
+	// "Neu" only for who has solved something - for a beginner all is new
+	const isNew = (id: string) => done.length > 0 && !done.includes(id) && NEW_TASKS.includes(id);
 
 	// the board a card shows
 	const previewOf = (task: Task): ReadonlyArray<string> =>
@@ -78,7 +80,10 @@
 									<span class="mini" aria-hidden="true">
 										<Board board={fromRows(previewOf(task)).board} coordinates={false} />
 									</span>
-									<span class="title">{t(`learn.${task.id}.ask` as MessageKey)}</span>
+									<span class="title">
+										{t(`learn.${task.id}.ask` as MessageKey)}
+										{#if isNew(task.id)}<span class="new">{t('learn.new')}</span>{/if}
+									</span>
 									<span class="state">{t(ready ? 'learn.cardSolved' : 'learn.cardOpen')}</span>
 								</a>
 							</li>
@@ -92,7 +97,10 @@
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 								<a href={hrefOf(task.id)} class:ready>
 									<span class="dot" aria-hidden="true">{ready ? '✓' : i + 1}</span>
-									<span>{t(`learn.${task.id}.ask` as MessageKey)}</span>
+									<span>
+										{t(`learn.${task.id}.ask` as MessageKey)}
+										{#if isNew(task.id)}<span class="new">{t('learn.new')}</span>{/if}
+									</span>
 									<span class="visually-hidden">
 										– {t(ready ? 'learn.taskDone' : 'learn.taskOpen')}
 									</span>
@@ -107,6 +115,16 @@
 </ol>
 
 <style>
+	.new {
+		margin-left: 6px;
+		padding: 0 6px;
+		border-radius: var(--radius-pill, 999px);
+		background: var(--accent-soft);
+		color: var(--accent-ink);
+		font-size: 0.8em;
+		font-weight: 600;
+	}
+
 	.cards {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));

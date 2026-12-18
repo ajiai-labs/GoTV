@@ -144,6 +144,18 @@ export type PickTask = TaskBase & {
 	goal: Extract<Goal, { type: 'close' }>;
 };
 
+// The final test: an almost finished game to its result. White answers from
+// a fixed table (`needs`: only once white stands there), then counting.
+export type ExamTask = TaskBase & {
+	kind: 'exam';
+	rows: Rows;
+	prisoners: { black: number; white: number };
+	komi: number;
+	replies: ReadonlyArray<{ black: Point; white: Point | null; needs?: Point }>;
+	dead: ReadonlyArray<Point>;
+	questions: NonNullable<FillTask['questions']>;
+};
+
 // An almost finished game played to its end against KataGo.
 export type EndTask = TaskBase & {
 	kind: 'end';
@@ -166,6 +178,7 @@ export type Task =
 	| FenceTask
 	| FillTask
 	| PickTask
+	| ExamTask
 	| EndTask
 	| CompareTask;
 export type Chapter = { id: 1 | 2 | 3 | 4 | 5 | 6; size: string; tasks: ReadonlyArray<Task> };
@@ -851,12 +864,73 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				],
 				open: 1,
 				goal: { type: 'close', points: 27, gap: at(3, 7) }
+			},
+			{
+				// The final test: two holes at the edge, either first; white comes
+				// in at the other one, black blocks (the stone behind makes the
+				// block solid). White wins by half a point in both orders.
+				id: '6-4',
+				kind: 'exam',
+				rows: [
+					'.....O...',
+					'...XXO...',
+					'....XO.X.',
+					'XXXXXO...',
+					'....XO...',
+					'.O..XO...',
+					'....XOOOO',
+					'...XXO...',
+					'.....O...'
+				],
+				prisoners: { black: 2, white: 1 },
+				komi: 6.5,
+				dead: [at(1, 5), at(7, 2)],
+				replies: [
+					{ black: at(4, 0), white: at(4, 8) },
+					{ black: at(4, 8), white: at(4, 0) },
+					{ black: at(3, 8), white: null, needs: at(4, 8) },
+					{ black: at(3, 0), white: null, needs: at(4, 0) }
+				],
+				questions: [
+					{
+						key: 'learn.6-4.count',
+						options: [
+							{ key: 'learn.points', n: 25 },
+							{ key: 'learn.points', n: 27 },
+							{ key: 'learn.points', n: 29 }
+						],
+						right: 1,
+						yes: 'learn.6-4.yes',
+						no: 'learn.6-4.no'
+					},
+					{
+						key: 'learn.6-4.who',
+						options: [{ key: 'learn.black' }, { key: 'learn.white' }],
+						right: 1,
+						yes: 'learn.6-4.yesWho',
+						no: 'learn.6-4.noWho'
+					}
+				]
 			}
 		]
 	}
 ];
 
 export const TASKS: ReadonlyArray<Task> = CHAPTERS.flatMap((chapter) => chapter.tasks);
+
+// The tasks of the extension (18.12.2026): marked "Neu" in the overview for
+// who has solved something already.
+export const NEW_TASKS: ReadonlyArray<string> = [
+	'3-1a',
+	'3-1b',
+	'3-3a',
+	'4-3a',
+	'4-5a',
+	'6-1',
+	'6-2',
+	'6-3',
+	'6-4'
+];
 
 export function taskById(id: string | null): Task | null {
 	return TASKS.find((task) => task.id === id) ?? null;
@@ -895,7 +969,8 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'4-5a': ['captured', 'alive', 'territory', 'komi'],
 	'5-1': ['territory'],
 	'5-3': ['territory', 'influence'],
-	'6-2': ['eye']
+	'6-2': ['eye'],
+	'6-4': ['captured', 'alive', 'territory', 'komi']
 };
 
 // The task that explains a word.

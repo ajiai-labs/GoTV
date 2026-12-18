@@ -22,7 +22,7 @@ vi.mock('#lib/model/game/ownGame.ts', { spy: true });
 
 import * as ownGame from '#lib/model/game/ownGame.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import { TASKS } from '#lib/model/learn/tasks.ts';
+import { NEW_TASKS, TASKS } from '#lib/model/learn/tasks.ts';
 import { media } from '#lib/ui/media.svelte.ts';
 import Page from './+page.svelte';
 
@@ -68,7 +68,7 @@ describe('Go lernen', () => {
 		open(null);
 		const { container } = await render(Page);
 		const cards = container.querySelectorAll('.cards .card');
-		expect(cards).toHaveLength(3);
+		expect(cards).toHaveLength(4);
 		expect(cards[0].querySelector('svg')).not.toBeNull();
 		expect(cards[0].textContent).toContain('Gelöst');
 		expect(cards[1].textContent).toContain('Offen');
@@ -105,6 +105,38 @@ describe('Go lernen', () => {
 		const white = stones(container, 'white');
 		await button('Zeig es mir').click();
 		await expect.poll(() => stones(container, 'white')).toBe(white - 2);
+	});
+
+	it('who solved the old course sees 28 of 37 and the new tasks marked new', async () => {
+		localStorage.setItem(
+			'gotv.learn',
+			JSON.stringify({ done: TASKS.filter((t) => !NEW_TASKS.includes(t.id)).map((t) => t.id) })
+		);
+		open(null);
+		const { container } = await render(Page);
+		await expect.element(page.getByText('28 von 37 geschafft')).toBeVisible();
+		expect(container.querySelectorAll('.new')).toHaveLength(9);
+	});
+
+	it('6-4: a wasted move is told and taken back, then the game is closed and counted', async () => {
+		open('6-4');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 9 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		at(1, 1);
+		await expect.element(page.getByText(/^Das ist dein eigenes Gebiet/)).toBeVisible();
+		await button('Zurücknehmen').click();
+		at(4, 0);
+		await expect
+			.element(page.getByText(/^Weiß kommt an der anderen offenen Stelle herein/))
+			.toBeVisible();
+		at(3, 8);
+		await button('Passen').click();
+		await expect
+			.element(page.getByText('Nimm die toten Steine vom Brett: Tipp sie an.'))
+			.toBeVisible();
 	});
 
 	it('an unknown task shows the overview', async () => {

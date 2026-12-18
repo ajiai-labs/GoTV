@@ -9,6 +9,7 @@
 	import ChooseLesson from './ChooseLesson.svelte';
 	import CompareLesson from './CompareLesson.svelte';
 	import EndLesson from './EndLesson.svelte';
+	import ExamLesson from './ExamLesson.svelte';
 	import FenceLesson from './FenceLesson.svelte';
 	import FillLesson from './FillLesson.svelte';
 	import MoveLesson from './MoveLesson.svelte';
@@ -46,6 +47,8 @@
 	<MoveLesson {task} {...rest} />
 {:else if task.kind === 'pick'}
 	<PickLesson {task} {...rest} />
+{:else if task.kind === 'exam'}
+	<ExamLesson {task} {...rest} />
 {:else if task.kind === 'show'}
 	<ShowLesson {task} {...rest} />
 {:else if task.kind === 'choose'}

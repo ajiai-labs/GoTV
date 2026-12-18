@@ -583,7 +583,7 @@ describe('learn: every task is a test', () => {
 		}
 		for (const key of Object.keys(de).filter((k) => k.startsWith('learn.')))
 			expect(en[key as MessageKey], key).toBeTruthy();
-		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 11, 7, 3, 3]);
+		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 11, 7, 3, 4]);
 		expect(nextTask('1-6')?.id).toBe('2-1');
 		expect(nextTask('5-3')?.id).toBe('6-1');
 		expect(nextTask(TASKS[TASKS.length - 1].id)).toBeNull();

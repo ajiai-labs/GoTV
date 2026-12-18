@@ -403,5 +403,31 @@ export const learn: Translation<typeof german> = {
 	'learn.6-3.board': 'Board {n}',
 	'learn.6-3.pick': 'On which board do you still have to play?',
 	'learn.6-3.closed': 'Everything is closed here: White gets in nowhere. Here you would pass.',
-	'learn.6-3.close': 'Right, there is still a hole here. Close the border.'
+	'learn.6-3.close': 'Right, there is still a hole here. Close the border.',
+	'learn.6-4.ask': 'Play the game to its end and count.',
+	'learn.6-4.intro':
+		'An almost finished game. Close the open places at the border, then both pass. After that you take the dead stones off, put the prisoners in and count – with komi.',
+	'learn.6-4.tip': 'Look at the edge: where does the black wall have a hole?',
+	'learn.6-4.count': 'All prisoners are in. How many free points does Black have?',
+	'learn.6-4.yes': 'Right.',
+	'learn.6-4.no': 'Count again, only the free points in Black’s territory.',
+	'learn.6-4.who': 'White gets {komi} points komi on top. Who wins?',
+	'learn.6-4.yesWho': 'Right, White wins – just barely.',
+	'learn.6-4.noWho': 'White wins: add the {komi} points komi to White’s free points.',
+	'learn.6-4.end':
+		'Done! White wins by {lead} points. Counted with territory and prisoners: Black {blackSum}, White {whiteSum} with komi. Now you can play a game to its end and count it.',
+	'learn.exam.ownTerritory':
+		'That is your own territory: a stone here costs you a point. Take it back.',
+	'learn.exam.notHere':
+		'This move closes nothing. Take it back and close the open places at the border.',
+	'learn.exam.takeBack': 'Take your last move back first.',
+	'learn.exam.stillOpen': 'Do not pass yet: something at the border is still open.',
+	'learn.exam.bothPassed': 'Both have passed. Now we count.',
+	'learn.exam.closed': 'Good, that is closed.',
+	'learn.exam.whiteIn': 'White comes in at the other open place. What now?',
+	'learn.exam.undone': 'Taken back.',
+	'learn.exam.over': 'The game is over.',
+	'learn.exam.pass': 'Pass',
+	'learn.exam.undo': 'Take back',
+	'learn.new': 'New'
 };

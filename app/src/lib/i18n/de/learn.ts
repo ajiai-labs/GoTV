@@ -417,5 +417,32 @@ export const learn = {
 	'learn.6-3.pick': 'Auf welchem Brett musst du noch setzen?',
 	'learn.6-3.closed':
 		'Hier ist schon alles zu: Weiß kommt nirgends hinein. Hier würdest du passen.',
-	'learn.6-3.close': 'Genau, hier ist noch ein Loch. Mach die Grenze zu.'
+	'learn.6-3.close': 'Genau, hier ist noch ein Loch. Mach die Grenze zu.',
+	'learn.6-4.ask': 'Spiel die Partie zu Ende und zähl aus.',
+	'learn.6-4.intro':
+		'Eine fast fertige Partie. Schließ die offenen Stellen an der Grenze, dann passen beide. Danach nimmst du die toten Steine weg, legst die Gefangenen ein und zählst – mit Komi.',
+	'learn.6-4.tip': 'Schau an den Rand: Wo hat die schwarze Mauer ein Loch?',
+	'learn.6-4.count': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.6-4.yes': 'Richtig.',
+	'learn.6-4.no': 'Zähl noch einmal nur die freien Punkte im schwarzen Gebiet.',
+	'learn.6-4.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.6-4.yesWho': 'Richtig, Weiß gewinnt – ganz knapp.',
+	'learn.6-4.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.6-4.end':
+		'Geschafft! Weiß gewinnt mit {lead} Punkten. Mit Gebiet und Gefangenen gezählt: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Du kannst jetzt eine Partie zu Ende spielen und auszählen.',
+	'learn.exam.ownTerritory':
+		'Das ist dein eigenes Gebiet: Ein Stein hier kostet dich einen Punkt. Nimm ihn zurück.',
+	'learn.exam.notHere':
+		'Dieser Zug schließt nichts. Nimm ihn zurück und schließ die offenen Stellen an der Grenze.',
+	'learn.exam.takeBack': 'Nimm zuerst deinen letzten Zug zurück.',
+	'learn.exam.stillOpen': 'Noch nicht passen: An der Grenze ist noch etwas offen.',
+	'learn.exam.bothPassed': 'Beide haben gepasst. Jetzt wird gezählt.',
+	'learn.exam.closed': 'Gut, das ist zu.',
+	'learn.exam.whiteIn': 'Weiß kommt an der anderen offenen Stelle herein. Was jetzt?',
+	'learn.exam.undone': 'Zurückgenommen.',
+	'learn.exam.over': 'Die Partie ist vorbei.',
+	'learn.exam.pass': 'Passen',
+	'learn.exam.undo': 'Zurücknehmen',
+	'learn.new': 'Neu'
 } satisfies Record<string, Message>;
