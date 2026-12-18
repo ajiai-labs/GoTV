@@ -165,6 +165,14 @@ Die vier Karten zählen zum Fortschritt des Kurses (dann 37 Aufgaben).
 - Jede neue Aufgabe und jede Stellung des Vorrats ist ein Test (`judge.test.ts`): die richtige Antwort ist bewiesen
   (`lifeSolver.ts`, Bereich höchstens 9 Punkte, oder als fester Ablauf), jeder andere Punkt bekommt genau einen Grund, jede
   Zahl im Text (Gebiet, Gefangene, Ergebnis) wird nachgerechnet.
+- **Jede Stellung einmal mit KataGo durchgerechnet** (Nutzer 18.12.2026: „die müssen alle durch KataGo durchgerechnet worden
+  sein, sonst sind sie falsch“): ein Skript lässt KataGo (b18, mindestens 800 Visits, japanische Regeln, Komi wie in der
+  Aufgabe) jede Ausgangsstellung, jede richtige Antwort und jeden festen Zug von Weiß bewerten. Weicht KataGo von unserer
+  Antwort um mehr als einen Punkt ab, oder nennt es einen Zug, den die Aufgabe nicht kennt (z. B. ein Schnitt wie G8 in
+  4-4), wird die Aufgabe geändert, nicht der Test. Die Werte stehen als Fixture im Repo, ein Test vergleicht.
+  Dasselbe einmal für die 28 bestehenden Aufgaben, bevor die neuen dazukommen.
+- Weiß wählt unter KataGos Vorschlägen den mit den meisten Punkten (`pickAnswer`), nicht den mit der höchsten
+  Gewinnchance - bei 99 % verschenkte KataGo sonst Steine (Befund 4-4, 18.12.2026).
 - Eigener Test, dass Einräumen und „Gebiet plus Gefangene“ in D, E und der Prüfung denselben Vorsprung ergeben.
 - Ein Test, dass jede Runde höchstens eine Zählaufgabe hat und Verpasstes zuerst kommt.
 - Codex und DeepSeek lesen die neuen Stellungen gegen. Die letzte Prüfung macht der Nutzer, am besten mit jemandem, der
