@@ -10,10 +10,13 @@ import {
 	toPlace,
 	type FillState
 } from './fill.ts';
+import { POOL } from './pool.ts';
 import { TASKS, taskById, type FillTask } from './tasks.ts';
 
 const get = (id: string) => taskById(id) as FillTask;
-const fills = TASKS.filter((task): task is FillTask => task.kind === 'fill');
+const fills = [...TASKS, ...POOL.map((item) => item.task)].filter(
+	(task): task is FillTask => task.kind === 'fill'
+);
 
 // Every dead stone tapped, every prisoner put on the first (or last) free
 // point of the other territory.

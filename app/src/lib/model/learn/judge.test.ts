@@ -8,6 +8,7 @@ import { cutPoints, isOver, simpleAnswer } from './endgame.ts';
 import { bestFence, fieldPoints, isFenced } from './fence.ts';
 import { judge, judgeShow, judgeStep, solution, type Reason } from './judge.ts';
 import { solveLife } from './lifeSolver.ts';
+import { POOL } from './pool.ts';
 import { fromRows, groupAt, hasPoint, play, type Position } from './position.ts';
 import {
 	CHAPTERS,
@@ -34,8 +35,11 @@ import { areasOf, isSettled, score, territory } from './territory.ts';
 
 const points = (size: number): Array<Point> =>
 	Array.from({ length: size * size }, (_, i) => ({ x: i % size, y: Math.floor(i / size) }));
+// the course and the pool of the mixed round: the same proof for both
 const ofKind = <K extends Task['kind']>(kind: K) =>
-	TASKS.filter((task): task is Extract<Task, { kind: K }> => task.kind === kind);
+	[...TASKS, ...POOL.map((item) => item.task)].filter(
+		(task): task is Extract<Task, { kind: K }> => task.kind === kind
+	);
 const get = <T extends Task>(id: string) => taskById(id) as T;
 const text = (key: MessageKey, params: Reason['params'] = {}) =>
 	formatMessage(de[key], params, 'de');

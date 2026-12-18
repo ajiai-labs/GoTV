@@ -58,7 +58,7 @@
 			});
 		}
 		if (question && !finished) return t(question.key, { komi });
-		return t(`learn.${task.id}.ask` as MessageKey);
+		return t(`learn.${task.text ?? task.id}.ask` as MessageKey);
 	});
 
 	// The numbers of the last sentence, all from the board.
@@ -112,7 +112,7 @@
 </script>
 
 <LessonFrame
-	id={task.id}
+	id={task.text ?? task.id}
 	{number}
 	{total}
 	{ask}
@@ -138,7 +138,7 @@
 			<p class:good={right}>{t(right ? question.yes : question.no, { komi })}</p>
 		{/if}
 		{#if finished}
-			<p class="good">{t(`learn.${task.id}.end` as MessageKey, endParams)}</p>
+			<p class="good">{t(`learn.${task.text ?? task.id}.end` as MessageKey, endParams)}</p>
 		{/if}
 	{/snippet}
 	{#snippet buttons()}

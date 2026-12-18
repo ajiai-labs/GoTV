@@ -15,6 +15,9 @@ type Rows = ReadonlyArray<string>;
 
 type TaskBase = {
 	id: string;
+	// the key of its texts (`learn.<text>.ask` …), where not its id: the pool
+	// shares texts per theme
+	text?: string;
 	// new words, explained by this task's intro
 	words?: ReadonlyArray<Word>;
 	// hint sentences of the later steps or questions (the first: `.tip`)
@@ -980,6 +983,8 @@ export const explains = (word: Word): Task | undefined =>
 // The words explained up to and with this task.
 export function wordsAt(id: string): Set<Word> {
 	const until = TASKS.findIndex((task) => task.id === id);
+	// the pool of the mixed round knows the whole course
+	if (until < 0) return new Set(TASKS.flatMap((task) => task.words ?? []));
 	return new Set(TASKS.slice(0, until + 1).flatMap((task) => task.words ?? []));
 }
 

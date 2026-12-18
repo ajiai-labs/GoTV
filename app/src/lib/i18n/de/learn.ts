@@ -444,5 +444,58 @@ export const learn = {
 	'learn.exam.over': 'Die Partie ist vorbei.',
 	'learn.exam.pass': 'Passen',
 	'learn.exam.undo': 'Zurücknehmen',
-	'learn.new': 'Neu'
+	'learn.new': 'Neu',
+	'learn.pool.capture.ask': 'Fang den weißen Stein.',
+	'learn.pool.capture.intro': 'Ein weißer Stein hat nur noch eine Freiheit.',
+	'learn.pool.capture.tip': 'Nimm ihm die letzte Freiheit.',
+	'learn.pool.save.ask': 'Rette deinen Stein.',
+	'learn.pool.save.intro': 'Dein Stein hat nur noch eine Freiheit: Er steht im Atari.',
+	'learn.pool.save.tip': 'Verlängere dorthin, wo er neue Freiheiten bekommt.',
+	'learn.pool.connect.ask': 'Verbinde deine zwei Steine.',
+	'learn.pool.connect.intro':
+		'Zwei schwarze Steine stehen nah beieinander. Weiß möchte sie trennen.',
+	'learn.pool.connect.tip': 'Setz zwischen sie.',
+	'learn.pool.cut.ask': 'Fang einen der weißen Steine.',
+	'learn.pool.cut.intro':
+		'Zwei weiße Steine hängen nur schräg zusammen. Trennst du sie, kann Weiß nur einen retten.',
+	'learn.pool.cut.tip': 'Setz auf den Punkt, an dem sie sich verbinden würden.',
+	'learn.pool.both.ask': 'Fangen oder retten?',
+	'learn.pool.both.intro':
+		'Zwei Gruppen sind in Gefahr: zwei schwarze Steine und zwei weiße. Du hast einen Zug.',
+	'learn.pool.both.tip': 'Ein Zug kann beides: fangen und retten.',
+	'learn.pool.live.ask': 'Mach zwei Augen.',
+	'learn.pool.live.intro':
+		'Deine Gruppe ist umzingelt. Innen ist Platz für zwei Augen – wenn du den richtigen Punkt findest.',
+	'learn.pool.live.tip': 'Setz auf den Punkt, der alle anderen freien Punkte berührt.',
+	'learn.pool.kill.ask': 'Verhindere zwei Augen.',
+	'learn.pool.kill.intro':
+		'Die weiße Gruppe ist umzingelt. Innen hat sie Platz für Augen – nimm ihr den wichtigsten Punkt.',
+	'learn.pool.kill.tip': 'Setz auf den Punkt, der alle anderen freien Punkte berührt.',
+	'learn.pool.close.ask': 'Mach deine Grenze zu.',
+	'learn.pool.close.intro':
+		'Dein Gebiet ist fast fertig. Aber die schwarze Mauer hat noch ein Loch.',
+	'learn.pool.close.tip': 'Geh die schwarze Mauer Stein für Stein entlang.',
+	'learn.pool.countEasy.ask': 'Wie viele Punkte Gebiet hat Schwarz?',
+	'learn.pool.countEasy.intro':
+		'Die Grenzen sind zu. Zähl die freien Punkte, die nur Schwarz umschließt.',
+	'learn.pool.countEasy.tip': 'Zähl Reihe für Reihe.',
+	'learn.pool.countEasy.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countEasy.end': 'Richtig gezählt: Schwarz hat {black} Punkte Gebiet.',
+	'learn.pool.countMedium.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.pool.countMedium.intro':
+		'Erst legt jeder seine Gefangenen ins Gebiet des anderen, dann zählst du die freien Punkte.',
+	'learn.pool.countMedium.tip': 'Zähl Reihe für Reihe.',
+	'learn.pool.countMedium.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countMedium.end': 'Richtig: Schwarz hat {black} freie Punkte, Weiß {white}.',
+	'learn.pool.countHard.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.pool.countHard.intro':
+		'Tote Steine weg, Gefangene einlegen, zählen – und das Komi nicht vergessen.',
+	'learn.pool.countHard.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.pool.countHard.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countHard.end': 'Fertig: Weiß gewinnt mit {lead} Punkten.',
+	'learn.pool.yes': 'Richtig.',
+	'learn.pool.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.pool.yesWho': 'Richtig, Weiß gewinnt.',
+	'learn.pool.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.'
 } satisfies Record<string, Message>;

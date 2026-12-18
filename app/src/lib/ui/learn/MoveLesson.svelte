@@ -132,7 +132,7 @@
 </script>
 
 <LessonFrame
-	id={task.id}
+	id={task.text ?? task.id}
 	{number}
 	{total}
 	{...task.ask ? { ask: t(task.ask) } : {}}

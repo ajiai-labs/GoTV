@@ -429,5 +429,57 @@ export const learn: Translation<typeof german> = {
 	'learn.exam.over': 'The game is over.',
 	'learn.exam.pass': 'Pass',
 	'learn.exam.undo': 'Take back',
-	'learn.new': 'New'
+	'learn.new': 'New',
+	'learn.pool.capture.ask': 'Capture the white stone.',
+	'learn.pool.capture.intro': 'A white stone has only one liberty left.',
+	'learn.pool.capture.tip': 'Take its last liberty.',
+	'learn.pool.save.ask': 'Save your stone.',
+	'learn.pool.save.intro': 'Your stone has only one liberty left: it is in atari.',
+	'learn.pool.save.tip': 'Extend to where it gets new liberties.',
+	'learn.pool.connect.ask': 'Connect your two stones.',
+	'learn.pool.connect.intro':
+		'Two black stones stand close together. White wants to cut them apart.',
+	'learn.pool.connect.tip': 'Play between them.',
+	'learn.pool.cut.ask': 'Capture one of the white stones.',
+	'learn.pool.cut.intro':
+		'Two white stones are only joined diagonally. If you cut them apart, White can save only one.',
+	'learn.pool.cut.tip': 'Play on the point where they would connect.',
+	'learn.pool.both.ask': 'Capture or save?',
+	'learn.pool.both.intro':
+		'Two groups are in danger: two black stones and two white ones. You have one move.',
+	'learn.pool.both.tip': 'One move can do both: capture and save.',
+	'learn.pool.live.ask': 'Make two eyes.',
+	'learn.pool.live.intro':
+		'Your group is surrounded. Inside there is room for two eyes – if you find the right point.',
+	'learn.pool.live.tip': 'Play on the point that touches all the other free points.',
+	'learn.pool.kill.ask': 'Stop the two eyes.',
+	'learn.pool.kill.intro':
+		'The white group is surrounded. Inside it has room for eyes – take its most important point.',
+	'learn.pool.kill.tip': 'Play on the point that touches all the other free points.',
+	'learn.pool.close.ask': 'Close your border.',
+	'learn.pool.close.intro':
+		'Your territory is almost finished. But the black wall still has a hole.',
+	'learn.pool.close.tip': 'Go along the black wall stone by stone.',
+	'learn.pool.countEasy.ask': 'How many points of territory does Black have?',
+	'learn.pool.countEasy.intro':
+		'The borders are closed. Count the free points only Black surrounds.',
+	'learn.pool.countEasy.tip': 'Count row by row.',
+	'learn.pool.countEasy.no': 'Count again: only the free points in Black’s territory.',
+	'learn.pool.countEasy.end': 'Counted right: Black has {black} points of territory.',
+	'learn.pool.countMedium.ask': 'All prisoners are in. How many free points does Black have?',
+	'learn.pool.countMedium.intro':
+		'First each side puts its prisoners into the other’s territory, then you count the free points.',
+	'learn.pool.countMedium.tip': 'Count row by row.',
+	'learn.pool.countMedium.no': 'Count again: only the free points in Black’s territory.',
+	'learn.pool.countMedium.end': 'Right: Black has {black} free points, White {white}.',
+	'learn.pool.countHard.ask': 'All prisoners are in. How many free points does Black have?',
+	'learn.pool.countHard.intro':
+		'Dead stones off, prisoners in, count – and do not forget the komi.',
+	'learn.pool.countHard.tip': 'Dead stones lie alone in the other side’s territory.',
+	'learn.pool.countHard.no': 'Count again: only the free points in Black’s territory.',
+	'learn.pool.countHard.end': 'Done: White wins by {lead} points.',
+	'learn.pool.yes': 'Right.',
+	'learn.pool.who': 'White gets {komi} points komi on top. Who wins?',
+	'learn.pool.yesWho': 'Right, White wins.',
+	'learn.pool.noWho': 'White wins: add the {komi} points komi to White’s free points.'
 };
