@@ -260,6 +260,31 @@ export const learn: Translation<typeof german> = {
 	'learn.4-3.tip': 'One stone of each colour lies all alone in the other’s territory.',
 	'learn.4-3.wrong': 'That is not a dead stone. Find stones lying alone in the other’s territory.',
 	'learn.4-3.end': 'Right. Dead stones count like captured ones: one point for the other side.',
+	'learn.fill.tapDead': 'Take the dead stones off the board: tap them.',
+	'learn.fill.placeBlack': {
+		one: 'Put Black’s prisoner into White’s territory.',
+		other: 'Put Black’s {count} prisoners into White’s territory, one after the other.'
+	},
+	'learn.fill.placeWhite': {
+		one: 'Put White’s prisoner into Black’s territory.',
+		other: 'Put White’s {count} prisoners into Black’s territory, one after the other.'
+	},
+	'learn.fill.count': 'Free points in the territory – Black: {black} points, White: {white} points',
+	'learn.fill.notTheirs':
+		'Not here: prisoners go into the other side’s territory. Find a free point there.',
+	'learn.fill.taken': 'There is a stone already. Find a free point.',
+	'learn.fill.notDead':
+		'This stone is not dead. Dead stones lie alone in the other side’s territory.',
+	'learn.fill.dead': 'Off it goes: the dead stone joins the prisoners.',
+	'learn.fill.placed': 'Good.',
+	'learn.prisoners.black': { one: 'Captured by Black: 1', other: 'Captured by Black: {count}' },
+	'learn.prisoners.white': { one: 'Captured by White: 1', other: 'Captured by White: {count}' },
+	'learn.4-3a.ask': 'Put the prisoners into White’s territory.',
+	'learn.4-3a.intro':
+		'The captured stones lie beside the board. At the end you put them into the other side’s territory. Each one fills a free point there.',
+	'learn.4-3a.tip': 'White’s territory is on the right.',
+	'learn.4-3a.end':
+		'Done. White now has {white} points instead of {before}. Black could just as well have added the {count} prisoners to his points: the difference stays the same.',
 	'learn.4-4.ask': 'Play the game to its end.',
 	'learn.4-4.intro':
 		'At the top and at the bottom the borders are still open. Close them. When a move gains nothing any more, you pass. When both pass, it is over.',
@@ -280,6 +305,17 @@ export const learn: Translation<typeof german> = {
 	'learn.4-5.who': 'White has 20 points of territory and 1 captured stone. Who wins with komi?',
 	'learn.4-5.yesWho': 'Right! White gets 21 + 6.5 = 27.5 and wins by half a point.',
 	'learn.4-5.noWho': 'Do not forget the komi: 21 + 6.5 = 27.5. White wins by half a point.',
+	'learn.4-5a.ask': 'All prisoners are in. How many free points does Black have?',
+	'learn.4-5a.intro':
+		'This is how you count at a real board: first the dead stones come off, then each side puts its prisoners into the other’s territory, then you count the free points.',
+	'learn.4-5a.tip': 'Dead stones lie alone in the other side’s territory.',
+	'learn.4-5a.yes': 'Right.',
+	'learn.4-5a.no': 'Count again, only the free points in Black’s territory.',
+	'learn.4-5a.who': 'White gets {komi} points komi on top. Who wins?',
+	'learn.4-5a.yesWho': 'Right, White wins.',
+	'learn.4-5a.noWho': 'White wins: add the {komi} points komi to White’s free points.',
+	'learn.4-5a.end':
+		'White wins by {lead} points. The same comes out as in task 4-5 with territory and prisoners: Black {blackSum}, White {whiteSum} with komi. A captured stone is one point. A dead stone brings its point in the territory and joins the prisoners as well.',
 	'learn.5-1.ask': 'Fence in the 9 glowing points with as few stones as possible.',
 	'learn.5-1.intro':
 		'Where is it easiest to make territory? Try the corner, the side and the middle. Click one of your stones to take it away again.',

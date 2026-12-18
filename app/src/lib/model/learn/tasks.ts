@@ -118,6 +118,17 @@ export type FenceTask = TaskBase & {
 	boards: ReadonlyArray<{ x: number; y: number; width: number; height: number; best: number }>;
 };
 
+// Counting at a real board: dead stones off (they join the other side's
+// prisoners), every prisoner into the other territory, then the questions.
+export type FillTask = TaskBase & {
+	kind: 'fill';
+	rows: Rows;
+	prisoners: { black: number; white: number };
+	dead?: ReadonlyArray<Point>;
+	komi?: number;
+	questions?: ChooseTask['questions'];
+};
+
 // An almost finished game played to its end against KataGo.
 export type EndTask = TaskBase & {
 	kind: 'end';
@@ -132,7 +143,8 @@ export type CompareTask = TaskBase & {
 	moves: readonly [Point, Point];
 };
 
-export type Task = MoveTask | ShowTask | ChooseTask | StepsTask | FenceTask | EndTask | CompareTask;
+export type Task =
+	MoveTask | ShowTask | ChooseTask | StepsTask | FenceTask | FillTask | EndTask | CompareTask;
 export type Chapter = { id: 1 | 2 | 3 | 4 | 5; size: string; tasks: ReadonlyArray<Task> };
 
 export const LEARNER: PlayerColor = 'black';
@@ -578,6 +590,23 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				wrong: 'learn.4-3.wrong'
 			},
 			{
+				// Black's 3 prisoners into white's territory (the board of 4-1).
+				id: '4-3a',
+				kind: 'fill',
+				rows: [
+					'...XO....',
+					'...XO....',
+					'...XO....',
+					'XXXXO....',
+					'...XO....',
+					'...XO....',
+					'...XOOOOO',
+					'...XO....',
+					'...XO....'
+				],
+				prisoners: { black: 3, white: 0 }
+			},
+			{
 				id: '4-4',
 				kind: 'end',
 				rows: [
@@ -628,6 +657,45 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 						right: 1,
 						yes: 'learn.4-5.yesWho',
 						no: 'learn.4-5.noWho'
+					}
+				]
+			},
+			{
+				// The real board: dead stones off, prisoners in, count, komi (4-3).
+				id: '4-5a',
+				kind: 'fill',
+				rows: [
+					'...XO....',
+					'.O.XO....',
+					'...XO....',
+					'XXXXO....',
+					'...XO....',
+					'...XO....',
+					'...XOOOOO',
+					'...XO..X.',
+					'...XO....'
+				],
+				dead: [at(1, 1), at(7, 7)],
+				prisoners: { black: 2, white: 1 },
+				komi: 6.5,
+				questions: [
+					{
+						key: 'learn.4-5a.ask',
+						options: [
+							{ key: 'learn.points', n: 20 },
+							{ key: 'learn.points', n: 22 },
+							{ key: 'learn.points', n: 24 }
+						],
+						right: 1,
+						yes: 'learn.4-5a.yes',
+						no: 'learn.4-5a.no'
+					},
+					{
+						key: 'learn.4-5a.who',
+						options: [{ key: 'learn.black' }, { key: 'learn.white' }],
+						right: 1,
+						yes: 'learn.4-5a.yesWho',
+						no: 'learn.4-5a.noWho'
 					}
 				]
 			}
@@ -736,7 +804,9 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'3-7': ['eye', 'alive'],
 	'4-2': ['territory'],
 	'4-3': ['captured', 'alive', 'territory'],
+	'4-3a': ['captured', 'territory'],
 	'4-5': ['captured', 'territory'],
+	'4-5a': ['captured', 'alive', 'territory', 'komi'],
 	'5-1': ['territory'],
 	'5-3': ['territory', 'influence']
 };

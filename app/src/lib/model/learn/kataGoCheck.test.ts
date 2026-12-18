@@ -15,7 +15,7 @@ import {
 	type ShowTask,
 	type StepsTask
 } from './tasks.ts';
-import { territory } from './territory.ts';
+import { territory, withoutDead } from './territory.ts';
 
 type Look = { map: Array<string>; top: Array<string> };
 type Board = { rows: Array<string>; black: Look; white: Look };
@@ -140,6 +140,25 @@ describe('Go lernen against KataGo b18', () => {
 		const count = (look: Look) => look.map.join('').split('+').length - 1;
 		expect(count(boards['4-2'][0].black)).toBeGreaterThanOrEqual(task.goal.points);
 		expect(count(boards['4-2'][0].white)).toBeLessThan(task.goal.points);
+	});
+
+	it('every counting board (fill): territory as counted, exactly the named stones dead', () => {
+		for (const task of TASKS) {
+			if (task.kind !== 'fill') continue;
+			const board = withoutDead(fromRows(task.rows).board, task.dead ?? []);
+			// the point of a dead stone is territory too: KataGo shows the stone dead there
+			for (const look of both(boards[task.id][0])) {
+				for (const p of territory(board, 'black')) expect(at(look, p), task.id).toMatch(/[+o]/);
+				for (const p of territory(board, 'white')) expect(at(look, p), task.id).toMatch(/[-x]/);
+				look.map.forEach((row, y) =>
+					[...row].forEach((c, x) => {
+						const named = (task.dead ?? []).some((p) => p.x === x && p.y === y);
+						if (c === 'x' || c === 'o' || named)
+							expect(c === 'x' || c === 'o', task.id).toBe(named);
+					})
+				);
+			}
+		}
 	});
 
 	it('4-5: the board is settled the way the course counts it', () => {

@@ -286,6 +286,40 @@ describe('Go lernen', () => {
 		await expect.element(page.getByText(/^Genau. Schwarz hat hier 9 und 15 Punkte/)).toBeVisible();
 	});
 
+	it('4-3a: each prisoner into white territory, the count shrinks, the lead stays', async () => {
+		open('4-3a');
+		const { container } = await render(Page);
+		const at = (x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 9 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		await expect.element(page.getByText(/Weiß: 32 Punkte/)).toBeVisible();
+		at(0, 0);
+		await expect.element(page.getByText(/^Hier nicht/)).toBeVisible();
+		at(5, 0);
+		await expect.element(page.getByText(/Weiß: 31 Punkte/)).toBeVisible();
+		at(6, 0);
+		at(7, 0);
+		await expect
+			.element(page.getByText(/^Fertig. Weiß hat jetzt 29 Punkte statt 32/))
+			.toBeVisible();
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('4-5a: "Zeig es mir" takes one dead stone per tap, then lays one prisoner', async () => {
+		open('4-5a');
+		const { container } = await render(Page);
+		const white = stones(container, 'white');
+		const black = stones(container, 'black');
+		await button('Zeig es mir').click();
+		await expect.poll(() => stones(container, 'white')).toBe(white - 1);
+		expect(stones(container, 'black')).toBe(black);
+		await button('Zeig es mir').click();
+		await expect.poll(() => stones(container, 'black')).toBe(black - 1);
+		await button('Zeig es mir').click();
+		await expect.poll(() => stones(container, 'white')).toBe(white);
+	});
+
 	it('4-5: count, then komi decides', async () => {
 		open('4-5');
 		await render(Page);

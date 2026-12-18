@@ -10,6 +10,7 @@
 	import CompareLesson from './CompareLesson.svelte';
 	import EndLesson from './EndLesson.svelte';
 	import FenceLesson from './FenceLesson.svelte';
+	import FillLesson from './FillLesson.svelte';
 	import MoveLesson from './MoveLesson.svelte';
 	import ShowLesson from './ShowLesson.svelte';
 	import StepsLesson from './StepsLesson.svelte';
@@ -41,6 +42,8 @@
 	<StepsLesson {task} {...rest} />
 {:else if task.kind === 'fence'}
 	<FenceLesson {task} {...rest} />
+{:else if task.kind === 'fill'}
+	<FillLesson {task} {...rest} />
 {:else if task.kind === 'end'}
 	<EndLesson {task} {...rest} {blocked} />
 {:else}

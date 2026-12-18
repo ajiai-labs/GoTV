@@ -268,6 +268,34 @@ export const learn = {
 	'learn.4-3.wrong':
 		'Das ist kein toter Stein. Such Steine, die allein im Gebiet des anderen liegen.',
 	'learn.4-3.end': 'Richtig. Tote Steine zählen wie gefangene: ein Punkt für den anderen.',
+	'learn.fill.tapDead': 'Nimm die toten Steine vom Brett: Tipp sie an.',
+	'learn.fill.placeBlack': {
+		one: 'Leg den Gefangenen von Schwarz ins Gebiet von Weiß.',
+		other: 'Leg die {count} Gefangenen von Schwarz ins Gebiet von Weiß, einen nach dem anderen.'
+	},
+	'learn.fill.placeWhite': {
+		one: 'Leg den Gefangenen von Weiß ins Gebiet von Schwarz.',
+		other: 'Leg die {count} Gefangenen von Weiß ins Gebiet von Schwarz, einen nach dem anderen.'
+	},
+	'learn.fill.count': 'Freie Punkte im Gebiet – Schwarz: {black} Punkte, Weiß: {white} Punkte',
+	'learn.fill.notTheirs':
+		'Hier nicht: Gefangene kommen ins Gebiet des anderen. Such dort einen freien Punkt.',
+	'learn.fill.taken': 'Da liegt schon ein Stein. Such einen freien Punkt.',
+	'learn.fill.notDead':
+		'Dieser Stein ist nicht tot. Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.dead': 'Weg damit: Der tote Stein kommt zu den Gefangenen.',
+	'learn.fill.placed': 'Gut so.',
+	'learn.prisoners.black': {
+		one: 'Gefangen von Schwarz: 1',
+		other: 'Gefangen von Schwarz: {count}'
+	},
+	'learn.prisoners.white': { one: 'Gefangen von Weiß: 1', other: 'Gefangen von Weiß: {count}' },
+	'learn.4-3a.ask': 'Leg die Gefangenen ins Gebiet von Weiß.',
+	'learn.4-3a.intro':
+		'Die gefangenen Steine liegen neben dem Brett. Am Ende legt man sie ins Gebiet des anderen. Jeder füllt dort einen freien Punkt.',
+	'learn.4-3a.tip': 'Das Gebiet von Weiß liegt rechts.',
+	'learn.4-3a.end':
+		'Fertig. Weiß hat jetzt {white} Punkte statt {before}. Genauso gut hätte Schwarz die {count} Gefangenen zu seinen Punkten zählen können: Der Abstand bleibt derselbe.',
 	'learn.4-4.ask': 'Spiel die Partie zu Ende.',
 	'learn.4-4.intro':
 		'Oben und unten sind die Grenzen noch offen. Schließ sie. Bringt ein Zug nichts mehr, passt du. Passen beide, ist Schluss.',
@@ -289,6 +317,18 @@ export const learn = {
 	'learn.4-5.yesWho': 'Richtig! Weiß kommt auf 21 + 6,5 = 27,5 und gewinnt mit einem halben Punkt.',
 	'learn.4-5.noWho':
 		'Vergiss das Komi nicht: 21 + 6,5 = 27,5. Weiß gewinnt mit einem halben Punkt.',
+	'learn.4-5a.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.4-5a.intro':
+		'So zählt man am echten Brett: Erst kommen die toten Steine weg, dann legt jeder seine Gefangenen ins Gebiet des anderen, dann zählt man die freien Punkte.',
+	'learn.4-5a.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.4-5a.yes': 'Richtig.',
+	'learn.4-5a.no': 'Zähl noch einmal nur die freien Punkte im schwarzen Gebiet.',
+	'learn.4-5a.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.4-5a.yesWho': 'Richtig, Weiß gewinnt.',
+	'learn.4-5a.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.4-5a.end':
+		'Weiß gewinnt mit {lead} Punkten. Dasselbe kommt heraus wie in Aufgabe 4-5 mit Gebiet und Gefangenen: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Ein gefangener Stein ist ein Punkt. Ein toter Stein bringt seinen Punkt im Gebiet und kommt dazu zu den Gefangenen.',
 	'learn.5-1.ask': 'Umzäune die 9 leuchtenden Punkte mit möglichst wenig Steinen.',
 	'learn.5-1.intro':
 		'Wo macht man am leichtesten Gebiet? Probier es in der Ecke, an der Seite und in der Mitte. Ein Klick auf deinen Stein nimmt ihn wieder weg.',
