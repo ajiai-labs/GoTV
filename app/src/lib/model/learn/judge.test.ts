@@ -374,6 +374,23 @@ describe('learn: every task is a test', () => {
 		expect(simpleAnswer(position, 'white')).not.toBeNull();
 	});
 
+	it('4-4: not over while a cut puts a stone in atari (Nutzer 18.12.2026)', () => {
+		// Black E9 F9, white G9: black G8 would cut G9 off and put it in atari.
+		const position = fromRows([
+			'....XXO..',
+			'....XO...',
+			'....XO...',
+			'...XXO...',
+			'...XOO...',
+			'...XXO...',
+			'....XO...',
+			'...XXO...',
+			'...XOO...'
+		]);
+		expect(isOver(position)).toBe(false);
+		expect(simpleAnswer(position, 'white')).toEqual({ x: 6, y: 1 });
+	});
+
 	it('2-3: a stone there is a taken point, not one to play on', () => {
 		const task = get<StepsTask>('2-3');
 		expect(judgeStep(task, 0, startOf(task), { x: 2, y: 2 }).reason.key).toBe(
