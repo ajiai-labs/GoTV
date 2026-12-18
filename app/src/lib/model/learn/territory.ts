@@ -33,6 +33,13 @@ export function areasOf(board: BoardState): Array<Area> {
 	return areas;
 }
 
+// The board after the dead stones are taken off at the end (a new board; the
+// stones go to the prisoners of the other side). Counting and "is it over"
+// run on it - an area with a dead stone in it is nobody's otherwise.
+export function withoutDead(board: BoardState, dead: ReadonlyArray<Point>): BoardState {
+	return board.map((row, y) => row.map((c, x) => (hasPoint(dead, { x, y }) ? undefined : c)));
+}
+
 export function territory(board: BoardState, color: PlayerColor): Array<Point> {
 	return areasOf(board).flatMap((area) => (area.owner === color ? area.points : []));
 }
