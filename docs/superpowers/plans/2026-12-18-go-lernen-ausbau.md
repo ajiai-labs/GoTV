@@ -288,3 +288,58 @@ Felder. Die Mischrunde ist ein eigener Vorrat (`pool.ts`) mit Ziehlogik (`round.
 - [ ] Zusammenführen in `feature/go-tv` (nach `npm run test:webkit` im Hauptordner), pushen auf `feature/go-tv` und
   `master`, `gh run list --workflow ci.yml` ansehen. Kein Tag ohne ausdrückliches OK des Nutzers.
 - [ ] Dem Nutzer zum Ausprobieren geben (am besten mit jemandem, der noch nie gespielt hat).
+
+---
+
+## Korrekturen nach Codex und DeepSeek (18.12.2026) – verbindlich, gehen den Tasks oben vor
+
+Beide haben den Plan gegen Spezifikation und Code gelesen; jeder Punkt unten ist im Code nachgeprüft.
+
+**Reihenfolge:** Task 4 (tote Steine) kommt vor Task 3 (`fill`). Die Zahl „28 von 37“ und alle neun „Neu“-Marker
+kommen mit Task 6 (dann gibt es 37), nicht mit Task 5. Jeder Task passt den Kapitelzähler-Test
+(`judge.test.ts`, `CHAPTERS.map(...length)`) und `kataGoCheck.json` gleich mit an – das Skript läuft je Task (rund
+2 Minuten), damit jeder Zwischenstand grün ist.
+
+1. **Mauer sicher (beide, HIGH).** `solveLife` hält jeden Angreiferstein außerhalb der Region für uneinnehmbar – genau
+   das machte 4-1/4-3 falsch. Für jede Leben-und-Tod-Region (A, B, C, 6-2, Vorrat) gilt zusätzlich eins von beiden, im
+   Test geprüft: (a) `wallsSafe(board, region, attacker)` (neu, `lifeSolver.ts`): jede an die Region grenzende Gruppe
+   des Angreifers umschließt außerhalb der Region mindestens zwei getrennte eigene Gebiete; oder (b) in
+   `kataGoCheck.json` bleibt jeder Mauerstein mit beiden Farben am Zug groß geschrieben (lebt). Jede Lösungsfolge wird mit
+   `play()` nachgespielt.
+2. **Prüfung als Zustandsmaschine (beide, HIGH).** `ExamState = { position, prisoners, passes, dead, history }`,
+   `examStep(task, state, action)` mit `action` = Zug, Passen, Zurücknehmen – dieselbe Funktion für Ansicht und Test.
+   Schwarz darf nur die hinterlegten Schließpunkte spielen (Schlüssel von `replies`); jeder andere erlaubte Zug ist
+   `waste` mit Hinweis und Zurücknehmen und kommt nie in einen Endstand. Höchstens drei Grenzen. Der Test erzeugt jede
+   Reihenfolge selbst (n! Stück, Anzahl geprüft) und spielt jede bis zur Wertung; unterwegs Geschlagenes wandert zu den
+   Gefangenen, `dead` gilt nur für die Steine, die am Ende noch liegen.
+3. **Einräumen zählt nicht neu (Codex, HIGH).** Ein eingelegter Stein macht ein Gebiet für `areasOf` zu „niemandes“
+   (4-1: Weiß fiele von 32 auf 8). `fill.ts` bestimmt die Gebietspunkte einmal nach dem Abräumen (`fields`) und führt
+   eingelegte Steine getrennt (`placed: Array<Point>`); gezählt wird `fields − placed`. Test: mehrere
+   Einräum-Reihenfolgen ergeben dasselbe wie `score()`.
+4. **Tote Steine ohne Sonderweg (Codex, MEDIUM).** Statt `dead`-Parameter an `openPoints`/`isOver`: der Endtest bekommt das
+   abgeräumte Brett (`withoutDead`) durch den bestehenden Pfad inkl. `cutPoints`. Test: toter Stein plus offener Schnitt
+   ist nicht fertig.
+5. **Gefangenen-Steine neben dem Brett (DeepSeek, HIGH)** gibt es noch nicht: neues `ui/learn/PrisonerStones.svelte`
+   (Task 3), benutzt von Fill, Exam und Steps (A).
+6. **A und B (beide, MEDIUM/LOW).** A: `early: { eye: Point; group: Point; key }` und `glowLiberties: Point` auf der
+   Aufgabe (nicht am Schritt); `judgeStep` prüft `early` vor dem allgemeinen „wrong“, die Zahl kommt aus der aktuellen
+   Stellung. B: zwei feste Schritte mit je einem Auge, kein `other`. B erklärt „lebt“ (`words: ['alive']` wandert von 3-2
+   nach B; der Einleitungssatz von 3-2 wird Wiederholung).
+7. **Fortschritt (beide, MEDIUM).** `markLearned` und `saveResult` erhalten das jeweils andere Feld; `mergeLearned` führt
+   `results` je Kennung nach `at` zusammen; der bestehende `restoreBackup`-Test (`Backup.ts`) bekommt Zeitkonflikte,
+   ungültige Ergebnisse und einen Kursabschluss danach.
+8. **„Zeig es mir“ Zug für Zug in allen neuen Aufgaben (Codex, MEDIUM)** – Move, Steps, Choose, Fill, Exam und alle
+   Rundentypen: ein Tipp auf „Nächster Zug ›“ = genau ein Zug (Test). Bei C auch eine tote Gruppe vor der letzten Frage.
+9. **Mischrunde (beide, MEDIUM/LOW).** Gewertet wird je Stellung genau einmal, beim Lösen oder beim Verlassen (auch
+   Zurück-Navigation, Stufenwechsel). „Zeig es mir“ = verpasst, auch wenn danach gelöst; Fehlversuch mit Tipp = gelöst.
+   Reihenfolge beim Ziehen: verpasst → nie gesehen → gelöst (älteste zuerst). Vorrats-Invariante je Stufe: mindestens 5
+   Stellungen, davon mindestens 4 keine Zählaufgabe (Test). Pool-Kennungen kollidieren nicht mit Kurskennungen und
+   führen kein neues Wort ein (Test).
+10. **6-1: Weiß antwortet auch nach dem Treffer (Codex, MEDIUM).** `MoveTask.replyAfter?: true` – `judge` gibt dann im
+    Erfolgszweig die Antwort von Weiß mit; Seiten-Test: sie steht vor „Weiter“ auf dem Brett.
+11. **KataGo-Gegenprobe je Zug (Codex, HIGH).** Das Skript speichert außer den Ausgangsbrettern je Aufgabe die richtigen
+    Züge und die festen Antworten von Weiß, bewertet mit `evaluateMove` (Komi der Aufgabe); der Test verlangt höchstens 1
+    Punkt Abstand zu KataGos bestem Zug – Ausnahmen nur in einer benannten Liste mit Grund (Fang-Übungen 1-3, 1-4, 2-4:
+    die Steine sind ohnehin tot, KataGo spielt zuerst woanders). Leer bleibt nur 5-1 (Umzäunen, kein Go-Brett).
+12. **Kleinigkeiten:** `tapDead` auf einen lebenden Stein → `learn.fill.notDead` (Test); `withoutDead` bricht
+    `kataGoAnswer`/`movesLeft` in 4-4 nicht (Test); die Runde schreibt nie `done` (Test).
