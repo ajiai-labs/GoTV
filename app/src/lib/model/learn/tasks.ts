@@ -87,6 +87,13 @@ export type StepsTask = TaskBase & {
 	kind: 'steps';
 	rows: Rows;
 	ko?: Point;
+	// A move into the eye before its time: refused with its own sentence,
+	// {count} = the group's liberties besides the eye (3-1a).
+	early?: { eye: Point; group: Point; key: MessageKey };
+	// the liberties of this group light up all the time
+	glowLiberties?: Point;
+	// "Zeig es mir": one tap plays the step (new tasks only)
+	showMe?: true;
 	steps: ReadonlyArray<{
 		key: MessageKey;
 		points: ReadonlyArray<Point>;
@@ -289,9 +296,61 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				wrong: 'learn.3-1.wrong'
 			},
 			{
+				// The learner attacks: outside first, the eye last (Nutzer 17.12.2026).
+				id: '3-1a',
+				kind: 'steps',
+				rows: ['.O.O.X.', 'XOOOXX.', 'XXXXX..', '.......', '.......', '.......', '.......'],
+				early: { eye: at(2, 0), group: at(1, 0), key: 'learn.3-1a.early' },
+				glowLiberties: at(1, 0),
+				showMe: true,
+				steps: [
+					{
+						key: 'learn.3-1a.ask',
+						points: [at(0, 0), at(4, 0)],
+						done: 'learn.3-1a.one',
+						wrong: 'learn.3-1a.wrong'
+					},
+					{
+						key: 'learn.3-1a.more',
+						points: [at(0, 0), at(4, 0)],
+						done: 'learn.3-1a.two',
+						wrong: 'learn.3-1a.wrong'
+					},
+					{
+						key: 'learn.3-1a.last',
+						points: [at(2, 0)],
+						done: 'learn.3-1a.end',
+						wrong: 'learn.3-1a.wrongLast'
+					}
+				]
+			},
+			{
+				// Two eyes: try each one - both refused.
+				id: '3-1b',
+				kind: 'steps',
+				words: ['alive'],
+				rows: ['.O.OX..', 'OOOOX..', 'XXXXX..', '.......', '.......', '.......', '.......'],
+				showMe: true,
+				steps: [
+					{
+						key: 'learn.3-1b.ask',
+						points: [at(0, 0)],
+						forbidden: 'suicide',
+						done: 'learn.3-1b.first',
+						wrong: 'learn.3-1b.wrong'
+					},
+					{
+						key: 'learn.3-1b.second',
+						points: [at(2, 0)],
+						forbidden: 'suicide',
+						done: 'learn.3-1b.end',
+						wrong: 'learn.3-1b.wrongSecond'
+					}
+				]
+			},
+			{
 				id: '3-2',
 				kind: 'choose',
-				words: ['alive'],
 				rows: ['X.X.XO.', 'XXXXXO.', 'OOOOOO.', '.......', '.......', '.......', '.......'],
 				glow: [at(1, 0), at(3, 0)],
 				questions: [
@@ -610,7 +669,9 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'2-5': ['captured'],
 	'2-6': ['liberty', 'atari', 'ko'],
 	'3-1': ['liberty'],
-	'3-2': ['eye'],
+	'3-1a': ['liberty', 'eye', 'captured'],
+	'3-1b': ['liberty', 'eye'],
+	'3-2': ['eye', 'alive'],
 	'3-3': ['captured', 'eye'],
 	'3-4': ['eye'],
 	'3-5': ['eye'],

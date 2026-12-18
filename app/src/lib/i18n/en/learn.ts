@@ -156,6 +156,34 @@ export const learn: Translation<typeof german> = {
 	'learn.3-1.wrong': 'That is not an eye. Find the free point Black surrounds on all sides.',
 	'learn.3-1.end':
 		'Right. White may not play into an eye as long as the group has liberties outside.',
+	'learn.3-1a.ask': 'Capture the white group. It has only one eye.',
+	'learn.3-1a.intro':
+		'Now you attack. The white stones have one eye and two liberties outside. The glowing points are their liberties.',
+	'learn.3-1a.tip': 'Close the liberties outside first.',
+	'learn.3-1a.one': 'Good. Now White has only one liberty left outside.',
+	'learn.3-1a.more': 'Close the last liberty outside as well.',
+	'learn.3-1a.two': 'Now the white stones only have their eye left.',
+	'learn.3-1a.last': 'Now play into the eye.',
+	'learn.3-1a.end':
+		'Captured! In the end an eye is only one liberty. Whoever fills it captures the group.',
+	'learn.3-1a.wrong': 'That takes no liberty from the white stones. Play right next to them.',
+	'learn.3-1a.wrongLast': 'The white stones have only one liberty left: their eye.',
+	'learn.3-1a.early': {
+		one: 'Too early: your stone would have no liberty there, and the white stones still have one outside.',
+		other:
+			'Too early: your stone would have no liberty there, and the white stones still have {count} outside.'
+	},
+	'learn.3-1b.ask': 'Play into the eye in the corner.',
+	'learn.3-1b.intro':
+		'This white group has two eyes. A group nobody can capture any more is alive. Try whether you can get in.',
+	'learn.3-1b.tip': 'The eye in the corner is at the top left.',
+	'learn.3-1b.first':
+		'Forbidden: your stone would have no liberty there and captures nothing – the group still has its other eye.',
+	'learn.3-1b.wrong': 'Play into the eye in the corner, at the very top left.',
+	'learn.3-1b.second': 'Now try the other eye.',
+	'learn.3-1b.end':
+		'Forbidden as well. You may not play into either eye alone, and both at once is impossible. That is why the group is alive for ever.',
+	'learn.3-1b.wrongSecond': 'Play into the other eye, just to the right.',
 	'learn.3-2.ask': 'Is this black group alive?',
 	'learn.3-2.intro':
 		'Outside it is completely surrounded. Inside it has two eyes. A group nobody can capture any more is alive.',

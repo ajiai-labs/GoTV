@@ -332,6 +332,17 @@ export function judgeStep(
 	const step = task.steps[index];
 	const stay = { after: position, reply: null };
 	const played = play(position, p, LEARNER);
+	const early = task.early;
+	if (early && samePoint(p, early.eye) && !played.ok && played.error === 'suicide') {
+		const outside = (groupAt(position.board, early.group)?.liberties ?? []).filter(
+			(q) => !samePoint(q, early.eye)
+		);
+		return {
+			result: 'wrong',
+			reason: { key: early.key, params: { count: outside.length } },
+			...stay
+		};
+	}
 	if (step.forbidden) {
 		const refused = !played.ok && played.error === step.forbidden && hasPoint(step.points, p);
 		if (refused) return { result: 'done', reason: { key: step.done }, ...stay };

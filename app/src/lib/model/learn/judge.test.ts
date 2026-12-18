@@ -297,11 +297,14 @@ describe('learn: every task is a test', () => {
 			for (const key of [step.key, step.done, step.wrong]) checkText(task.id, key);
 			for (const p of points(task.rows.length)) {
 				const { result } = judgeStep(task, i, position, p);
-				expect(result === 'done').toBe(hasPoint(step.points, p));
+				// a point of the step taken already is no answer any more
+				const free = !position.board[p.y][p.x];
+				expect(result === 'done').toBe(hasPoint(step.points, p) && free);
 			}
-			const verdict = judgeStep(task, i, position, step.points[0]);
+			const first = step.points.find((p) => !position.board[p.y][p.x]) ?? step.points[0];
+			const verdict = judgeStep(task, i, position, first);
 			if (step.forbidden)
-				expect(play(position, step.points[0], LEARNER)).toMatchObject({ error: step.forbidden });
+				expect(play(position, first, LEARNER)).toMatchObject({ error: step.forbidden });
 			if (step.threatens) {
 				// Every threat is an atari, and white gets the stone out of it.
 				for (const p of step.points) {
@@ -312,6 +315,43 @@ describe('learn: every task is a test', () => {
 			}
 			position = verdict.reply?.after ?? verdict.after;
 		});
+	});
+
+	// The white group of 3-1a: one eye at C7, outside only A7 and E7 free.
+	it('3-1a: the eye too early is refused, with the outside liberties counted', () => {
+		const task = get<StepsTask>('3-1a');
+		const eye = { x: 2, y: 0 };
+		let position = startOf(task);
+		const early = judgeStep(task, 0, position, eye);
+		expect(early.result).toBe('wrong');
+		expect(early.reason).toEqual({ key: 'learn.3-1a.early', params: { count: 2 } });
+		position = judgeStep(task, 0, position, { x: 4, y: 0 }).after;
+		expect(judgeStep(task, 1, position, eye).reason.params).toEqual({ count: 1 });
+		position = judgeStep(task, 1, position, { x: 0, y: 0 }).after;
+		const last = judgeStep(task, 2, position, eye);
+		expect(last.result).toBe('done');
+		expect(groupAt(last.after.board, { x: 1, y: 0 })).toBeNull();
+		// proved: dead even if white moves first, and the black wall stays
+		const region = [{ x: 0, y: 0 }, eye, { x: 4, y: 0 }];
+		const target = { x: 1, y: 0 };
+		expect(solveLife({ board: startOf(task).board, region, target, toPlay: 'white' }).status).toBe(
+			'dead'
+		);
+	});
+
+	it('3-1b: both eyes are refused, the group lives', () => {
+		const task = get<StepsTask>('3-1b');
+		const start = startOf(task);
+		expect(judgeStep(task, 0, start, { x: 0, y: 0 }).result).toBe('done');
+		expect(judgeStep(task, 1, start, { x: 2, y: 0 }).result).toBe('done');
+		expect(judgeStep(task, 1, start, { x: 0, y: 0 }).result).toBe('wrong');
+		const region = [
+			{ x: 0, y: 0 },
+			{ x: 2, y: 0 }
+		];
+		expect(
+			solveLife({ board: start.board, region, target: { x: 1, y: 0 }, toPlay: 'black' }).status
+		).toBe('lives');
 	});
 
 	it('2-6: not back at once, allowed after the threat, then white may not', () => {
@@ -446,7 +486,7 @@ describe('learn: every task is a test', () => {
 		}
 		for (const key of Object.keys(de).filter((k) => k.startsWith('learn.')))
 			expect(en[key as MessageKey], key).toBeTruthy();
-		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 8, 5, 3]);
+		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 10, 5, 3]);
 		expect(nextTask('1-6')?.id).toBe('2-1');
 		expect(nextTask('5-3')).toBeNull();
 		expect(taskById('9-9')).toBeNull();

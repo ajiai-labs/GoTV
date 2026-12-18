@@ -12,7 +12,8 @@ import {
 	wantedPoints,
 	type ChooseTask,
 	type MoveTask,
-	type ShowTask
+	type ShowTask,
+	type StepsTask
 } from './tasks.ts';
 import { territory } from './territory.ts';
 
@@ -72,6 +73,29 @@ describe('Go lernen against KataGo b18', () => {
 			for (const look of both(boards[id][0]))
 				for (const p of black) expect(at(look, p), id).toBe(state);
 		}
+	});
+
+	// The life solver takes the attacker's stones outside as safe - this is
+	// where that is checked (4-1/4-3 went wrong without it).
+	it('3-1a: the white group is dead and the black wall lives, whoever moves first', () => {
+		const rows = (taskById('3-1a') as StepsTask).rows;
+		for (const look of both(boards['3-1a'][0]))
+			rows.forEach((row, y) =>
+				[...row].forEach((c, x) => {
+					if (c === 'O') expect(at(look, { x, y })).toBe('o');
+					if (c === 'X') expect(at(look, { x, y })).toBe('X');
+				})
+			);
+	});
+
+	it('3-1b: the white group with two eyes lives, whoever moves first', () => {
+		const rows = (taskById('3-1b') as StepsTask).rows;
+		for (const look of both(boards['3-1b'][0]))
+			rows.forEach((row, y) =>
+				[...row].forEach((c, x) => {
+					if (c === 'O') expect(at(look, { x, y })).toBe('O');
+				})
+			);
 	});
 
 	it('3-3: with white to move the point is no black eye', () => {

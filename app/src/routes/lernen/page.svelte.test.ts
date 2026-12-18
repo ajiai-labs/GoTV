@@ -52,7 +52,7 @@ describe('Go lernen', () => {
 		localStorage.setItem('gotv.learn', '{"done":["1-1","1-2"]}');
 		open(null);
 		const { container } = await render(Page);
-		await expect.element(page.getByText('2 von 28 geschafft')).toBeVisible();
+		await expect.element(page.getByText(`2 von ${TASKS.length} geschafft`)).toBeVisible();
 		await expect
 			.element(page.getByRole('link', { name: 'Weiter lernen' }))
 			.toHaveAttribute('href', '/lernen?a=1-3');
@@ -208,6 +208,31 @@ describe('Go lernen', () => {
 			.element(page.getByText(/^Geht nicht! Dein Stein hätte dort keine Freiheit/))
 			.toBeVisible();
 		expect(stones(container, 'black')).toBe(0);
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('3-1a: the liberties glow, the eye too early is counted, then the group comes off', async () => {
+		open('3-1a');
+		const { container } = await render(Page);
+		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(3);
+		click(container, 2, 0);
+		await expect.element(page.getByText(/^Zu früh: .* haben außen noch 2\./)).toBeVisible();
+		click(container, 0, 0);
+		await expect.poll(() => container.querySelectorAll('circle.glow').length).toBe(2);
+		click(container, 4, 0);
+		click(container, 2, 0);
+		await expect.element(page.getByText(/^Gefangen! Ein Auge ist am Schluss/)).toBeVisible();
+		expect(stones(container, 'white')).toBe(0);
+	});
+
+	it('3-1b: "Zeig es mir" plays one step per tap', async () => {
+		open('3-1b');
+		await render(Page);
+		await button('Zeig es mir').click();
+		await expect.element(page.getByText(/^Verboten: Dein Stein/)).toBeVisible();
+		await expect.element(button('Weiter')).not.toBeInTheDocument();
+		await button('Zeig es mir').click();
+		await expect.element(page.getByText(/^Auch verboten/)).toBeVisible();
 		await expect.element(button('Weiter')).toBeVisible();
 	});
 
@@ -431,11 +456,11 @@ describe('Go lernen', () => {
 		expect(page.getByText(/Auge: ein freier Punkt/).query()).toBeNull();
 	});
 
-	it('finished is who solved all 28, wherever the last one was', async () => {
+	it('finished is who solved all of them, wherever the last one was', async () => {
 		open(null);
 		localStorage.setItem('gotv.learn', JSON.stringify({ done: ['5-3'] }));
 		const first = await render(Page);
-		await expect.element(page.getByText('1 von 28 geschafft')).toBeVisible();
+		await expect.element(page.getByText(`1 von ${TASKS.length} geschafft`)).toBeVisible();
 		expect(page.getByText(/^Geschafft! Du kennst die Regeln/).query()).toBeNull();
 		await first.unmount();
 		localStorage.setItem('gotv.learn', JSON.stringify({ done: TASKS.map((task) => task.id) }));

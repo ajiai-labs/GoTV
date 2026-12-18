@@ -161,6 +161,34 @@ export const learn = {
 	'learn.3-1.wrong': 'Das ist kein Auge. Such den freien Punkt, den Schwarz ringsum einschließt.',
 	'learn.3-1.end':
 		'Genau. In ein Auge darf Weiß nicht setzen, solange die Gruppe außen noch Freiheiten hat.',
+	'learn.3-1a.ask': 'Fang die weiße Gruppe. Sie hat nur ein Auge.',
+	'learn.3-1a.intro':
+		'Jetzt greifst du an. Die weißen Steine haben ein Auge und außen noch zwei Freiheiten. Die leuchtenden Punkte sind ihre Freiheiten.',
+	'learn.3-1a.tip': 'Mach zuerst die Freiheiten außen zu.',
+	'learn.3-1a.one': 'Gut. Jetzt hat Weiß außen nur noch eine Freiheit.',
+	'learn.3-1a.more': 'Mach auch die letzte Freiheit außen zu.',
+	'learn.3-1a.two': 'Jetzt bleibt den weißen Steinen nur noch ihr Auge.',
+	'learn.3-1a.last': 'Setz jetzt ins Auge.',
+	'learn.3-1a.end':
+		'Gefangen! Ein Auge ist am Schluss nur noch eine Freiheit. Wer sie füllt, fängt die Gruppe.',
+	'learn.3-1a.wrong': 'Das nimmt den weißen Steinen keine Freiheit. Setz direkt neben sie.',
+	'learn.3-1a.wrongLast': 'Die weißen Steine haben nur noch eine Freiheit: ihr Auge.',
+	'learn.3-1a.early': {
+		one: 'Zu früh: Dein Stein hätte dort keine Freiheit, und die weißen Steine haben außen noch eine.',
+		other:
+			'Zu früh: Dein Stein hätte dort keine Freiheit, und die weißen Steine haben außen noch {count}.'
+	},
+	'learn.3-1b.ask': 'Setz in das Auge in der Ecke.',
+	'learn.3-1b.intro':
+		'Diese weiße Gruppe hat zwei Augen. Eine Gruppe, die niemand mehr fangen kann, lebt. Probier aus, ob du hineinkommst.',
+	'learn.3-1b.tip': 'Das Auge in der Ecke ist oben links.',
+	'learn.3-1b.first':
+		'Verboten: Dein Stein hätte dort keine Freiheit und fängt nichts – die Gruppe hat ja noch ihr anderes Auge.',
+	'learn.3-1b.wrong': 'Setz in das Auge in der Ecke, ganz oben links.',
+	'learn.3-1b.second': 'Jetzt versuch das andere Auge.',
+	'learn.3-1b.end':
+		'Auch verboten. In jedes Auge allein darfst du nicht, und beide auf einmal geht nicht. Deshalb lebt die Gruppe für immer.',
+	'learn.3-1b.wrongSecond': 'Setz in das andere Auge, gleich rechts daneben.',
 	'learn.3-2.ask': 'Lebt diese schwarze Gruppe?',
 	'learn.3-2.intro':
 		'Außen ist sie ganz umzingelt. Innen hat sie zwei Augen. Eine Gruppe, die niemand mehr fangen kann, lebt.',
