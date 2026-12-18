@@ -43,7 +43,16 @@ nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen 
    4-1/4-3 korrigiert. Offen: weitere „unlogische“ Beispiele, die der Nutzer nennt (Nummer oder Bild).
 2. Ausbau Go lernen gebaut (Worktree `shinkgs-lernen-ausbau`, Abschnitt „Go lernen – Ausbau (18.12.2026)“); vor dem
    Zusammenführen: Prüfung durch Codex/DeepSeek, WebKit im Hauptordner, Freigabe des Nutzers.
-3. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
+3. **Morgen bauen (Nutzer 19.12.2026, nach Ansicht der Vorschau):** Weiß im Endspiel von 4-4 handelt noch unlogisch. Ursache
+   (eigene Messung 18.12. und eine Analyse, die der Nutzer eingebracht hat): die Browser-Engine zählt wie Flächenzählung, der
+   Kurs Gebiet plus Gefangene; die Unterschiede der offenen Grenzpunkte sind kleiner als das Suchrauschen (800 Visits);
+   der 10-%-Filter in `pickAnswer` lässt manchmal keinen Grenzpunkt übrig, dann springt `simpleAnswer` ein (zwei Logiken).
+   Vorschlag: Weiß' Antwort im Endspiel exakt nach den Kursregeln ausrechnen - alle Folgen der offenen Punkte (`movesLeft`:
+   Grenzpunkte und Schnitte) per Minimax mit japanischer Zählung (Gebiet + Gefangene), in Millisekunden, ohne KataGo; KataGo
+   bleibt für Gebietskarte und „etwa“-Schätzungen. Nur wenn zu viele Punkte offen sind: KataGo mit Gleichstand unter
+   ~0,5 Punkten nach Kurslogik entscheiden. Vorher den Nutzer fragen, welcher Zug ihm unlogisch vorkam (Bild).
+   Erst danach zusammenführen (Vorschau im Worktree, Port 5211).
+4. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
    WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
    false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
 
