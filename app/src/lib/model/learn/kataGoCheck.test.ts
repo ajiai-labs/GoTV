@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '../types.ts';
 import check from './kataGoCheck.json';
 import { examEndings, examFill } from './exam.ts';
+import { POOL } from './pool.ts';
 import { groupAt, fromRows, toRows } from './position.ts';
 import {
 	TASKS,
@@ -23,6 +24,10 @@ import { territory, withoutDead } from './territory.ts';
 type Look = { map: Array<string>; top: Array<string> };
 type Board = { rows: Array<string>; black: Look; white: Look };
 const boards = check.tasks as Record<string, Array<Board>>;
+type Rated = { color: 'black' | 'white'; point: Point; lead: number | null; best: number | null };
+const checks = (check as unknown as { checks: Record<string, Array<Rated>> }).checks;
+// the course and the pool of the mixed round
+const ALL: ReadonlyArray<Task> = [...TASKS, ...POOL.map((item) => item.task)];
 const at = (look: Look, p: Point) => look.map[p.y][p.x];
 const both = (board: Board) => [board.black, board.white];
 // every board of a task, in the order the script works them out
@@ -43,7 +48,7 @@ const groupOf = (rows: ReadonlyArray<string>, p: Point) =>
 
 describe('Go lernen against KataGo b18', () => {
 	it('was worked out on the boards the course has now', () => {
-		for (const task of TASKS) {
+		for (const task of ALL) {
 			const rows = boardsOf(task);
 			expect(
 				boards[task.id]?.map((board) => board.rows),
@@ -171,6 +176,55 @@ describe('Go lernen against KataGo b18', () => {
 		expect(field.every((p) => at(open, p) === '+')).toBe(false);
 	});
 
+	it('pool: life and death as the goal says, for both sides to move; borders whole once closed', () => {
+		for (const item of POOL) {
+			const task = item.task;
+			if (task.kind !== 'move') continue;
+			const [look] = boards[item.id];
+			if (task.goal.type === 'life' || task.goal.type === 'kill') {
+				const [mover, other] = task.goal.type === 'life' ? ['X', 'x'] : ['o', 'O'];
+				for (const p of groupOf(task.rows, task.goal.target)) {
+					expect(at(look.black, p), item.id).toBe(mover);
+					expect(at(look.white, p), item.id).toBe(other);
+				}
+			}
+			if (task.goal.type === 'close') {
+				const count = (l: Look) => l.map.join('').split('+').length - 1;
+				expect(count(look.black), item.id).toBeGreaterThanOrEqual(task.goal.points);
+				expect(count(look.white), item.id).toBeLessThan(task.goal.points);
+			}
+		}
+	});
+
+	// The move the course calls right is at most a point behind KataGo's best
+	// (black's view; for white the other way round). Where KataGo plays
+	// elsewhere first, the reason is named here.
+	const ELSEWHERE: Record<string, string> = {
+		'1-1': 'any stone is right: the task is to place one',
+		'1-3': 'the white stone is dead already - KataGo takes a bigger point first',
+		'1-4': 'the two stones are dead already - KataGo takes a bigger point first',
+		'2-4': 'the three stones are dead already - KataGo takes a bigger point first',
+		'pool-capture-1': 'like 1-3, turned',
+		'pool-capture-2': 'like 1-3, turned',
+		'pool-capture-3': 'like 1-3, moved'
+	};
+	it('every right move and every fixed answer of white is at most a point behind KataGo', () => {
+		const behind: Array<string> = [];
+		for (const [id, list] of Object.entries(checks)) {
+			for (const item of list) {
+				if (item.lead === null || item.best === null) throw new Error(`${id}: not rated`);
+				const loss = item.color === 'black' ? item.best - item.lead : item.lead - item.best;
+				if (loss > 1 && !ELSEWHERE[id])
+					behind.push(`${id} ${item.point.x},${item.point.y}: ${loss.toFixed(1)}`);
+			}
+		}
+		expect(behind).toEqual([]);
+		// every task with a right move was rated
+		for (const task of ALL)
+			if (task.kind === 'move' || task.kind === 'pick' || task.kind === 'exam')
+				expect(checks[task.id], task.id).toBeDefined();
+	});
+
 	it('4-2: the territory is only whole once black closes the hole', () => {
 		const task = taskById('4-2') as MoveTask;
 		if (task.goal.type !== 'close') throw new Error('4-2');
@@ -180,7 +234,7 @@ describe('Go lernen against KataGo b18', () => {
 	});
 
 	it('every counting board (fill, endings of the final test): territory as counted, exactly the named stones dead', () => {
-		const counted = TASKS.flatMap((task) =>
+		const counted = ALL.flatMap((task) =>
 			task.kind === 'fill'
 				? [{ task, worked: boards[task.id][0] }]
 				: task.kind === 'exam'

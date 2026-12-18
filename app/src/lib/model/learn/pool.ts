@@ -27,6 +27,11 @@ const mirror: Map = ({ x, y }, n) => ({ x: n - 1 - x, y });
 const shift =
 	(dx: number, dy: number): Map =>
 	({ x, y }) => ({ x: x + dx, y: y + dy });
+// first one, then the other
+const then =
+	(first: Map, second: Map): Map =>
+	(p, n) =>
+		second(first(p, n), n);
 
 function moveRows(rows: Rows, map: Map): Array<string> {
 	const n = rows.length;
@@ -232,7 +237,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		id: 'pool-capture-3',
 		level: 'easy',
 		theme: 'capture',
-		task: moved('pool-capture-3', 'pool.capture', CAPTURE, shift(-2, 2))
+		task: moved('pool-capture-3', 'pool.capture', CAPTURE, back)
 	},
 	{
 		id: 'pool-save-1',
@@ -250,7 +255,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		id: 'pool-save-3',
 		level: 'easy',
 		theme: 'save',
-		task: moved('pool-save-3', 'pool.save', SAVE, shift(-1, 1))
+		task: moved('pool-save-3', 'pool.save', SAVE, half)
 	},
 	{
 		id: 'pool-connect-1',
@@ -262,7 +267,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		id: 'pool-connect-2',
 		level: 'easy',
 		theme: 'connect',
-		task: moved('pool-connect-2', 'pool.connect', CONNECT, shift(1, 2))
+		task: moved('pool-connect-2', 'pool.connect', CONNECT, shift(-1, -1))
 	},
 	{
 		id: 'pool-count-easy',
@@ -281,7 +286,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		id: 'pool-cut-2',
 		level: 'medium',
 		theme: 'cut',
-		task: moved('pool-cut-2', 'pool.cut', EITHER, mirror)
+		task: moved('pool-cut-2', 'pool.cut', EITHER, back)
 	},
 	{
 		id: 'pool-cut-3',
@@ -311,7 +316,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		id: 'pool-connect-3',
 		level: 'medium',
 		theme: 'connect',
-		task: moved('pool-connect-3', 'pool.connect', CONNECT, back)
+		task: moved('pool-connect-3', 'pool.connect', CONNECT, then(turn, shift(1, 1)))
 	},
 	{
 		id: 'pool-count-medium',
@@ -320,7 +325,7 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		task: count(
 			'pool-count-medium',
 			'pool.countMedium',
-			COUNT_7,
+			moveRows(COUNT_7, mirror),
 			{ prisoners: { black: 2, white: 1 } },
 			[11, 13, 15],
 			1
@@ -382,8 +387,12 @@ export const POOL: ReadonlyArray<PoolItem> = [
 		task: count(
 			'pool-count-hard',
 			'pool.countHard',
-			COUNT_9,
-			{ dead: [at(1, 1), at(7, 7)], prisoners: { black: 3, white: 2 }, komi: 6.5 },
+			moveRows(COUNT_9, half),
+			{
+				dead: [at(1, 1), at(7, 7)].map((p) => half(p, 9)),
+				prisoners: { black: 3, white: 2 },
+				komi: 6.5
+			},
 			[19, 21, 23],
 			1
 		)

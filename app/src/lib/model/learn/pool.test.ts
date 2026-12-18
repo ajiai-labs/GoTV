@@ -25,6 +25,18 @@ describe('the pool of the mixed round', () => {
 		}
 	});
 
+	it('no two positions are the same board, none is a board of the course', () => {
+		const key = (rows: ReadonlyArray<string>) => rows.join('/');
+		const course = new Set(TASKS.flatMap((task) => ('rows' in task ? [key(task.rows)] : [])));
+		const seen = new Set<string>();
+		for (const item of POOL) {
+			const board = key(item.task.rows);
+			expect(seen.has(board), item.id).toBe(false);
+			expect(course.has(board), item.id).toBe(false);
+			seen.add(board);
+		}
+	});
+
 	it('every level can draw a round: five positions, four of them no counting task', () => {
 		for (const level of ['easy', 'medium', 'hard'] as const) {
 			const items = POOL.filter((item) => item.level === level);

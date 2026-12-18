@@ -16,13 +16,13 @@ const ANSWER_VISITS = 800;
 const GROUP = 'learn-';
 const LETTERS = 'abcdefghijklmnopqrs';
 
-export function toSgf({ board }: Position, toPlay: PlayerColor): string {
+export function toSgf({ board }: Position, toPlay: PlayerColor, komi = KOMI): string {
 	const stones = (color: PlayerColor) =>
 		board
 			.flatMap((row, y) => row.map((c, x) => (c === color ? `[${LETTERS[x]}${LETTERS[y]}]` : '')))
 			.join('');
 	const [black, white] = [stones('black'), stones('white')];
-	return `(;GM[1]FF[4]SZ[${board.length}]RU[Japanese]KM[${KOMI}]PL[${toPlay === 'black' ? 'B' : 'W'}]${
+	return `(;GM[1]FF[4]SZ[${board.length}]RU[Japanese]KM[${komi}]PL[${toPlay === 'black' ? 'B' : 'W'}]${
 		black && `AB${black}`
 	}${white && `AW${white}`})`;
 }
