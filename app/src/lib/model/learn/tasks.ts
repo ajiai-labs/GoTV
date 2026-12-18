@@ -46,6 +46,12 @@ export type MoveTask = TaskBase & {
 	hint: ReadonlyArray<Point>;
 	// Own sentence for a certain move (before every found reason).
 	notes?: ReadonlyArray<{ at: Point; key: MessageKey }>;
+	// the question, where it is not `learn.<id>.ask`
+	ask?: MessageKey;
+	// after the first board: the same goal on a second one (6-2)
+	then?: { rows: Rows; goal: Goal; hint: ReadonlyArray<Point>; ask?: MessageKey };
+	// "Zeig es mir" plays one move per tap (new tasks)
+	stepwise?: true;
 };
 
 // Click points, one board after the other: the liberties of a stone, or the
@@ -129,6 +135,15 @@ export type FillTask = TaskBase & {
 	questions?: ChooseTask['questions'];
 };
 
+// Two almost finished boards: pick the one that still needs a move, then
+// close its gap (6-3).
+export type PickTask = TaskBase & {
+	kind: 'pick';
+	boards: readonly [Rows, Rows];
+	open: 0 | 1;
+	goal: Extract<Goal, { type: 'close' }>;
+};
+
 // An almost finished game played to its end against KataGo.
 export type EndTask = TaskBase & {
 	kind: 'end';
@@ -144,8 +159,16 @@ export type CompareTask = TaskBase & {
 };
 
 export type Task =
-	MoveTask | ShowTask | ChooseTask | StepsTask | FenceTask | FillTask | EndTask | CompareTask;
-export type Chapter = { id: 1 | 2 | 3 | 4 | 5; size: string; tasks: ReadonlyArray<Task> };
+	| MoveTask
+	| ShowTask
+	| ChooseTask
+	| StepsTask
+	| FenceTask
+	| FillTask
+	| PickTask
+	| EndTask
+	| CompareTask;
+export type Chapter = { id: 1 | 2 | 3 | 4 | 5 | 6; size: string; tasks: ReadonlyArray<Task> };
 
 export const LEARNER: PlayerColor = 'black';
 
@@ -767,6 +790,69 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				moves: [at(2, 6), at(6, 6)]
 			}
 		]
+	},
+	{
+		id: 6,
+		size: '7×7, 9×9',
+		tasks: [
+			{
+				// Both in atari: taking saves both, saving lets white save too.
+				id: '6-1',
+				kind: 'move',
+				stepwise: true,
+				rows: ['.......', '..OO...', '.OXX...', '.XOOX..', '..X....', '.......', '.......'],
+				goal: { type: 'capture', target: at(2, 3) },
+				hint: [at(3, 4), at(4, 2)],
+				notes: [{ at: at(4, 2), key: 'learn.6-1.ran' }]
+			},
+			{
+				// Room for two eyes at the edge: find the point that splits it,
+				// then the same at another side (not in a corner).
+				id: '6-2',
+				kind: 'move',
+				stepwise: true,
+				rows: ['OX...XO', 'OXXXXXO', 'OOOOOOO', '.......', '.......', '.......', '.......'],
+				goal: { type: 'life', target: at(1, 0), region: [at(2, 0), at(3, 0), at(4, 0)] },
+				hint: [at(2, 0), at(3, 0), at(4, 0)],
+				then: {
+					rows: ['OOO....', 'XXO....', '.XO....', '.XO....', '.XO....', 'XXO....', 'OOO....'],
+					goal: { type: 'life', target: at(0, 1), region: [at(0, 2), at(0, 3), at(0, 4)] },
+					hint: [at(0, 2), at(0, 3), at(0, 4)],
+					ask: 'learn.6-2.again'
+				}
+			},
+			{
+				// One board is over, the other has a gap at D2.
+				id: '6-3',
+				kind: 'pick',
+				boards: [
+					[
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....'
+					],
+					[
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'....O....',
+						'...XO....'
+					]
+				],
+				open: 1,
+				goal: { type: 'close', points: 27, gap: at(3, 7) }
+			}
+		]
 	}
 ];
 
@@ -808,7 +894,8 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'4-5': ['captured', 'territory'],
 	'4-5a': ['captured', 'alive', 'territory', 'komi'],
 	'5-1': ['territory'],
-	'5-3': ['territory', 'influence']
+	'5-3': ['territory', 'influence'],
+	'6-2': ['eye']
 };
 
 // The task that explains a word.

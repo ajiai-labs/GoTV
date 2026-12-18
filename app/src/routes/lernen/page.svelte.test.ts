@@ -57,10 +57,54 @@ describe('Go lernen', () => {
 			.element(page.getByRole('link', { name: 'Weiter lernen' }))
 			.toHaveAttribute('href', '/lernen?a=1-3');
 		await expect.element(page.getByRole('link', { name: /^Fang den weißen Stein/ })).toBeVisible();
-		expect(container.querySelectorAll('details')).toHaveLength(5);
+		expect(container.querySelectorAll('details')).toHaveLength(6);
 		expect(container.querySelectorAll('details[open]')).toHaveLength(1);
 		await page.getByText(/Leben und Tod/).click();
 		await expect.element(page.getByRole('link', { name: /^Rette deine Gruppe/ })).toBeVisible();
+	});
+
+	it('chapter 6 shows its tasks as cards with a little board, open or solved', async () => {
+		localStorage.setItem('gotv.learn', '{"done":["6-1"]}');
+		open(null);
+		const { container } = await render(Page);
+		const cards = container.querySelectorAll('.cards .card');
+		expect(cards).toHaveLength(3);
+		expect(cards[0].querySelector('svg')).not.toBeNull();
+		expect(cards[0].textContent).toContain('Gelöst');
+		expect(cards[1].textContent).toContain('Offen');
+	});
+
+	it('6-2: after the first board the same on a second one, then it counts', async () => {
+		open('6-2');
+		const { container } = await render(Page);
+		click(container, 3, 0);
+		await button('Weiter').click();
+		await expect.element(page.getByText('Und hier, an einer anderen Seite?')).toBeVisible();
+		expect(localStorage.getItem('gotv.learn')).toBeNull();
+		click(container, 0, 3);
+		await expect.element(button('Weiter')).toBeVisible();
+		expect(localStorage.getItem('gotv.learn')).toBe('{"done":["6-2"]}');
+	});
+
+	it('6-3: the closed board is told closed, the open one is picked and closed', async () => {
+		open('6-3');
+		const { container } = await render(Page);
+		await button('Brett 1').click();
+		await expect.element(page.getByText(/^Hier ist schon alles zu/)).toBeVisible();
+		await button('Brett 2').click();
+		await expect.element(page.getByText(/^Genau, hier ist noch ein Loch/)).toBeVisible();
+		container
+			.querySelectorAll('rect.hit')
+			[7 * 9 + 3].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		await expect.element(button('Weiter')).toBeVisible();
+	});
+
+	it('6-1: "Zeig es mir" plays the move on a tap', async () => {
+		open('6-1');
+		const { container } = await render(Page);
+		const white = stones(container, 'white');
+		await button('Zeig es mir').click();
+		await expect.poll(() => stones(container, 'white')).toBe(white - 2);
 	});
 
 	it('an unknown task shows the overview', async () => {
@@ -393,7 +437,7 @@ describe('Go lernen', () => {
 		await button('B').click();
 		await expect.element(page.getByText('KataGo findet B etwa 2 Punkte besser.')).toBeVisible();
 		await button('Weiter').click();
-		expect(mocked.goto).toHaveBeenCalledWith('/lernen');
+		expect(mocked.goto).toHaveBeenCalledWith('/lernen?a=6-1');
 	});
 
 	it('5-3: not solved before the maps are there, also with two quick clicks (Codex)', async () => {

@@ -88,12 +88,16 @@ const tasks = await page.evaluate(async (visits) => {
   }
   const out = {};
   for (const task of TASKS) {
-    const boards =
-      "rows" in task
-        ? [task.rows]
-        : "boards" in task && task.boards[0]?.rows
-          ? task.boards.map((b) => b.rows)
-          : [];
+    // every board of a task: its rows, a second board (then), both boards to pick from
+    const boards = [
+      ...("rows" in task ? [task.rows] : []),
+      ...("then" in task && task.then ? [task.then.rows] : []),
+      ...("boards" in task
+        ? task.boards.flatMap((b) =>
+            Array.isArray(b) ? [b] : b.rows ? [b.rows] : [],
+          )
+        : []),
+    ];
     out[task.id] = [];
     for (const rows of boards) {
       const position = fromRows(rows);

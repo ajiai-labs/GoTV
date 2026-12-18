@@ -13,7 +13,9 @@ import {
 	type ChooseTask,
 	type MoveTask,
 	type ShowTask,
-	type StepsTask
+	type PickTask,
+	type StepsTask,
+	type Task
 } from './tasks.ts';
 import { territory, withoutDead } from './territory.ts';
 
@@ -22,18 +24,25 @@ type Board = { rows: Array<string>; black: Look; white: Look };
 const boards = check.tasks as Record<string, Array<Board>>;
 const at = (look: Look, p: Point) => look.map[p.y][p.x];
 const both = (board: Board) => [board.black, board.white];
+// every board of a task, in the order the script works them out
+function boardsOf(task: Task): Array<ReadonlyArray<string>> {
+	return [
+		...('rows' in task ? [task.rows] : []),
+		...(task.kind === 'move' && task.then ? [task.then.rows] : []),
+		...(task.kind === 'pick'
+			? [...task.boards]
+			: task.kind === 'show'
+				? task.boards.map((b) => b.rows)
+				: [])
+	];
+}
 const groupOf = (rows: ReadonlyArray<string>, p: Point) =>
 	groupAt(fromRows(rows).board, p)?.stones ?? [];
 
 describe('Go lernen against KataGo b18', () => {
 	it('was worked out on the boards the course has now', () => {
 		for (const task of TASKS) {
-			const rows =
-				'rows' in task
-					? [task.rows]
-					: 'boards' in task
-						? task.boards.flatMap((b) => ('rows' in b ? [b.rows] : []))
-						: [];
+			const rows = boardsOf(task);
 			expect(
 				boards[task.id]?.map((board) => board.rows),
 				task.id
@@ -132,6 +141,32 @@ describe('Go lernen against KataGo b18', () => {
 				expect(at(boards[id][0].white, p), id).toBe(other);
 			}
 		}
+	});
+
+	it('6-2: on both boards black lives if it moves first and dies if white does', () => {
+		const task = taskById('6-2') as MoveTask;
+		[task, { ...task, ...task.then! }].forEach((board, i) => {
+			if (board.goal.type !== 'life') throw new Error('6-2');
+			for (const p of groupOf(board.rows, board.goal.target)) {
+				expect(at(boards['6-2'][i].black, p)).toBe('X');
+				expect(at(boards['6-2'][i].white, p)).toBe('x');
+			}
+			board.rows.forEach((row, y) =>
+				[...row].forEach((c, x) => {
+					if (c === 'O') expect(at(boards['6-2'][i].white, { x, y })).toBe('O');
+				})
+			);
+		});
+	});
+
+	it('6-3: the closed board is settled as counted, the open one is not', () => {
+		const task = taskById('6-3') as PickTask;
+		const closed = task.boards[1 - task.open];
+		const field = territory(fromRows(closed).board, 'black');
+		for (const look of both(boards['6-3'][1 - task.open]))
+			for (const p of field) expect(at(look, p)).toBe('+');
+		const open = boards['6-3'][task.open].white;
+		expect(field.every((p) => at(open, p) === '+')).toBe(false);
 	});
 
 	it('4-2: the territory is only whole once black closes the hole', () => {

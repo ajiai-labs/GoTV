@@ -16,6 +16,7 @@ export const learn: Translation<typeof german> = {
 	'learn.chapter.3': 'Life and death',
 	'learn.chapter.4': 'Territory and counting',
 	'learn.chapter.5': 'Territory and influence',
+	'learn.chapter.6': 'On your own',
 	'learn.taskOf': '{number} of {total}',
 	'learn.overview': 'Overview',
 	'learn.boardLabel': 'Go board, {size} by {size}. {ask}',
@@ -26,6 +27,8 @@ export const learn: Translation<typeof german> = {
 	'learn.showing': 'Watch …',
 	'learn.shown': 'Your turn!',
 	'learn.taskName': 'Task {number}: {ask}',
+	'learn.cardSolved': 'Solved',
+	'learn.cardOpen': 'Open',
 	'learn.taskDone': 'done',
 	'learn.taskOpen': 'open',
 	'learn.illegal.taken': 'There is a stone already. Pick a free point.',
@@ -381,5 +384,24 @@ export const learn: Translation<typeof german> = {
 	'learn.word.alive': 'A group is alive when nobody can capture it any more. Otherwise it is dead.',
 	'learn.word.territory': 'Territory: free points surrounded by one colour only.',
 	'learn.word.komi': 'Komi: 6.5 points extra for White.',
-	'learn.word.influence': 'Influence: the effect of stones on the empty board.'
+	'learn.word.influence': 'Influence: the effect of stones on the empty board.',
+	'learn.6-1.ask': 'Capture or save?',
+	'learn.6-1.intro':
+		'Two groups are in danger: two black stones and two white ones. You have one move.',
+	'learn.6-1.tip': 'One move can do both: capture and save.',
+	'learn.6-1.ran':
+		'Saved – but now White saves its stones as well. Capturing would have done both.',
+	'learn.6-2.ask': 'Can this group live?',
+	'learn.6-2.intro':
+		'The black group at the edge has room for two eyes – if you find the right point.',
+	'learn.6-2.tip': 'Split the free room into two eyes.',
+	'learn.6-2.again': 'And here, at another side?',
+	'learn.6-3.ask': 'Play on or pass?',
+	'learn.6-3.intro':
+		'Two almost finished boards. On one White can still get in, on the other everything is closed.',
+	'learn.6-3.tip': 'Look for a hole in the black wall.',
+	'learn.6-3.board': 'Board {n}',
+	'learn.6-3.pick': 'On which board do you still have to play?',
+	'learn.6-3.closed': 'Everything is closed here: White gets in nowhere. Here you would pass.',
+	'learn.6-3.close': 'Right, there is still a hole here. Close the border.'
 };

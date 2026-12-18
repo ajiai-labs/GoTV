@@ -4,7 +4,9 @@
 	import { resolve } from '$app/paths';
 	import { config } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
-	import { CHAPTERS, TASKS } from '#lib/model/learn/tasks.ts';
+	import { fromRows } from '#lib/model/learn/position.ts';
+	import { CHAPTERS, TASKS, type Task } from '#lib/model/learn/tasks.ts';
+	import Board from '#lib/ui/Board.svelte';
 	import Mascot from './Mascot.svelte';
 
 	let {
@@ -17,6 +19,10 @@
 
 	let solved = $derived(TASKS.filter((task) => done.includes(task.id)).length);
 	let next = $derived(TASKS.find((task) => !done.includes(task.id)) ?? TASKS[0]);
+
+	// the board a card shows
+	const previewOf = (task: Task): ReadonlyArray<string> =>
+		'rows' in task ? task.rows : task.kind === 'pick' ? task.boards[task.open] : [];
 </script>
 
 <div class="welcome">
@@ -61,27 +67,86 @@
 						{t('learn.taskOf', { number: ready, total: chapter.tasks.length })}
 					</span>
 				</summary>
-				<ul class="tasks">
-					{#each chapter.tasks as task, i (task.id)}
-						{@const ready = done.includes(task.id)}
-						<li>
-							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-							<a href={hrefOf(task.id)} class:ready>
-								<span class="dot" aria-hidden="true">{ready ? '✓' : i + 1}</span>
-								<span>{t(`learn.${task.id}.ask` as MessageKey)}</span>
-								<span class="visually-hidden">
-									– {t(ready ? 'learn.taskDone' : 'learn.taskOpen')}
-								</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
+				{#if chapter.id === 6}
+					<!-- On your own: cards with a little board (on a phone one below the other). -->
+					<ul class="cards">
+						{#each chapter.tasks as task (task.id)}
+							{@const ready = done.includes(task.id)}
+							<li class="card">
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+								<a href={hrefOf(task.id)} class:ready>
+									<span class="mini" aria-hidden="true">
+										<Board board={fromRows(previewOf(task)).board} coordinates={false} />
+									</span>
+									<span class="title">{t(`learn.${task.id}.ask` as MessageKey)}</span>
+									<span class="state">{t(ready ? 'learn.cardSolved' : 'learn.cardOpen')}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<ul class="tasks">
+						{#each chapter.tasks as task, i (task.id)}
+							{@const ready = done.includes(task.id)}
+							<li>
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+								<a href={hrefOf(task.id)} class:ready>
+									<span class="dot" aria-hidden="true">{ready ? '✓' : i + 1}</span>
+									<span>{t(`learn.${task.id}.ask` as MessageKey)}</span>
+									<span class="visually-hidden">
+										– {t(ready ? 'learn.taskDone' : 'learn.taskOpen')}
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 			</details>
 		</li>
 	{/each}
 </ol>
 
 <style>
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+		gap: 12px;
+		padding: 0;
+		list-style: none;
+	}
+
+	.card a {
+		display: grid;
+		gap: 6px;
+		height: 100%;
+		padding: 10px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-m, 8px);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.card a:hover,
+	.card a:focus-visible {
+		border-color: var(--accent);
+	}
+
+	.card .mini {
+		display: block;
+		max-width: 160px;
+		pointer-events: none;
+	}
+
+	.card .state {
+		color: var(--ink-soft);
+		font-size: 0.9em;
+	}
+
+	.card a.ready .state {
+		color: var(--accent);
+		font-weight: 600;
+	}
+
 	.welcome {
 		display: grid;
 		grid-template-columns: clamp(80px, 12vw, 130px) minmax(0, 1fr);

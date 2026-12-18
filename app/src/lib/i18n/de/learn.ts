@@ -16,6 +16,7 @@ export const learn = {
 	'learn.chapter.3': 'Leben und Tod',
 	'learn.chapter.4': 'Gebiet und Zählen',
 	'learn.chapter.5': 'Gebiet und Einfluss',
+	'learn.chapter.6': 'Jetzt selbst',
 	'learn.taskOf': '{number} von {total}',
 	'learn.overview': 'Übersicht',
 	'learn.boardLabel': 'Go-Brett, {size} mal {size}. {ask}',
@@ -26,6 +27,8 @@ export const learn = {
 	'learn.showing': 'Schau zu …',
 	'learn.shown': 'Jetzt du!',
 	'learn.taskName': 'Aufgabe {number}: {ask}',
+	'learn.cardSolved': 'Gelöst',
+	'learn.cardOpen': 'Offen',
 	'learn.taskDone': 'geschafft',
 	'learn.taskOpen': 'offen',
 	'learn.illegal.taken': 'Da liegt schon ein Stein. Such dir einen freien Punkt.',
@@ -394,5 +397,25 @@ export const learn = {
 	'learn.word.alive': 'Eine Gruppe lebt, wenn niemand sie mehr fangen kann. Sonst ist sie tot.',
 	'learn.word.territory': 'Gebiet: freie Punkte, die nur eine Farbe umschließt.',
 	'learn.word.komi': 'Komi: 6,5 Punkte extra für Weiß.',
-	'learn.word.influence': 'Einfluss: Wirkung von Steinen auf das leere Brett.'
+	'learn.word.influence': 'Einfluss: Wirkung von Steinen auf das leere Brett.',
+	'learn.6-1.ask': 'Fangen oder retten?',
+	'learn.6-1.intro':
+		'Zwei Gruppen sind in Gefahr: zwei schwarze Steine und zwei weiße. Du hast einen Zug.',
+	'learn.6-1.tip': 'Ein Zug kann beides: fangen und retten.',
+	'learn.6-1.ran':
+		'Gerettet – aber jetzt rettet Weiß seine Steine auch. Mit Fangen hättest du beides geschafft.',
+	'learn.6-2.ask': 'Kann diese Gruppe leben?',
+	'learn.6-2.intro':
+		'Die schwarze Gruppe am Rand hat Platz für zwei Augen – wenn du den richtigen Punkt findest.',
+	'learn.6-2.tip': 'Teil den freien Platz in zwei Augen.',
+	'learn.6-2.again': 'Und hier, an einer anderen Seite?',
+	'learn.6-3.ask': 'Noch setzen oder passen?',
+	'learn.6-3.intro':
+		'Zwei fast fertige Bretter. Auf einem kann Weiß noch eindringen, auf dem anderen ist alles zu.',
+	'learn.6-3.tip': 'Schau, wo die schwarze Mauer ein Loch hat.',
+	'learn.6-3.board': 'Brett {n}',
+	'learn.6-3.pick': 'Auf welchem Brett musst du noch setzen?',
+	'learn.6-3.closed':
+		'Hier ist schon alles zu: Weiß kommt nirgends hinein. Hier würdest du passen.',
+	'learn.6-3.close': 'Genau, hier ist noch ein Loch. Mach die Grenze zu.'
 } satisfies Record<string, Message>;
