@@ -343,3 +343,32 @@ kommen mit Task 6 (dann gibt es 37), nicht mit Task 5. Jeder Task passt den Kapi
     die Steine sind ohnehin tot, KataGo spielt zuerst woanders). Leer bleibt nur 5-1 (Umzäunen, kein Go-Brett).
 12. **Kleinigkeiten:** `tapDead` auf einen lebenden Stein → `learn.fill.notDead` (Test); `withoutDead` bricht
     `kataGoAnswer`/`movesLeft` in 4-4 nicht (Test); die Runde schreibt nie `done` (Test).
+
+## Korrekturen nach MiniMax (18.12.2026) – ebenfalls verbindlich
+
+13. **Tote Steine in der japanischen Zählung (HIGH).** Ein abgeräumter toter Stein bringt dem anderen seinen Punkt als
+    Gebiet UND einen Gefangenen. `leadByPrisoners` = Gebiet auf `withoutDead` + Gefangene + die toten Steine der
+    Gegenseite (− Komi). Test mit je einem toten Stein auf beiden Seiten. Text in E sagt es genau so (ein gefangener
+    Stein ist ein Punkt; ein toter Stein bringt seinen Punkt und kommt zu den Gefangenen) – nie „zählt doppelt“.
+14. **Antworten von Weiß in jeder Reihenfolge legal (HIGH).** Der Prüfungstest stellt für jede Reihenfolge fest, dass jede
+    feste Antwort erlaubt ist, nichts verschenkt und zum selben Endstand führt; sonst wird die Stellung geändert.
+15. **Wörter im Vorrat (HIGH).** `wordsAt(id)` liefert für Vorratskennungen alle Wörter (der Vorrat setzt den ganzen
+    Kurs voraus); `USES` bekommt die Vorratskennungen; die Wort-Prüfung aus `judge.test.ts` wird für die neuen Tests
+    exportiert (eigene Hilfsdatei `learnText.testHelpers.ts`).
+16. **„Verschenkt“ und „schließt“ in der Prüfung** werden auf `withoutDead` beurteilt, sonst gilt ein echter Schließzug
+    neben einem toten Stein als verschenkt.
+17. **Genug Platz zum Einräumen.** Test für D, E, Prüfung und Zählaufgaben im Vorrat: das Gebiet jeder Seite hat
+    mindestens so viele freie Punkte wie Steine hineinkommen.
+18. **`then` ohne Änderung an `judge`:** das zweite Brett ist `{ ...task, rows, goal, hint }` und eine zweite
+    `MoveLesson`.
+19. **Komi im KataGo-Abgleich:** `toSgf(position, toPlay, komi = 6.5)`; Skript und Test geben das Komi der Aufgabe weiter
+    (ohne Komi 0).
+20. **`ChooseLesson` je Frage:** Stellung je Frage zurücksetzen, `question.line` nach jeder Antwort spielbar, der
+    Zähltext nach Aufgabenkennung statt fest `learn.4-5.count`.
+21. **6-3 auch ohne Schnitt:** nach dem richtigen Zug `cutPoints(after)` leer, das andere Brett `isOver`.
+22. **Verlassen der Runde:** `MixedRound` hat ein eigenes „Weiter“ (nie `nextTask` mit einer Vorratskennung) und wertet die
+    offene Stellung beim Verlassen (`onDestroy`/`beforeNavigate`) als verpasst.
+23. **Kein Seki, kein Ko** in neuen Endständen: Test, dass kein neutrales Gebiet größer als ein Punkt bleibt und kein
+    Ko-Punkt offen ist.
+24. **Übersicht:** zweiter Link-Bauer für `?runde=`; „Neu“ bleibt an die Bedingung „mindestens eine Aufgabe gelöst“
+    gebunden (für ganz Neue ist alles neu, ein Marker an jeder Karte sagt nichts).
