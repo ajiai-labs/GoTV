@@ -1,8 +1,7 @@
 # Go lernen – Ausbau (17.12.2026)
 
-Status: Entwurf, vom Prüfer gelesen (17.12.2026), noch nicht freigegeben. Worktree `shinkgs-lernen-ausbau`, Branch `feature/go-lernen-ausbau` (von
-`master`, enthält den fertigen Kurs aus Desktop 0.4.19). Grundlage und alle Regeln des Kurses: `docs/plan-go-lernen.md` –
-dieser Plan ergänzt ihn nur.
+Status: Vom Nutzer freigegeben (18.12.2026), gebaut am 18.12.2026 nach `docs/superpowers/plans/2026-12-18-go-lernen-ausbau.md`
+(Bauplan mit den Korrekturen von Codex, DeepSeek und MiniMax). Worktree `shinkgs-lernen-ausbau`, Branch `feature/go-lernen-ausbau`.
 
 ## Wozu
 

@@ -1,5 +1,22 @@
 # Change Log
 
+## Unveröffentlicht
+
+- **Go lernen, ausgebaut (37 statt 28 Aufgaben):**
+  - Kapitel 3: eine Gruppe mit nur einem Auge selbst fangen (zu früh ins Auge ist verboten, GoTV sagt warum), bei zwei
+    Augen beide Augen ausprobieren, drei Gruppen auf einen Blick beurteilen.
+  - Kapitel 4: Gefangene ins Gebiet des anderen legen und am echten Brett zählen – tote Steine weg, Gefangene einlegen,
+    Komi.
+  - Neues Kapitel 6 „Jetzt selbst“: drei Karten zum Lösen und eine Abschlussprüfung (eine fast fertige 9×9-Partie bis
+    zum Ergebnis).
+  - „Alles gemischt“: Runden mit fünf Stellungen aus allem, leicht, mittel oder schwer; zählt nicht zum Fortschritt.
+  - „Zeig es mir“ spielt in den neuen Aufgaben einen Zug pro Tippen. Neue Aufgaben sind in der Übersicht als „Neu“
+    markiert.
+- **Go lernen, korrigiert:** In 4-1 und 4-3 waren die schwarzen Gebiete nicht sicher (Weiß hätte zuerst setzend eine
+  Ecke töten bzw. ein Ko machen können); neue Stellungen. Jede Stellung des Kurses ist jetzt mit KataGo b18
+  durchgerechnet, ein Test prüft jede Aussage dagegen. In 4-4 passt Weiß nicht mehr, solange ein Schnitt offen ist, und
+  verschenkt keine Steine mehr.
+
 ## Desktop 0.4.19 (17.12.2026)
 
 Änderungen seit `desktop-v0.4.18`:
