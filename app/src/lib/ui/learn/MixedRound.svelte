@@ -33,7 +33,7 @@
 	let item = $derived(poolItem(again ?? ids[index] ?? null));
 	let finished = $derived(index >= ids.length);
 
-	// The shown position counts now - once.
+	// The shown position counts - once: when solved, else when it is left.
 	function count() {
 		const id = ids[index];
 		if (!id || marks.some((mark) => mark.id === id)) return;
@@ -59,16 +59,21 @@
 		solved = tip = shown = false;
 	}
 
-	// leaving in the middle: the open position is missed
-	onDestroy(() => {
+	// leaving in the middle: the open position is missed - also when the tab is
+	// closed or reloaded, where onDestroy does not run
+	const leave = () => {
 		if (!again && !finished) count();
-	});
+	};
+	onDestroy(leave);
 
 	let lesson = $derived({
 		number: index + 1,
 		total: ids.length,
+		// solved counts at once: a reload before "Weiter" must not lose it (Codex)
 		onDone: () => {
-			if (!again) solved = true;
+			if (again) return;
+			solved = true;
+			count();
 		},
 		onNext: next,
 		onTip: () => (tip = true),
@@ -76,6 +81,8 @@
 	});
 	let clean = $derived(marks.filter((mark) => mark.solved && !mark.tip).length);
 </script>
+
+<svelte:window onpagehide={leave} />
 
 {#if item && (!finished || again)}
 	{#key `${again ?? ''}${index}`}

@@ -166,7 +166,7 @@ export const learn = {
 		'Genau. In ein Auge darf Weiß nicht setzen, solange die Gruppe außen noch Freiheiten hat.',
 	'learn.3-1a.ask': 'Fang die weiße Gruppe. Sie hat nur ein Auge.',
 	'learn.3-1a.intro':
-		'Jetzt greifst du an. Die weißen Steine haben ein Auge und außen noch zwei Freiheiten. Die leuchtenden Punkte sind ihre Freiheiten.',
+		'Jetzt greifst du an. Am Anfang haben die weißen Steine ein Auge und außen zwei Freiheiten. Die leuchtenden Punkte sind ihre Freiheiten.',
 	'learn.3-1a.tip': 'Mach zuerst die Freiheiten außen zu.',
 	'learn.3-1a.one': 'Gut. Jetzt hat Weiß außen nur noch eine Freiheit.',
 	'learn.3-1a.more': 'Mach auch die letzte Freiheit außen zu.',
@@ -175,6 +175,8 @@ export const learn = {
 	'learn.3-1a.end':
 		'Gefangen! Ein Auge ist am Schluss nur noch eine Freiheit. Wer sie füllt, fängt die Gruppe.',
 	'learn.3-1a.wrong': 'Das nimmt den weißen Steinen keine Freiheit. Setz direkt neben sie.',
+	'learn.3-1a.tip2': 'Eine Freiheit außen ist noch frei.',
+	'learn.3-1a.tip3': 'Außen ist alles zu. Die letzte Freiheit ist das Auge.',
 	'learn.3-1a.wrongLast': 'Die weißen Steine haben nur noch eine Freiheit: ihr Auge.',
 	'learn.3-1a.early': {
 		one: 'Zu früh: Dein Stein hätte dort keine Freiheit, und die weißen Steine haben außen noch eine.',
@@ -191,6 +193,7 @@ export const learn = {
 	'learn.3-1b.second': 'Jetzt versuch das andere Auge.',
 	'learn.3-1b.end':
 		'Auch verboten. In jedes Auge allein darfst du nicht, und beide auf einmal geht nicht. Deshalb lebt die Gruppe für immer.',
+	'learn.3-1b.tip2': 'Das andere Auge liegt gleich rechts neben dem ersten.',
 	'learn.3-1b.wrongSecond': 'Setz in das andere Auge, gleich rechts daneben.',
 	'learn.3-2.ask': 'Lebt diese schwarze Gruppe?',
 	'learn.3-2.intro':
@@ -211,7 +214,7 @@ export const learn = {
 		'Schau, was Weiß macht: Der linke Stein hängt nicht an den anderen und wird gefangen. Das Auge ist falsch.',
 	'learn.3-3a.ask': 'Lebt sie?',
 	'learn.3-3a.intro':
-		'Drei schwarze Gruppen. Bei jeder ist Weiß am Zug. Schau auf die Augen: Welche lebt, welche ist tot?',
+		'Schau auf die schwarzen Steine in drei Ecken. Bei jeder Frage ist Weiß am Zug. Achte auf die Augen: Welche Gruppe lebt, welche ist tot?',
 	'learn.3-3a.tip': 'Zähl die echten Augen jeder Gruppe.',
 	'learn.3-3a.lives': 'Lebt',
 	'learn.3-3a.dead': 'Ist tot',
@@ -298,7 +301,7 @@ export const learn = {
 		'Die gefangenen Steine liegen neben dem Brett. Am Ende legt man sie ins Gebiet des anderen. Jeder füllt dort einen freien Punkt.',
 	'learn.4-3a.tip': 'Das Gebiet von Weiß liegt rechts.',
 	'learn.4-3a.end':
-		'Fertig. Weiß hat jetzt {white} Punkte statt {before}. Genauso gut hätte Schwarz die {count} Gefangenen zu seinen Punkten zählen können: Der Abstand bleibt derselbe.',
+		'Fertig. Weiß hat jetzt {white} Punkte statt {before}, Schwarz {black}. Hätte Schwarz die {count} Gefangenen stattdessen zu seinen Punkten gezählt – {blackSum} gegen {whiteSum} –, wäre der Abstand derselbe: {lead} Punkte.',
 	'learn.4-4.ask': 'Spiel die Partie zu Ende.',
 	'learn.4-4.intro':
 		'Oben und unten sind die Grenzen noch offen. Schließ sie. Bringt ein Zug nichts mehr, passt du. Passen beide, ist Schluss.',
@@ -508,5 +511,14 @@ export const learn = {
 	'learn.round.missed': 'Diese schaust du dir noch einmal an:',
 	'learn.round.again': 'Nochmal ansehen',
 	'learn.round.more': 'Noch eine Runde',
-	'learn.round.goOn': 'So geht es weiter:'
+	'learn.round.goOn': 'So geht es weiter:',
+	'learn.fill.noStone': 'Hier liegt kein Stein. Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.tipDead': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.tipPlace': 'Gefangene kommen ins Gebiet des anderen – auf einen freien Punkt dort.',
+	'learn.fill.exam.ask': 'Zähl aus.',
+	'learn.fill.exam.intro':
+		'Beide haben gepasst. Jetzt nimmst du die toten Steine weg, legst die Gefangenen ein und zählst – mit Komi.',
+	'learn.fill.exam.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.exam.end':
+		'Geschafft! Weiß gewinnt mit {lead} Punkten. Mit Gebiet und Gefangenen gezählt: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Du kannst jetzt eine Partie zu Ende spielen und auszählen.'
 } satisfies Record<string, Message>;

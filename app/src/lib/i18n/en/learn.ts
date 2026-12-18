@@ -161,7 +161,7 @@ export const learn: Translation<typeof german> = {
 		'Right. White may not play into an eye as long as the group has liberties outside.',
 	'learn.3-1a.ask': 'Capture the white group. It has only one eye.',
 	'learn.3-1a.intro':
-		'Now you attack. The white stones have one eye and two liberties outside. The glowing points are their liberties.',
+		'Now you attack. At the start the white stones have one eye and two liberties outside. The glowing points are their liberties.',
 	'learn.3-1a.tip': 'Close the liberties outside first.',
 	'learn.3-1a.one': 'Good. Now White has only one liberty left outside.',
 	'learn.3-1a.more': 'Close the last liberty outside as well.',
@@ -170,6 +170,8 @@ export const learn: Translation<typeof german> = {
 	'learn.3-1a.end':
 		'Captured! In the end an eye is only one liberty. Whoever fills it captures the group.',
 	'learn.3-1a.wrong': 'That takes no liberty from the white stones. Play right next to them.',
+	'learn.3-1a.tip2': 'One liberty outside is still free.',
+	'learn.3-1a.tip3': 'Everything outside is closed. The last liberty is the eye.',
 	'learn.3-1a.wrongLast': 'The white stones have only one liberty left: their eye.',
 	'learn.3-1a.early': {
 		one: 'Too early: your stone would have no liberty there, and the white stones still have one outside.',
@@ -186,6 +188,7 @@ export const learn: Translation<typeof german> = {
 	'learn.3-1b.second': 'Now try the other eye.',
 	'learn.3-1b.end':
 		'Forbidden as well. You may not play into either eye alone, and both at once is impossible. That is why the group is alive for ever.',
+	'learn.3-1b.tip2': 'The other eye is right next to the first one.',
 	'learn.3-1b.wrongSecond': 'Play into the other eye, just to the right.',
 	'learn.3-2.ask': 'Is this black group alive?',
 	'learn.3-2.intro':
@@ -206,7 +209,7 @@ export const learn: Translation<typeof german> = {
 		'See what White does: the left stone is not connected to the others and gets captured. The eye is false.',
 	'learn.3-3a.ask': 'Is it alive?',
 	'learn.3-3a.intro':
-		'Three black groups. For each one White is to move. Look at the eyes: which one is alive, which one is dead?',
+		'Look at the black stones in three corners. For each question White is to move. Watch the eyes: which group is alive, which one is dead?',
 	'learn.3-3a.tip': 'Count the real eyes of each group.',
 	'learn.3-3a.lives': 'Alive',
 	'learn.3-3a.dead': 'Dead',
@@ -287,7 +290,7 @@ export const learn: Translation<typeof german> = {
 		'The captured stones lie beside the board. At the end you put them into the other side’s territory. Each one fills a free point there.',
 	'learn.4-3a.tip': 'White’s territory is on the right.',
 	'learn.4-3a.end':
-		'Done. White now has {white} points instead of {before}. Black could just as well have added the {count} prisoners to his points: the difference stays the same.',
+		'Done. White now has {white} points instead of {before}, Black {black}. Had Black added the {count} prisoners to his points instead – {blackSum} against {whiteSum} –, the difference would be the same: {lead} points.',
 	'learn.4-4.ask': 'Play the game to its end.',
 	'learn.4-4.intro':
 		'At the top and at the bottom the borders are still open. Close them. When a move gains nothing any more, you pass. When both pass, it is over.',
@@ -492,5 +495,15 @@ export const learn: Translation<typeof german> = {
 	'learn.round.missed': 'Have another look at these:',
 	'learn.round.again': 'Look again',
 	'learn.round.more': 'Another round',
-	'learn.round.goOn': 'How to go on:'
+	'learn.round.goOn': 'How to go on:',
+	'learn.fill.noStone':
+		'There is no stone here. Dead stones lie alone in the other side’s territory.',
+	'learn.fill.tipDead': 'Dead stones lie alone in the other side’s territory.',
+	'learn.fill.tipPlace': 'Prisoners go into the other side’s territory – onto a free point there.',
+	'learn.fill.exam.ask': 'Count it.',
+	'learn.fill.exam.intro':
+		'Both have passed. Now you take the dead stones off, put the prisoners in and count – with komi.',
+	'learn.fill.exam.tip': 'Dead stones lie alone in the other side’s territory.',
+	'learn.fill.exam.end':
+		'Done! White wins by {lead} points. Counted with territory and prisoners: Black {blackSum}, White {whiteSum} with komi. Now you can play a game to its end and count it.'
 };

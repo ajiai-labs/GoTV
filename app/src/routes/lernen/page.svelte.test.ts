@@ -213,6 +213,30 @@ describe('Go lernen', () => {
 			.toBe(last);
 	});
 
+	it('a solved position is saved at once, an open one when the page goes away (Codex)', async () => {
+		mocked.url = new URL('http://localhost/lernen?runde=easy');
+		const { container } = await render(Page);
+		let id = container.querySelector('[data-pool]')!.getAttribute('data-pool')!;
+		while (poolItem(id)!.task.kind !== 'move') {
+			await solveShown(container);
+			id = container.querySelector('[data-pool]')!.getAttribute('data-pool')!;
+		}
+		const item = poolItem(id)!;
+		if (item.task.kind !== 'move') throw new Error('move');
+		const size = item.task.rows.length;
+		for (const p of solution(item.task))
+			container
+				.querySelectorAll('rect.hit')
+				[p.y * size + p.x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+		await expect.element(button('Weiter')).toBeVisible();
+		const stored = () => (JSON.parse(localStorage.getItem('gotv.learn')!) as Stored).results;
+		expect(stored()[id].solved).toBe(true);
+		await button('Weiter').click();
+		const open = container.querySelector('[data-pool]')!.getAttribute('data-pool')!;
+		window.dispatchEvent(new Event('pagehide'));
+		expect(stored()[open].solved).toBe(false);
+	});
+
 	it('leaving a round in the middle counts the open position as missed', async () => {
 		mocked.url = new URL('http://localhost/lernen?runde=hard');
 		const { container, unmount } = await render(Page);
@@ -463,6 +487,8 @@ describe('Go lernen', () => {
 		await expect
 			.element(page.getByText(/^Fertig. Weiß hat jetzt 29 Punkte statt 32/))
 			.toBeVisible();
+		// both ways of counting, with their numbers (MiniMax: "the gap stays" read as before/after)
+		await expect.element(page.getByText(/27 gegen 32 .* derselbe: 5 Punkte/)).toBeVisible();
 		await expect.element(button('Weiter')).toBeVisible();
 	});
 
@@ -478,6 +504,27 @@ describe('Go lernen', () => {
 		await expect.poll(() => stones(container, 'black')).toBe(black - 1);
 		await button('Zeig es mir').click();
 		await expect.poll(() => stones(container, 'white')).toBe(white);
+	});
+
+	it('4-5a: the count of free points is hidden while the question asks for it (Codex)', async () => {
+		open('4-5a');
+		await render(Page);
+		for (let i = 0; i < 7; i++) await button('Zeig es mir').click();
+		await expect.element(page.getByText(/Wie viele freie Punkte hat Schwarz/)).toBeVisible();
+		expect(page.getByText(/^Freie Punkte im Gebiet/).query()).toBeNull();
+		await button('22 Punkte').click();
+		await expect.element(page.getByText(/^Freie Punkte im Gebiet/)).toBeVisible();
+	});
+
+	it('4-5a: the hint fits the step - dead stones first, then where prisoners go (MiniMax)', async () => {
+		open('4-5a');
+		await render(Page);
+		await button('Tipp').click();
+		await expect.element(page.getByText(/^Tote Steine liegen allein/)).toBeVisible();
+		await button('Zeig es mir').click();
+		await button('Zeig es mir').click();
+		await button('Tipp').click();
+		await expect.element(page.getByText(/^Gefangene kommen ins Gebiet des anderen/)).toBeVisible();
 	});
 
 	it('4-5: count, then komi decides', async () => {

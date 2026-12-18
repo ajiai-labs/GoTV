@@ -344,6 +344,24 @@ describe('learn: every task is a test', () => {
 		);
 	});
 
+	// The intro stays on screen during the whole task (Codex, 18.12.2026).
+	it('3-1a and 3-3a: the intros say only what stays true while you play', () => {
+		expect(text('learn.3-1a.intro')).toMatch(/^Jetzt greifst du an\. Am Anfang /);
+		expect(en['learn.3-1a.intro']).toMatch(/At the start /);
+		// five black groups stand there (two stones are cut off): no number of groups
+		expect(text('learn.3-3a.intro')).not.toMatch(/Drei schwarze Gruppen/);
+		expect(text('learn.3-3a.intro')).toMatch(/drei Ecken/);
+	});
+
+	// A later step without its own tip showed the first one (MiniMax): every
+	// step of a steps task has its own hint.
+	it('every step of a steps task has its own hint, true for that step', () => {
+		for (const task of ofKind('steps'))
+			expect(task.tips?.length ?? 0, task.id).toBe(task.steps.length - 1);
+		expect(text('learn.3-1a.tip3')).toMatch(/Auge/);
+		expect(text('learn.3-1b.tip2')).not.toMatch(/Ecke/);
+	});
+
 	it('3-1b: both eyes are refused, the group lives', () => {
 		const task = get<StepsTask>('3-1b');
 		const start = startOf(task);

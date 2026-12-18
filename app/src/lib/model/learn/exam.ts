@@ -126,9 +126,12 @@ function ownArea(task: ExamTask, state: ExamState): Array<Point> {
 	const board = withoutDead(state.position.board, deadOn(task, state.position)).map((row) => [
 		...row
 	]);
-	for (const entry of task.replies)
-		if (!entry.needs && !board[entry.black.y][entry.black.x])
-			board[entry.black.y][entry.black.x] = 'black';
+	// the closing points, and a block once white came in: its area counts
+	// too, a block one line further back is a stone in it (Codex, 18.12.2026)
+	for (const entry of task.replies) {
+		const due = !entry.needs || board[entry.needs.y][entry.needs.x] === 'white';
+		if (due && !board[entry.black.y][entry.black.x]) board[entry.black.y][entry.black.x] = 'black';
+	}
 	return territory(board, 'black');
 }
 
@@ -151,6 +154,8 @@ export function examEndings(task: ExamTask): Array<ExamState> {
 export function examFill(task: ExamTask, state: ExamState): FillTask {
 	return {
 		id: task.id,
+		// own texts: the border is shut and both have passed (MiniMax)
+		text: 'fill.exam',
 		kind: 'fill',
 		rows: toRows(state.position),
 		prisoners: state.prisoners,

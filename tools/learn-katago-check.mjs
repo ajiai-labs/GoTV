@@ -47,7 +47,7 @@ const tasks = await page.evaluate(async (visits) => {
   const { fromRows, toRows } = await import("/src/lib/model/learn/position.ts");
   const { examEndings } = await import("/src/lib/model/learn/exam.ts");
   const { POOL } = await import("/src/lib/model/learn/pool.ts");
-  const { solution } = await import("/src/lib/model/learn/judge.ts");
+  const { judge, solution } = await import("/src/lib/model/learn/judge.ts");
   const { toSgf } = await import("/src/lib/model/learn/kataGo.ts");
   const { getKataGoEngine } = await import("/src/lib/model/KataGoEngine.ts");
   const { parseSgf } = await import("/src/lib/model/sgf.ts");
@@ -128,7 +128,7 @@ const tasks = await page.evaluate(async (visits) => {
   const out = {};
   const checks = {};
   for (const task of [...TASKS, ...POOL.map((item) => item.task)]) {
-    const komi = task.komi ?? 0;
+    const komi = task.komi ?? task.count?.komi ?? 0;
     // every board of a task: its rows, a second board (then), both boards to pick from
     const boards = [
       ...("rows" in task ? [task.rows] : []),
@@ -152,16 +152,25 @@ const tasks = await page.evaluate(async (visits) => {
         white: await look(position, "white", komi),
       });
     }
-    // the moves the course calls right, and white's fixed answers
+    // the moves the course calls right - the whole line with white's answers -
+    // and white's fixed answers in the final test with black's block after them
     const rated = [];
     if (task.kind === "move")
       for (const board of [
         task,
         ...(task.then ? [{ ...task, ...task.then }] : []),
       ]) {
-        const first = solution(board)[0];
-        if (first)
-          rated.push(await rate(fromRows(board.rows), "black", first, komi));
+        let position = fromRows(board.rows);
+        for (const p of solution(board)) {
+          rated.push(await rate(position, "black", p, komi));
+          const verdict = judge(board, position, p);
+          if (verdict.reply) {
+            rated.push(
+              await rate(verdict.after, "white", verdict.reply.point, komi),
+            );
+            position = verdict.reply.after;
+          } else if (verdict.after) position = verdict.after;
+        }
       }
     if (task.kind === "pick")
       rated.push(
@@ -179,6 +188,17 @@ const tasks = await page.evaluate(async (visits) => {
         const board = start.board.map((row) => [...row]);
         board[entry.black.y][entry.black.x] = "black";
         rated.push(await rate({ board, ko: null }, "white", entry.white, komi));
+        board[entry.white.y][entry.white.x] = "white";
+        const block = task.replies.find(
+          (r) =>
+            r.needs &&
+            r.needs.x === entry.white.x &&
+            r.needs.y === entry.white.y,
+        );
+        if (block)
+          rated.push(
+            await rate({ board, ko: null }, "black", block.black, komi),
+          );
       }
     if (rated.length) checks[task.id] = rated;
   }

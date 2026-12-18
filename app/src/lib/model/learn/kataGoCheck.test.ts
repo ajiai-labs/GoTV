@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '../types.ts';
 import check from './kataGoCheck.json';
 import { examEndings, examFill } from './exam.ts';
+import { judge, solution } from './judge.ts';
 import { POOL } from './pool.ts';
 import { groupAt, fromRows, toRows } from './position.ts';
 import {
@@ -30,6 +31,36 @@ const checks = (check as unknown as { checks: Record<string, Array<Rated>> }).ch
 const ALL: ReadonlyArray<Task> = [...TASKS, ...POOL.map((item) => item.task)];
 const at = (look: Look, p: Point) => look.map[p.y][p.x];
 const both = (board: Board) => [board.black, board.white];
+// What the script rates, in its order: each move of the solution with white's
+// answer after it; in the final test each closing move, white's answer and
+// black's block (Codex: before, only the first move was rated).
+function ratedMoves(task: Task): Array<string> {
+	const name = (color: string, p: Point) => `${color} ${p.x},${p.y}`;
+	const out: Array<string> = [];
+	if (task.kind === 'move')
+		for (const board of [task, ...(task.then ? [{ ...task, ...task.then }] : [])]) {
+			let position = fromRows(board.rows);
+			for (const p of solution(board)) {
+				out.push(name('black', p));
+				const verdict = judge(board, position, p);
+				if (verdict.reply) {
+					out.push(name('white', verdict.reply.point));
+					position = verdict.reply.after;
+				} else if (verdict.after) position = verdict.after;
+			}
+		}
+	if (task.kind === 'pick') out.push(name('black', task.goal.gap));
+	if (task.kind === 'exam')
+		for (const entry of task.replies.filter((r) => !r.needs && r.white)) {
+			out.push(name('black', entry.black), name('white', entry.white!));
+			const block = task.replies.find(
+				(r) => r.needs && r.needs.x === entry.white!.x && r.needs.y === entry.white!.y
+			);
+			if (block) out.push(name('black', block.black));
+		}
+	return out;
+}
+
 // every board of a task, in the order the script works them out
 function boardsOf(task: Task): Array<ReadonlyArray<string>> {
 	return [
@@ -219,10 +250,14 @@ describe('Go lernen against KataGo b18', () => {
 			}
 		}
 		expect(behind).toEqual([]);
-		// every task with a right move was rated
-		for (const task of ALL)
-			if (task.kind === 'move' || task.kind === 'pick' || task.kind === 'exam')
-				expect(checks[task.id], task.id).toBeDefined();
+		// every right move and every answer of white was rated, in this order
+		for (const task of ALL) {
+			const expected = ratedMoves(task);
+			expect(
+				(checks[task.id] ?? []).map((item) => `${item.color} ${item.point.x},${item.point.y}`),
+				task.id
+			).toEqual(expected);
+		}
 	});
 
 	it('4-2: the territory is only whole once black closes the hole', () => {

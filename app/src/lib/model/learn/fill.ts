@@ -50,6 +50,7 @@ export function toPlace(state: FillState): PlayerColor | null {
 
 export function tapDead(state: FillState, p: Point): { state: FillState; reason: Reason } {
 	const stone = state.board[p.y][p.x];
+	if (state.phase === 'dead' && !stone) return { state, reason: { key: 'learn.fill.noStone' } };
 	if (state.phase !== 'dead' || !stone || !hasPoint(state.dead, p))
 		return { state, reason: { key: 'learn.fill.notDead' } };
 	const board = state.board.map((row, y) =>

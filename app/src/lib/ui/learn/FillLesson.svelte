@@ -34,6 +34,13 @@
 	let side = $derived(toPlace(fill));
 	let count = $derived(fillCount(fill));
 	let question = $derived(task.questions?.[index]);
+	// live while laying the prisoners in; while a question asks for the count,
+	// only once it is answered right (Codex, 18.12.2026)
+	let showCount = $derived(
+		fill.phase === 'fill' ||
+			fill.phase === 'done' ||
+			(fill.phase === 'count' && (index > 0 || (chosen !== null && chosen === question?.right)))
+	);
 	let right = $derived(!!question && chosen === question.right);
 	let finished = $derived(
 		fill.phase === 'done' || (!!question && right && index === (task.questions?.length ?? 0) - 1)
@@ -130,13 +137,18 @@
 	}}
 	mood={finished ? 'happy' : reason || (chosen !== null && !right) ? 'oops' : 'calm'}
 	hint={targets.length ? { on: hint, toggle: toggleHint } : null}
+	tip={fill.phase === 'dead'
+		? 'learn.fill.tipDead'
+		: fill.phase === 'fill'
+			? 'learn.fill.tipPlace'
+			: undefined}
 >
 	{#snippet says()}
 		<PrisonerStones
 			black={fill.prisoners.black - fill.placed.black}
 			white={fill.prisoners.white - fill.placed.white}
 		/>
-		{#if fill.phase !== 'dead'}
+		{#if showCount}
 			<p>{t('learn.fill.count', { black: count.black, white: count.white })}</p>
 		{/if}
 		{#if reason}<p>{t(reason.key)}</p>{/if}

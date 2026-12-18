@@ -102,4 +102,9 @@ describe('putting the prisoners into the other territory', () => {
 			leadByPrisoners(task) > 0 ? 'learn.black' : 'learn.white'
 		);
 	});
+
+	it('a free point tapped while dead stones are asked for: there is no stone (MiniMax)', () => {
+		const state = startFill(get('4-5a'));
+		expect(tapDead(state, { x: 0, y: 0 }).reason.key).toBe('learn.fill.noStone');
+	});
 });

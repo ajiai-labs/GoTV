@@ -99,4 +99,14 @@ describe('the final test', () => {
 		const into = play(start.position, at(4, 8), 'white');
 		expect(into.ok).toBe(true);
 	});
+
+	it('a block one line further back closes too, but costs a point - never "closes nothing" (Codex)', () => {
+		const state = move(startExam(task), 4, 0).state;
+		expect(move(state, 2, 8).reason.key).toBe('learn.exam.ownTerritory');
+	});
+
+	it('the counting after the game has its own texts, not those of the playing part (MiniMax)', () => {
+		const [ending] = examEndings(task);
+		expect(examFill(task, ending).text).toBe('fill.exam');
+	});
 });

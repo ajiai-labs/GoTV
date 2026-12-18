@@ -355,6 +355,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				// The learner attacks: outside first, the eye last (Nutzer 17.12.2026).
 				id: '3-1a',
 				kind: 'steps',
+				tips: ['learn.3-1a.tip2', 'learn.3-1a.tip3'],
 				rows: ['.O.O.X.', 'XOOOXX.', 'XXXXX..', '.......', '.......', '.......', '.......'],
 				early: { eye: at(2, 0), group: at(1, 0), key: 'learn.3-1a.early' },
 				glowLiberties: at(1, 0),
@@ -384,6 +385,7 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				// Two eyes: try each one - both refused.
 				id: '3-1b',
 				kind: 'steps',
+				tips: ['learn.3-1b.tip2'],
 				words: ['alive'],
 				rows: ['.O.OX..', 'OOOOX..', 'XXXXX..', '.......', '.......', '.......', '.......'],
 				showMe: true,
