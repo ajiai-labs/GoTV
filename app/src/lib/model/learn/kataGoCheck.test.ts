@@ -98,6 +98,23 @@ describe('Go lernen against KataGo b18', () => {
 			);
 	});
 
+	it('3-3a: with white to move the first group lives, the other two die, the white walls live', () => {
+		const rows = (taskById('3-3a') as ChooseTask).rows;
+		const look = boards['3-3a'][0].white;
+		const groups = [
+			{ at: { x: 1, y: 0 }, state: 'X' },
+			{ at: { x: 6, y: 0 }, state: 'x' },
+			{ at: { x: 6, y: 8 }, state: 'x' }
+		];
+		for (const group of groups)
+			for (const p of groupOf(rows, group.at)) expect(at(look, p)).toBe(group.state);
+		rows.forEach((row, y) =>
+			[...row].forEach((c, x) => {
+				if (c === 'O') expect(at(look, { x, y })).toBe('O');
+			})
+		);
+	});
+
 	it('3-3: with white to move the point is no black eye', () => {
 		expect(at(boards['3-3'][0].white, { x: 3, y: 0 })).not.toBe('+');
 		expect(at(boards['3-3'][0].black, { x: 3, y: 0 })).toBe('+');

@@ -354,6 +354,59 @@ describe('learn: every task is a test', () => {
 		).toBe('lives');
 	});
 
+	// Three groups, white to move each time: two eyes / one eye and one
+	// liberty outside / one real and one false eye. The false eye touches two
+	// cut-off stones: white takes both at once and keeps two liberties - no ko
+	// (with one cut-off stone black takes back at once: ko, 18.12.2026).
+	it('3-3a: each group is proved for white to move, each line takes the dead ones', () => {
+		const task = get<ChooseTask>('3-3a');
+		const { board } = fromRows(task.rows);
+		const groups = [
+			{
+				target: { x: 1, y: 0 },
+				region: [
+					{ x: 0, y: 0 },
+					{ x: 2, y: 0 }
+				],
+				status: 'lives'
+			},
+			{
+				target: { x: 6, y: 0 },
+				region: [
+					{ x: 5, y: 0 },
+					{ x: 8, y: 0 }
+				],
+				status: 'dead'
+			},
+			{
+				target: { x: 6, y: 8 },
+				region: [
+					{ x: 4, y: 8 },
+					{ x: 5, y: 7 },
+					{ x: 5, y: 8 },
+					{ x: 8, y: 8 }
+				],
+				status: 'dead'
+			}
+		] as const;
+		expect(task.questions).toHaveLength(3);
+		groups.forEach((group, i) => {
+			expect(
+				solveLife({ board, region: group.region, target: group.target, toPlay: 'white' }).status
+			).toBe(group.status);
+			const question = task.questions[i];
+			expect(question.right).toBe(group.status === 'lives' ? 0 : 1);
+			let position: Position = fromRows(task.rows);
+			for (const move of question.line ?? []) {
+				const played = play(position, move.point, move.color);
+				if (!played.ok) throw new Error(`3-3a ${i}: ${played.error}`);
+				position = played.position;
+			}
+			const left = groupAt(position.board, group.target);
+			expect(left === null).toBe(group.status === 'dead');
+		});
+	});
+
 	it('2-6: not back at once, allowed after the threat, then white may not', () => {
 		const task = get<StepsTask>('2-6');
 		const start = startOf(task);
@@ -486,7 +539,7 @@ describe('learn: every task is a test', () => {
 		}
 		for (const key of Object.keys(de).filter((k) => k.startsWith('learn.')))
 			expect(en[key as MessageKey], key).toBeTruthy();
-		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 10, 5, 3]);
+		expect(CHAPTERS.map((chapter) => chapter.tasks.length)).toEqual([6, 6, 11, 5, 3]);
 		expect(nextTask('1-6')?.id).toBe('2-1');
 		expect(nextTask('5-3')).toBeNull();
 		expect(taskById('9-9')).toBeNull();

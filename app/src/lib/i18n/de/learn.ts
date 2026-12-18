@@ -206,6 +206,25 @@ export const learn = {
 		'Genau, es ist falsch. Der linke Stein hängt nicht an den anderen, und Weiß kann ihn dort fangen.',
 	'learn.3-3.no':
 		'Schau, was Weiß macht: Der linke Stein hängt nicht an den anderen und wird gefangen. Das Auge ist falsch.',
+	'learn.3-3a.ask': 'Lebt sie?',
+	'learn.3-3a.intro':
+		'Drei schwarze Gruppen. Bei jeder ist Weiß am Zug. Schau auf die Augen: Welche lebt, welche ist tot?',
+	'learn.3-3a.tip': 'Zähl die echten Augen jeder Gruppe.',
+	'learn.3-3a.lives': 'Lebt',
+	'learn.3-3a.dead': 'Ist tot',
+	'learn.3-3a.q1': 'Oben links – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes1': 'Richtig, sie lebt: Sie hat zwei echte Augen, und in keins darf Weiß setzen.',
+	'learn.3-3a.no1': 'Doch, sie lebt: Sie hat zwei echte Augen, und in keins darf Weiß setzen.',
+	'learn.3-3a.q2': 'Oben rechts – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes2':
+		'Richtig, sie ist tot: Sie hat nur ein Auge. Weiß setzt erst außen und dann ins Auge.',
+	'learn.3-3a.no2': 'Sie ist tot: Mit nur einem Auge setzt Weiß erst außen und dann ins Auge.',
+	'learn.3-3a.q3': 'Unten rechts – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes3':
+		'Richtig, sie ist tot: Das linke Auge ist falsch – die zwei Steine daneben hängen nicht an der Gruppe. Weiß setzt hinein und fängt beide, dann bleibt nur ein Auge.',
+	'learn.3-3a.no3':
+		'Sie ist tot: Das linke Auge ist falsch – die zwei Steine daneben hängen nicht an der Gruppe. Weiß setzt hinein und fängt beide, dann bleibt nur ein Auge.',
+	'learn.nextMove': 'Nächster Zug ›',
 	'learn.3-4.ask': 'Rette deine Gruppe: Mach zwei Augen.',
 	'learn.3-4.intro':
 		'Ein Platz aus drei Punkten in einer Reihe. Wer zuerst richtig setzt, gewinnt.',

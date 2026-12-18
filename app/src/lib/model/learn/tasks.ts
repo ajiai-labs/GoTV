@@ -73,7 +73,12 @@ export type ChooseTask = TaskBase & {
 		// said after the right / a wrong answer
 		yes: MessageKey;
 		no: MessageKey;
+		// points of this question (instead of the task's), and its line
+		glow?: ReadonlyArray<Point>;
+		line?: ReadonlyArray<Move>;
 	}>;
+	// "Zeig es mir" plays one move per tap (new tasks)
+	stepwise?: true;
 	// moves played after the last answer
 	line?: ReadonlyArray<Move>;
 	// KataGo's territory map after the answer
@@ -380,6 +385,57 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				line: [{ color: 'white', point: at(3, 0) }]
 			},
 			{
+				// Three groups at a glance, white to move each time (3-3a).
+				id: '3-3a',
+				kind: 'choose',
+				stepwise: true,
+				rows: [
+					'.X.XO.XX.',
+					'XXXXOOXXX',
+					'OOOOOOOOO',
+					'.........',
+					'.........',
+					'.........',
+					'OOOOOOOOO',
+					'....OXOXX',
+					'...OX.XX.'
+				],
+				questions: [
+					{
+						key: 'learn.3-3a.q1',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 0,
+						yes: 'learn.3-3a.yes1',
+						no: 'learn.3-3a.no1',
+						glow: [at(0, 0), at(2, 0)]
+					},
+					{
+						key: 'learn.3-3a.q2',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 1,
+						yes: 'learn.3-3a.yes2',
+						no: 'learn.3-3a.no2',
+						glow: [at(8, 0)],
+						line: [
+							{ color: 'white', point: at(5, 0) },
+							{ color: 'white', point: at(8, 0) }
+						]
+					},
+					{
+						key: 'learn.3-3a.q3',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 1,
+						yes: 'learn.3-3a.yes3',
+						no: 'learn.3-3a.no3',
+						glow: [at(5, 8), at(8, 8)],
+						line: [
+							{ color: 'white', point: at(5, 8) },
+							{ color: 'white', point: at(8, 8) }
+						]
+					}
+				]
+			},
+			{
 				id: '3-4',
 				kind: 'move',
 				rows: ['...XO..', 'XXXXO..', 'OOOOO..', '.......', '.......', '.......', '.......'],
@@ -673,6 +729,7 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'3-1b': ['liberty', 'eye'],
 	'3-2': ['eye', 'alive'],
 	'3-3': ['captured', 'eye'],
+	'3-3a': ['eye', 'alive', 'captured'],
 	'3-4': ['eye'],
 	'3-5': ['eye'],
 	'3-6': ['alive'],

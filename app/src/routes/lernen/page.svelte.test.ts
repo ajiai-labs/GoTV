@@ -236,6 +236,26 @@ describe('Go lernen', () => {
 		await expect.element(button('Weiter')).toBeVisible();
 	});
 
+	it('3-3a: a dead group before the last question, shown one move per tap', async () => {
+		open('3-3a');
+		const { container } = await render(Page);
+		await button('Lebt').click();
+		await expect.element(page.getByText(/^Richtig, sie lebt/)).toBeVisible();
+		await button('Weiter').click();
+		await button('Ist tot').click();
+		await expect
+			.element(page.getByText(/^Richtig, sie ist tot: Sie hat nur ein Auge/))
+			.toBeVisible();
+		const white = stones(container, 'white');
+		const black = stones(container, 'black');
+		await button('Zeig es mir').click();
+		await expect.poll(() => stones(container, 'white')).toBe(white + 1);
+		expect(stones(container, 'black')).toBe(black);
+		await button('Nächster Zug ›').click();
+		await expect.poll(() => stones(container, 'black')).toBe(black - 5);
+		await expect.element(button('Nächster Zug ›')).not.toBeInTheDocument();
+	});
+
 	it('3-7: a wrong answer says why and shows it, the right one counts', async () => {
 		open('3-7');
 		const { container } = await render(Page);

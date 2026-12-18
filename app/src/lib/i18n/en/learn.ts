@@ -201,6 +201,26 @@ export const learn: Translation<typeof german> = {
 		'Right, it is false. The left stone is not connected to the others, and White can capture it there.',
 	'learn.3-3.no':
 		'See what White does: the left stone is not connected to the others and gets captured. The eye is false.',
+	'learn.3-3a.ask': 'Is it alive?',
+	'learn.3-3a.intro':
+		'Three black groups. For each one White is to move. Look at the eyes: which one is alive, which one is dead?',
+	'learn.3-3a.tip': 'Count the real eyes of each group.',
+	'learn.3-3a.lives': 'Alive',
+	'learn.3-3a.dead': 'Dead',
+	'learn.3-3a.q1': 'Top left – White is to move. Is this group alive?',
+	'learn.3-3a.yes1': 'Right, it is alive: it has two real eyes, and White may play into neither.',
+	'learn.3-3a.no1': 'It is alive: it has two real eyes, and White may play into neither.',
+	'learn.3-3a.q2': 'Top right – White is to move. Is this group alive?',
+	'learn.3-3a.yes2':
+		'Right, it is dead: it has only one eye. White plays outside first, then into the eye.',
+	'learn.3-3a.no2':
+		'It is dead: with only one eye, White plays outside first and then into the eye.',
+	'learn.3-3a.q3': 'Bottom right – White is to move. Is this group alive?',
+	'learn.3-3a.yes3':
+		'Right, it is dead: the left eye is false – the two stones next to it are not part of the group. White plays into it and captures both, then only one eye is left.',
+	'learn.3-3a.no3':
+		'It is dead: the left eye is false – the two stones next to it are not part of the group. White plays into it and captures both, then only one eye is left.',
+	'learn.nextMove': 'Next move ›',
 	'learn.3-4.ask': 'Save your group: make two eyes.',
 	'learn.3-4.intro': 'A space of three points in a row. Whoever plays the right point first wins.',
 	'learn.3-4.tip': 'Only one of the three points splits the space into two eyes.',
