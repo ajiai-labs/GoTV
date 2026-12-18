@@ -5,7 +5,7 @@ import { getKataGoEngine } from '../KataGoEngine.ts';
 import { getMainLine } from '../ReplayVariation.ts';
 import { parseSgf } from '../sgf.ts';
 import type { PlayerColor, Point } from '../types.ts';
-import { isOver, openPoints, simpleAnswer } from './endgame.ts';
+import { isOver, movesLeft, simpleAnswer } from './endgame.ts';
 import { hasPoint, other, play, type Position } from './position.ts';
 
 const KOMI = 6.5;
@@ -54,7 +54,7 @@ export async function kataGoMap(position: Position, toPlay: PlayerColor): Promis
 export async function kataGoAnswer(position: Position, color: PlayerColor): Promise<Point | null> {
 	if (isOver(position)) return null;
 	const { moves } = await analyse(position, color);
-	const open = openPoints(position);
+	const open = movesLeft(position);
 	const best = moves.find((move) => !move.pass && hasPoint(open, move));
 	// A pass while a border is open would end the game half done.
 	return best && !moves[0].pass ? { x: best.x, y: best.y } : simpleAnswer(position, color);
