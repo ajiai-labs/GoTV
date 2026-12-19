@@ -6,7 +6,7 @@
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { isLearnKey, loadLearned, markLearned } from '#lib/model/learn/progress.ts';
-	import { CHAPTERS, nextTask, taskById } from '#lib/model/learn/tasks.ts';
+	import { CHAPTERS, nextTask, prevTask, taskById } from '#lib/model/learn/tasks.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 	import CourseOverview from '#lib/ui/learn/CourseOverview.svelte';
 	import LessonTask from '#lib/ui/learn/LessonTask.svelte';
@@ -23,6 +23,9 @@
 	});
 	const roundHrefOf = (level: Level) => `${resolve('/lernen')}?runde=${level}`;
 	let chapter = $derived(CHAPTERS.find((item) => !!task && item.tasks.includes(task)));
+	// to the task before or after without solving (Nutzer 19.12.2026)
+	let before = $derived(task && prevTask(task.id));
+	let after = $derived(task && nextTask(task.id));
 
 	const hrefOf = (id: string) => `${resolve('/lernen')}?a=${id}`;
 
@@ -61,6 +64,21 @@
 	<div class="top">
 		<HomeLink />
 		<span>{t('learn.title')} · {t(`learn.chapter.${chapter.id}`)}</span>
+		<!-- The addresses come from resolve() (hrefOf). -->
+		<!-- eslint-disable svelte/no-navigation-without-resolve -->
+		<nav class="steps" aria-label={t('learn.steps')}>
+			{#if before}
+				<a class="button" href={hrefOf(before.id)} aria-label={t('learn.prevTask')}>
+					‹ {t('learn.prev')}
+				</a>
+			{/if}
+			{#if after}
+				<a class="button" href={hrefOf(after.id)} aria-label={t('learn.nextTask')}>
+					{t('learn.forward')} ›
+				</a>
+			{/if}
+		</nav>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		<a class="button" href={resolve('/lernen')}>
 			{t('learn.overview')}
 		</a>
@@ -82,13 +100,24 @@
 <style>
 	.top {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 12px;
 		margin-bottom: 12px;
 	}
 
+	/* phone: the title keeps its line, the buttons go below */
+	.top > span {
+		flex: 1 1 12em;
+	}
+
 	.top .button {
-		margin-left: auto;
 		text-decoration: none;
+	}
+
+	.steps {
+		display: flex;
+		gap: 8px;
+		margin-left: auto;
 	}
 </style>

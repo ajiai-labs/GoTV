@@ -945,6 +945,12 @@ export function nextTask(id: string): Task | null {
 	return TASKS[TASKS.findIndex((task) => task.id === id) + 1] ?? null;
 }
 
+// the task before, across chapters; none before the first
+export function prevTask(id: string): Task | null {
+	const index = TASKS.findIndex((task) => task.id === id);
+	return index > 0 ? TASKS[index - 1] : null;
+}
+
 // Words of earlier tasks the texts of a task use: who jumps in there gets them
 // explained in a line (judge.test.ts keeps the list complete).
 export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {

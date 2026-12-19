@@ -247,6 +247,26 @@ describe('Go lernen', () => {
 		);
 	});
 
+	it('back and on: the task before and after, across chapters, none before the first (Nutzer 19.12.2026)', async () => {
+		const back = () => page.getByRole('link', { name: 'Vorige Aufgabe' });
+		const on = () => page.getByRole('link', { name: 'Nächste Aufgabe' });
+		const last = TASKS[TASKS.length - 1].id;
+		for (const [id, before, after] of [
+			['4-4', '4-3a', '4-5'],
+			['2-1', '1-6', '2-2'],
+			['1-1', null, '1-2'],
+			[last, TASKS[TASKS.length - 2].id, null]
+		] as const) {
+			open(id);
+			const { unmount } = await render(Page);
+			if (before) await expect.element(back()).toHaveAttribute('href', `/lernen?a=${before}`);
+			else await expect.element(back()).not.toBeInTheDocument();
+			if (after) await expect.element(on()).toHaveAttribute('href', `/lernen?a=${after}`);
+			else await expect.element(on()).not.toBeInTheDocument();
+			await unmount();
+		}
+	});
+
 	it('an unknown task shows the overview', async () => {
 		open('9-9');
 		await render(Page);

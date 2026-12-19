@@ -14,6 +14,7 @@ import {
 	CHAPTERS,
 	LEARNER,
 	nextTask,
+	prevTask,
 	startOf,
 	taskById,
 	TASKS,
@@ -609,6 +610,8 @@ describe('learn: every task is a test', () => {
 		expect(nextTask('1-6')?.id).toBe('2-1');
 		expect(nextTask('5-3')?.id).toBe('6-1');
 		expect(nextTask(TASKS[TASKS.length - 1].id)).toBeNull();
+		expect(prevTask('2-1')?.id).toBe('1-6');
+		expect(prevTask(TASKS[0].id)).toBeNull();
 		expect(taskById('9-9')).toBeNull();
 	});
 });
