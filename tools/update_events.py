@@ -558,6 +558,11 @@ def dgob_event_to_tv_event(raw_event, stream_map, channels_by_id):
     )
     if not is_genuinely_all_day:
         tv_event["start"] = _to_iso_utc(raw_event.get("utc_start_date"))
+        # the length the DGoB names (Bundesliga 20:00-22:00), not the default
+        # four hours (Codex review 19.12.2026)
+        minutes = _dgob_minutes(raw_event)
+        if minutes and local_end_date == local_start_date:
+            tv_event["duration_minutes"] = minutes
 
     # Where it is: in Germany (abroad is left out, see dgob_is_imported); on
     # site with city and place (calendar apps show the way there), online with
@@ -597,6 +602,18 @@ def dgob_event_to_tv_event(raw_event, stream_map, channels_by_id):
         tv_event["channel"] = channel_ref
 
     return tv_event
+
+
+def _dgob_minutes(raw_event):
+    """Minutes between utc_start_date and utc_end_date; None when not between
+    1 minute and 48 hours (the app's limit)."""
+    try:
+        start = datetime.datetime.fromisoformat(_to_iso_utc(raw_event.get("utc_start_date")).replace("Z", "+00:00"))
+        end = datetime.datetime.fromisoformat(_to_iso_utc(raw_event.get("utc_end_date")).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    minutes = int((end - start).total_seconds() // 60)
+    return minutes if 0 < minutes <= 48 * 60 else None
 
 
 def _dgob_event_reference_date(tv_event):

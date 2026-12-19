@@ -28,9 +28,18 @@ UID_DOMAIN = "ajiai-labs.github.io"
 CALENDAR_NAME = "GoTV – Go-Turniere"
 # one calendar per country beside the one of all (Nutzer 19.12.2026)
 COUNTRY_FOLDER = "kalender"
-COUNTRY_RE = re.compile(r"[a-z]{2}")
 ONLINE_FILE = "online.ics"
 ONLINE_NAME = "GoTV – Online-Turniere und Übertragungen"
+EMPTY_COMPONENT = [
+    "BEGIN:VTIMEZONE",
+    "TZID:UTC",
+    "BEGIN:STANDARD",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0000",
+    "TZOFFSETTO:+0000",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+]
 # as the app's live window (getLiveWindow in app/src/lib/model/tv.ts)
 DEFAULT_MINUTES = 240
 MAX_MINUTES = 48 * 60
@@ -39,8 +48,19 @@ KEEP_DAYS = 30
 DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
 
 
+def _text(value):
+    """A string field as text; anything else (a number, a list) as nothing - a
+    broken entry must not stop every feed (Codex review 19.12.2026)."""
+    return value if isinstance(value, str) else ""
+
+
+def _code(event):
+    code = _text(event.get("country")).strip()
+    return code if re.fullmatch(r"[A-Z]{2}", code) else ""
+
+
 def _day(text):
-    match = DATE_RE.match(text or "")
+    match = DATE_RE.match(text if isinstance(text, str) else "")
     if not match:
         return None
     try:
@@ -66,7 +86,8 @@ def timing(event):
     first = _day(event.get("date_start"))
     if not first:
         return None
-    last = _day(event.get("date_end")) or first
+    # an end before the start is the one day (Codex review 19.12.2026)
+    last = max(_day(event.get("date_end")) or first, first)
     start = _instant(event.get("start"))
     if start and last == first:
         minutes = min(event.get("duration_minutes") or DEFAULT_MINUTES, MAX_MINUTES)
@@ -115,12 +136,14 @@ def location(event):
     city, country code; none for a tournament online."""
     if event.get("online"):
         return None
-    parts = [event.get("place"), event.get("city"), event.get("country")]
+    parts = [_text(event.get("place")), _text(event.get("city")), _code(event)]
     return ", ".join(part for part in parts if part) or None
 
 
 def _details(event):
-    return "\n\n".join(text for text in (event.get("notes"), event.get("stream_url")) if text)
+    return "\n\n".join(
+        text for text in (_text(event.get("notes")), _text(event.get("stream_url"))) if text
+    )
 
 
 def event_lines(event, stamp):
@@ -131,11 +154,11 @@ def event_lines(event, stamp):
     kind = ";VALUE=DATE" if all_day else ""
     lines = [
         "BEGIN:VEVENT",
-        f"UID:{_plain(event['id'])}@{UID_DOMAIN}",
+        f"UID:{_plain(_text(event.get('id')))}@{UID_DOMAIN}",
         f"DTSTAMP:{_utc(stamp)}",
         f"DTSTART{kind}:{start}",
         f"DTEND{kind}:{end}",
-        f"SUMMARY:{_escape(event.get('name', ''))}",
+        f"SUMMARY:{_escape(_text(event.get('name')))}",
     ]
     where = location(event)
     if where:
@@ -143,7 +166,7 @@ def event_lines(event, stamp):
     details = _details(event)
     if details:
         lines.append(f"DESCRIPTION:{_escape(details)}")
-    if SAFE_URL_RE.fullmatch(event.get("stream_url") or ""):
+    if SAFE_URL_RE.fullmatch(_text(event.get("stream_url"))):
         lines.append(f"URL:{event['stream_url']}")
     lines.append("END:VEVENT")
     return [part for line in lines for part in _fold(line)]
@@ -201,6 +224,10 @@ def feed(events, stamp, name=CALENDAR_NAME):
     ]
     for event in events:
         lines.extend(event_lines(event, stamp) or [])
+    if not any(line == "BEGIN:VEVENT" for line in lines):
+        # RFC 5545 3.6: a calendar has at least one component - a country
+        # without tournaments now keeps a readable, empty calendar
+        lines.extend(EMPTY_COMPONENT)
     lines.append("END:VCALENDAR")
     return "".join(line + "\r\n" for line in lines)
 
@@ -219,9 +246,13 @@ def write(source, target, stamp):
     folder = Path(target).parent / COUNTRY_FOLDER
     folder.mkdir(exist_ok=True)
     by_file = {path.name: [] for path in folder.glob("*.ics")}
+    # every country the app can offer (also archived ones) has its file
+    for event in events:
+        if isinstance(event, dict) and _code(event):
+            by_file.setdefault(f"{_code(event).lower()}.ics", [])
     for event in kept:
-        code = (event.get("country") or "").lower()
-        name = f"{code}.ics" if COUNTRY_RE.fullmatch(code) else ONLINE_FILE
+        code = _code(event).lower()
+        name = f"{code}.ics" if code else ONLINE_FILE
         by_file.setdefault(name, []).append(event)
     by_file.setdefault(ONLINE_FILE, [])
     for name, items in by_file.items():

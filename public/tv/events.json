@@ -562,6 +562,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2026-12-19T09:00:00Z",
+      "duration_minutes": 480,
       "country": "DE",
       "city": "Mülheim an der Ruhr",
       "place": "vier.zentrale, Leineweberstr. 15-17"
@@ -601,6 +602,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2027-01-21T19:00:00Z",
+      "duration_minutes": 120,
       "country": "DE",
       "online": true,
       "notes": "Online (OGS, KGS, Telegram, Discord)"
@@ -627,6 +629,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2027-02-18T19:00:00Z",
+      "duration_minutes": 120,
       "country": "DE",
       "online": true,
       "notes": "Online (OGS, KGS, Telegram, Discord)"
@@ -679,6 +682,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2027-03-18T19:00:00Z",
+      "duration_minutes": 120,
       "country": "DE",
       "online": true,
       "notes": "Online (OGS, KGS, Telegram, Discord)"
@@ -744,6 +748,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2027-05-13T18:00:00Z",
+      "duration_minutes": 120,
       "country": "DE",
       "online": true,
       "notes": "Online (OGS, KGS, Telegram, Discord)"
@@ -770,6 +775,7 @@
       "region": "de",
       "source": "dgob",
       "start": "2027-05-22T06:00:00Z",
+      "duration_minutes": 540,
       "country": "DE",
       "city": "Neubrandenburg",
       "place": "Neubrandenburg"
@@ -892,7 +898,7 @@
       "place": "Tagungshaus Drübberholz, Drübber 4"
     },
     {
-      "id": "egf-2-brno-z-2026-09-18",
+      "id": "egf-2-brno-z-2026-09-18-brno",
       "name": "2. Brno září!",
       "date_start": "2026-09-18",
       "platform": "other",
@@ -904,7 +910,7 @@
       "city": "Brno"
     },
     {
-      "id": "egf-hungarian-cup-2026-2026-09-19",
+      "id": "egf-hungarian-cup-2026-2026-09-19-budapest",
       "name": "Hungarian Cup 2026",
       "date_start": "2026-09-19",
       "platform": "other",
@@ -916,7 +922,7 @@
       "city": "Budapest"
     },
     {
-      "id": "egf-viii-rzeszowski-turniej-go-2026-09-19",
+      "id": "egf-viii-rzeszowski-turniej-go-2026-09-19-rzesz-w",
       "name": "VIII Rzeszowski Turniej Go",
       "date_start": "2026-09-19",
       "platform": "other",
@@ -928,7 +934,7 @@
       "city": "Rzeszów"
     },
     {
-      "id": "egf-european-student-championships-2026-09-19",
+      "id": "egf-european-student-championships-2026-09-19-zmir",
       "name": "European Student Championships",
       "date_start": "2026-09-19",
       "platform": "other",
@@ -940,7 +946,7 @@
       "city": "İzmir"
     },
     {
-      "id": "egf-swiss-go-championship-2026-09-19",
+      "id": "egf-swiss-go-championship-2026-09-19-brugg",
       "name": "Swiss Go Championship",
       "date_start": "2026-09-19",
       "platform": "other",
@@ -952,7 +958,7 @@
       "city": "Brugg"
     },
     {
-      "id": "egf-nordic-go-cruise-2026-09-25",
+      "id": "egf-nordic-go-cruise-2026-09-25-baltic-sea",
       "name": "Nordic Go Cruise",
       "date_start": "2026-09-25",
       "platform": "other",
@@ -964,7 +970,7 @@
       "city": "Baltic Sea"
     },
     {
-      "id": "egf-european-women-championships-2026-10-03",
+      "id": "egf-european-women-championships-2026-10-03-london",
       "name": "European Women Championships",
       "date_start": "2026-10-03",
       "platform": "other",
@@ -976,7 +982,7 @@
       "city": "London"
     },
     {
-      "id": "egf-martinicup-2026-10-03",
+      "id": "egf-martinicup-2026-10-03-groningen",
       "name": "Martinicup",
       "date_start": "2026-10-03",
       "platform": "other",
@@ -988,7 +994,7 @@
       "city": "Groningen"
     },
     {
-      "id": "egf-confucius-cup-2026-10-09",
+      "id": "egf-confucius-cup-2026-10-09-dublin",
       "name": "Confucius Cup",
       "date_start": "2026-10-09",
       "platform": "other",
@@ -1000,7 +1006,7 @@
       "city": "Dublin"
     },
     {
-      "id": "egf-25th-international-istanbul-go-tournament-2026-10-10",
+      "id": "egf-25th-international-istanbul-go-tournament-2026-10-10-istanbul",
       "name": "25th International Istanbul Go Tournament",
       "date_start": "2026-10-10",
       "platform": "other",
@@ -1012,7 +1018,7 @@
       "city": "Istanbul"
     },
     {
-      "id": "egf-austrian-open-2026-10-10",
+      "id": "egf-austrian-open-2026-10-10-linz",
       "name": "Austrian Open",
       "date_start": "2026-10-10",
       "platform": "other",
@@ -1024,7 +1030,7 @@
       "city": "Linz"
     },
     {
-      "id": "egf-3-torneo-di-go-citt-di-foligno-2026-10-10",
+      "id": "egf-3-torneo-di-go-citt-di-foligno-2026-10-10-foligno",
       "name": "3′ Torneo di Go Città di Foligno",
       "date_start": "2026-10-10",
       "platform": "other",
@@ -1036,7 +1042,7 @@
       "city": "Foligno"
     },
     {
-      "id": "egf-danish-championship-2026-2026-10-16",
+      "id": "egf-danish-championship-2026-2026-10-16-copenhagen",
       "name": "Danish Championship 2026",
       "date_start": "2026-10-16",
       "platform": "other",
@@ -1048,7 +1054,7 @@
       "city": "Copenhagen"
     },
     {
-      "id": "egf-48th-belgrade-open-2026-10-17",
+      "id": "egf-48th-belgrade-open-2026-10-17-belgrade",
       "name": "48th Belgrade Open",
       "date_start": "2026-10-17",
       "platform": "other",
@@ -1060,7 +1066,7 @@
       "city": "Belgrade"
     },
     {
-      "id": "egf-40th-brussels-tournament-2026-10-24",
+      "id": "egf-40th-brussels-tournament-2026-10-24-brussels",
       "name": "40th Brussels Tournament",
       "date_start": "2026-10-24",
       "platform": "other",
@@ -1072,7 +1078,7 @@
       "city": "Brussels"
     },
     {
-      "id": "egf-8-open-de-go-de-canarias-2026-10-24",
+      "id": "egf-8-open-de-go-de-canarias-2026-10-24-las-palmas-de-gran-canaria",
       "name": "8º Open de Go de Canarias",
       "date_start": "2026-10-24",
       "platform": "other",
@@ -1084,7 +1090,7 @@
       "city": "Las Palmas de Gran Canaria"
     },
     {
-      "id": "egf-4th-artur-jonak-von-frejenwald-memorial-2026-10-24",
+      "id": "egf-4th-artur-jonak-von-frejenwald-memorial-2026-10-24-porec",
       "name": "4th Artur Jonak von Frejenwald Memorial",
       "date_start": "2026-10-24",
       "platform": "other",
@@ -1095,7 +1101,7 @@
       "city": "Porec"
     },
     {
-      "id": "egf-wube-open-2026-10-31",
+      "id": "egf-wube-open-2026-10-31-brno",
       "name": "Wube Open",
       "date_start": "2026-10-31",
       "platform": "other",
@@ -1107,7 +1113,7 @@
       "city": "Brno"
     },
     {
-      "id": "egf-2nd-athens-go-tournament-2026-11-07",
+      "id": "egf-2nd-athens-go-tournament-2026-11-07-athens",
       "name": "2nd Athens Go Tournament",
       "date_start": "2026-11-07",
       "platform": "other",
@@ -1119,7 +1125,7 @@
       "city": "Athens"
     },
     {
-      "id": "egf-norwegian-championship-2026-2026-11-07",
+      "id": "egf-norwegian-championship-2026-2026-11-07-oslo",
       "name": "Norwegian Championship 2026",
       "date_start": "2026-11-07",
       "platform": "other",
@@ -1131,7 +1137,7 @@
       "city": "Oslo"
     },
     {
-      "id": "egf-kazakhstan-go-cup-2026-2026-11-21",
+      "id": "egf-kazakhstan-go-cup-2026-2026-11-21-astana",
       "name": "Kazakhstan Go Cup 2026",
       "date_start": "2026-11-21",
       "platform": "other",
@@ -1143,7 +1149,7 @@
       "city": "Astana"
     },
     {
-      "id": "egf-open-de-braga-2026-2026-11-21",
+      "id": "egf-open-de-braga-2026-2026-11-21-braga",
       "name": "Open de Braga 2026",
       "date_start": "2026-11-21",
       "platform": "other",
@@ -1155,7 +1161,7 @@
       "city": "Braga"
     },
     {
-      "id": "egf-3rd-falconers-cup-2026-11-21",
+      "id": "egf-3rd-falconers-cup-2026-11-21-ogs",
       "name": "3rd Falconers Cup",
       "date_start": "2026-11-21",
       "platform": "other",
@@ -1167,7 +1173,7 @@
       "notes": "OGS"
     },
     {
-      "id": "egf-winterthurer-samstagsturnier-2026-11-21",
+      "id": "egf-winterthurer-samstagsturnier-2026-11-21-winterthur",
       "name": "Winterthurer Samstagsturnier",
       "date_start": "2026-11-21",
       "platform": "other",
@@ -1178,7 +1184,7 @@
       "city": "Winterthur"
     },
     {
-      "id": "egf-42nd-gothenburg-open-2026-11-28",
+      "id": "egf-42nd-gothenburg-open-2026-11-28-gothenburg",
       "name": "42nd Gothenburg Open",
       "date_start": "2026-11-28",
       "platform": "other",
@@ -1190,7 +1196,7 @@
       "city": "Gothenburg"
     },
     {
-      "id": "egf-vii-namban-cup-2026-11-28",
+      "id": "egf-vii-namban-cup-2026-11-28-madrid",
       "name": "VII NamBan Cup",
       "date_start": "2026-11-28",
       "platform": "other",
@@ -1202,7 +1208,7 @@
       "city": "Madrid"
     },
     {
-      "id": "egf-israeli-go-championship-2026-2026-12-03",
+      "id": "egf-israeli-go-championship-2026-2026-12-03-rehovot",
       "name": "Israeli Go Championship 2026",
       "date_start": "2026-12-03",
       "platform": "other",
@@ -1214,7 +1220,7 @@
       "city": "Rehovot"
     },
     {
-      "id": "egf-69th-european-go-congress-2027-07-24",
+      "id": "egf-69th-european-go-congress-2027-07-24-den-bosch",
       "name": "69th European Go Congress",
       "date_start": "2027-07-24",
       "platform": "other",

@@ -64,7 +64,7 @@ class EventTest(unittest.TestCase):
         self.assertEqual(
             event,
             {
-                "id": "egf-30th-orsay-tournament-2026-01-03",
+                "id": "egf-30th-orsay-tournament-2026-01-03-orsay",
                 "name": "30th Orsay Tournament",
                 "date_start": "2026-01-03",
                 "date_end": "2026-01-04",
@@ -107,6 +107,7 @@ class FreshEventsTest(unittest.TestCase):
             {
                 "id": "egf-calendar-orsay",
                 "source": "egf-calendar",
+                "name": "Orsay Tournament 2026",
                 "date_start": "2026-01-03",
                 "city": "ORSAY",
             },
@@ -121,8 +122,41 @@ class FreshEventsTest(unittest.TestCase):
     def test_a_place_in_brackets_is_the_same_city(self):
         # hand entry "Żołędowo", EGF "Żołędowo (Bydgoszcz)" (19.12.2026)
         rows = [dict(egf_calendar.parse_calendar_html(SAMPLE)[0], city="Żołędowo (Bydgoszcz)")]
-        known = [{"id": "h", "date_start": rows[0]["date_start"], "city": "żołędowo"}]
+        known = [
+            {"id": "h", "name": rows[0]["name"], "date_start": rows[0]["date_start"], "city": "żołędowo"}
+        ]
         self.assertEqual(egf_calendar.fresh_events(rows, known), [])
+
+
+class SameTournamentTest(unittest.TestCase):
+    # Codex review 19.12.2026: a parallel tournament on the same day in the same
+    # city is another tournament; two tournaments of the same name on the same
+    # day in two cities are two.
+    def setUp(self):
+        self.row = dict(egf_calendar.parse_calendar_html(SAMPLE)[0])
+
+    def test_a_parallel_tournament_with_another_name_stays(self):
+        row = dict(self.row, name="Junior Cup", city="Wrocław")
+        known = [{"id": "h", "name": "Polish Championship", "date_start": row["date_start"], "city": "Wrocław"}]
+        self.assertEqual(len(egf_calendar.fresh_events([row], known)), 1)
+
+    def test_the_grand_prix_name_and_the_calendar_name_are_one(self):
+        row = dict(self.row, name="Hungarian OPEN", city="Budapest")
+        known = [
+            {
+                "id": "gp",
+                "name": "Hungarian Open Go Championship 2026",
+                "date_start": row["date_start"],
+                "city": "Budapest",
+            }
+        ]
+        self.assertEqual(egf_calendar.fresh_events([row], known), [])
+
+    def test_the_same_name_in_two_cities_is_two_events(self):
+        paris = dict(self.row, name="New Year Open", city="Paris", country="FR")
+        warsaw = dict(self.row, name="New Year Open", city="Warszawa", country="PL")
+        ids = {e["id"] for e in egf_calendar.fresh_events([paris, warsaw], [])}
+        self.assertEqual(len(ids), 2)
 
 
 class CountryCodeTest(unittest.TestCase):

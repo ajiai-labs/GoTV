@@ -21,6 +21,7 @@
 	import { localSgfUrl } from '#lib/model/myGames.ts';
 	import { isDesktop } from '#lib/config.ts';
 	import StudyMaterialButton from './StudyMaterialButton.svelte';
+	import { canPick } from '#lib/ui/training/archiveImport.ts';
 
 	let {
 		activeConversationId,
@@ -240,7 +241,8 @@
 				{t('chat.summary.analyze')}
 			</button>
 			<p class="muted">{t('chat.summary.analyzeHint')}</p>
-			{#if analyzeUrl}
+			<!-- not for your own games: those have "Meine Partien auf KGS" (Codex review) -->
+			{#if analyzeUrl && canPick(game, me)}
 				<StudyMaterialButton {game} {onCloseUserDetail} />
 			{/if}
 		</div>

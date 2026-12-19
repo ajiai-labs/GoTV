@@ -103,7 +103,8 @@ def _slug(text):
 
 def event_to_tv_event(raw):
     event = {
-        "id": SOURCE + "-" + _slug(raw["name"] + "-" + raw["date_start"]),
+        # with the city: two tournaments of one name on one day in two cities
+        "id": SOURCE + "-" + _slug(raw["name"] + "-" + raw["date_start"] + "-" + raw["city"]),
         "name": raw["name"],
         "date_start": raw["date_start"],
         "platform": "other",
@@ -130,19 +131,35 @@ def _same_city(city):
     return _BRACKETS_RE.sub("", city).strip().casefold()
 
 
+# words that say nothing about which tournament it is
+_GENERIC = {
+    "tournament", "turnier", "tournoi", "torneo", "turniej", "toernooi", "open", "championship",
+    "championships", "meisterschaft", "cup", "international", "city", "grand", "prix",
+}
+_WORD_RE = re.compile(r"[^\W\d_]{4,}")
+
+
+def _words(name):
+    return {word for word in _WORD_RE.findall((name or "").casefold()) if word not in _GENERIC}
+
+
 def fresh_events(rows, existing_events):
     """The events of this run: no German ones, none another source already
-    has on the same day in the same city (Grand Prix page, hand entries)."""
-    known = {
-        (event.get("date_start"), _same_city(event["city"]))
-        for event in existing_events
-        if event.get("source") != SOURCE and event.get("city")
-    }
+    has - same day, same city and a word of the name in common ("Hungarian
+    Open Go Championship" on the Grand Prix page is "Hungarian OPEN" here); a
+    parallel tournament with another name stays."""
+    known = {}
+    for event in existing_events:
+        if event.get("source") != SOURCE and isinstance(event.get("city"), str):
+            key = (event.get("date_start"), _same_city(event["city"]))
+            known.setdefault(key, []).append(_words(event.get("name")))
     events = []
     for raw in rows:
         if raw["country"] in EXCLUDED:
             continue
-        if (raw["date_start"], _same_city(raw["city"])) in known:
+        words = _words(raw["name"])
+        others = known.get((raw["date_start"], _same_city(raw["city"])), [])
+        if any(words & other for other in others):
             continue
         events.append(event_to_tv_event(raw))
     return events

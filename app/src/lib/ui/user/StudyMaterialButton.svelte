@@ -32,6 +32,14 @@
 
 	async function adopt() {
 		status = 'working';
+		try {
+			status = await fetchAndKeep();
+		} catch {
+			status = 'failed'; // never stays at "Hole die Partie …"
+		}
+	}
+
+	async function fetchAndKeep(): Promise<State> {
 		await importLibrary.ready();
 		// as TrainingImport: what was evaluated before is not laid down again
 		const evaluated = new Set(
@@ -46,14 +54,12 @@
 			evaluated
 		});
 		const file = result.files[0];
-		if (result.failed.length) status = 'failed';
-		else if (result.known.length || result.skipped[0]?.status === 'done') status = 'done';
-		else if (!file) status = 'empty';
-		else if (importLibrary.find(file.fingerprint)) status = 'there';
-		else {
-			const stored = await importLibrary.add(file.name, file.text, file.fingerprint, file.choice);
-			status = stored ? 'added' : 'notKept';
-		}
+		if (result.failed.length) return 'failed';
+		if (result.known.length || result.skipped[0]?.status === 'done') return 'done';
+		if (!file) return 'empty';
+		if (importLibrary.find(file.fingerprint)) return 'there';
+		const stored = await importLibrary.add(file.name, file.text, file.fingerprint, file.choice);
+		return stored ? 'added' : 'notKept';
 	}
 
 	const MESSAGES = {

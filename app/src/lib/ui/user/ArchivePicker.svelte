@@ -68,6 +68,17 @@
 		stopAsked = false;
 		result = null;
 		fetching = { done: 0, total: chosen.length };
+		try {
+			await run(chosen);
+		} finally {
+			// whatever happened, the list never stays at "Hole Partie …"
+			fetching = null;
+			picking = false;
+			picked = [];
+		}
+	}
+
+	async function run(chosen: Array<GameSummary>) {
 		await importLibrary.ready();
 		// as TrainingImport: what was evaluated before is not done again
 		const evaluated = new Set(
@@ -89,9 +100,6 @@
 			const stored = await importLibrary.add(file.name, file.text, file.fingerprint, file.choice);
 			kept.push(stored ? { ...file, stored, name: stored } : file);
 		}
-		fetching = null;
-		picking = false;
-		picked = [];
 		result = { ...fetched, started: kept.length };
 		if (kept.length)
 			void trainingRun.start(
@@ -171,7 +179,8 @@
 	{onSelect}
 	pick={picking && !fetching
 		? {
-				canPick,
+				// not your own games: those have "Meine Partien auf KGS"
+				canPick: (game: GameSummary) => canPick(game, ownAccount()),
 				picked,
 				onToggle: toggle,
 				full: picked.length >= ARCHIVE_PICK_LIMIT

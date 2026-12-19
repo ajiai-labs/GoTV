@@ -419,6 +419,9 @@ class DgobFixtureTest(unittest.TestCase):
         self.assertNotIn("date_end", tv_event)  # single day
         self.assertEqual(tv_event["start"], "2026-11-19T19:00:00Z")  # utc_start_date
         self.assertEqual(tv_event["region"], "de")
+        # 20:00-22:00 on the DGoB page: two hours, not the default four
+        # (Codex review 19.12.2026 - the calendars showed 20:00-00:00)
+        self.assertEqual(tv_event["duration_minutes"], 120)
 
     def test_prefers_website_over_the_dgob_page_url_when_present(self):
         raw = self.events_by_id[10002873]  # has both website and url

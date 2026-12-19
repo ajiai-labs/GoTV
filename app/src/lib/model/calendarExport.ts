@@ -59,7 +59,8 @@ const utcText = (value: number) => {
 function timingOf(event: TvEvent): Timing | null {
 	const first = dayOf(event.date_start);
 	if (first === null) return null;
-	const last = dayOf(event.date_end) ?? first;
+	// an end before the start is the one day (Codex review 19.12.2026)
+	const last = Math.max(dayOf(event.date_end) ?? first, first);
 	const start = instantOf(event.start);
 	if (start !== null && last === first) {
 		const minutes = Math.min(event.duration_minutes || DEFAULT_MINUTES, MAX_MINUTES);

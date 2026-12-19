@@ -143,6 +143,49 @@ class FeedTest(unittest.TestCase):
             self.assertNotIn("BEGIN:VEVENT", italy)
             self.assertEqual((Path(folder) / "kalender" / "notes.txt").read_text(), "keep")
 
+    def test_a_broken_place_never_stops_the_feeds(self):
+        # Codex review 19.12.2026: country 49 made every feed stop that day
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "events.json"
+            target = Path(folder) / "turniere.ics"
+            source.write_text(
+                json.dumps(
+                    {
+                        "events": [
+                            event(id="bad", name="Bad", date_start="2027-02-01", country=49, city=3, place=["x"]),
+                            event(id="good", name="Good", date_start="2027-02-02", country="FR"),
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(calendar_feed.write(source, target, STAMP), 2)
+            text = target.read_bytes().decode("utf-8")
+            self.assertIn("SUMMARY:Bad\r\n", text)
+            self.assertIn("LOCATION:FR\r\n", text)
+            self.assertNotIn("LOCATION:49", text)
+
+    def test_every_country_of_the_calendar_has_a_file_also_without_coming_tournaments(self):
+        # Codex review: Italy could be picked (an archived tournament), its file
+        # was missing
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "events.json"
+            target = Path(folder) / "turniere.ics"
+            source.write_text(
+                json.dumps({"events": [event(id="old", name="Old", date_start="2026-06-01", country="IT")]}),
+                encoding="utf-8",
+            )
+            calendar_feed.write(source, target, STAMP)
+            italy = (Path(folder) / "kalender" / "it.ics").read_bytes().decode("utf-8")
+            self.assertNotIn("BEGIN:VEVENT", italy)
+
+    def test_an_empty_calendar_still_has_a_component(self):
+        # RFC 5545 3.6: at least one calendar component
+        text = calendar_feed.feed([], STAMP)
+        self.assertIn("\r\nBEGIN:VTIMEZONE\r\n", text)
+        self.assertIn("\r\nEND:VTIMEZONE\r\n", text)
+        self.assertNotIn("VTIMEZONE", calendar_feed.feed([event(id="a", name="A", date_start="2027-01-01")], STAMP))
+
     @staticmethod
     def _summaries(text):
         return [line[8:] for line in text.split("\r\n") if line.startswith("SUMMARY:")]

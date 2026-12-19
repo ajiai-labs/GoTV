@@ -23,11 +23,30 @@ const PLAYED = ['ranked', 'free', 'tournament', 'teaching'];
 // what an archive game becomes: study material, the mistakes of both colours
 export const STUDY: ImportChoice = { mine: false, side: 'both' };
 
-// finished, public, with a final result - never a running game (Fair Play)
-export function canPick(summary: GameSummary): boolean {
+// Finished, public, with a final result - never a running game (Fair Play);
+// with both players (the record's address needs them); not your own game -
+// that one has "Meine Partien auf KGS", else it is evaluated twice (Codex
+// review 19.12.2026).
+export function canPick(summary: GameSummary, me?: string | null): boolean {
 	if (summary.inPlay || summary.private || !PLAYED.includes(summary.type)) return false;
+	const { black, white } = summary.players;
+	if (!black?.name || !white?.name) return false;
+	const own = me?.toLowerCase();
+	if (own && [black.name, white.name].some((name) => name.toLowerCase() === own)) return false;
 	return hasFinalScore(summary.score) && summary.score !== 'NO_RESULT';
 }
+
+function recordUrl(summary: GameSummary): string | null {
+	try {
+		return localSgfUrl(summary);
+	} catch {
+		return null; // an entry without white player or owner
+	}
+}
+
+// One fetch after the other, also from two places at once (the list and the
+// dialog of a game): KGS's archive gets one request at a time.
+let queue: Promise<unknown> = Promise.resolve();
 
 export function archiveFileName(summary: GameSummary): string {
 	const name = (role: 'black' | 'white') => summary.players[role]?.name ?? '?';
@@ -56,6 +75,15 @@ export async function fetchArchiveGames(
 		shouldStop?: () => boolean;
 	}
 ): Promise<ArchiveFetch> {
+	const turn = queue.then(() => fetchInTurn(summaries, deps));
+	queue = turn.catch(() => {});
+	return turn;
+}
+
+async function fetchInTurn(
+	summaries: ReadonlyArray<GameSummary>,
+	deps: Parameters<typeof fetchArchiveGames>[1]
+): Promise<ArchiveFetch> {
 	const result: ArchiveFetch = { files: [], skipped: [], failed: [], known: [], stopped: false };
 	const seen = new Set<string>();
 	for (const [index, summary] of summaries.entries()) {
@@ -63,13 +91,23 @@ export async function fetchArchiveGames(
 			result.stopped = true;
 			break;
 		}
-		const url = localSgfUrl(summary);
+		const url = recordUrl(summary);
+		if (!url) {
+			result.failed.push(summary);
+			deps.onProgress?.(index + 1, summaries.length);
+			continue;
+		}
 		if (deps.evaluated.has(url)) {
 			result.known.push(summary);
 			deps.onProgress?.(index + 1, summaries.length);
 			continue;
 		}
 		if (index > 0) await deps.pause(ARCHIVE_PAUSE_MS);
+		// "Anhalten" during the pause: nothing more is fetched
+		if (deps.shouldStop?.()) {
+			result.stopped = true;
+			break;
+		}
 		const text = await deps.fetchText(url);
 		if (text === null) result.failed.push(summary);
 		else {

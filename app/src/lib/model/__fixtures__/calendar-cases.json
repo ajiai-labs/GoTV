@@ -260,6 +260,27 @@
 			"location": "FR"
 		},
 		{
+			"name": "an end before the start is one day (Codex review)",
+			"event": {
+				"id": "swap",
+				"name": "Swap",
+				"date_start": "2026-12-20",
+				"date_end": "2026-12-19",
+				"platform": "other",
+				"stream_url": ""
+			},
+			"lines": [
+				"BEGIN:VEVENT",
+				"UID:swap@ajiai-labs.github.io",
+				"DTSTAMP:20261219T080000Z",
+				"DTSTART;VALUE=DATE:20261220",
+				"DTEND;VALUE=DATE:20261221",
+				"SUMMARY:Swap",
+				"END:VEVENT"
+			],
+			"google": "20261220/20261221"
+		},
+		{
 			"name": "no readable date: left out",
 			"event": {
 				"id": "kaputt",

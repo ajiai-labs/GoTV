@@ -120,4 +120,73 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 		expect(fetchText).not.toHaveBeenCalled();
 		expect(result.known).toHaveLength(1);
 	});
+
+	it('your own games and entries without a white player cannot be ticked (Codex review)', () => {
+		// own games: "Meine Partien auf KGS" - else the same game twice
+		expect(canPick(summary(), 'Alpha')).toBe(false);
+		expect(canPick(summary(), 'gamma')).toBe(true);
+		const noWhite = summary({
+			players: { black: { name: 'alpha', rank: '1d' } }
+		});
+		expect(canPick(noWhite)).toBe(false);
+	});
+
+	it('a record address that cannot be made counts as failed, nothing hangs', async () => {
+		const noWhite = summary({
+			players: { black: { name: 'alpha', rank: '1d' } }
+		});
+		const fetchText = vi.fn(() => Promise.resolve(sgf('alpha', 'beta')));
+		const result = await fetchArchiveGames([noWhite], {
+			fetchText,
+			pause: () => Promise.resolve(),
+			evaluated: new Set()
+		});
+		expect(result.failed).toHaveLength(1);
+		expect(fetchText).not.toHaveBeenCalled();
+	});
+
+	it('"Anhalten" during the pause fetches nothing more (Codex review)', async () => {
+		let stop = false;
+		const fetchText = vi.fn(() => Promise.resolve(sgf('alpha', 'beta')));
+		const result = await fetchArchiveGames(
+			[summary(), summary({ timestamp: '2026-12-05T10:00:00.000Z' })],
+			{
+				fetchText,
+				pause: () => {
+					stop = true;
+					return Promise.resolve();
+				},
+				evaluated: new Set(),
+				shouldStop: () => stop
+			}
+		);
+		expect(fetchText).toHaveBeenCalledTimes(1);
+		expect(result.stopped).toBe(true);
+	});
+
+	it('two fetches at once run one after the other (Codex review: list and dialog)', async () => {
+		let release: () => void = () => {};
+		const order: Array<string> = [];
+		const first = fetchArchiveGames([summary()], {
+			fetchText: (url) => {
+				order.push('first ' + url);
+				return new Promise((done) => (release = () => done(sgf('alpha', 'beta'))));
+			},
+			pause: () => Promise.resolve(),
+			evaluated: new Set()
+		});
+		const second = fetchArchiveGames([summary({ timestamp: '2026-12-06T10:00:00.000Z' })], {
+			fetchText: (url) => {
+				order.push('second ' + url);
+				return Promise.resolve(sgf('alpha', 'beta'));
+			},
+			pause: () => Promise.resolve(),
+			evaluated: new Set()
+		});
+		await new Promise((done) => setTimeout(done, 20));
+		expect(order).toHaveLength(1);
+		release();
+		await Promise.all([first, second]);
+		expect(order.map((line) => line.split(' ')[0])).toEqual(['first', 'second']);
+	});
 });

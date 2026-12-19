@@ -7,8 +7,9 @@ X-WR-CALNAME:GoTV – Go-Turniere CH
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
-UID:egf-winterthurer-samstagsturnier-2026-11-21@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+UID:egf-winterthurer-samstagsturnier-2026-11-21-winterthur@ajiai-labs.githu
+ b.io
+DTSTAMP:20261219T111646Z
 DTSTART;VALUE=DATE:20261121
 DTEND;VALUE=DATE:20261122
 SUMMARY:Winterthurer Samstagsturnier
