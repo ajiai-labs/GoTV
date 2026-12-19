@@ -91,6 +91,7 @@
 	import UserGameSummary from './UserGameSummary.svelte';
 	import UserRankGraph from './UserRankGraph.svelte';
 	import UserArchiveStats from './UserArchiveStats.svelte';
+	import ArchivePicker from './ArchivePicker.svelte';
 	import { resolve } from '$app/paths';
 	import { config } from '#lib/config.ts';
 	import { followed } from './followed.svelte.ts';
@@ -429,7 +430,7 @@
 							{:else if gameSummaries && shownTab === 'games'}
 								{#if gameSummaries.length}
 									<div class="games">
-										<GameSummaryList
+										<ArchivePicker
 											games={gameSummaries.slice(0, MAX_GAME_SUMMARIES)}
 											player={user.name}
 											onSelect={selectGame}

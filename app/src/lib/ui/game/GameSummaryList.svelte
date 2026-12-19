@@ -16,11 +16,20 @@
 	let {
 		games,
 		player,
-		onSelect
+		onSelect,
+		pick
 	}: {
 		games: Array<GameSummary>;
 		player?: string;
 		onSelect: (game: GameSummary) => unknown;
+		// ticks to pick games (a profile's archive into the training,
+		// Nutzer 19.12.2026); full: no more may be ticked
+		pick?: {
+			canPick: (game: GameSummary) => boolean;
+			picked: ReadonlyArray<string>;
+			onToggle: (game: GameSummary) => unknown;
+			full: boolean;
+		};
 	} = $props();
 
 	// Long archives: the first 15 at once, the rest right after (as before).
@@ -50,46 +59,65 @@
 		{@const winningColor = getWinningColor(game.score)}
 		{@const result = outcome(game)}
 		{@const playingNow = game.inPlay && !winningColor}
-		<button
-			type="button"
-			class="GameSummaryList-item"
-			class:GameSummaryList-item-won={result === 'won'}
-			class:GameSummaryList-item-lost={result === 'lost'}
-			class:GameSummaryList-item-open={playingNow}
-			onclick={() => onSelect(game)}
-		>
-			<span class="GameSummaryList-item-type">
-				<GameTypeIcon type={game.type} isPrivate={game.private} />
-			</span>
-			<span class="GameSummaryList-item-players">
-				<GamePlayersList players={game.players} winner={winningColor} />
-				{#if game.tag}<span class="GameSummaryList-item-tag">„{game.tag}“</span>{/if}
-			</span>
-			<span class="GameSummaryList-item-info">
-				{#if playingNow}
-					<span class="GameSummaryList-item-date-now">
-						{game.type === 'review' ? t('play.summary.inReview') : t('play.summary.playingNow')}
-					</span>
-				{:else}
-					<!-- the date first, always as wide: the days stand in one column (Nutzer 19.12.2026) -->
-					<span class="GameSummaryList-item-date">{formatLocaleDateTime(game.timestamp)}</span>
-					<span class="GameSummaryList-item-result-rules">
-						{#if game.score}
-							<span class="GameSummaryList-item-result">
-								{#if result}<span class="sr-only">
-										{result === 'won' ? t('play.summary.won') : t('play.summary.lost')}
-									</span>{/if}{formatScoreDe(game.score)}
-							</span>
-						{/if}
-						{#if game.rules}
-							<span class="GameSummaryList-item-rules">
-								<GameRulesDisplay rules={game.rules} />
-							</span>
-						{/if}
-					</span>
-				{/if}
-			</span>
-		</button>
+		{@const checked = !!pick?.picked.includes(game.timestamp)}
+		<div class="GameSummaryList-entry" class:GameSummaryList-entry-pick={!!pick}>
+			{#if pick}
+				<span class="GameSummaryList-pick">
+					{#if pick.canPick(game)}
+						<input
+							type="checkbox"
+							{checked}
+							disabled={pick.full && !checked}
+							aria-label={t('chat.profile.pickOne', {
+								black: game.players.black?.name ?? '?',
+								white: game.players.white?.name ?? '?'
+							})}
+							onchange={() => pick.onToggle(game)}
+						/>
+					{/if}
+				</span>
+			{/if}
+			<button
+				type="button"
+				class="GameSummaryList-item"
+				class:GameSummaryList-item-won={result === 'won'}
+				class:GameSummaryList-item-lost={result === 'lost'}
+				class:GameSummaryList-item-open={playingNow}
+				onclick={() => onSelect(game)}
+			>
+				<span class="GameSummaryList-item-type">
+					<GameTypeIcon type={game.type} isPrivate={game.private} />
+				</span>
+				<span class="GameSummaryList-item-players">
+					<GamePlayersList players={game.players} winner={winningColor} />
+					{#if game.tag}<span class="GameSummaryList-item-tag">„{game.tag}“</span>{/if}
+				</span>
+				<span class="GameSummaryList-item-info">
+					{#if playingNow}
+						<span class="GameSummaryList-item-date-now">
+							{game.type === 'review' ? t('play.summary.inReview') : t('play.summary.playingNow')}
+						</span>
+					{:else}
+						<!-- the date first, always as wide: the days stand in one column (Nutzer 19.12.2026) -->
+						<span class="GameSummaryList-item-date">{formatLocaleDateTime(game.timestamp)}</span>
+						<span class="GameSummaryList-item-result-rules">
+							{#if game.score}
+								<span class="GameSummaryList-item-result">
+									{#if result}<span class="sr-only">
+											{result === 'won' ? t('play.summary.won') : t('play.summary.lost')}
+										</span>{/if}{formatScoreDe(game.score)}
+								</span>
+							{/if}
+							{#if game.rules}
+								<span class="GameSummaryList-item-rules">
+									<GameRulesDisplay rules={game.rules} />
+								</span>
+							{/if}
+						</span>
+					{/if}
+				</span>
+			</button>
+		</div>
 	{/each}
 </div>
 
@@ -105,6 +133,21 @@
 		flex-direction: column;
 	}
 
+	.GameSummaryList-entry {
+		border-bottom: 1px solid var(--rule);
+	}
+
+	.GameSummaryList-entry-pick {
+		display: grid;
+		grid-template-columns: 32px 1fr;
+		align-items: center;
+	}
+
+	.GameSummaryList-pick {
+		display: flex;
+		justify-content: center;
+	}
+
 	.GameSummaryList-item {
 		display: grid;
 		grid-template-columns: auto minmax(120px, 180px) 1fr;
@@ -114,7 +157,6 @@
 		min-height: 44px;
 		padding: 8px 12px;
 		border: 0;
-		border-bottom: 1px solid var(--rule);
 		background: none;
 		color: var(--ink);
 		text-align: left;
@@ -211,6 +253,9 @@
 	:global([data-design='oldschool']) .GameSummaryList-item {
 		min-height: 32px;
 		padding: 3px 6px;
+	}
+
+	:global([data-design='oldschool']) .GameSummaryList-entry {
 		border-bottom-color: #c0bcb2;
 	}
 

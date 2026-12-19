@@ -31,30 +31,32 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (17.12.2026)
+## Letzter Stand (19.12.2026)
 
-**Als Nächstes (Wunsch des Nutzers 14.12.):** Beim KataGo-Modell (`KataGoModel.svelte`, Download von b18) die
-Systemvoraussetzungen nennen: Grafikkarte mit WebGPU, Grafikspeicher, Arbeitsspeicher, 98 MB Download, ohne Grafikkarte
-nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen (nicht schätzen; bekannt: b18 rund
-1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
+**Erledigt (19.12., alles auf `feature/go-tv` und `master` gepusht, noch KEIN Desktop-Release - die Funktionen kommen
+in die Apps erst mit dem nächsten Tag `desktop-v…`, Nutzer fragen):**
+- Go lernen: Ausbau aus dem Worktree `shinkgs-lernen-ausbau` zusammengeführt (Freigabe des Nutzers), dazu „‹ Zurück“ /
+  „Vor ›“ zwischen den Aufgaben und der G8-Fix in 4-4 (Abschnitt „Go lernen“: Gleichstand < 0,5 Punkte entscheidet die
+  Kurslogik). Die geplante exakte Endspielrechnung (Minimax) ist damit nicht mehr nötig - wieder aufgreifen nur, wenn
+  der Nutzer einen weiteren unlogischen Zug zeigt.
+- Turniere in den eigenen Kalender (Google-Link, .ics, Abo) und die Länderauswahl (Abschnitte „Turniere in den eigenen
+  Kalender“, „Länderauswahl im Kalender“); das Abo von `turniere.ics` hat der Nutzer in Google ausprobiert („funktioniert,
+  denke ich“).
+- Profil → Partien: Datum zuerst in einer Spalte; „Partien ins Training …“ (Abschnitt „Fremde Partien ins Training“);
+  Namen unter „Gefolgte Spieler“ öffnen das Profil.
+- KataGo-Modell: Systemvoraussetzungen, gemessen (Abschnitt „KataGo nur im Grafikspeicher …“ / Commit bc6705a).
 
-**To-do (Nutzer 18.12.2026):**
-1. Erledigt (18.12.): alle Aufgaben mit KataGo b18 durchgerechnet (`tools/learn-katago-check.mjs`, `kataGoCheck.test.ts`),
-   4-1/4-3 korrigiert. Offen: weitere „unlogische“ Beispiele, die der Nutzer nennt (Nummer oder Bild).
-2. Ausbau Go lernen gebaut (Worktree `shinkgs-lernen-ausbau`, Abschnitt „Go lernen – Ausbau (18.12.2026)“); vor dem
-   Zusammenführen: Prüfung durch Codex/DeepSeek, WebKit im Hauptordner, Freigabe des Nutzers.
-3. **Morgen bauen (Nutzer 19.12.2026, nach Ansicht der Vorschau):** Weiß im Endspiel von 4-4 handelt noch unlogisch. Ursache
-   (eigene Messung 18.12. und eine Analyse, die der Nutzer eingebracht hat): die Browser-Engine zählt wie Flächenzählung, der
-   Kurs Gebiet plus Gefangene; die Unterschiede der offenen Grenzpunkte sind kleiner als das Suchrauschen (800 Visits);
-   der 10-%-Filter in `pickAnswer` lässt manchmal keinen Grenzpunkt übrig, dann springt `simpleAnswer` ein (zwei Logiken).
-   Vorschlag: Weiß' Antwort im Endspiel exakt nach den Kursregeln ausrechnen - alle Folgen der offenen Punkte (`movesLeft`:
-   Grenzpunkte und Schnitte) per Minimax mit japanischer Zählung (Gebiet + Gefangene), in Millisekunden, ohne KataGo; KataGo
-   bleibt für Gebietskarte und „etwa“-Schätzungen. Nur wenn zu viele Punkte offen sind: KataGo mit Gleichstand unter
-   ~0,5 Punkten nach Kurslogik entscheiden. Vorher den Nutzer fragen, welcher Zug ihm unlogisch vorkam (Bild).
-   Erst danach zusammenführen (Vorschau im Worktree, Port 5211).
+**To-do / offen:**
+1. Neue Texte (Kalender, Länder, Profil-Auswahl, Systemvoraussetzungen, Go lernen `learn.*`) in die neun Sprachen - bis
+   dahin Englisch.
+2. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
+3. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
 4. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
    WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
    false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
+5. Messen im echten Browser: Chrome 159 (Flatpak) öffnete am 19.12. keinen `--remote-debugging-port` mehr (auch mit
+   eigenem Profil im Flatpak-Datenordner, Ursache offen). Ersatz: Playwrights Chromium mit Fenster (`headless: false`) und
+   den WebGPU-Schaltern hat einen Adapter der RX 7600 (so gemessen, siehe KataGo-Modell).
 
 **Erledigt (17.12.):** Desktop-Release **0.4.19** (Nutzer: „committen, pushen und taggen“): **Go lernen** (Abschnitt
 „Go lernen (15.12.2026)“) mit Schalter im Menü und Maskottchen, aus dem Worktree `feature/go-lernen` zusammengeführt.
@@ -670,6 +672,22 @@ in BEIDEN. Zeiten wie das Live-Fenster: ein Tag mit `start` von dort für `durat
 sonst ganze Tage. UID `<id>@ajiai-labs.github.io` - eine neu importierte Datei ersetzt den Termin. Kein VALARM (Google
 ignoriert ihn beim Import, die Kalender-App nimmt ihre Vorgabe). PRIVACY.md nennt Google Kalender. Ungeprüft: ob Google
 das Abo von raw.githubusercontent.com annimmt (dort `text/plain`) - beim Nutzer ausprobieren.
+
+## Fremde Partien ins Training (19.12.2026)
+
+Wunsch des Nutzers („Keep it simple“): Favoriten (= „Spielern folgen“) oder Mannschaftskameraden auf KGS, deren
+Partien anhaken und von KataGo als Übungsmaterial auswerten lassen - ersetzt für KGS ein eigenes Turnierarchiv.
+- „Gefolgte Spieler“: der Name ist ein Knopf und öffnet das Profil mit Archiv (auch wenn der Spieler offline ist).
+- Profil → Partien: „Partien ins Training …“ (`ui/user/ArchivePicker.svelte`, nur Desktop - KGS' Archiv sendet der
+  Web-Version kein CORS): Häkchen nur an beendeten, öffentlichen Partien mit Endergebnis (`canPick`, Fair Play), höchstens
+  20 (`ARCHIVE_PICK_LIMIT` = ein Import-Lauf). „Ins Training übernehmen“ holt sie nacheinander über `/kgs-sgf/` (1 s
+  Pause, `ui/training/archiveImport.ts`), prüft sie wie eine Importdatei (`readImport`: Doppelte, schon ausgewertete,
+  ohne Züge), legt Kopien in den Importordner (`importLibrary.add`) und startet den vorhandenen Import-Lauf. Wahl:
+  „Übungsmaterial – beide“, außer einer deiner Namen spielt (dann „Meine Partie“) - zählt nie zu „Wo deine Punkte
+  bleiben“. Eine eigene Partie, die schon über „Meine Partien auf KGS“ ausgewertet wurde (`/kgs-sgf/`-Adresse unter den
+  ausgewerteten), wird nicht noch einmal geholt. Nicht während der eigenen Partie, nicht während ein Lauf läuft.
+- `GameSummaryList` kann Häkchen (`pick`); Datum steht seit dem 19.12. vor dem Ergebnis in fester Breite (Nutzer: Tage
+  auf einen Blick).
 
 ## Länderauswahl im Kalender (19.12.2026)
 

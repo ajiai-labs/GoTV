@@ -54,6 +54,7 @@ export const chat: Translation<typeof de> = {
 	'chat.status.offline': 'Offline',
 	// FollowedPlayers
 	'chat.followed.title': 'Followed players',
+	'chat.followed.profile': 'Profile of {name}',
 	'chat.followed.empty':
 		'Follow players on KGS: click a name and choose “Follow” in the profile. Then you see here who is playing right now.',
 	'chat.followed.logIn': 'Log in to KGS to see who is playing right now.',
@@ -176,6 +177,31 @@ export const chat: Translation<typeof de> = {
 	'chat.profile.tabs': 'Profile',
 	'chat.profile.rank': 'Rank',
 	'chat.profile.noGames': 'No games in the archive.',
+	'chat.profile.pick': 'Games into the training …',
+	'chat.profile.pickHint':
+		'Tick finished games – KataGo makes exercises of them in KataGo training (at most {max} at once). They count as study material, not in your own statistics.',
+	'chat.profile.pickOne': 'Pick: {black} – {white}',
+	'chat.profile.picked': { one: '{count} game picked', other: '{count} games picked' },
+	'chat.profile.pickTrain': 'Into the training',
+	'chat.profile.pickCancel': 'Cancel',
+	'chat.profile.pickFetching': 'Fetching game {done} of {total} from KGS …',
+	'chat.profile.pickStop': 'Stop',
+	'chat.profile.pickStarted': {
+		one: '1 game taken over – KataGo is evaluating it.',
+		other: '{count} games taken over – KataGo is evaluating them.'
+	},
+	'chat.profile.pickNone': 'None of these games was new – nothing to do.',
+	'chat.profile.pickSkipped': {
+		one: '1 evaluated before or without moves',
+		other: '{count} evaluated before or without moves'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV did not get 1 game from KGS',
+		other: 'GoTV did not get {count} games from KGS'
+	},
+	'chat.profile.pickToTraining': 'To KataGo training',
+	'chat.profile.pickBusy': 'KataGo is evaluating other games right now – try again afterwards.',
+	'chat.profile.pickOwnGame': 'Not during your own game.',
 	'chat.profile.loading': 'Loading profile …',
 	'chat.profile.notFound': 'Player “{name}” not found.'
 };

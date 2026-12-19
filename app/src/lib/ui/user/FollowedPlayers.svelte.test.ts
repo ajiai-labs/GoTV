@@ -47,6 +47,15 @@ describe('FollowedPlayers', () => {
 		expect(JSON.parse(localStorage.getItem('gotv.followedPlayers')!)).toEqual(['sandora', 'ARNDT']);
 	});
 
+	it('a name opens the profile with its games, also when offline (Nutzer 19.12.2026)', async () => {
+		const onUserDetail = vi.fn();
+		app._actions = { onJoinGame, onUserDetail } as unknown as AppActions;
+		followed.toggle('sandora');
+		await render(FollowedPlayers);
+		await page.getByRole('button', { name: 'Profil von sandora' }).click();
+		expect(onUserDetail).toHaveBeenCalledWith('sandora');
+	});
+
 	it('unfollows with the star', async () => {
 		followed.toggle('sandora');
 		await render(FollowedPlayers);

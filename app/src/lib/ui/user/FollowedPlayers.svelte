@@ -38,7 +38,19 @@
 						>
 							★
 						</button>
-						<span class="name">{item?.name ?? name}</span>
+						{#if loggedIn}
+							<!-- the profile with its archive, also offline (Nutzer 19.12.2026) -->
+							<button
+								type="button"
+								class="name link"
+								aria-label={t('chat.followed.profile', { name: item?.name ?? name })}
+								onclick={() => app.actions.onUserDetail(item?.name ?? name)}
+							>
+								{item?.name ?? name}
+							</button>
+						{:else}
+							<span class="name">{item?.name ?? name}</span>
+						{/if}
 						{#if item}
 							<span class="status live">
 								{t('chat.followed.playsAgainst', {
@@ -101,6 +113,17 @@
 	}
 
 	.name {
+		font-weight: 650;
+	}
+
+	button.name {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--accent);
+		text-decoration: underline;
+		cursor: pointer;
+		font: inherit;
 		font-weight: 650;
 	}
 

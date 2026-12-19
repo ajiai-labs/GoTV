@@ -58,6 +58,7 @@ export const chat = {
 	'chat.status.offline': 'Offline',
 	// FollowedPlayers
 	'chat.followed.title': 'Gefolgte Spieler',
+	'chat.followed.profile': 'Profil von {name}',
 	'chat.followed.empty':
 		'Folge Spielern auf KGS: Namen anklicken und im Profil „Folgen“ wählen. Dann siehst du hier, wer gerade spielt.',
 	'chat.followed.logIn': 'Bei KGS anmelden, um zu sehen, wer gerade spielt.',
@@ -182,6 +183,31 @@ export const chat = {
 	'chat.profile.tabs': 'Profil',
 	'chat.profile.rank': 'Rang',
 	'chat.profile.noGames': 'Keine Partien im Archiv.',
+	'chat.profile.pick': 'Partien ins Training …',
+	'chat.profile.pickHint':
+		'Hake beendete Partien an – KataGo macht daraus Aufgaben im KataGo-Training (höchstens {max} auf einmal). Sie zählen als Übungsmaterial, nicht zu deiner eigenen Statistik.',
+	'chat.profile.pickOne': 'Auswählen: {black} – {white}',
+	'chat.profile.picked': { one: '{count} Partie ausgewählt', other: '{count} Partien ausgewählt' },
+	'chat.profile.pickTrain': 'Ins Training übernehmen',
+	'chat.profile.pickCancel': 'Abbrechen',
+	'chat.profile.pickFetching': 'Hole Partie {done} von {total} von KGS …',
+	'chat.profile.pickStop': 'Anhalten',
+	'chat.profile.pickStarted': {
+		one: '1 Partie übernommen – KataGo wertet sie aus.',
+		other: '{count} Partien übernommen – KataGo wertet sie aus.'
+	},
+	'chat.profile.pickNone': 'Keine der Partien war neu – nichts zu tun.',
+	'chat.profile.pickSkipped': {
+		one: '1 schon ausgewertet oder ohne Züge',
+		other: '{count} schon ausgewertet oder ohne Züge'
+	},
+	'chat.profile.pickFailed': {
+		one: '1 Partie bekam GoTV nicht von KGS',
+		other: '{count} Partien bekam GoTV nicht von KGS'
+	},
+	'chat.profile.pickToTraining': 'Zum KataGo-Training',
+	'chat.profile.pickBusy': 'KataGo wertet gerade andere Partien aus – danach noch einmal.',
+	'chat.profile.pickOwnGame': 'Während deiner eigenen Partie nicht.',
 	'chat.profile.loading': 'Profil lädt …',
 	'chat.profile.notFound': 'Spieler „{name}“ nicht gefunden.'
 } satisfies Record<string, Message>;
