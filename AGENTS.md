@@ -54,12 +54,26 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
 **To-do / offen:**
 1. Erledigt (19.12. nachmittags): alle Texte in den neun Sprachen (je ein Agent, maschinell, nicht gegengelesen; Go lernen
    als neue `<sprache>/learn.ts`, registriert in `<sprache>.ts`). Neue Texte brauchen weiter nur `de` und `en`.
-2. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
-3. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
-4. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
+2. **Als Nächstes: Befunde der Codex-Prüfung `41d11b4..desktop-v0.4.14` beheben** (19.12.2026, geprüft auf `3fe6733`, von
+   Codex mit beiden Parsern bzw. Abläufen reproduziert, noch NICHT am Code nachgeprüft und nicht behoben):
+   - mittel: Eine Twitch-Antwort mit einem Termin, den der Browser-Parser nicht lesen kann (z. B. `DTSTART;TZID=Nowhere/Land`),
+     den Python aber übernommen hat, blendet den Termin aus - `applyTwitchAnswers` hält die fehlende UID für eine Absage
+     (`model/twitchSchedule.ts:111/226`, `tools/update_events.py:158`).
+   - mittel: Unter „Kanäle“ ersetzt GoTV um 14:45 eine Kanalkarte durch die Übertragungskarte - der laufende Stream schließt
+     (`routes/kanaele/+page.svelte:126`, `ui/tv/liveStream.svelte.ts:114`).
+   - mittel: Ein abgesagter Termin kommt aus einer älteren Twitch-Antwort zurück, wenn die neue events.json ihn nicht mehr
+     hat (`twitchSchedule.ts:229`, prüft beim Hinzufügen nur die aktuelle Datei).
+   - mittel: Bleibt die Übertragung von events.json offen (HTTP 200, Inhalt hängt), wartet `res.json()` ohne Frist -
+     „Aktualisieren“ bleibt gesperrt (`model/tv.ts:579/682`, `ui/tv/RefreshEvents.svelte:41`).
+   - gering: Startzeit mit Sekunden in fremder Zone wird um eine Minute verschoben (`twitchSchedule.ts:46`); Countdown fehlt bei
+     einer aus dem Chat geöffneten Übertragung (`routes/+page.svelte:135/184/208`); nach Mitternacht dockt der Stream im
+     Monatsblatt nicht wieder an (`ui/tv/LiveStreamPlayer.svelte:140`, `ui/tv/CalendarMonth.svelte:45`).
+3. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
+4. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
+5. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
    WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
    false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
-5. Messen im echten Browser: Chrome 159 (Flatpak) öffnete am 19.12. keinen `--remote-debugging-port` mehr (auch mit
+6. Messen im echten Browser: Chrome 159 (Flatpak) öffnete am 19.12. keinen `--remote-debugging-port` mehr (auch mit
    eigenem Profil im Flatpak-Datenordner, Ursache offen). Ersatz: Playwrights Chromium mit Fenster (`headless: false`) und
    den WebGPU-Schaltern hat einen Adapter der RX 7600 (so gemessen, siehe KataGo-Modell).
 
