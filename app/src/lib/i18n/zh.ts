@@ -5,6 +5,7 @@ import { app } from './zh/app.ts';
 import { chat } from './zh/chat.ts';
 import { community } from './zh/community.ts';
 import { game } from './zh/game.ts';
+import { learn } from './zh/learn.ts';
 import { play } from './zh/play.ts';
 import { replay } from './zh/replay.ts';
 import { settings } from './zh/settings.ts';
@@ -15,6 +16,7 @@ export const zh: Partial<Messages> = {
 	...chat,
 	...community,
 	...game,
+	...learn,
 	...play,
 	...replay,
 	...settings,

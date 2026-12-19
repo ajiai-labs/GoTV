@@ -68,6 +68,9 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.design.oldschool.name': 'Класичне',
 	'settings.design.oldschool.description':
 		'Як класичні програми для ґо: сірі вікна, деревʼяна дошка й обʼємні камені.',
+	'settings.learnMenu.name': 'Показувати «Вивчай ґо» в меню',
+	'settings.learnMenu.description':
+		'Курс для початківців. Якщо ти вже знаєш правила, зніми позначку – твій поступ залишиться збереженим.',
 	'settings.sounds': 'Звуки під час гри',
 	'settings.soundsHint':
 		'Для твоїх власних партій на KGS – щоб чути, що гра триває, навіть відійшовши від екрана.',

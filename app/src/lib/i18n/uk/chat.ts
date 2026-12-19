@@ -69,6 +69,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.status.offline': 'Офлайн',
 	// FollowedPlayers
 	'chat.followed.title': 'Гравці, за якими стежиш',
+	'chat.followed.profile': 'Профіль гравця {name}',
 	'chat.followed.empty':
 		'Стеж за гравцями на KGS: натисни на імʼя й вибери «Стежити» в профілі. Тоді тут буде видно, хто зараз грає.',
 	'chat.followed.logIn': 'Увійди до KGS, щоб бачити, хто зараз грає.',
@@ -165,6 +166,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.analyze': 'Аналіз з KataGo',
 	'chat.summary.analyzeHint':
 		'Лише для вас: кращі ходи, розбір усієї партії, дерево гри та «Знайти ходи». Щоб обговорити з іншими (з чатом), завантажте її на KGS нижче:',
+	'chat.summary.study': 'Узяти як навчальний матеріал',
+	'chat.summary.studyHint':
+		'Додає партію до імпортованих партій. Її буде оцінено в розділі «Тренування з KataGo» – KataGo робить задачі з найпомітніших ходів обох сторін, не для твоєї власної статистики.',
+	'chat.summary.studyWorking': 'Завантаження партії з KGS …',
+	'chat.summary.studyAdded':
+		'Додано – партія чекає серед імпортованих партій у розділі «Тренування з KataGo» на оцінку.',
+	'chat.summary.studyThere': 'Уже є серед імпортованих партій.',
+	'chat.summary.studyDone': 'Уже оцінена в тренуванні.',
+	'chat.summary.studyEmpty': 'У партії немає ходів – нічого тренувати.',
+	'chat.summary.studyFailed': 'GoTV не отримав партію з KGS. Спробуй пізніше.',
+	'chat.summary.studyNotKept': 'Не вдалося зберегти копію (сховище заповнене?).',
 	'chat.summary.unfinishedHint':
 		'Не завершена – партію ще можна продовжити на KGS, тому без KataGo (чесна гра).',
 	'chat.summary.cantPlayTwice':
@@ -199,6 +211,42 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.tabs': 'Профіль',
 	'chat.profile.rank': 'Ранг',
 	'chat.profile.noGames': 'В архіві немає партій.',
+	'chat.profile.pick': 'Партії в тренування …',
+	'chat.profile.pickHint':
+		'Познач завершені партії – KataGo зробить з них задачі в розділі «Тренування з KataGo» (не більше {max} за раз). Вони вважаються навчальним матеріалом і не входять до твоєї власної статистики.',
+	'chat.profile.pickOne': 'Вибрати: {black} – {white}',
+	'chat.profile.picked': {
+		one: 'Вибрано {count} партію',
+		few: 'Вибрано {count} партії',
+		many: 'Вибрано {count} партій',
+		other: 'Вибрано {count} партії'
+	},
+	'chat.profile.pickTrain': 'У тренування',
+	'chat.profile.pickCancel': 'Скасувати',
+	'chat.profile.pickFetching': 'Завантаження партії {done} з {total} з KGS …',
+	'chat.profile.pickStop': 'Зупинити',
+	'chat.profile.pickStarted': {
+		one: 'Узято {count} партію – KataGo її оцінює.',
+		few: 'Узято {count} партії – KataGo їх оцінює.',
+		many: 'Узято {count} партій – KataGo їх оцінює.',
+		other: 'Узято {count} партії – KataGo їх оцінює.'
+	},
+	'chat.profile.pickNone': 'Жодна з цих партій не нова – нічого робити.',
+	'chat.profile.pickSkipped': {
+		one: '{count} уже оцінена раніше або без ходів',
+		few: '{count} уже оцінені раніше або без ходів',
+		many: '{count} уже оцінених раніше або без ходів',
+		other: '{count} уже оціненої раніше або без ходів'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV не отримав з KGS {count} партію',
+		few: 'GoTV не отримав з KGS {count} партії',
+		many: 'GoTV не отримав з KGS {count} партій',
+		other: 'GoTV не отримав з KGS {count} партії'
+	},
+	'chat.profile.pickToTraining': 'До тренування з KataGo',
+	'chat.profile.pickBusy': 'KataGo зараз оцінює інші партії – спробуй згодом.',
+	'chat.profile.pickOwnGame': 'Не під час твоєї власної партії.',
 	'chat.profile.loading': 'Завантаження профілю …',
 	'chat.profile.notFound': 'Гравця «{name}» не знайдено.',
 	'chat.userNotFound': 'На KGS немає гравця «{name}» – перевірте написання.'

@@ -54,6 +54,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.status.offline': 'Hors ligne',
 	// FollowedPlayers
 	'chat.followed.title': 'Joueurs suivis',
+	'chat.followed.profile': 'Profil de {name}',
 	'chat.followed.empty':
 		'Suivez des joueurs sur KGS : cliquez sur un nom et choisissez « Suivre » dans le profil. Vous verrez alors ici qui joue en ce moment.',
 	'chat.followed.logIn': 'Connectez-vous à KGS pour voir qui joue en ce moment.',
@@ -144,6 +145,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.analyze': 'Analyser avec KataGo',
 	'chat.summary.analyzeHint':
 		'Rien que pour vous : meilleurs coups, analyse complète, arbre de jeu et « Trouver les coups ». Pour commenter avec d’autres (avec chat), chargez-la sur KGS ci-dessous :',
+	'chat.summary.study': 'Ajouter comme matériel d’étude',
+	'chat.summary.studyHint':
+		'Place la partie avec les parties importées. Elle est évaluée dans l’entraînement KataGo – KataGo fait des exercices à partir des coups les plus marquants des deux camps, pas pour vos propres statistiques.',
+	'chat.summary.studyWorking': 'Récupération de la partie sur KGS …',
+	'chat.summary.studyAdded':
+		'Ajoutée – elle attend avec les parties importées d’être évaluée dans l’entraînement KataGo.',
+	'chat.summary.studyThere': 'Elle figure déjà parmi les parties importées.',
+	'chat.summary.studyDone': 'Elle a déjà été évaluée dans l’entraînement.',
+	'chat.summary.studyEmpty': 'La partie n’a aucun coup – rien à travailler.',
+	'chat.summary.studyFailed': 'GoTV n’a pas pu récupérer la partie sur KGS. Réessayez plus tard.',
+	'chat.summary.studyNotKept': 'La copie n’a pas pu être enregistrée (mémoire pleine ?).',
 	'chat.summary.unfinishedHint':
 		'Non terminée – la partie peut encore être reprise sur KGS, donc sans KataGo (fair-play).',
 	'chat.summary.cantPlayTwice':
@@ -178,6 +190,31 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.tabs': 'Profil',
 	'chat.profile.rank': 'Rang',
 	'chat.profile.noGames': 'Aucune partie dans les archives.',
+	'chat.profile.pick': 'Des parties pour l’entraînement …',
+	'chat.profile.pickHint':
+		'Cochez des parties terminées – KataGo en fait des exercices dans l’entraînement KataGo (au plus {max} à la fois). Elles comptent comme matériel d’étude, pas dans vos propres statistiques.',
+	'chat.profile.pickOne': 'Choisir : {black} – {white}',
+	'chat.profile.picked': { one: '{count} partie choisie', other: '{count} parties choisies' },
+	'chat.profile.pickTrain': 'Vers l’entraînement',
+	'chat.profile.pickCancel': 'Annuler',
+	'chat.profile.pickFetching': 'Récupération de la partie {done} sur {total} depuis KGS …',
+	'chat.profile.pickStop': 'Arrêter',
+	'chat.profile.pickStarted': {
+		one: '{count} partie ajoutée – KataGo l’évalue.',
+		other: '{count} parties ajoutées – KataGo les évalue.'
+	},
+	'chat.profile.pickNone': 'Aucune de ces parties n’était nouvelle – rien à faire.',
+	'chat.profile.pickSkipped': {
+		one: '{count} déjà évaluée ou sans coups',
+		other: '{count} déjà évaluées ou sans coups'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV n’a pas pu récupérer {count} partie sur KGS',
+		other: 'GoTV n’a pas pu récupérer {count} parties sur KGS'
+	},
+	'chat.profile.pickToTraining': 'Vers l’entraînement KataGo',
+	'chat.profile.pickBusy': 'KataGo évalue d’autres parties en ce moment – réessayez ensuite.',
+	'chat.profile.pickOwnGame': 'Pas pendant votre propre partie.',
 	'chat.profile.loading': 'Chargement du profil …',
 	'chat.profile.notFound': 'Joueur « {name} » introuvable.',
 	'chat.userNotFound': 'KGS ne connaît aucun joueur « {name} » – vérifiez l’orthographe.'

@@ -105,6 +105,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': '強い（b18）',
 	'replay.model.strongHint': '特に戦いでより正確 – 時間は長くかかります',
 	'replay.model.strongSlow': 'より正確ですが、グラフィックカードなしではとても遅い',
+	'replay.model.needs': '動作環境',
+	'replay.model.needsSmall':
+		'標準（b6）: グラフィックカードがなくてもどこでも動きます – KataGo の計算中にグラフィックメモリを約 250 MB、メモリ（RAM）を約 100 MB 使います。',
+	'replay.model.needsStrong':
+		'強い（b18）: WebGPU 対応のグラフィックカード（Chrome や Edge など）と約 1 GB の空きグラフィックメモリ、さらに約 400 MB の RAM と 1 回だけの 98 MB のダウンロードが必要です。',
+	'replay.model.needsCpu':
+		'グラフィックカードがない場合、KataGo はプロセッサーで計算します。標準のネットはそのまま使えますが、強いネットは数秒ではなく数分かかります – 標準のままがおすすめです。',
+	'replay.model.needsMeasured':
+		'AMD RX 7600（8 GB）で測定: 1 局全体の評価は b6 で 0.4 秒、b18 で 2 秒。探索数 3,200 はそれぞれ 3 秒と 23 秒。KataGo の仕事がなくなると、GoTV はグラフィックメモリを再び解放します。',
 	'replay.model.own': '自分のファイル',
 	'replay.model.ownHint': 'すでに持っている KataGo のモデル',
 	'replay.model.chooseOwn': 'ファイルを選択 …',
@@ -239,7 +248,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': '色調',
 	'replay.backup.setting.font': 'フォント',
 	'replay.backup.setting.language': '言語',
+	'replay.backup.setting.countries': 'カレンダーの国',
 	'replay.backup.setting.navOrder': 'メニュー',
+	'replay.backup.setting.learnMenu': 'メニューの「囲碁を学ぶ」',
 	'replay.backup.setting.sounds': '音',
 	'replay.backup.setting.stoneSound': '着手音',
 	'replay.backup.setting.startSound': '対局開始の音',

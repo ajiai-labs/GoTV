@@ -55,6 +55,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.status.offline': 'オフライン',
 	// FollowedPlayers
 	'chat.followed.title': 'フォロー中のプレイヤー',
+	'chat.followed.profile': '{name} のプロフィール',
 	'chat.followed.empty':
 		'KGS でプレイヤーをフォローしましょう: 名前をクリックし、プロフィールで「フォロー」を選びます。誰が対局中かがここに表示されます。',
 	'chat.followed.logIn': '誰が対局中かを見るには KGS にログインしてください。',
@@ -142,6 +143,19 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.analyze': 'KataGo で分析',
 	'chat.summary.analyzeHint':
 		'自分だけで：より良い手、全局分析、棋譜ツリー、「手を見つける」。他の人と（チャット付きで）検討するには、下で KGS に読み込みます：',
+	'chat.summary.study': '学習用として取り込む',
+	'chat.summary.studyHint':
+		'この対局をインポートした対局に加えます。KataGo トレーニングで評価され、KataGo が両者の目立つ手から問題を作ります。自分の統計には含まれません。',
+	'chat.summary.studyWorking': 'KGS から対局を取得中 …',
+	'chat.summary.studyAdded':
+		'取り込みました – KataGo トレーニングのインポートした対局の中で評価を待っています。',
+	'chat.summary.studyThere': 'すでにインポートした対局に入っています。',
+	'chat.summary.studyDone': 'すでにトレーニングで評価済みです。',
+	'chat.summary.studyEmpty': 'この対局には着手がありません – 練習できる内容がありません。',
+	'chat.summary.studyFailed':
+		'GoTV は KGS から対局を取得できませんでした。後でもう一度試してください。',
+	'chat.summary.studyNotKept':
+		'コピーを保存できませんでした（ストレージがいっぱいかもしれません）。',
 	'chat.summary.unfinishedHint':
 		'未終局 – この対局は KGS で再開できるため、KataGo は使えません（フェアプレー）。',
 	'chat.summary.cantPlayTwice':
@@ -175,6 +189,32 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.tabs': 'プロフィール',
 	'chat.profile.rank': '段級位',
 	'chat.profile.noGames': 'アーカイブに対局はありません。',
+	'chat.profile.pick': '対局をトレーニングへ …',
+	'chat.profile.pickHint':
+		'終局した対局にチェックを入れると、KataGo トレーニングで KataGo が問題を作ります（一度に最大 {max} 局）。学習用として扱われ、自分の統計には含まれません。',
+	'chat.profile.pickOne': '選択: {black} – {white}',
+	'chat.profile.picked': { one: '{count} 局を選択中', other: '{count} 局を選択中' },
+	'chat.profile.pickTrain': 'トレーニングへ',
+	'chat.profile.pickCancel': 'キャンセル',
+	'chat.profile.pickFetching': 'KGS から対局を取得中（{total} 局中 {done} 局目）…',
+	'chat.profile.pickStop': '中止',
+	'chat.profile.pickStarted': {
+		one: '1 局を取り込みました – KataGo が評価しています。',
+		other: '{count} 局を取り込みました – KataGo が評価しています。'
+	},
+	'chat.profile.pickNone': '新しい対局はありませんでした – することはありません。',
+	'chat.profile.pickSkipped': {
+		one: '1 局は評価済みか着手なし',
+		other: '{count} 局は評価済みか着手なし'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV は KGS から 1 局を取得できませんでした',
+		other: 'GoTV は KGS から {count} 局を取得できませんでした'
+	},
+	'chat.profile.pickToTraining': 'KataGo トレーニングへ',
+	'chat.profile.pickBusy':
+		'KataGo は今ほかの対局を評価中です – 終わってからもう一度試してください。',
+	'chat.profile.pickOwnGame': '自分の対局中はできません。',
 	'chat.profile.loading': 'プロフィールを読み込み中 …',
 	'chat.profile.notFound': 'プレイヤー「{name}」が見つかりません。',
 	'chat.userNotFound': 'KGS にプレイヤー「{name}」はいません – 綴りを確認してください。'

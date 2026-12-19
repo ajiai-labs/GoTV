@@ -59,6 +59,9 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.design.oldschool.name': 'Clásico',
 	'settings.design.oldschool.description':
 		'Como los programas de Go clásicos: ventanas grises, un tablero de madera con piedras sombreadas.',
+	'settings.learnMenu.name': 'Mostrar «Aprender Go» en el menú',
+	'settings.learnMenu.description':
+		'El curso para principiantes. Si ya conoces las reglas, desmárcalo: tu progreso sigue guardado.',
 	'settings.sounds': 'Sonidos al jugar',
 	'settings.soundsHint':
 		'Para tus propias partidas en KGS: así oyes cuándo sigue la partida, incluso lejos de la pantalla.',

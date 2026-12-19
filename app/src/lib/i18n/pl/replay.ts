@@ -107,6 +107,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': 'Silny (b18)',
 	'replay.model.strongHint': 'ocenia dokładniej, zwłaszcza w walkach – liczy dłużej',
 	'replay.model.strongSlow': 'dokładniejszy, ale bez karty graficznej bardzo wolny',
+	'replay.model.needs': 'Wymagania systemowe',
+	'replay.model.needsSmall':
+		'Standardowy (b6): działa wszędzie, nawet bez karty graficznej – około 250 MB pamięci graficznej i 100 MB RAM, gdy KataGo liczy.',
+	'replay.model.needsStrong':
+		'Silny (b18): karta graficzna z WebGPU (na przykład w Chrome lub Edge) i około 1 GB wolnej pamięci graficznej, do tego około 400 MB RAM i jednorazowe pobranie 98 MB.',
+	'replay.model.needsCpu':
+		'Bez karty graficznej KataGo liczy na procesorze: standardowa sieć nadal działa, silna trwa wtedy minuty zamiast sekund – lepiej zostań przy standardowej.',
+	'replay.model.needsMeasured':
+		'Zmierzono na AMD RX 7600 (8 GB): ocena całej partii 0,4 s z b6, 2 s z b18; 3200 wizyt 3 s i 23 s. Gdy KataGo nie ma już nic do roboty, GoTV znów zwalnia pamięć graficzną.',
 	'replay.model.own': 'Własny plik',
 	'replay.model.ownHint': 'sieć KataGo, którą już masz',
 	'replay.model.chooseOwn': 'Wybierz plik …',
@@ -277,7 +286,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': 'odcień',
 	'replay.backup.setting.font': 'czcionka',
 	'replay.backup.setting.language': 'język',
+	'replay.backup.setting.countries': 'kraje w kalendarzu',
 	'replay.backup.setting.navOrder': 'menu',
+	'replay.backup.setting.learnMenu': '„Nauka gry w go” w menu',
 	'replay.backup.setting.sounds': 'dźwięki',
 	'replay.backup.setting.stoneSound': 'dźwięk stuku kamienia',
 	'replay.backup.setting.startSound': 'dźwięk początku partii',

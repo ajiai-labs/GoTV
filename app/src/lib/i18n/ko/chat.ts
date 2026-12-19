@@ -54,6 +54,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.status.offline': '접속 안 함',
 	// FollowedPlayers
 	'chat.followed.title': '팔로우한 기사',
+	'chat.followed.profile': '{name}의 프로필',
 	'chat.followed.empty':
 		'KGS에서 기사를 팔로우하세요: 이름을 클릭하고 프로필에서 “팔로우”를 고르면 됩니다. 그러면 지금 누가 대국 중인지 여기서 볼 수 있습니다.',
 	'chat.followed.logIn': '지금 누가 대국 중인지 보려면 KGS에 로그인하세요.',
@@ -140,6 +141,17 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.analyze': 'KataGo로 분석',
 	'chat.summary.analyzeHint':
 		'나만을 위해: 더 좋은 수, 전체 대국 분석, 기보 트리, 「수 찾기」. 다른 사람과 (채팅과 함께) 검토하려면 아래에서 KGS에 불러오세요:',
+	'chat.summary.study': '학습 자료로 가져오기',
+	'chat.summary.studyHint':
+		'이 대국을 가져온 대국에 넣습니다. KataGo 훈련에서 분석되며, KataGo가 양쪽의 가장 눈에 띄는 수로 문제를 만듭니다. 내 통계에는 들어가지 않습니다.',
+	'chat.summary.studyWorking': 'KGS에서 대국을 가져오는 중 …',
+	'chat.summary.studyAdded':
+		'가져왔습니다 – KataGo 훈련의 가져온 대국에서 분석을 기다리고 있습니다.',
+	'chat.summary.studyThere': '이미 가져온 대국에 있습니다.',
+	'chat.summary.studyDone': '이미 훈련에서 분석되었습니다.',
+	'chat.summary.studyEmpty': '이 대국에는 수가 없습니다 – 연습할 것이 없습니다.',
+	'chat.summary.studyFailed': 'GoTV가 KGS에서 대국을 가져오지 못했습니다. 나중에 다시 시도하세요.',
+	'chat.summary.studyNotKept': '사본을 저장할 수 없습니다(저장 공간이 가득 찼나요?).',
 	'chat.summary.unfinishedHint':
 		'미종국 – 이 대국은 KGS에서 이어 둘 수 있으므로 KataGo를 쓸 수 없습니다(페어플레이).',
 	'chat.summary.cantPlayTwice':
@@ -173,6 +185,32 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.tabs': '프로필',
 	'chat.profile.rank': '기력',
 	'chat.profile.noGames': '기보 보관함에 대국이 없습니다.',
+	'chat.profile.pick': '대국을 훈련으로 …',
+	'chat.profile.pickHint':
+		'끝난 대국에 체크하세요 – KataGo가 KataGo 훈련에서 문제로 만듭니다(한 번에 최대 {max}개). 학습 자료로 집계되며 내 통계에는 들어가지 않습니다.',
+	'chat.profile.pickOne': '선택: {black} – {white}',
+	'chat.profile.picked': { one: '대국 {count}개 선택됨', other: '대국 {count}개 선택됨' },
+	'chat.profile.pickTrain': '훈련으로',
+	'chat.profile.pickCancel': '취소',
+	'chat.profile.pickFetching': 'KGS에서 대국을 가져오는 중 … {total}개 중 {done}번째',
+	'chat.profile.pickStop': '중지',
+	'chat.profile.pickStarted': {
+		one: '대국 1개를 가져왔습니다 – KataGo가 분석하고 있습니다.',
+		other: '대국 {count}개를 가져왔습니다 – KataGo가 분석하고 있습니다.'
+	},
+	'chat.profile.pickNone': '새 대국이 하나도 없습니다 – 할 일이 없습니다.',
+	'chat.profile.pickSkipped': {
+		one: '1개는 이미 분석되었거나 수가 없음',
+		other: '{count}개는 이미 분석되었거나 수가 없음'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV가 KGS에서 대국 1개를 가져오지 못했습니다',
+		other: 'GoTV가 KGS에서 대국 {count}개를 가져오지 못했습니다'
+	},
+	'chat.profile.pickToTraining': 'KataGo 훈련으로',
+	'chat.profile.pickBusy':
+		'KataGo가 지금 다른 대국을 분석하고 있습니다 – 끝난 뒤에 다시 시도하세요.',
+	'chat.profile.pickOwnGame': '내 대국 중에는 할 수 없습니다.',
 	'chat.profile.loading': '프로필을 불러오는 중 …',
 	'chat.profile.notFound': '“{name}” 기사를 찾을 수 없습니다.',
 	'chat.userNotFound': 'KGS에 "{name}" 기사가 없습니다 – 철자를 확인하세요.'

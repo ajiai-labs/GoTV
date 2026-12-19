@@ -109,6 +109,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': 'Fort (b18)',
 	'replay.model.strongHint': 'plus précis, surtout dans les combats – calcule plus longtemps',
 	'replay.model.strongSlow': 'plus précis, mais très lent sans carte graphique',
+	'replay.model.needs': 'Configuration requise',
+	'replay.model.needsSmall':
+		'Standard (b6) : fonctionne partout, même sans carte graphique – environ 250 Mo de mémoire graphique et 100 Mo de mémoire vive pendant que KataGo calcule.',
+	'replay.model.needsStrong':
+		'Fort (b18) : une carte graphique avec WebGPU (par exemple dans Chrome ou Edge) et environ 1 Go de mémoire graphique libre, plus environ 400 Mo de mémoire vive et un téléchargement unique de 98 Mo.',
+	'replay.model.needsCpu':
+		'Sans carte graphique, KataGo calcule sur le processeur : le réseau standard fonctionne encore, le fort prend alors des minutes au lieu de secondes – mieux vaut rester au standard.',
+	'replay.model.needsMeasured':
+		'Mesuré sur une AMD RX 7600 (8 Go) : évaluer une partie entière 0,4 s avec b6, 2 s avec b18 ; 3 200 visites 3 s et 23 s. Dès que KataGo n’a plus rien à faire, GoTV libère à nouveau la mémoire graphique.',
 	'replay.model.own': 'Votre propre fichier',
 	'replay.model.ownHint': 'un réseau KataGo que vous avez déjà',
 	'replay.model.chooseOwn': 'Choisir un fichier …',
@@ -252,7 +261,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': 'teinte',
 	'replay.backup.setting.font': 'police',
 	'replay.backup.setting.language': 'langue',
+	'replay.backup.setting.countries': 'pays dans le calendrier',
 	'replay.backup.setting.navOrder': 'menu',
+	'replay.backup.setting.learnMenu': '« Apprendre le go » dans le menu',
 	'replay.backup.setting.sounds': 'sons',
 	'replay.backup.setting.stoneSound': 'son de la pierre',
 	'replay.backup.setting.startSound': 'son de début de partie',

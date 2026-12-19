@@ -107,6 +107,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': 'Сильна (b18)',
 	'replay.model.strongHint': 'оцінює точніше, особливо в сутичках – рахує довше',
 	'replay.model.strongSlow': 'точніша, але без відеокарти дуже повільна',
+	'replay.model.needs': 'Системні вимоги',
+	'replay.model.needsSmall':
+		'Стандартна (b6): працює будь-де, навіть без відеокарти – під час обчислень KataGo близько 250 МБ відеопамʼяті та 100 МБ оперативної памʼяті.',
+	'replay.model.needsStrong':
+		'Сильна (b18): відеокарта з WebGPU (наприклад, у Chrome чи Edge) і близько 1 ГБ вільної відеопамʼяті, а також близько 400 МБ оперативної памʼяті й одноразове завантаження 98 МБ.',
+	'replay.model.needsCpu':
+		'Без відеокарти KataGo рахує на процесорі: стандартна мережа ще працює, сильна тоді рахує хвилини замість секунд – краще залишитися на стандартній.',
+	'replay.model.needsMeasured':
+		'Виміряно на AMD RX 7600 (8 ГБ): оцінка всієї партії 0,4 с з b6, 2 с з b18; 3 200 візитів – 3 с і 23 с. Щойно KataGo більше нічого не має робити, GoTV знову звільняє відеопамʼять.',
 	'replay.model.own': 'Власний файл',
 	'replay.model.ownHint': 'мережа KataGo, яка в тебе вже є',
 	'replay.model.chooseOwn': 'Вибрати файл …',
@@ -277,7 +286,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': 'відтінок',
 	'replay.backup.setting.font': 'шрифт',
 	'replay.backup.setting.language': 'мова',
+	'replay.backup.setting.countries': 'країни в календарі',
 	'replay.backup.setting.navOrder': 'меню',
+	'replay.backup.setting.learnMenu': '«Вивчай ґо» в меню',
 	'replay.backup.setting.sounds': 'звуки',
 	'replay.backup.setting.stoneSound': 'звук каменя',
 	'replay.backup.setting.startSound': 'звук початку партії',

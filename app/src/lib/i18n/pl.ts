@@ -5,6 +5,7 @@ import { app } from './pl/app.ts';
 import { chat } from './pl/chat.ts';
 import { community } from './pl/community.ts';
 import { game } from './pl/game.ts';
+import { learn } from './pl/learn.ts';
 import { play } from './pl/play.ts';
 import { replay } from './pl/replay.ts';
 import { settings } from './pl/settings.ts';
@@ -15,6 +16,7 @@ export const pl: Partial<Messages> = {
 	...chat,
 	...community,
 	...game,
+	...learn,
 	...play,
 	...replay,
 	...settings,

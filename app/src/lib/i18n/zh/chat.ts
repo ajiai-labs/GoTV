@@ -46,6 +46,7 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.status.online': '在线',
 	'chat.status.offline': '离线',
 	'chat.followed.title': '关注的棋手',
+	'chat.followed.profile': '{name} 的资料',
 	'chat.followed.empty':
 		'关注 KGS 上的棋手：点击一个名字，在资料中选择“关注”。之后你可以在这里看到谁正在对局。',
 	'chat.followed.logIn': '登录 KGS 以查看谁正在对局。',
@@ -129,6 +130,16 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.summary.analyze': '用 KataGo 分析',
 	'chat.summary.analyzeHint':
 		'只给你自己：更好的着法、全局分析、棋谱树和“找着法”。想和别人（带聊天）讨论，请在下方加载到 KGS：',
+	'chat.summary.study': '作为学习材料加入',
+	'chat.summary.studyHint':
+		'把这盘棋放到导入的对局中，并在 KataGo 训练里分析——KataGo 会把双方最显眼的着法做成题目，不计入你自己的统计。',
+	'chat.summary.studyWorking': '正在从 KGS 获取对局……',
+	'chat.summary.studyAdded': '已加入——它在 KataGo 训练的导入对局中等待分析。',
+	'chat.summary.studyThere': '已经在导入的对局中。',
+	'chat.summary.studyDone': '已经在训练中分析过了。',
+	'chat.summary.studyEmpty': '这盘棋没有着手——没有可练习的内容。',
+	'chat.summary.studyFailed': 'GoTV 没能从 KGS 获取这盘棋。请稍后再试。',
+	'chat.summary.studyNotKept': '无法保存副本（存储空间已满？）。',
 	'chat.summary.unfinishedHint': '未结束——这盘棋还能在 KGS 上继续，所以不能用 KataGo（公平竞赛）。',
 	'chat.summary.cantPlayTwice':
 		'KGS 现在不会加载这盘棋：你的一盘棋正在 KGS 上打开（例如继续的对局）。结束或离开它后再试。',
@@ -159,6 +170,31 @@ export const chat: PartialTranslation<typeof de> = {
 	'chat.profile.tabs': '资料',
 	'chat.profile.rank': '段级位',
 	'chat.profile.noGames': '存档中没有对局。',
+	'chat.profile.pick': '把对局加入训练……',
+	'chat.profile.pickHint':
+		'勾选已结束的对局——KataGo 会在 KataGo 训练中把它们做成题目（一次最多 {max} 局）。它们算作学习材料，不计入你自己的统计。',
+	'chat.profile.pickOne': '选择：{black} – {white}',
+	'chat.profile.picked': { one: '已选 {count} 局', other: '已选 {count} 局' },
+	'chat.profile.pickTrain': '加入训练',
+	'chat.profile.pickCancel': '取消',
+	'chat.profile.pickFetching': '正在从 KGS 获取第 {done} 局，共 {total} 局……',
+	'chat.profile.pickStop': '停止',
+	'chat.profile.pickStarted': {
+		one: '已加入 1 局——KataGo 正在分析。',
+		other: '已加入 {count} 局——KataGo 正在分析。'
+	},
+	'chat.profile.pickNone': '这些对局都不是新的——无需处理。',
+	'chat.profile.pickSkipped': {
+		one: '1 局之前已分析过或没有着手',
+		other: '{count} 局之前已分析过或没有着手'
+	},
+	'chat.profile.pickFailed': {
+		one: 'GoTV 没能从 KGS 获取 1 局',
+		other: 'GoTV 没能从 KGS 获取 {count} 局'
+	},
+	'chat.profile.pickToTraining': '前往 KataGo 训练',
+	'chat.profile.pickBusy': 'KataGo 正在分析其他对局——请稍后再试。',
+	'chat.profile.pickOwnGame': '你自己对局期间不可用。',
 	'chat.profile.loading': '正在加载资料……',
 	'chat.profile.notFound': '未找到棋手“{name}”。',
 	'chat.userNotFound': 'KGS 上没有棋手“{name}”– 请检查拼写。'

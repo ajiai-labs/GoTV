@@ -5,6 +5,7 @@ import { app } from './ko/app.ts';
 import { chat } from './ko/chat.ts';
 import { community } from './ko/community.ts';
 import { game } from './ko/game.ts';
+import { learn } from './ko/learn.ts';
 import { play } from './ko/play.ts';
 import { replay } from './ko/replay.ts';
 import { settings } from './ko/settings.ts';
@@ -15,6 +16,7 @@ export const ko: Partial<Messages> = {
 	...chat,
 	...community,
 	...game,
+	...learn,
 	...play,
 	...replay,
 	...settings,

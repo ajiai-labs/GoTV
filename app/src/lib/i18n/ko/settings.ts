@@ -58,6 +58,9 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.design.oldschool.name': '클래식',
 	'settings.design.oldschool.description':
 		'고전적인 바둑 프로그램처럼: 회색 창, 음영이 있는 돌과 나무 바둑판.',
+	'settings.learnMenu.name': '메뉴에 “바둑 배우기” 표시',
+	'settings.learnMenu.description':
+		'초보자를 위한 과정입니다. 이미 규칙을 알고 있다면 체크를 해제하세요 – 진행 상황은 저장된 채로 남습니다.',
 	'settings.sounds': '대국 중 소리',
 	'settings.soundsHint':
 		'내 KGS 대국용 – 화면에서 떨어져 있어도 대국이 이어지는 것을 들을 수 있습니다.',

@@ -58,6 +58,9 @@ export const settings: PartialTranslation<typeof de> = {
 	'settings.design.oldschool.name': 'クラシック',
 	'settings.design.oldschool.description':
 		'昔ながらの囲碁ソフトのように: グレーのウィンドウ、陰影のある石と木目の碁盤。',
+	'settings.learnMenu.name': 'メニューに「囲碁を学ぶ」を表示',
+	'settings.learnMenu.description':
+		'初心者向けの講座です。ルールをすでに知っている場合はチェックを外してください – 進み具合は保存されたままです。',
 	'settings.sounds': '対局中の音',
 	'settings.soundsHint': '自分の KGS 対局用 – 画面から離れていても対局が進んだことが聞こえます。',
 	'settings.sounds.stones.name': '着手音',

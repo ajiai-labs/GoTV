@@ -52,8 +52,8 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
 - KataGo-Modell: Systemvoraussetzungen, gemessen (Abschnitt „KataGo nur im Grafikspeicher …“ / Commit bc6705a).
 
 **To-do / offen:**
-1. Neue Texte (Kalender, Länder, Profil-Auswahl, Systemvoraussetzungen, Go lernen `learn.*`) in die neun Sprachen - bis
-   dahin Englisch.
+1. Erledigt (19.12. nachmittags): alle Texte in den neun Sprachen (je ein Agent, maschinell, nicht gegengelesen; Go lernen
+   als neue `<sprache>/learn.ts`, registriert in `<sprache>.ts`). Neue Texte brauchen weiter nur `de` und `en`.
 2. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
 3. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
 4. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein

@@ -98,6 +98,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': '强（b18）',
 	'replay.model.strongHint': '更准确，尤其是在战斗中——计算时间更长',
 	'replay.model.strongSlow': '更准确，但没有显卡时非常慢',
+	'replay.model.needs': '系统要求',
+	'replay.model.needsSmall':
+		'标准（b6）：在任何设备上都能运行，即使没有显卡——KataGo 计算时约占用 250 MB 显存和 100 MB 内存。',
+	'replay.model.needsStrong':
+		'强（b18）：需要支持 WebGPU 的显卡（例如在 Chrome 或 Edge 中）和约 1 GB 空闲显存，另需约 400 MB 内存，以及一次性下载 98 MB。',
+	'replay.model.needsCpu':
+		'没有显卡时 KataGo 用处理器计算：标准模型仍然可用，强模型则需要几分钟而不是几秒——最好继续使用标准模型。',
+	'replay.model.needsMeasured':
+		'在 AMD RX 7600（8 GB）上实测：分析整盘棋 b6 用 0.4 秒，b18 用 2 秒；3,200 次访问分别为 3 秒和 23 秒。KataGo 没有任务时，GoTV 会重新释放显存。',
 	'replay.model.own': '自己的文件',
 	'replay.model.ownHint': '你已有的 KataGo 模型',
 	'replay.model.chooseOwn': '选择文件 …',
@@ -224,7 +233,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': '色调',
 	'replay.backup.setting.font': '字体',
 	'replay.backup.setting.language': '语言',
+	'replay.backup.setting.countries': '日历中的国家',
 	'replay.backup.setting.navOrder': '菜单',
+	'replay.backup.setting.learnMenu': '菜单中的“学围棋”',
 	'replay.backup.setting.sounds': '声音',
 	'replay.backup.setting.stoneSound': '落子声',
 	'replay.backup.setting.startSound': '对局开始提示音',

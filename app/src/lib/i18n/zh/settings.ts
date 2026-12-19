@@ -55,6 +55,9 @@ export const settings: PartialTranslation<typeof de> = {
 		'晚间的经典外观：深色窗口，相同的边框和按钮，棋盘仍是木纹。',
 	'settings.design.oldschool.name': '经典',
 	'settings.design.oldschool.description': '像经典围棋软件：灰色窗口，木纹棋盘配立体棋子。',
+	'settings.learnMenu.name': '在菜单中显示“学围棋”',
+	'settings.learnMenu.description':
+		'面向初学者的课程。如果你已经会规则，可以取消勾选——你的进度会保留。',
 	'settings.sounds': '对局时的声音',
 	'settings.soundsHint': '用于你自己的 KGS 对局——即使离开屏幕，也能听到对局在继续。',
 	'settings.sounds.stones.name': '落子声',

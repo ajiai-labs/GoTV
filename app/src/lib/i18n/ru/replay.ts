@@ -107,6 +107,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': 'Сильная (b18)',
 	'replay.model.strongHint': 'оценивает точнее, особенно в схватках – считает дольше',
 	'replay.model.strongSlow': 'точнее, но без видеокарты очень медленная',
+	'replay.model.needs': 'Системные требования',
+	'replay.model.needsSmall':
+		'Стандартная (b6): работает везде, даже без видеокарты – около 250 МБ видеопамяти и 100 МБ оперативной памяти, пока KataGo считает.',
+	'replay.model.needsStrong':
+		'Сильная (b18): видеокарта с WebGPU (например, в Chrome или Edge) и около 1 ГБ свободной видеопамяти, плюс около 400 МБ оперативной памяти и однократная загрузка 98 МБ.',
+	'replay.model.needsCpu':
+		'Без видеокарты KataGo считает на процессоре: стандартная сеть по-прежнему работает, сильная тогда считает минуты вместо секунд – лучше оставайся на стандартной.',
+	'replay.model.needsMeasured':
+		'Измерено на AMD RX 7600 (8 ГБ): разбор всей партии 0,4 с с b6, 2 с с b18; 3 200 визитов – 3 с и 23 с. Когда KataGo больше нечего делать, GoTV снова освобождает видеопамять.',
 	'replay.model.own': 'Свой файл',
 	'replay.model.ownHint': 'сеть KataGo, которая у тебя уже есть',
 	'replay.model.chooseOwn': 'Выбрать файл …',
@@ -277,7 +286,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': 'оттенок',
 	'replay.backup.setting.font': 'шрифт',
 	'replay.backup.setting.language': 'язык',
+	'replay.backup.setting.countries': 'страны в календаре',
 	'replay.backup.setting.navOrder': 'меню',
+	'replay.backup.setting.learnMenu': '«Учиться го» в меню',
 	'replay.backup.setting.sounds': 'звуки',
 	'replay.backup.setting.stoneSound': 'звук камня',
 	'replay.backup.setting.startSound': 'звук начала партии',

@@ -104,6 +104,15 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.model.strong': '강함 (b18)',
 	'replay.model.strongHint': '특히 전투에서 더 정확함 – 시간이 더 걸림',
 	'replay.model.strongSlow': '더 정확하지만 그래픽 카드가 없으면 매우 느림',
+	'replay.model.needs': '시스템 요구 사항',
+	'replay.model.needsSmall':
+		'표준(b6): 그래픽 카드가 없어도 어디서나 동작합니다 – KataGo가 계산하는 동안 그래픽 메모리 약 250 MB, RAM 100 MB.',
+	'replay.model.needsStrong':
+		'강함(b18): WebGPU를 지원하는 그래픽 카드(예: Chrome이나 Edge)와 약 1 GB의 여유 그래픽 메모리, 그리고 약 400 MB의 RAM과 한 번의 98 MB 다운로드가 필요합니다.',
+	'replay.model.needsCpu':
+		'그래픽 카드가 없으면 KataGo는 프로세서로 계산합니다: 표준 모델은 그래도 동작하지만, 강한 모델은 몇 초가 아니라 몇 분이 걸립니다 – 표준 모델을 쓰는 편이 좋습니다.',
+	'replay.model.needsMeasured':
+		'AMD RX 7600(8 GB)에서 측정: 대국 전체 분석 b6로 0.4초, b18로 2초; 탐색 3,200회는 3초와 23초. KataGo가 할 일이 없어지면 GoTV가 그래픽 메모리를 다시 비웁니다.',
 	'replay.model.own': '내 파일',
 	'replay.model.ownHint': '이미 가지고 있는 KataGo 모델',
 	'replay.model.chooseOwn': '파일 선택 …',
@@ -238,7 +247,9 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.backup.setting.tone': '색조',
 	'replay.backup.setting.font': '글꼴',
 	'replay.backup.setting.language': '언어',
+	'replay.backup.setting.countries': '일정의 국가',
 	'replay.backup.setting.navOrder': '메뉴',
+	'replay.backup.setting.learnMenu': '메뉴의 “바둑 배우기”',
 	'replay.backup.setting.sounds': '소리',
 	'replay.backup.setting.stoneSound': '착수 소리',
 	'replay.backup.setting.startSound': '대국 시작 소리',
