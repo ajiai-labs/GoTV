@@ -524,7 +524,8 @@
       "region": "de",
       "source": "dgob",
       "date_end": "2026-11-15",
-      "notes": "Stadtteilzentrum Vorderer Westen / Kassel"
+      "notes": "Stadtteilzentrum Vorderer Westen / Kassel",
+      "country": "DE"
     },
     {
       "id": "dgob-10002873",
@@ -535,7 +536,9 @@
       "region": "de",
       "source": "dgob",
       "start": "2026-11-19T19:00:00Z",
-      "notes": "Online (OGS, KGS, Telegram, Discord)"
+      "notes": "Online (OGS, KGS, Telegram, Discord)",
+      "country": "DE",
+      "online": true
     },
     {
       "id": "dgob-10002874",
@@ -546,7 +549,9 @@
       "region": "de",
       "source": "dgob",
       "start": "2026-12-17T19:00:00Z",
-      "notes": "Online (OGS, KGS, Telegram, Discord)"
+      "notes": "Online (OGS, KGS, Telegram, Discord)",
+      "country": "DE",
+      "online": true
     },
     {
       "id": "dgob-23135",

@@ -8,7 +8,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:speed-go-championship-2026-11-22-surma-ovsiienko@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261122T170000Z
 DTEND:20261122T210000Z
 SUMMARY:Speed Go Championship: Mateusz Surma 4p – Vsevolod Ovsiienko 6d
@@ -19,7 +19,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-65035f7a-c5c7-4a99-afa5-9db189c39502@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261208T193000Z
 DTEND:20261208T233000Z
 SUMMARY:Pandanet Go European Team Championship | Review party with Ali Jaba
@@ -29,7 +29,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-19728a0d-c3ab-4447-8cf9-9da63afad319@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261212T140000Z
 DTEND:20261212T180000Z
 SUMMARY:Velika Gorica Tournament R2 | Live with Andrii Kravets 4p
@@ -38,7 +38,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-5359ba00-71b7-47a6-8341-5aaa3431e6d8@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261212T170000Z
 DTEND:20261212T210000Z
 SUMMARY:Velika Gorica Tournament R3 | Live with Andrii Kravets 4p
@@ -47,7 +47,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-12b5d9d8-0836-4251-a4a8-896f3fac998b@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261213T090000Z
 DTEND:20261213T130000Z
 SUMMARY:Velika Gorica Tournament R4 | Live with Andrii Kravets 4p
@@ -56,7 +56,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-d5ab37e4-38d8-424a-8b90-c23965967d25@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261213T123000Z
 DTEND:20261213T163000Z
 SUMMARY:Velika Gorica Tournament R5 | Live with Andrii Kravets 4p
@@ -65,7 +65,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:speedgo-2026-11-29-krushelnytskyi-dobranis@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261129T170000Z
 DTEND:20261129T200000Z
 SUMMARY:Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis
@@ -76,7 +76,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:speedgo-2026-12-01-podpera-drean-guenaizia@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261201T170000Z
 DTEND:20261201T200000Z
 SUMMARY:Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Gué
@@ -87,7 +87,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:speedgo-2026-12-06-frejlak-debarre@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261206T170000Z
 DTEND:20261206T200000Z
 SUMMARY:Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d
@@ -97,7 +97,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:speedgo-2026-12-13-kravets-woo@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261213T170000Z
 DTEND:20261213T200000Z
 SUMMARY:Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d
@@ -107,7 +107,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:speedgo-2026-12-20-dai-komin@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART:20261220T170000Z
 DTEND:20261220T200000Z
 SUMMARY:Speed Go Championship: Junfu Dai 8d – Jan Komin 5d
@@ -116,28 +116,8 @@ DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
 URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
-UID:dgob-10002873@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
-DTSTART:20261119T190000Z
-DTEND:20261119T230000Z
-SUMMARY:Go-Bundesliga
-DESCRIPTION:Online (OGS\, KGS\, Telegram\, Discord)\n\nhttps://www.go-bunde
- sliga.de/
-URL:https://www.go-bundesliga.de/
-END:VEVENT
-BEGIN:VEVENT
-UID:dgob-10002874@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
-DTSTART:20261217T190000Z
-DTEND:20261217T230000Z
-SUMMARY:Go-Bundesliga
-DESCRIPTION:Online (OGS\, KGS\, Telegram\, Discord)\n\nhttps://www.go-bunde
- sliga.de/
-URL:https://www.go-bundesliga.de/
-END:VEVENT
-BEGIN:VEVENT
 UID:egf-3rd-falconers-cup-2026-11-21@ajiai-labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20261219T110504Z
 DTSTART;VALUE=DATE:20261121
 DTEND;VALUE=DATE:20261123
 SUMMARY:3rd Falconers Cup
