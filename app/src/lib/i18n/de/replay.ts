@@ -130,6 +130,15 @@ export const replay = {
 	'replay.model.strong': 'Stark (b18)',
 	'replay.model.strongHint': 'urteilt genauer, vor allem in Kämpfen – rechnet länger',
 	'replay.model.strongSlow': 'genauer, aber ohne Grafikkarte sehr langsam',
+	'replay.model.needs': 'Systemvoraussetzungen',
+	'replay.model.needsSmall':
+		'Standard (b6): läuft überall, auch ohne Grafikkarte – rund 250 MB Grafikspeicher und 100 MB Arbeitsspeicher, solange KataGo rechnet.',
+	'replay.model.needsStrong':
+		'Stark (b18): Grafikkarte mit WebGPU (zum Beispiel in Chrome oder Edge) und rund 1 GB freier Grafikspeicher, dazu rund 400 MB Arbeitsspeicher und einmal 98 MB Download.',
+	'replay.model.needsCpu':
+		'Ohne Grafikkarte rechnet KataGo auf dem Prozessor: das Standardnetz geht noch, das starke braucht dann Minuten statt Sekunden – dann lieber beim Standard bleiben.',
+	'replay.model.needsMeasured':
+		'Gemessen auf einer AMD RX 7600 (8 GB): eine ganze Partie auswerten 0,4 s mit b6, 2 s mit b18; 3.200 Visits 3 s bzw. 23 s. Hat KataGo nichts mehr zu tun, gibt GoTV den Grafikspeicher wieder frei.',
 	'replay.model.own': 'Eigene Datei',
 	'replay.model.ownHint': 'ein KataGo-Netz, das du schon hast',
 	'replay.model.chooseOwn': 'Datei auswählen …',

@@ -127,6 +127,15 @@ export const replay: Translation<typeof de> = {
 	'replay.model.strong': 'Strong (b18)',
 	'replay.model.strongHint': 'more accurate, above all in fights – takes longer',
 	'replay.model.strongSlow': 'more accurate, but very slow without a graphics card',
+	'replay.model.needs': 'System requirements',
+	'replay.model.needsSmall':
+		'Standard (b6): runs anywhere, even without a graphics card – about 250 MB of graphics memory and 100 MB of RAM while KataGo computes.',
+	'replay.model.needsStrong':
+		'Strong (b18): a graphics card with WebGPU (for example in Chrome or Edge) and about 1 GB of free graphics memory, plus about 400 MB of RAM and a one-time 98 MB download.',
+	'replay.model.needsCpu':
+		'Without a graphics card KataGo computes on the processor: the standard net still works, the strong one then takes minutes instead of seconds – better stay with the standard one.',
+	'replay.model.needsMeasured':
+		'Measured on an AMD RX 7600 (8 GB): evaluating a whole game 0.4 s with b6, 2 s with b18; 3,200 visits 3 s and 23 s. Once KataGo has nothing left to do, GoTV frees the graphics memory again.',
 	'replay.model.own': 'Your own file',
 	'replay.model.ownHint': 'a KataGo net you already have',
 	'replay.model.chooseOwn': 'Choose a file …',

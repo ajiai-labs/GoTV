@@ -91,9 +91,33 @@
 		{@render remove('own', t('replay.model.own'))}
 	</div>
 	<KataGoModelStatus />
+	<!-- measured in Chromium on an AMD RX 7600, 19.12.2026 (user, 14.12.: say what b18 needs) -->
+	<details class="needs">
+		<summary>{t('replay.model.needs')}</summary>
+		<ul>
+			<li>{t('replay.model.needsSmall')}</li>
+			<li>{t('replay.model.needsStrong')}</li>
+			<li>{t('replay.model.needsCpu')}</li>
+		</ul>
+		<p class="muted">{t('replay.model.needsMeasured')}</p>
+	</details>
 </div>
 
 <style>
+	.needs summary {
+		cursor: pointer;
+	}
+
+	.needs ul {
+		margin: 6px 0;
+		padding-left: 1.2em;
+	}
+
+	.needs p {
+		margin: 0;
+		font-size: 0.9em;
+	}
+
 	.model {
 		display: flex;
 		flex-direction: column;
