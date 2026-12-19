@@ -70,11 +70,39 @@ def _day(text):
 
 
 def _instant(text):
+    if not isinstance(text, str):
+        return None  # a start that is no text: the whole day (DeepSeek review)
     try:
-        value = datetime.fromisoformat((text or "").replace("Z", "+00:00"))
+        value = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
         return None
     return value if value.tzinfo else None
+
+
+def usable(event):
+    """What the app shows (validateTvEvent in app/src/lib/model/tv.ts): an
+    object; a length, if given, a number of minutes above 0 and at most 48
+    hours; a channel, if given, YouTube or Twitch with an id. Anything else is
+    left out - it must neither stop every feed nor give an end before the
+    start (DeepSeek review 19.12.2026)."""
+    if not isinstance(event, dict):
+        return False
+    minutes = event.get("duration_minutes")
+    if minutes is not None and (
+        isinstance(minutes, bool)
+        or not isinstance(minutes, (int, float))
+        or not 0 < minutes <= MAX_MINUTES
+    ):
+        return False
+    channel = event.get("channel")
+    if channel is not None and not (
+        isinstance(channel, dict)
+        and channel.get("platform") in ("youtube", "twitch")
+        and isinstance(channel.get("id"), str)
+        and channel["id"]
+    ):
+        return False
+    return True
 
 
 def _utc(value):
@@ -241,6 +269,9 @@ def write(source, target, stamp):
         events = data["events"]
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise ValueError(f"events.json not readable: {error}") from error
+    if not isinstance(events, list):
+        raise ValueError("events.json not readable: no list of events")
+    events = [event for event in events if usable(event)]
     kept = [event for event in feed_events(events, stamp) if timing(event)]
     _write_if_changed(Path(target), feed(kept, stamp))
     folder = Path(target).parent / COUNTRY_FOLDER

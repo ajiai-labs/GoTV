@@ -186,6 +186,36 @@ class FeedTest(unittest.TestCase):
         self.assertIn("\r\nEND:VTIMEZONE\r\n", text)
         self.assertNotIn("VTIMEZONE", calendar_feed.feed([event(id="a", name="A", date_start="2027-01-01")], STAMP))
 
+    def test_an_event_the_app_refuses_is_left_out_and_never_stops_the_feeds(self):
+        # DeepSeek review 19.12.2026: "180" as text made the whole run fail, -30
+        # gave an end before the start; the app drops such events (validateTvEvent)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "events.json"
+            target = Path(folder) / "turniere.ics"
+            timed = {"date_start": "2027-02-01", "start": "2027-02-01T10:00:00Z"}
+            source.write_text(
+                json.dumps(
+                    {
+                        "events": [
+                            event(id="text", name="Text", duration_minutes="180", **timed),
+                            event(id="negative", name="Negative", duration_minutes=-30, **timed),
+                            event(id="bool", name="Bool", duration_minutes=True, **timed),
+                            event(id="channel", name="Channel", channel="twitch", **timed),
+                            event(id="epoch", name="Epoch", date_start="2027-02-02", start=1734700000000),
+                            "not an event",
+                            event(id="good", name="Good", duration_minutes=90, **timed),
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(calendar_feed.write(source, target, STAMP), 2)
+            summaries = self._summaries(target.read_bytes().decode("utf-8"))
+            self.assertEqual(summaries, ["Epoch", "Good"])
+            text = target.read_bytes().decode("utf-8")
+            self.assertIn("DTSTART;VALUE=DATE:20270202", text)  # a start that is no text: whole day
+            self.assertIn("DTEND:20270201T113000Z", text)
+
     @staticmethod
     def _summaries(text):
         return [line[8:] for line in text.split("\r\n") if line.startswith("SUMMARY:")]
