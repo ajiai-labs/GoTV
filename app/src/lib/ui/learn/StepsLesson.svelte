@@ -3,7 +3,7 @@
 	import { onDestroy, untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { judgeStep, type Reason } from '#lib/model/learn/judge.ts';
-	import type { Position } from '#lib/model/learn/position.ts';
+	import { groupAt, type Position } from '#lib/model/learn/position.ts';
 	import { LEARNER, startOf, type StepsTask } from '#lib/model/learn/tasks.ts';
 	import type { Point } from '#lib/model/types.ts';
 	import { playStoneClick } from '#lib/sound/gameSounds.ts';
@@ -20,11 +20,21 @@
 	let hint = $state(false);
 
 	let step = $derived(task.steps[index]);
+	// the liberties of the group the task is about, as they are now
+	let liberties = $derived(
+		task.glowLiberties ? (groupAt(position.board, task.glowLiberties)?.liberties ?? []) : []
+	);
 
 	const timers = createTimers();
 	onDestroy(() => timers.clear());
 
 	let missed = $state(false);
+
+	// "Zeig es mir": one tap, one step - the first free point of the step.
+	function showMe() {
+		const point = step.points.find((p) => !position.board[p.y][p.x]);
+		if (point) onpoint(point);
+	}
 
 	function onpoint(point: Point) {
 		if (phase !== 'ask') return;
@@ -69,7 +79,7 @@
 	board={{
 		board: position.board,
 		lastMove: last,
-		glow: hint ? step.points : [],
+		glow: hint ? step.points : liberties,
 		ghost: phase === 'ask' ? LEARNER : null,
 		onpoint
 	}}
@@ -81,6 +91,9 @@
 		{#if reason}<p class:good={phase === 'done'}>{t(reason.key, reason.params)}</p>{/if}
 	{/snippet}
 	{#snippet buttons()}
+		{#if task.showMe && phase === 'ask'}
+			<button type="button" class="button" onclick={showMe}>{t('learn.showMe')}</button>
+		{/if}
 		{#if phase === 'done'}
 			<button type="button" class="button button-primary" onclick={onNext}>
 				{t('learn.next')}

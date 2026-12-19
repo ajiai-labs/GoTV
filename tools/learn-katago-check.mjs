@@ -44,7 +44,10 @@ await page.route("**/__learn-check-net.bin.gz", (route) =>
 await page.goto(`${url}/katago/NOTICE.txt`);
 const tasks = await page.evaluate(async (visits) => {
   const { TASKS } = await import("/src/lib/model/learn/tasks.ts");
-  const { fromRows } = await import("/src/lib/model/learn/position.ts");
+  const { fromRows, toRows } = await import("/src/lib/model/learn/position.ts");
+  const { examEndings } = await import("/src/lib/model/learn/exam.ts");
+  const { POOL } = await import("/src/lib/model/learn/pool.ts");
+  const { judge, solution } = await import("/src/lib/model/learn/judge.ts");
   const { toSgf } = await import("/src/lib/model/learn/kataGo.ts");
   const { getKataGoEngine } = await import("/src/lib/model/KataGoEngine.ts");
   const { parseSgf } = await import("/src/lib/model/sgf.ts");
@@ -55,9 +58,9 @@ const tasks = await page.evaluate(async (visits) => {
   let asked = 0;
   // Per point: X/O a living stone, x/o a dead one, +/- black's/white's
   // point, . open (ownership between -0.5 and 0.5).
-  async function look(position, toPlay) {
+  async function look(position, toPlay, komi) {
     const size = position.board.length;
-    const tree = parseSgf(toSgf(position, toPlay));
+    const tree = parseSgf(toSgf(position, toPlay, komi));
     const analysis = await engine.analyze(
       tree,
       getMainLine(tree)[0],
@@ -84,39 +87,137 @@ const tasks = await page.evaluate(async (visits) => {
         (m) =>
           `${m.pass ? "pass" : letters[m.x] + (size - m.y)} ${m.scoreLead.toFixed(1)}`,
       );
-    return { map, top };
+    return { map, top, best: analysis.moves[0]?.scoreLead ?? 0 };
+  }
+  // KataGo's score (black's view) for one move, and for its own best one
+  // Two separate searches differ by about a point: a move more than a point
+  // behind is worked out again with four times the visits, and that counts
+  // (deep: true) - as the training does with a try that looks better.
+  async function rate(position, toPlay, point, komi, depth = visits) {
+    const tree = parseSgf(toSgf(position, toPlay, komi));
+    const node = getMainLine(tree)[0];
+    const best = await engine.analyze(tree, node, depth, true, {
+      group: `learn-check-${++asked}`,
+    });
+    const move = await engine.evaluateMove(
+      tree,
+      node,
+      point,
+      depth,
+      `learn-check-${++asked}`,
+    );
+    const rated = {
+      color: toPlay,
+      point,
+      lead: move?.scoreLead ?? null,
+      best: best.moves[0]?.scoreLead ?? null,
+    };
+    const loss =
+      rated.lead === null || rated.best === null
+        ? 0
+        : toPlay === "black"
+          ? rated.best - rated.lead
+          : rated.lead - rated.best;
+    if (loss > 1 && depth === visits)
+      return {
+        ...(await rate(position, toPlay, point, komi, visits * 4)),
+        deep: true,
+      };
+    return rated;
   }
   const out = {};
-  for (const task of TASKS) {
-    const boards =
-      "rows" in task
-        ? [task.rows]
-        : "boards" in task && task.boards[0]?.rows
-          ? task.boards.map((b) => b.rows)
-          : [];
+  const checks = {};
+  for (const task of [...TASKS, ...POOL.map((item) => item.task)]) {
+    const komi = task.komi ?? task.count?.komi ?? 0;
+    // every board of a task: its rows, a second board (then), both boards to pick from
+    const boards = [
+      ...("rows" in task ? [task.rows] : []),
+      ...("then" in task && task.then ? [task.then.rows] : []),
+      ...("boards" in task
+        ? task.boards.flatMap((b) =>
+            Array.isArray(b) ? [b] : b.rows ? [b.rows] : [],
+          )
+        : []),
+      // the final test: every ending the fixed answers can lead to
+      ...(task.kind === "exam"
+        ? examEndings(task).map((e) => toRows(e.position))
+        : []),
+    ];
     out[task.id] = [];
     for (const rows of boards) {
       const position = fromRows(rows);
       out[task.id].push({
         rows: [...rows],
-        black: await look(position, "black"),
-        white: await look(position, "white"),
+        black: await look(position, "black", komi),
+        white: await look(position, "white", komi),
       });
     }
+    // the moves the course calls right - the whole line with white's answers -
+    // and white's fixed answers in the final test with black's block after them
+    const rated = [];
+    if (task.kind === "move")
+      for (const board of [
+        task,
+        ...(task.then ? [{ ...task, ...task.then }] : []),
+      ]) {
+        let position = fromRows(board.rows);
+        for (const p of solution(board)) {
+          rated.push(await rate(position, "black", p, komi));
+          const verdict = judge(board, position, p);
+          if (verdict.reply) {
+            rated.push(
+              await rate(verdict.after, "white", verdict.reply.point, komi),
+            );
+            position = verdict.reply.after;
+          } else if (verdict.after) position = verdict.after;
+        }
+      }
+    if (task.kind === "pick")
+      rated.push(
+        await rate(
+          fromRows(task.boards[task.open]),
+          "black",
+          task.goal.gap,
+          komi,
+        ),
+      );
+    if (task.kind === "exam")
+      for (const entry of task.replies.filter((r) => !r.needs && r.white)) {
+        const start = fromRows(task.rows);
+        rated.push(await rate(start, "black", entry.black, komi));
+        const board = start.board.map((row) => [...row]);
+        board[entry.black.y][entry.black.x] = "black";
+        rated.push(await rate({ board, ko: null }, "white", entry.white, komi));
+        board[entry.white.y][entry.white.x] = "white";
+        const block = task.replies.find(
+          (r) =>
+            r.needs &&
+            r.needs.x === entry.white.x &&
+            r.needs.y === entry.white.y,
+        );
+        if (block)
+          rated.push(
+            await rate({ board, ko: null }, "black", block.black, komi),
+          );
+      }
+    if (rated.length) checks[task.id] = rated;
   }
-  return out;
+  return { out, checks };
 }, visits);
 await page.close();
 await cdp.close();
 
 const file = join(root, "app/src/lib/model/learn/kataGoCheck.json");
+const { out: boards, checks } = tasks;
 const result = {
   note: "Generated by tools/learn-katago-check.mjs - do not edit by hand.",
   net: "kata1-b18c384nbt-s9996604416-d4316597426",
   visits,
-  rules: "japanese, komi 6.5 (this engine scores close to area counting)",
+  rules:
+    "japanese, komi of the task or 0 (this engine scores close to area counting)",
   date: new Date().toISOString().slice(0, 10),
-  tasks,
+  tasks: boards,
+  checks,
 };
 writeFileSync(file, `${JSON.stringify(result, null, "\t")}\n`);
-console.log(`${Object.keys(tasks).length} tasks -> ${file}`);
+console.log(`${Object.keys(boards).length} tasks -> ${file}`);

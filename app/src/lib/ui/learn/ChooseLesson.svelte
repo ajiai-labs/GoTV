@@ -31,6 +31,10 @@
 	let question = $derived(task.questions[index]);
 	let right = $derived(chosen === question.right);
 	let isLast = $derived(index === task.questions.length - 1);
+	// the moves "Zeig es mir" plays: the question's own, else the task's after the last
+	let line = $derived(question.line ?? (isLast ? task.line : undefined));
+	// stepwise: how many of them are on the board
+	let step = $state(0);
 
 	const timers = createTimers();
 	// counts the tries: a map for an earlier one is not used
@@ -48,7 +52,7 @@
 		hint = false;
 		if (!isLast) return;
 		if (right) onDone();
-		playLine();
+		if (!task.stepwise) playLine();
 		if (task.map) void showMap();
 	}
 
@@ -56,7 +60,7 @@
 		timers.clear();
 		position = fromRows(task.rows);
 		last = null;
-		(task.line ?? []).forEach((move, i) =>
+		(line ?? []).forEach((move, i) =>
 			timers.later(ANSWER_MS * (i + 1), () => {
 				const played = play(position, move.point, move.color);
 				if (!played.ok) return;
@@ -65,6 +69,22 @@
 				playStoneClick();
 			})
 		);
+	}
+
+	// One tap, one move (new tasks): the first starts from the question's board.
+	function showStep() {
+		if (!line || step >= line.length) return;
+		if (step === 0) {
+			timers.clear();
+			position = fromRows(task.rows);
+		}
+		const move = line[step];
+		const played = play(position, move.point, move.color);
+		step++;
+		if (!played.ok) return;
+		position = played.position;
+		last = move.point;
+		playStoneClick();
 	}
 
 	async function showMap() {
@@ -85,6 +105,7 @@
 		chosen = null;
 		position = fromRows(task.rows);
 		last = null;
+		step = 0;
 	}
 	function next() {
 		if (isLast) return onNext();
@@ -101,7 +122,7 @@
 	board={{
 		board: position.board,
 		lastMove: last,
-		glow: shownMap ? [] : (task.glow ?? []),
+		glow: shownMap ? [] : (question.glow ?? task.glow ?? []),
 		ownership: shownMap ? ownershipSquares(shownMap, position.board) : []
 	}}
 	mood={chosen === null ? 'calm' : right ? 'happy' : 'oops'}
@@ -149,8 +170,16 @@
 				{t('learn.retry')}
 			</button>
 		{/if}
-		{#if chosen !== null && isLast && task.line}
-			<button type="button" class="button" onclick={playLine}>{t('learn.showMe')}</button>
+		{#if chosen !== null && line}
+			{#if task.stepwise}
+				{#if step < line.length}
+					<button type="button" class="button" onclick={showStep}>
+						{t(step ? 'learn.nextMove' : 'learn.showMe')}
+					</button>
+				{/if}
+			{:else if isLast}
+				<button type="button" class="button" onclick={playLine}>{t('learn.showMe')}</button>
+			{/if}
 		{/if}
 	{/snippet}
 </LessonFrame>

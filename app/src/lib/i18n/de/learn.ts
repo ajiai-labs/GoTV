@@ -16,8 +16,14 @@ export const learn = {
 	'learn.chapter.3': 'Leben und Tod',
 	'learn.chapter.4': 'Gebiet und Zählen',
 	'learn.chapter.5': 'Gebiet und Einfluss',
+	'learn.chapter.6': 'Jetzt selbst',
 	'learn.taskOf': '{number} von {total}',
 	'learn.overview': 'Übersicht',
+	'learn.prev': 'Zurück',
+	'learn.forward': 'Vor',
+	'learn.prevTask': 'Vorige Aufgabe',
+	'learn.nextTask': 'Nächste Aufgabe',
+	'learn.steps': 'Aufgaben blättern',
 	'learn.boardLabel': 'Go-Brett, {size} mal {size}. {ask}',
 	'learn.next': 'Weiter',
 	'learn.retry': 'Nochmal',
@@ -26,6 +32,8 @@ export const learn = {
 	'learn.showing': 'Schau zu …',
 	'learn.shown': 'Jetzt du!',
 	'learn.taskName': 'Aufgabe {number}: {ask}',
+	'learn.cardSolved': 'Gelöst',
+	'learn.cardOpen': 'Offen',
 	'learn.taskDone': 'geschafft',
 	'learn.taskOpen': 'offen',
 	'learn.illegal.taken': 'Da liegt schon ein Stein. Such dir einen freien Punkt.',
@@ -161,6 +169,37 @@ export const learn = {
 	'learn.3-1.wrong': 'Das ist kein Auge. Such den freien Punkt, den Schwarz ringsum einschließt.',
 	'learn.3-1.end':
 		'Genau. In ein Auge darf Weiß nicht setzen, solange die Gruppe außen noch Freiheiten hat.',
+	'learn.3-1a.ask': 'Fang die weiße Gruppe. Sie hat nur ein Auge.',
+	'learn.3-1a.intro':
+		'Jetzt greifst du an. Am Anfang haben die weißen Steine ein Auge und außen zwei Freiheiten. Die leuchtenden Punkte sind ihre Freiheiten.',
+	'learn.3-1a.tip': 'Mach zuerst die Freiheiten außen zu.',
+	'learn.3-1a.one': 'Gut. Jetzt hat Weiß außen nur noch eine Freiheit.',
+	'learn.3-1a.more': 'Mach auch die letzte Freiheit außen zu.',
+	'learn.3-1a.two': 'Jetzt bleibt den weißen Steinen nur noch ihr Auge.',
+	'learn.3-1a.last': 'Setz jetzt ins Auge.',
+	'learn.3-1a.end':
+		'Gefangen! Ein Auge ist am Schluss nur noch eine Freiheit. Wer sie füllt, fängt die Gruppe.',
+	'learn.3-1a.wrong': 'Das nimmt den weißen Steinen keine Freiheit. Setz direkt neben sie.',
+	'learn.3-1a.tip2': 'Eine Freiheit außen ist noch frei.',
+	'learn.3-1a.tip3': 'Außen ist alles zu. Die letzte Freiheit ist das Auge.',
+	'learn.3-1a.wrongLast': 'Die weißen Steine haben nur noch eine Freiheit: ihr Auge.',
+	'learn.3-1a.early': {
+		one: 'Zu früh: Dein Stein hätte dort keine Freiheit, und die weißen Steine haben außen noch eine.',
+		other:
+			'Zu früh: Dein Stein hätte dort keine Freiheit, und die weißen Steine haben außen noch {count}.'
+	},
+	'learn.3-1b.ask': 'Setz in das Auge in der Ecke.',
+	'learn.3-1b.intro':
+		'Diese weiße Gruppe hat zwei Augen. Eine Gruppe, die niemand mehr fangen kann, lebt. Probier aus, ob du hineinkommst.',
+	'learn.3-1b.tip': 'Das Auge in der Ecke ist oben links.',
+	'learn.3-1b.first':
+		'Verboten: Dein Stein hätte dort keine Freiheit und fängt nichts – die Gruppe hat ja noch ihr anderes Auge.',
+	'learn.3-1b.wrong': 'Setz in das Auge in der Ecke, ganz oben links.',
+	'learn.3-1b.second': 'Jetzt versuch das andere Auge.',
+	'learn.3-1b.end':
+		'Auch verboten. In jedes Auge allein darfst du nicht, und beide auf einmal geht nicht. Deshalb lebt die Gruppe für immer.',
+	'learn.3-1b.tip2': 'Das andere Auge liegt gleich rechts neben dem ersten.',
+	'learn.3-1b.wrongSecond': 'Setz in das andere Auge, gleich rechts daneben.',
 	'learn.3-2.ask': 'Lebt diese schwarze Gruppe?',
 	'learn.3-2.intro':
 		'Außen ist sie ganz umzingelt. Innen hat sie zwei Augen. Eine Gruppe, die niemand mehr fangen kann, lebt.',
@@ -178,6 +217,25 @@ export const learn = {
 		'Genau, es ist falsch. Der linke Stein hängt nicht an den anderen, und Weiß kann ihn dort fangen.',
 	'learn.3-3.no':
 		'Schau, was Weiß macht: Der linke Stein hängt nicht an den anderen und wird gefangen. Das Auge ist falsch.',
+	'learn.3-3a.ask': 'Lebt sie?',
+	'learn.3-3a.intro':
+		'Schau auf die schwarzen Steine in drei Ecken. Bei jeder Frage ist Weiß am Zug. Achte auf die Augen: Welche Gruppe lebt, welche ist tot?',
+	'learn.3-3a.tip': 'Zähl die echten Augen jeder Gruppe.',
+	'learn.3-3a.lives': 'Lebt',
+	'learn.3-3a.dead': 'Ist tot',
+	'learn.3-3a.q1': 'Oben links – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes1': 'Richtig, sie lebt: Sie hat zwei echte Augen, und in keins darf Weiß setzen.',
+	'learn.3-3a.no1': 'Doch, sie lebt: Sie hat zwei echte Augen, und in keins darf Weiß setzen.',
+	'learn.3-3a.q2': 'Oben rechts – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes2':
+		'Richtig, sie ist tot: Sie hat nur ein Auge. Weiß setzt erst außen und dann ins Auge.',
+	'learn.3-3a.no2': 'Sie ist tot: Mit nur einem Auge setzt Weiß erst außen und dann ins Auge.',
+	'learn.3-3a.q3': 'Unten rechts – Weiß ist am Zug. Lebt diese Gruppe?',
+	'learn.3-3a.yes3':
+		'Richtig, sie ist tot: Das linke Auge ist falsch – die zwei Steine daneben hängen nicht an der Gruppe. Weiß setzt hinein und fängt beide, dann bleibt nur ein Auge.',
+	'learn.3-3a.no3':
+		'Sie ist tot: Das linke Auge ist falsch – die zwei Steine daneben hängen nicht an der Gruppe. Weiß setzt hinein und fängt beide, dann bleibt nur ein Auge.',
+	'learn.nextMove': 'Nächster Zug ›',
 	'learn.3-4.ask': 'Rette deine Gruppe: Mach zwei Augen.',
 	'learn.3-4.intro':
 		'Ein Platz aus drei Punkten in einer Reihe. Wer zuerst richtig setzt, gewinnt.',
@@ -221,6 +279,34 @@ export const learn = {
 	'learn.4-3.wrong':
 		'Das ist kein toter Stein. Such Steine, die allein im Gebiet des anderen liegen.',
 	'learn.4-3.end': 'Richtig. Tote Steine zählen wie gefangene: ein Punkt für den anderen.',
+	'learn.fill.tapDead': 'Nimm die toten Steine vom Brett: Tipp sie an.',
+	'learn.fill.placeBlack': {
+		one: 'Leg den Gefangenen von Schwarz ins Gebiet von Weiß.',
+		other: 'Leg die {count} Gefangenen von Schwarz ins Gebiet von Weiß, einen nach dem anderen.'
+	},
+	'learn.fill.placeWhite': {
+		one: 'Leg den Gefangenen von Weiß ins Gebiet von Schwarz.',
+		other: 'Leg die {count} Gefangenen von Weiß ins Gebiet von Schwarz, einen nach dem anderen.'
+	},
+	'learn.fill.count': 'Freie Punkte im Gebiet – Schwarz: {black} Punkte, Weiß: {white} Punkte',
+	'learn.fill.notTheirs':
+		'Hier nicht: Gefangene kommen ins Gebiet des anderen. Such dort einen freien Punkt.',
+	'learn.fill.taken': 'Da liegt schon ein Stein. Such einen freien Punkt.',
+	'learn.fill.notDead':
+		'Dieser Stein ist nicht tot. Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.dead': 'Weg damit: Der tote Stein kommt zu den Gefangenen.',
+	'learn.fill.placed': 'Gut so.',
+	'learn.prisoners.black': {
+		one: 'Gefangen von Schwarz: 1',
+		other: 'Gefangen von Schwarz: {count}'
+	},
+	'learn.prisoners.white': { one: 'Gefangen von Weiß: 1', other: 'Gefangen von Weiß: {count}' },
+	'learn.4-3a.ask': 'Leg die Gefangenen ins Gebiet von Weiß.',
+	'learn.4-3a.intro':
+		'Die gefangenen Steine liegen neben dem Brett. Am Ende legt man sie ins Gebiet des anderen. Jeder füllt dort einen freien Punkt.',
+	'learn.4-3a.tip': 'Das Gebiet von Weiß liegt rechts.',
+	'learn.4-3a.end':
+		'Fertig. Weiß hat jetzt {white} Punkte statt {before}, Schwarz {black}. Hätte Schwarz die {count} Gefangenen stattdessen zu seinen Punkten gezählt – {blackSum} gegen {whiteSum} –, wäre der Abstand derselbe: {lead} Punkte.',
 	'learn.4-4.ask': 'Spiel die Partie zu Ende.',
 	'learn.4-4.intro':
 		'Oben und unten sind die Grenzen noch offen. Schließ sie. Bringt ein Zug nichts mehr, passt du. Passen beide, ist Schluss.',
@@ -242,6 +328,18 @@ export const learn = {
 	'learn.4-5.yesWho': 'Richtig! Weiß kommt auf 21 + 6,5 = 27,5 und gewinnt mit einem halben Punkt.',
 	'learn.4-5.noWho':
 		'Vergiss das Komi nicht: 21 + 6,5 = 27,5. Weiß gewinnt mit einem halben Punkt.',
+	'learn.4-5a.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.4-5a.intro':
+		'So zählt man am echten Brett: Erst kommen die toten Steine weg, dann legt jeder seine Gefangenen ins Gebiet des anderen, dann zählt man die freien Punkte.',
+	'learn.4-5a.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.4-5a.yes': 'Richtig.',
+	'learn.4-5a.no': 'Zähl noch einmal nur die freien Punkte im schwarzen Gebiet.',
+	'learn.4-5a.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.4-5a.yesWho': 'Richtig, Weiß gewinnt.',
+	'learn.4-5a.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.4-5a.end':
+		'Weiß gewinnt mit {lead} Punkten. Dasselbe kommt heraus wie in Aufgabe 4-5 mit Gebiet und Gefangenen: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Ein gefangener Stein ist ein Punkt. Ein toter Stein bringt seinen Punkt im Gebiet und kommt dazu zu den Gefangenen.',
 	'learn.5-1.ask': 'Umzäune die 9 leuchtenden Punkte mit möglichst wenig Steinen.',
 	'learn.5-1.intro':
 		'Wo macht man am leichtesten Gebiet? Probier es in der Ecke, an der Seite und in der Mitte. Ein Klick auf deinen Stein nimmt ihn wieder weg.',
@@ -307,5 +405,125 @@ export const learn = {
 	'learn.word.alive': 'Eine Gruppe lebt, wenn niemand sie mehr fangen kann. Sonst ist sie tot.',
 	'learn.word.territory': 'Gebiet: freie Punkte, die nur eine Farbe umschließt.',
 	'learn.word.komi': 'Komi: 6,5 Punkte extra für Weiß.',
-	'learn.word.influence': 'Einfluss: Wirkung von Steinen auf das leere Brett.'
+	'learn.word.influence': 'Einfluss: Wirkung von Steinen auf das leere Brett.',
+	'learn.6-1.ask': 'Fangen oder retten?',
+	'learn.6-1.intro':
+		'Zwei Gruppen sind in Gefahr: zwei schwarze Steine und zwei weiße. Du hast einen Zug.',
+	'learn.6-1.tip': 'Ein Zug kann beides: fangen und retten.',
+	'learn.6-1.ran':
+		'Gerettet – aber jetzt rettet Weiß seine Steine auch. Mit Fangen hättest du beides geschafft.',
+	'learn.6-2.ask': 'Kann diese Gruppe leben?',
+	'learn.6-2.intro':
+		'Die schwarze Gruppe am Rand hat Platz für zwei Augen – wenn du den richtigen Punkt findest.',
+	'learn.6-2.tip': 'Teil den freien Platz in zwei Augen.',
+	'learn.6-2.again': 'Und hier, an einer anderen Seite?',
+	'learn.6-3.ask': 'Noch setzen oder passen?',
+	'learn.6-3.intro':
+		'Zwei fast fertige Bretter. Auf einem kann Weiß noch eindringen, auf dem anderen ist alles zu.',
+	'learn.6-3.tip': 'Schau, wo die schwarze Mauer ein Loch hat.',
+	'learn.6-3.board': 'Brett {n}',
+	'learn.6-3.pick': 'Auf welchem Brett musst du noch setzen?',
+	'learn.6-3.closed':
+		'Hier ist schon alles zu: Weiß kommt nirgends hinein. Hier würdest du passen.',
+	'learn.6-3.close': 'Genau, hier ist noch ein Loch. Mach die Grenze zu.',
+	'learn.6-4.ask': 'Spiel die Partie zu Ende und zähl aus.',
+	'learn.6-4.intro':
+		'Eine fast fertige Partie. Schließ die offenen Stellen an der Grenze, dann passen beide. Danach nimmst du die toten Steine weg, legst die Gefangenen ein und zählst – mit Komi.',
+	'learn.6-4.tip': 'Schau an den Rand: Wo hat die schwarze Mauer ein Loch?',
+	'learn.6-4.count': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.6-4.yes': 'Richtig.',
+	'learn.6-4.no': 'Zähl noch einmal nur die freien Punkte im schwarzen Gebiet.',
+	'learn.6-4.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.6-4.yesWho': 'Richtig, Weiß gewinnt – ganz knapp.',
+	'learn.6-4.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.6-4.end':
+		'Geschafft! Weiß gewinnt mit {lead} Punkten. Mit Gebiet und Gefangenen gezählt: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Du kannst jetzt eine Partie zu Ende spielen und auszählen.',
+	'learn.exam.ownTerritory':
+		'Das ist dein eigenes Gebiet: Ein Stein hier kostet dich einen Punkt. Nimm ihn zurück.',
+	'learn.exam.notHere':
+		'Dieser Zug schließt nichts. Nimm ihn zurück und schließ die offenen Stellen an der Grenze.',
+	'learn.exam.takeBack': 'Nimm zuerst deinen letzten Zug zurück.',
+	'learn.exam.stillOpen': 'Noch nicht passen: An der Grenze ist noch etwas offen.',
+	'learn.exam.bothPassed': 'Beide haben gepasst. Jetzt wird gezählt.',
+	'learn.exam.closed': 'Gut, das ist zu.',
+	'learn.exam.whiteIn': 'Weiß kommt an der anderen offenen Stelle herein. Was jetzt?',
+	'learn.exam.undone': 'Zurückgenommen.',
+	'learn.exam.over': 'Die Partie ist vorbei.',
+	'learn.exam.pass': 'Passen',
+	'learn.exam.undo': 'Zurücknehmen',
+	'learn.new': 'Neu',
+	'learn.pool.capture.ask': 'Fang den weißen Stein.',
+	'learn.pool.capture.intro': 'Ein weißer Stein hat nur noch eine Freiheit.',
+	'learn.pool.capture.tip': 'Nimm ihm die letzte Freiheit.',
+	'learn.pool.save.ask': 'Rette deinen Stein.',
+	'learn.pool.save.intro': 'Dein Stein hat nur noch eine Freiheit: Er steht im Atari.',
+	'learn.pool.save.tip': 'Verlängere dorthin, wo er neue Freiheiten bekommt.',
+	'learn.pool.connect.ask': 'Verbinde deine zwei Steine.',
+	'learn.pool.connect.intro':
+		'Zwei schwarze Steine stehen nah beieinander. Weiß möchte sie trennen.',
+	'learn.pool.connect.tip': 'Setz zwischen sie.',
+	'learn.pool.cut.ask': 'Fang einen der weißen Steine.',
+	'learn.pool.cut.intro':
+		'Zwei weiße Steine hängen nur schräg zusammen. Trennst du sie, kann Weiß nur einen retten.',
+	'learn.pool.cut.tip': 'Setz auf den Punkt, an dem sie sich verbinden würden.',
+	'learn.pool.both.ask': 'Fangen oder retten?',
+	'learn.pool.both.intro':
+		'Zwei Gruppen sind in Gefahr: zwei schwarze Steine und zwei weiße. Du hast einen Zug.',
+	'learn.pool.both.tip': 'Ein Zug kann beides: fangen und retten.',
+	'learn.pool.live.ask': 'Mach zwei Augen.',
+	'learn.pool.live.intro':
+		'Deine Gruppe ist umzingelt. Innen ist Platz für zwei Augen – wenn du den richtigen Punkt findest.',
+	'learn.pool.live.tip': 'Setz auf den Punkt, der alle anderen freien Punkte berührt.',
+	'learn.pool.kill.ask': 'Verhindere zwei Augen.',
+	'learn.pool.kill.intro':
+		'Die weiße Gruppe ist umzingelt. Innen hat sie Platz für Augen – nimm ihr den wichtigsten Punkt.',
+	'learn.pool.kill.tip': 'Setz auf den Punkt, der alle anderen freien Punkte berührt.',
+	'learn.pool.close.ask': 'Mach deine Grenze zu.',
+	'learn.pool.close.intro':
+		'Dein Gebiet ist fast fertig. Aber die schwarze Mauer hat noch ein Loch.',
+	'learn.pool.close.tip': 'Geh die schwarze Mauer Stein für Stein entlang.',
+	'learn.pool.countEasy.ask': 'Wie viele Punkte Gebiet hat Schwarz?',
+	'learn.pool.countEasy.intro':
+		'Die Grenzen sind zu. Zähl die freien Punkte, die nur Schwarz umschließt.',
+	'learn.pool.countEasy.tip': 'Zähl Reihe für Reihe.',
+	'learn.pool.countEasy.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countEasy.end': 'Richtig gezählt: Schwarz hat {black} Punkte Gebiet.',
+	'learn.pool.countMedium.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.pool.countMedium.intro':
+		'Erst legt jeder seine Gefangenen ins Gebiet des anderen, dann zählst du die freien Punkte.',
+	'learn.pool.countMedium.tip': 'Zähl Reihe für Reihe.',
+	'learn.pool.countMedium.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countMedium.end': 'Richtig: Schwarz hat {black} freie Punkte, Weiß {white}.',
+	'learn.pool.countHard.ask': 'Alle Gefangenen liegen. Wie viele freie Punkte hat Schwarz?',
+	'learn.pool.countHard.intro':
+		'Tote Steine weg, Gefangene einlegen, zählen – und das Komi nicht vergessen.',
+	'learn.pool.countHard.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.pool.countHard.no': 'Zähl noch einmal: nur die freien Punkte im schwarzen Gebiet.',
+	'learn.pool.countHard.end': 'Fertig: Weiß gewinnt mit {lead} Punkten.',
+	'learn.pool.yes': 'Richtig.',
+	'learn.pool.who': 'Weiß bekommt {komi} Punkte Komi dazu. Wer gewinnt?',
+	'learn.pool.yesWho': 'Richtig, Weiß gewinnt.',
+	'learn.pool.noWho':
+		'Weiß gewinnt: Zähl die {komi} Punkte Komi zu den freien Punkten von Weiß dazu.',
+	'learn.round.title': 'Alles gemischt',
+	'learn.round.intro':
+		'Fünf Stellungen aus allem, was du gelernt hast – ohne zu sagen, worum es geht. Zählt nicht zum Fortschritt.',
+	'learn.round.easy': 'Leicht',
+	'learn.round.medium': 'Mittel',
+	'learn.round.hard': 'Schwer',
+	'learn.round.summary': '{solved} von {total} geschafft, {clean} ohne Tipp',
+	'learn.round.missed': 'Diese schaust du dir noch einmal an:',
+	'learn.round.again': 'Nochmal ansehen',
+	'learn.round.more': 'Noch eine Runde',
+	'learn.round.goOn': 'So geht es weiter:',
+	'learn.fill.noStone': 'Hier liegt kein Stein. Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.tipDead': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.tipPlace': 'Gefangene kommen ins Gebiet des anderen – auf einen freien Punkt dort.',
+	'learn.fill.exam.ask': 'Zähl aus.',
+	'learn.fill.exam.intro':
+		'Beide haben gepasst. Jetzt nimmst du die toten Steine weg, legst die Gefangenen ein und zählst – mit Komi.',
+	'learn.fill.exam.tip': 'Tote Steine liegen allein im Gebiet des anderen.',
+	'learn.fill.exam.end':
+		'Geschafft! Weiß gewinnt mit {lead} Punkten. Mit Gebiet und Gefangenen gezählt: Schwarz {blackSum}, Weiß {whiteSum} mit Komi. Du kannst jetzt eine Partie zu Ende spielen und auszählen.'
 } satisfies Record<string, Message>;

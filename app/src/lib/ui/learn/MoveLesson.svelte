@@ -11,7 +11,7 @@
 	import LessonFrame from './LessonFrame.svelte';
 	import { ANSWER_MS, createTimers, SHOW_MS, type LessonProps } from './timers.ts';
 
-	let { task, number, total, onDone, onNext }: LessonProps<MoveTask> = $props();
+	let { task, number, total, onDone, onNext, onTip, onShowMe }: LessonProps<MoveTask> = $props();
 
 	// ask: the learner's turn; answer: white's move is on its way; missed /
 	// done: told why; show: "Zeig es mir" plays.
@@ -83,8 +83,30 @@
 		});
 	}
 
+	// "Zeig es mir" in new tasks: one tap, one move of the solution (with
+	// white's answer); after the last one the learner's turn again.
+	let showing = $state(0);
+	function showStep() {
+		onShowMe?.();
+		const moves = solution(task);
+		if (showing === 0) reset();
+		if (showing >= moves.length) return;
+		phase = 'show';
+		const i = showing;
+		move(moves[i], () => {
+			showing = i + 1;
+			if (showing < moves.length) return;
+			timers.later(SHOW_MS * 3, () => {
+				reset();
+				showing = 0;
+				shown = true;
+			});
+		});
+	}
+
 	// "Zeig es mir": from the start, then the learner's turn again.
 	function showMe() {
+		onShowMe?.();
 		reset();
 		phase = 'show';
 		const moves = solution(task);
@@ -107,14 +129,16 @@
 
 	function toggleHint() {
 		hint = !hint;
+		if (hint) onTip?.();
 		glow = !hint ? [] : again ? solution(task, position).slice(0, 1) : task.hint;
 	}
 </script>
 
 <LessonFrame
-	id={task.id}
+	id={task.text ?? task.id}
 	{number}
 	{total}
+	{...task.ask ? { ask: t(task.ask) } : {}}
 	board={{
 		board: position.board,
 		lastMove: last,
@@ -145,7 +169,13 @@
 				{t('learn.retry')}
 			</button>
 		{/if}
-		{#if phase === 'ask' || phase === 'missed'}
+		{#if task.stepwise}
+			{#if phase === 'ask' || phase === 'missed' || (phase === 'show' && showing > 0)}
+				<button type="button" class="button" onclick={showStep}>
+					{t(showing ? 'learn.nextMove' : 'learn.showMe')}
+				</button>
+			{/if}
+		{:else if phase === 'ask' || phase === 'missed'}
 			<button type="button" class="button" onclick={showMe}>{t('learn.showMe')}</button>
 		{/if}
 	{/snippet}

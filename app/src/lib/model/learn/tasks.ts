@@ -15,6 +15,9 @@ type Rows = ReadonlyArray<string>;
 
 type TaskBase = {
 	id: string;
+	// the key of its texts (`learn.<text>.ask` …), where not its id: the pool
+	// shares texts per theme
+	text?: string;
 	// new words, explained by this task's intro
 	words?: ReadonlyArray<Word>;
 	// hint sentences of the later steps or questions (the first: `.tip`)
@@ -46,6 +49,12 @@ export type MoveTask = TaskBase & {
 	hint: ReadonlyArray<Point>;
 	// Own sentence for a certain move (before every found reason).
 	notes?: ReadonlyArray<{ at: Point; key: MessageKey }>;
+	// the question, where it is not `learn.<id>.ask`
+	ask?: MessageKey;
+	// after the first board: the same goal on a second one (6-2)
+	then?: { rows: Rows; goal: Goal; hint: ReadonlyArray<Point>; ask?: MessageKey };
+	// "Zeig es mir" plays one move per tap (new tasks)
+	stepwise?: true;
 };
 
 // Click points, one board after the other: the liberties of a stone, or the
@@ -73,7 +82,12 @@ export type ChooseTask = TaskBase & {
 		// said after the right / a wrong answer
 		yes: MessageKey;
 		no: MessageKey;
+		// points of this question (instead of the task's), and its line
+		glow?: ReadonlyArray<Point>;
+		line?: ReadonlyArray<Move>;
 	}>;
+	// "Zeig es mir" plays one move per tap (new tasks)
+	stepwise?: true;
 	// moves played after the last answer
 	line?: ReadonlyArray<Move>;
 	// KataGo's territory map after the answer
@@ -87,6 +101,13 @@ export type StepsTask = TaskBase & {
 	kind: 'steps';
 	rows: Rows;
 	ko?: Point;
+	// A move into the eye before its time: refused with its own sentence,
+	// {count} = the group's liberties besides the eye (3-1a).
+	early?: { eye: Point; group: Point; key: MessageKey };
+	// the liberties of this group light up all the time
+	glowLiberties?: Point;
+	// "Zeig es mir": one tap plays the step (new tasks only)
+	showMe?: true;
 	steps: ReadonlyArray<{
 		key: MessageKey;
 		points: ReadonlyArray<Point>;
@@ -106,6 +127,38 @@ export type FenceTask = TaskBase & {
 	boards: ReadonlyArray<{ x: number; y: number; width: number; height: number; best: number }>;
 };
 
+// Counting at a real board: dead stones off (they join the other side's
+// prisoners), every prisoner into the other territory, then the questions.
+export type FillTask = TaskBase & {
+	kind: 'fill';
+	rows: Rows;
+	prisoners: { black: number; white: number };
+	dead?: ReadonlyArray<Point>;
+	komi?: number;
+	questions?: ChooseTask['questions'];
+};
+
+// Two almost finished boards: pick the one that still needs a move, then
+// close its gap (6-3).
+export type PickTask = TaskBase & {
+	kind: 'pick';
+	boards: readonly [Rows, Rows];
+	open: 0 | 1;
+	goal: Extract<Goal, { type: 'close' }>;
+};
+
+// The final test: an almost finished game to its result. White answers from
+// a fixed table (`needs`: only once white stands there), then counting.
+export type ExamTask = TaskBase & {
+	kind: 'exam';
+	rows: Rows;
+	prisoners: { black: number; white: number };
+	komi: number;
+	replies: ReadonlyArray<{ black: Point; white: Point | null; needs?: Point }>;
+	dead: ReadonlyArray<Point>;
+	questions: NonNullable<FillTask['questions']>;
+};
+
 // An almost finished game played to its end against KataGo.
 export type EndTask = TaskBase & {
 	kind: 'end';
@@ -120,8 +173,18 @@ export type CompareTask = TaskBase & {
 	moves: readonly [Point, Point];
 };
 
-export type Task = MoveTask | ShowTask | ChooseTask | StepsTask | FenceTask | EndTask | CompareTask;
-export type Chapter = { id: 1 | 2 | 3 | 4 | 5; size: string; tasks: ReadonlyArray<Task> };
+export type Task =
+	| MoveTask
+	| ShowTask
+	| ChooseTask
+	| StepsTask
+	| FenceTask
+	| FillTask
+	| PickTask
+	| ExamTask
+	| EndTask
+	| CompareTask;
+export type Chapter = { id: 1 | 2 | 3 | 4 | 5 | 6; size: string; tasks: ReadonlyArray<Task> };
 
 export const LEARNER: PlayerColor = 'black';
 
@@ -289,9 +352,63 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				wrong: 'learn.3-1.wrong'
 			},
 			{
+				// The learner attacks: outside first, the eye last (Nutzer 17.12.2026).
+				id: '3-1a',
+				kind: 'steps',
+				tips: ['learn.3-1a.tip2', 'learn.3-1a.tip3'],
+				rows: ['.O.O.X.', 'XOOOXX.', 'XXXXX..', '.......', '.......', '.......', '.......'],
+				early: { eye: at(2, 0), group: at(1, 0), key: 'learn.3-1a.early' },
+				glowLiberties: at(1, 0),
+				showMe: true,
+				steps: [
+					{
+						key: 'learn.3-1a.ask',
+						points: [at(0, 0), at(4, 0)],
+						done: 'learn.3-1a.one',
+						wrong: 'learn.3-1a.wrong'
+					},
+					{
+						key: 'learn.3-1a.more',
+						points: [at(0, 0), at(4, 0)],
+						done: 'learn.3-1a.two',
+						wrong: 'learn.3-1a.wrong'
+					},
+					{
+						key: 'learn.3-1a.last',
+						points: [at(2, 0)],
+						done: 'learn.3-1a.end',
+						wrong: 'learn.3-1a.wrongLast'
+					}
+				]
+			},
+			{
+				// Two eyes: try each one - both refused.
+				id: '3-1b',
+				kind: 'steps',
+				tips: ['learn.3-1b.tip2'],
+				words: ['alive'],
+				rows: ['.O.OX..', 'OOOOX..', 'XXXXX..', '.......', '.......', '.......', '.......'],
+				showMe: true,
+				steps: [
+					{
+						key: 'learn.3-1b.ask',
+						points: [at(0, 0)],
+						forbidden: 'suicide',
+						done: 'learn.3-1b.first',
+						wrong: 'learn.3-1b.wrong'
+					},
+					{
+						key: 'learn.3-1b.second',
+						points: [at(2, 0)],
+						forbidden: 'suicide',
+						done: 'learn.3-1b.end',
+						wrong: 'learn.3-1b.wrongSecond'
+					}
+				]
+			},
+			{
 				id: '3-2',
 				kind: 'choose',
-				words: ['alive'],
 				rows: ['X.X.XO.', 'XXXXXO.', 'OOOOOO.', '.......', '.......', '.......', '.......'],
 				glow: [at(1, 0), at(3, 0)],
 				questions: [
@@ -319,6 +436,57 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 					}
 				],
 				line: [{ color: 'white', point: at(3, 0) }]
+			},
+			{
+				// Three groups at a glance, white to move each time (3-3a).
+				id: '3-3a',
+				kind: 'choose',
+				stepwise: true,
+				rows: [
+					'.X.XO.XX.',
+					'XXXXOOXXX',
+					'OOOOOOOOO',
+					'.........',
+					'.........',
+					'.........',
+					'OOOOOOOOO',
+					'....OXOXX',
+					'...OX.XX.'
+				],
+				questions: [
+					{
+						key: 'learn.3-3a.q1',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 0,
+						yes: 'learn.3-3a.yes1',
+						no: 'learn.3-3a.no1',
+						glow: [at(0, 0), at(2, 0)]
+					},
+					{
+						key: 'learn.3-3a.q2',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 1,
+						yes: 'learn.3-3a.yes2',
+						no: 'learn.3-3a.no2',
+						glow: [at(8, 0)],
+						line: [
+							{ color: 'white', point: at(5, 0) },
+							{ color: 'white', point: at(8, 0) }
+						]
+					},
+					{
+						key: 'learn.3-3a.q3',
+						options: [{ key: 'learn.3-3a.lives' }, { key: 'learn.3-3a.dead' }],
+						right: 1,
+						yes: 'learn.3-3a.yes3',
+						no: 'learn.3-3a.no3',
+						glow: [at(5, 8), at(8, 8)],
+						line: [
+							{ color: 'white', point: at(5, 8) },
+							{ color: 'white', point: at(8, 8) }
+						]
+					}
+				]
 			},
 			{
 				id: '3-4',
@@ -463,6 +631,23 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				wrong: 'learn.4-3.wrong'
 			},
 			{
+				// Black's 3 prisoners into white's territory (the board of 4-1).
+				id: '4-3a',
+				kind: 'fill',
+				rows: [
+					'...XO....',
+					'...XO....',
+					'...XO....',
+					'XXXXO....',
+					'...XO....',
+					'...XO....',
+					'...XOOOOO',
+					'...XO....',
+					'...XO....'
+				],
+				prisoners: { black: 3, white: 0 }
+			},
+			{
 				id: '4-4',
 				kind: 'end',
 				rows: [
@@ -513,6 +698,45 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 						right: 1,
 						yes: 'learn.4-5.yesWho',
 						no: 'learn.4-5.noWho'
+					}
+				]
+			},
+			{
+				// The real board: dead stones off, prisoners in, count, komi (4-3).
+				id: '4-5a',
+				kind: 'fill',
+				rows: [
+					'...XO....',
+					'.O.XO....',
+					'...XO....',
+					'XXXXO....',
+					'...XO....',
+					'...XO....',
+					'...XOOOOO',
+					'...XO..X.',
+					'...XO....'
+				],
+				dead: [at(1, 1), at(7, 7)],
+				prisoners: { black: 2, white: 1 },
+				komi: 6.5,
+				questions: [
+					{
+						key: 'learn.4-5a.ask',
+						options: [
+							{ key: 'learn.points', n: 20 },
+							{ key: 'learn.points', n: 22 },
+							{ key: 'learn.points', n: 24 }
+						],
+						right: 1,
+						yes: 'learn.4-5a.yes',
+						no: 'learn.4-5a.no'
+					},
+					{
+						key: 'learn.4-5a.who',
+						options: [{ key: 'learn.black' }, { key: 'learn.white' }],
+						right: 1,
+						yes: 'learn.4-5a.yesWho',
+						no: 'learn.4-5a.noWho'
 					}
 				]
 			}
@@ -584,10 +808,134 @@ export const CHAPTERS: ReadonlyArray<Chapter> = [
 				moves: [at(2, 6), at(6, 6)]
 			}
 		]
+	},
+	{
+		id: 6,
+		size: '7×7, 9×9',
+		tasks: [
+			{
+				// Both in atari: taking saves both, saving lets white save too.
+				id: '6-1',
+				kind: 'move',
+				stepwise: true,
+				rows: ['.......', '..OO...', '.OXX...', '.XOOX..', '..X....', '.......', '.......'],
+				goal: { type: 'capture', target: at(2, 3) },
+				hint: [at(3, 4), at(4, 2)],
+				notes: [{ at: at(4, 2), key: 'learn.6-1.ran' }]
+			},
+			{
+				// Room for two eyes at the edge: find the point that splits it,
+				// then the same at another side (not in a corner).
+				id: '6-2',
+				kind: 'move',
+				stepwise: true,
+				rows: ['OX...XO', 'OXXXXXO', 'OOOOOOO', '.......', '.......', '.......', '.......'],
+				goal: { type: 'life', target: at(1, 0), region: [at(2, 0), at(3, 0), at(4, 0)] },
+				hint: [at(2, 0), at(3, 0), at(4, 0)],
+				then: {
+					rows: ['OOO....', 'XXO....', '.XO....', '.XO....', '.XO....', 'XXO....', 'OOO....'],
+					goal: { type: 'life', target: at(0, 1), region: [at(0, 2), at(0, 3), at(0, 4)] },
+					hint: [at(0, 2), at(0, 3), at(0, 4)],
+					ask: 'learn.6-2.again'
+				}
+			},
+			{
+				// One board is over, the other has a gap at D2.
+				id: '6-3',
+				kind: 'pick',
+				boards: [
+					[
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....'
+					],
+					[
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'...XO....',
+						'....O....',
+						'...XO....'
+					]
+				],
+				open: 1,
+				goal: { type: 'close', points: 27, gap: at(3, 7) }
+			},
+			{
+				// The final test: two holes at the edge, either first; white comes
+				// in at the other one, black blocks (the stone behind makes the
+				// block solid). White wins by half a point in both orders.
+				id: '6-4',
+				kind: 'exam',
+				rows: [
+					'.....O...',
+					'...XXO...',
+					'....XO.X.',
+					'XXXXXO...',
+					'....XO...',
+					'.O..XO...',
+					'....XOOOO',
+					'...XXO...',
+					'.....O...'
+				],
+				prisoners: { black: 2, white: 1 },
+				komi: 6.5,
+				dead: [at(1, 5), at(7, 2)],
+				replies: [
+					{ black: at(4, 0), white: at(4, 8) },
+					{ black: at(4, 8), white: at(4, 0) },
+					{ black: at(3, 8), white: null, needs: at(4, 8) },
+					{ black: at(3, 0), white: null, needs: at(4, 0) }
+				],
+				questions: [
+					{
+						key: 'learn.6-4.count',
+						options: [
+							{ key: 'learn.points', n: 25 },
+							{ key: 'learn.points', n: 27 },
+							{ key: 'learn.points', n: 29 }
+						],
+						right: 1,
+						yes: 'learn.6-4.yes',
+						no: 'learn.6-4.no'
+					},
+					{
+						key: 'learn.6-4.who',
+						options: [{ key: 'learn.black' }, { key: 'learn.white' }],
+						right: 1,
+						yes: 'learn.6-4.yesWho',
+						no: 'learn.6-4.noWho'
+					}
+				]
+			}
+		]
 	}
 ];
 
 export const TASKS: ReadonlyArray<Task> = CHAPTERS.flatMap((chapter) => chapter.tasks);
+
+// The tasks of the extension (18.12.2026): marked "Neu" in the overview for
+// who has solved something already.
+export const NEW_TASKS: ReadonlyArray<string> = [
+	'3-1a',
+	'3-1b',
+	'3-3a',
+	'4-3a',
+	'4-5a',
+	'6-1',
+	'6-2',
+	'6-3',
+	'6-4'
+];
 
 export function taskById(id: string | null): Task | null {
 	return TASKS.find((task) => task.id === id) ?? null;
@@ -595,6 +943,12 @@ export function taskById(id: string | null): Task | null {
 
 export function nextTask(id: string): Task | null {
 	return TASKS[TASKS.findIndex((task) => task.id === id) + 1] ?? null;
+}
+
+// the task before, across chapters; none before the first
+export function prevTask(id: string): Task | null {
+	const index = TASKS.findIndex((task) => task.id === id);
+	return index > 0 ? TASKS[index - 1] : null;
 }
 
 // Words of earlier tasks the texts of a task use: who jumps in there gets them
@@ -610,17 +964,24 @@ export const USES: Readonly<Record<string, ReadonlyArray<Word>>> = {
 	'2-5': ['captured'],
 	'2-6': ['liberty', 'atari', 'ko'],
 	'3-1': ['liberty'],
-	'3-2': ['eye'],
+	'3-1a': ['liberty', 'eye', 'captured'],
+	'3-1b': ['liberty', 'eye'],
+	'3-2': ['eye', 'alive'],
 	'3-3': ['captured', 'eye'],
+	'3-3a': ['eye', 'alive', 'captured'],
 	'3-4': ['eye'],
 	'3-5': ['eye'],
 	'3-6': ['alive'],
 	'3-7': ['eye', 'alive'],
 	'4-2': ['territory'],
 	'4-3': ['captured', 'alive', 'territory'],
+	'4-3a': ['captured', 'territory'],
 	'4-5': ['captured', 'territory'],
+	'4-5a': ['captured', 'alive', 'territory', 'komi'],
 	'5-1': ['territory'],
-	'5-3': ['territory', 'influence']
+	'5-3': ['territory', 'influence'],
+	'6-2': ['eye'],
+	'6-4': ['captured', 'alive', 'territory', 'komi']
 };
 
 // The task that explains a word.
@@ -630,6 +991,8 @@ export const explains = (word: Word): Task | undefined =>
 // The words explained up to and with this task.
 export function wordsAt(id: string): Set<Word> {
 	const until = TASKS.findIndex((task) => task.id === id);
+	// the pool of the mixed round knows the whole course
+	if (until < 0) return new Set(TASKS.flatMap((task) => task.words ?? []));
 	return new Set(TASKS.slice(0, until + 1).flatMap((task) => task.words ?? []));
 }
 

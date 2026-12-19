@@ -6,7 +6,7 @@ import { getMainLine } from '../ReplayVariation.ts';
 import { parseSgf } from '../sgf.ts';
 import type { PlayerColor, Point } from '../types.ts';
 import { isOver, movesLeft, simpleAnswer } from './endgame.ts';
-import { groupAt, hasPoint, other, play, type Position } from './position.ts';
+import { groupAt, hasPoint, neighbours, other, play, type Position } from './position.ts';
 
 const KOMI = 6.5;
 const VISITS = 200;
@@ -16,13 +16,13 @@ const ANSWER_VISITS = 800;
 const GROUP = 'learn-';
 const LETTERS = 'abcdefghijklmnopqrs';
 
-export function toSgf({ board }: Position, toPlay: PlayerColor): string {
+export function toSgf({ board }: Position, toPlay: PlayerColor, komi = KOMI): string {
 	const stones = (color: PlayerColor) =>
 		board
 			.flatMap((row, y) => row.map((c, x) => (c === color ? `[${LETTERS[x]}${LETTERS[y]}]` : '')))
 			.join('');
 	const [black, white] = [stones('black'), stones('white')];
-	return `(;GM[1]FF[4]SZ[${board.length}]RU[Japanese]KM[${KOMI}]PL[${toPlay === 'black' ? 'B' : 'W'}]${
+	return `(;GM[1]FF[4]SZ[${board.length}]RU[Japanese]KM[${komi}]PL[${toPlay === 'black' ? 'B' : 'W'}]${
 		black && `AB${black}`
 	}${white && `AW${white}`})`;
 }
@@ -80,13 +80,43 @@ export function pickAnswer(
 ): Point | null {
 	const most = Math.max(0, ...moves.map((move) => move.visits));
 	const forMe = (move: KataGoMove) => (color === 'black' ? move.scoreLead : -move.scoreLead);
-	let best: KataGoMove | null = null;
-	for (const move of moves) {
-		if (move.pass || !hasPoint(open, move) || move.visits < most * SURE_VISITS) continue;
-		if (putsItselfInAtari(position, move, color)) continue;
-		if (!best || forMe(move) > forMe(best)) best = move;
+	const fit = moves.filter(
+		(move) =>
+			!move.pass &&
+			hasPoint(open, move) &&
+			move.visits >= most * SURE_VISITS &&
+			!putsItselfInAtari(position, move, color)
+	);
+	if (!fit.length) return null;
+	const top = Math.max(...fit.map(forMe));
+	let best: { move: KataGoMove; joins: number } | null = null;
+	for (const move of fit.filter((move) => forMe(move) >= top - TIE)) {
+		const joins = joinedGroups(position, move, color);
+		if (!best || joins > best.joins || (joins === best.joins && forMe(move) > forMe(best.move)))
+			best = { move, joins };
 	}
-	return best && { x: best.x, y: best.y };
+	return best && { x: best.move.x, y: best.move.y };
+}
+
+// Scores closer than this are chance (800 visits, measured 19.12.2026: G8,
+// H9, H8, G7 of 4-4 within 0.2 points). There the course decides: the move
+// that joins the most own groups - G8 joins G9 to the wall, H9 leaves the
+// cut open (Nutzer 19.12.2026).
+const TIE = 0.5;
+
+function joinedGroups({ board }: Position, point: Point, color: PlayerColor): number {
+	const groups = new Set<string>();
+	for (const n of neighbours(point, board.length)) {
+		if (board[n.y][n.x] !== color) continue;
+		const stones = groupAt(board, n)?.stones ?? [];
+		groups.add(
+			stones
+				.map((s) => s.y * board.length + s.x)
+				.sort((a, b) => a - b)[0]
+				?.toString() ?? ''
+		);
+	}
+	return groups.size;
 }
 
 function putsItselfInAtari(position: Position, point: Point, color: PlayerColor): boolean {

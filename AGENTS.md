@@ -39,11 +39,20 @@ nur sehr langsam. Vorher Spitzenwerte für b6 und b18 im echten Chromium messen 
 1,1 GB Grafikspeicher auf der RX 7600, Puffergrenze 768 MB). Danach die neuen Texte auch in die neun Sprachen.
 
 **To-do (Nutzer 18.12.2026):**
-1. Weitere „unlogische“ Beispiele in Go lernen: der Nutzer nennt sie (Nummer oder Bild). Vorher alle 28 Aufgaben einmal mit
-   KataGo durchrechnen (Ablauf im Plan `docs/plan-go-lernen-ausbau.md`, Worktree `shinkgs-lernen-ausbau`, Abschnitt „Wie wir
-   sicher sind“) - Befund 4-4 behoben (Abschnitt „Go lernen“).
-2. Ausbau Go lernen: Plan wartet auf Freigabe und Codex' Gegenprüfung.
-3. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
+1. Erledigt (18.12.): alle Aufgaben mit KataGo b18 durchgerechnet (`tools/learn-katago-check.mjs`, `kataGoCheck.test.ts`),
+   4-1/4-3 korrigiert. Offen: weitere „unlogische“ Beispiele, die der Nutzer nennt (Nummer oder Bild).
+2. Ausbau Go lernen gebaut (Worktree `shinkgs-lernen-ausbau`, Abschnitt „Go lernen – Ausbau (18.12.2026)“); vor dem
+   Zusammenführen: Prüfung durch Codex/DeepSeek, WebKit im Hauptordner, Freigabe des Nutzers.
+3. **Morgen bauen (Nutzer 19.12.2026, nach Ansicht der Vorschau):** Weiß im Endspiel von 4-4 handelt noch unlogisch. Ursache
+   (eigene Messung 18.12. und eine Analyse, die der Nutzer eingebracht hat): die Browser-Engine zählt wie Flächenzählung, der
+   Kurs Gebiet plus Gefangene; die Unterschiede der offenen Grenzpunkte sind kleiner als das Suchrauschen (800 Visits);
+   der 10-%-Filter in `pickAnswer` lässt manchmal keinen Grenzpunkt übrig, dann springt `simpleAnswer` ein (zwei Logiken).
+   Vorschlag: Weiß' Antwort im Endspiel exakt nach den Kursregeln ausrechnen - alle Folgen der offenen Punkte (`movesLeft`:
+   Grenzpunkte und Schnitte) per Minimax mit japanischer Zählung (Gebiet + Gefangene), in Millisekunden, ohne KataGo; KataGo
+   bleibt für Gebietskarte und „etwa“-Schätzungen. Nur wenn zu viele Punkte offen sind: KataGo mit Gleichstand unter
+   ~0,5 Punkten nach Kurslogik entscheiden. Vorher den Nutzer fragen, welcher Zug ihm unlogisch vorkam (Bild).
+   Erst danach zusammenführen (Vorschau im Worktree, Port 5211).
+4. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
    WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
    false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
 
@@ -1884,6 +1893,33 @@ Wunsch des Nutzers: Regeln, Gebiet, Leben und Tod, Einfluss interaktiv lernen, �
   es spielt auf Gewinnchance, und nach dem Schnitt stand Schwarz bei 99 %. Jetzt wählt `pickAnswer` den Vorschlag mit den
   meisten Punkten für Weiß (nur Züge mit mindestens 10 % der Visits des besten), Antwort mit 800 statt 200 Visits (bei 200
   sah H9 so gut aus wie J6 und kostete einen Stein).
+
+### Go lernen – Ausbau (18.12.2026)
+
+Plan `docs/plan-go-lernen-ausbau.md` (vom Nutzer freigegeben), Bauplan `docs/superpowers/plans/2026-12-18-go-lernen-ausbau.md`
+mit 24 Korrekturen aus Codex, DeepSeek und MiniMax. 37 Aufgaben (`NEW_TASKS` = die neun neuen, in der Übersicht „Neu“ für
+wer schon etwas gelöst hat).
+- Kapitel 3: `3-1a` (Gruppe mit einem Auge fangen, `StepsTask.early` zählt die Außenfreiheiten, `glowLiberties`), `3-1b`
+  (beide Augen verboten; erklärt jetzt „lebt“), `3-3a` (drei Gruppen, Weiß am Zug; das falsche Auge grenzt an zwei
+  abgetrennte Steine - mit einem wäre es ein Ko).
+- Kapitel 4: Aufgabenart `fill` (`fill.ts`, `FillLesson`, `PrisonerStones`): tote Steine antippen, Gefangene einlegen,
+  zählen; das Gebiet wird einmal nach dem Abräumen festgelegt (ein eingelegter Stein machte es sonst für `areasOf` zu
+  niemandes). Japanische Zählung: ein toter Stein bringt seinen Punkt und einen Gefangenen. `4-3a`, `4-5a`.
+- Kapitel 6 „Jetzt selbst“: `6-1` (Fangen oder retten), `6-2` (zwei Augen, zweites Brett über `MoveTask.then`), `6-3`
+  (Art `pick`), `6-4` Abschlussprüfung (Art `exam`, `exam.ts`): zwei offene Stellen, feste Antworten von Weiß (Tabelle mit
+  `needs`), jede Reihenfolge im Test bis zur Wertung; nicht vorgesehene Züge werden genannt und zurückgenommen; danach
+  `fill` auf dem Endstand. Kein KataGo, geht offline und während der eigenen KGS-Partie.
+- „Alles gemischt“ (`/lernen?runde=easy|medium|hard`, `MixedRound`): 26 Stellungen (`pool.ts`, aus Kursbrettern gedreht/
+  gespiegelt/verschoben, keine doppelten), `round.ts` zieht fünf (verpasst → ungesehen → gelöst, höchstens eine
+  Zählaufgabe), `gotv.learn.results` je Stellung (`saveResult`, `mergeLearned` nimmt das neuere). Zählt nicht zum Kurs.
+- `withoutDead` (`territory.ts`): Zählen und „vorbei?“ mit toten Steinen.
+- KataGo-Gegenprobe (`tools/learn-katago-check.mjs`, `kataGoCheck.json`, `kataGoCheck.test.ts`): alle Bretter (auch zweite
+  Bretter, Auswahlbretter, Endstände der Prüfung, Vorrat), Aussagen je Art, jeder richtige Zug und jede feste Antwort von
+  Weiß höchstens 1 Punkt hinter KataGos bestem (darüber vierfach tiefer nachgerechnet; Ausnahmen benannt: 1-1 und
+  Fang-Übungen toter Steine). Ablauf im Kopf des Skripts (Dev-Server, Chrome mit WebGPU, b18-Datei).
+- Fallen beim Bau: eine Variable `state`/`props` neben den Runen macht `$state`/`$props` zu einem Store-Abo; im Worktree
+  meldet `npm run check`/eslint in `routes/+layout.svelte` einen Fehler (`./$types`), weil SvelteKit 3 die Typen über das
+  verknüpfte `node_modules` des Hauptordners auflöst - im Hauptordner sauber.
 
 Maskottchen (Entwurf A „Das Logo lebt“, vom Nutzer am 15.12.2026 gewählt): `ui/learn/Mascot.svelte`, vier Stimmungen
 (`Mood`: geschafft, noch nicht, Tipp/KataGo rechnet, ruhig), spricht in einer Sprechblase neben dem Brett; reine Zierde
