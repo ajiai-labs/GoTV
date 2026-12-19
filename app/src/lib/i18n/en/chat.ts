@@ -144,6 +144,17 @@ export const chat: Translation<typeof de> = {
 	'chat.summary.analyze': 'Analyse with KataGo',
 	'chat.summary.analyzeHint':
 		'Just for you: better moves, whole-game review, game tree and “Find the moves”. To discuss with others (with chat), load it on KGS below:',
+	'chat.summary.study': 'Take over as study material',
+	'chat.summary.studyHint':
+		'Puts the game with the imported games. It is evaluated under KataGo training – KataGo makes exercises of the most striking moves of both sides, not for your own statistics.',
+	'chat.summary.studyWorking': 'Fetching the game from KGS …',
+	'chat.summary.studyAdded':
+		'Taken over – it waits with the imported games under KataGo training to be evaluated.',
+	'chat.summary.studyThere': 'Is with the imported games already.',
+	'chat.summary.studyDone': 'Has been evaluated in the training already.',
+	'chat.summary.studyEmpty': 'The game has no moves – nothing to practise.',
+	'chat.summary.studyFailed': 'GoTV did not get the game from KGS. Try again later.',
+	'chat.summary.studyNotKept': 'The copy could not be stored (storage full?).',
 	'chat.summary.unfinishedHint':
 		'Not finished – the game can still be resumed on KGS, so no KataGo (fair play).',
 	'chat.summary.cantPlayTwice':

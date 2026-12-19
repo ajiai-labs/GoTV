@@ -37,7 +37,7 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 		expect(archiveFileName(summary())).toBe('2026-12-01 alpha-beta.sgf');
 	});
 
-	it('fetches one after the other with a pause, study material unless one of your names plays', async () => {
+	it('fetches one after the other with a pause, always study material - also a game you played', async () => {
 		const fetchText = vi.fn((url: string) =>
 			Promise.resolve(
 				url.includes('beta-alpha') ? sgf('alpha', 'beta') : sgf('me', 'gamma', 'W+3.5')
@@ -60,7 +60,6 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 				fetchText,
 				pause,
 				evaluated: new Set(),
-				myNames: ['Me'],
 				onProgress: (done) => progress.push(done)
 			}
 		);
@@ -72,7 +71,7 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 		expect(progress).toEqual([1, 2]);
 		expect(result.files.map((file) => [file.name, file.choice])).toEqual([
 			['2026-12-01 alpha-beta.sgf', { mine: false, side: 'both' }],
-			['2026-12-02 me-gamma.sgf', { mine: true, side: 'black' }]
+			['2026-12-02 me-gamma.sgf', { mine: false, side: 'both' }]
 		]);
 		expect(result.failed).toEqual([]);
 	});
@@ -85,8 +84,7 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 			{
 				fetchText: (url) => Promise.resolve(url.includes('/3/') ? null : done),
 				pause: async () => {},
-				evaluated: new Set([getSgfTextKey(done)]),
-				myNames: []
+				evaluated: new Set([getSgfTextKey(done)])
 			}
 		);
 		expect(result.files).toEqual([]);
@@ -105,7 +103,6 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 				},
 				pause: async () => {},
 				evaluated: new Set(),
-				myNames: [],
 				shouldStop: () => stop
 			}
 		);
@@ -118,8 +115,7 @@ describe('archive games into the training (Nutzer 19.12.2026: favourite, tick, t
 		const result = await fetchArchiveGames([summary()], {
 			fetchText,
 			pause: async () => {},
-			evaluated: new Set(['/kgs-sgf/games/2026/12/1/beta-alpha.sgf']),
-			myNames: []
+			evaluated: new Set(['/kgs-sgf/games/2026/12/1/beta-alpha.sgf'])
 		});
 		expect(fetchText).not.toHaveBeenCalled();
 		expect(result.known).toHaveLength(1);

@@ -9,7 +9,7 @@
 	import { config } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
-	import { loadMyNames, type ImportFile } from '#lib/model/trainingImport.ts';
+	import type { ImportFile } from '#lib/model/trainingImport.ts';
 	import type { GameSummary } from '#lib/model/types.ts';
 	import GameSummaryList from '#lib/ui/game/GameSummaryList.svelte';
 	import {
@@ -81,7 +81,6 @@
 			fetchText,
 			pause: (ms) => new Promise((done) => setTimeout(done, ms)),
 			evaluated,
-			myNames: [...loadMyNames(), ...(account ? [account] : [])],
 			onProgress: (done, total) => (fetching = { done, total }),
 			shouldStop: () => stopAsked || hasOwnRunningGame(app.state)
 		});

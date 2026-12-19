@@ -20,6 +20,7 @@
 	import { hasFinalScore } from '#lib/model/game/fairPlay.ts';
 	import { localSgfUrl } from '#lib/model/myGames.ts';
 	import { isDesktop } from '#lib/config.ts';
+	import StudyMaterialButton from './StudyMaterialButton.svelte';
 
 	let {
 		activeConversationId,
@@ -239,6 +240,9 @@
 				{t('chat.summary.analyze')}
 			</button>
 			<p class="muted">{t('chat.summary.analyzeHint')}</p>
+			{#if analyzeUrl}
+				<StudyMaterialButton {game} {onCloseUserDetail} />
+			{/if}
 		</div>
 	{:else if !finished && !resuming}
 		<p class="muted unfinished">{t('chat.summary.unfinishedHint')}</p>

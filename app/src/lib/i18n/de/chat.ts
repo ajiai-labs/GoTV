@@ -149,6 +149,17 @@ export const chat = {
 	'chat.summary.analyze': 'Mit KataGo analysieren',
 	'chat.summary.analyzeHint':
 		'Nur für dich: bessere Züge, Gesamtauswertung, Spielbaum und „Züge finden“. Mit anderen besprechen (mit Chat) geht darunter auf KGS:',
+	'chat.summary.study': 'Als Studienmaterial übernehmen',
+	'chat.summary.studyHint':
+		'Legt die Partie bei den importierten Partien ab. Ausgewertet wird unter KataGo-Training – KataGo macht Aufgaben aus den auffälligsten Zügen beider Seiten, nicht für deine eigene Statistik.',
+	'chat.summary.studyWorking': 'Hole die Partie von KGS …',
+	'chat.summary.studyAdded':
+		'Übernommen – sie wartet unter KataGo-Training bei den importierten Partien auf die Auswertung.',
+	'chat.summary.studyThere': 'Liegt schon bei den importierten Partien.',
+	'chat.summary.studyDone': 'Ist im Training schon ausgewertet.',
+	'chat.summary.studyEmpty': 'Die Partie hat keine Züge – nichts zu üben.',
+	'chat.summary.studyFailed': 'GoTV bekam die Partie nicht von KGS. Später noch einmal versuchen.',
+	'chat.summary.studyNotKept': 'Die Kopie ließ sich nicht ablegen (Speicher voll?).',
 	'chat.summary.unfinishedHint':
 		'Nicht beendet – die Partie kann auf KGS fortgesetzt werden, deshalb ohne KataGo (Fair Play).',
 	'chat.summary.cantPlayTwice':

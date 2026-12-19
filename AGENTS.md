@@ -42,7 +42,8 @@ in die Apps erst mit dem nächsten Tag `desktop-v…`, Nutzer fragen):**
 - Turniere in den eigenen Kalender (Google-Link, .ics, Abo) und die Länderauswahl (Abschnitte „Turniere in den eigenen
   Kalender“, „Länderauswahl im Kalender“); das Abo von `turniere.ics` hat der Nutzer in Google ausprobiert („funktioniert,
   denke ich“).
-- Profil → Partien: Datum zuerst in einer Spalte; „Partien ins Training …“ (Abschnitt „Fremde Partien ins Training“);
+- Profil → Partien: Datum zuerst in einer Spalte; „Partien ins Training …“ und im Archiv-Dialog „Als Studienmaterial
+  übernehmen“ (Abschnitt „Fremde Partien ins Training“);
   Namen unter „Gefolgte Spieler“ öffnen das Profil.
 - KataGo-Modell: Systemvoraussetzungen, gemessen (Abschnitt „KataGo nur im Grafikspeicher …“ / Commit bc6705a).
 
@@ -682,10 +683,17 @@ Partien anhaken und von KataGo als Übungsmaterial auswerten lassen - ersetzt f�
   Web-Version kein CORS): Häkchen nur an beendeten, öffentlichen Partien mit Endergebnis (`canPick`, Fair Play), höchstens
   20 (`ARCHIVE_PICK_LIMIT` = ein Import-Lauf). „Ins Training übernehmen“ holt sie nacheinander über `/kgs-sgf/` (1 s
   Pause, `ui/training/archiveImport.ts`), prüft sie wie eine Importdatei (`readImport`: Doppelte, schon ausgewertete,
-  ohne Züge), legt Kopien in den Importordner (`importLibrary.add`) und startet den vorhandenen Import-Lauf. Wahl:
-  „Übungsmaterial – beide“, außer einer deiner Namen spielt (dann „Meine Partie“) - zählt nie zu „Wo deine Punkte
-  bleiben“. Eine eigene Partie, die schon über „Meine Partien auf KGS“ ausgewertet wurde (`/kgs-sgf/`-Adresse unter den
+  ohne Züge), legt Kopien in den Importordner (`importLibrary.add`) und startet den vorhandenen Import-Lauf. Wahl immer
+  „Studienmaterial – beide Farben“ (`STUDY`), auch wenn du selbst spielst - eigene Partien laufen über „Meine Partien auf
+  KGS“; zählt nie zu „Wo deine Punkte bleiben“. Eine eigene Partie, die schon über „Meine Partien auf KGS“ ausgewertet wurde (`/kgs-sgf/`-Adresse unter den
   ausgewerteten), wird nicht noch einmal geholt. Nicht während der eigenen Partie, nicht während ein Lauf läuft.
+- Archiv-Dialog einer Partie (`UserGameSummary`): unter „Mit KataGo analysieren“ „Als Studienmaterial übernehmen“
+  (`ui/user/StudyMaterialButton.svelte`, gleiche Bedingung wie der Analyse-Knopf: beendet, öffentlich, Desktop) - holt die
+  eine Partie und legt nur die Kopie ab, ohne zu rechnen; ausgewertet wird über „N noch nicht ausgewertete auswerten“
+  unter KataGo-Training (Codex-Vorschlag, KISS: kein eigener Zustand „vorgemerkt“, die Importliste kennt „Noch nicht
+  ausgewertet“). Schon abgelegt → „Liegt schon bei den importierten Partien“, schon ausgewertet → „Ist im Training schon
+  ausgewertet“. Grenzen: 20 je Lauf, 300 gespeicherte Auswertungen (die ältesten fallen aus Statistik/Aufgaben-Zuordnung,
+  die Kopie bleibt), Kopien bleiben, bis man sie löscht - nichts muss weichen.
 - `GameSummaryList` kann Häkchen (`pick`); Datum steht seit dem 19.12. vor dem Ergebnis in fester Breite (Nutzer: Tage
   auf einen Blick).
 
