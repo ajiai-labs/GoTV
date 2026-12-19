@@ -143,6 +143,27 @@
    "google": "20270110T000000Z/20270112T000000Z"
   },
   {
+   "name": "line breaks and control characters never make a line of their own",
+   "event": {
+    "id": "evil\r\nX-INJECT:1",
+    "name": "Böse\rZeile\u0007",
+    "date_start": "2027-03-01",
+    "platform": "other",
+    "stream_url": "https://example.org/a\r\nATTACH:http://x"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:evilX-INJECT:1@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART;VALUE=DATE:20270301",
+    "DTEND;VALUE=DATE:20270302",
+    "SUMMARY:Böse\\nZeile",
+    "DESCRIPTION:https://example.org/a\\nATTACH:http://x",
+    "END:VEVENT"
+   ],
+   "google": "20270301/20270302"
+  },
+  {
    "name": "no readable date: left out",
    "event": {
     "id": "kaputt",

@@ -60,12 +60,21 @@ function timingOf(event: TvEvent): Timing | null {
 	return { allDay: true, start: dayText(first), end: dayText(last + DAY_MS) };
 }
 
+// events.json is edited by pull requests and filled by imports: a line break
+// or control character must never start a calendar line of its own.
+// eslint-disable-next-line no-control-regex -- exactly these are removed
+const CONTROL = /[\x00-\x08\x0a-\x1f\x7f]/g;
+// eslint-disable-next-line no-control-regex -- an https address, nothing else in it
+const SAFE_URL = /^https:\/\/[^\s\x00-\x1f\x7f]+$/;
+
 const escapeText = (text: string) =>
 	text
 		.replaceAll('\\', '\\\\')
 		.replaceAll(';', '\\;')
 		.replaceAll(',', '\\,')
-		.replace(/\r?\n/g, '\\n');
+		.replace(/\r\n|\r|\n/g, '\\n')
+		.replace(CONTROL, '');
+const plain = (text: string) => text.replace(CONTROL, '');
 
 // lines of at most 75 bytes (RFC 5545), never inside a character
 function fold(line: string): Array<string> {
@@ -96,7 +105,7 @@ export function eventLines(event: TvEvent, stamp: Date): Array<string> | null {
 	const kind = timing.allDay ? ';VALUE=DATE' : '';
 	const lines = [
 		'BEGIN:VEVENT',
-		`UID:${event.id}@${UID_DOMAIN}`,
+		`UID:${plain(event.id)}@${UID_DOMAIN}`,
 		`DTSTAMP:${utcText(stamp.getTime())}`,
 		`DTSTART${kind}:${timing.start}`,
 		`DTEND${kind}:${timing.end}`,
@@ -104,7 +113,7 @@ export function eventLines(event: TvEvent, stamp: Date): Array<string> | null {
 	];
 	const details = detailsOf(event);
 	if (details) lines.push(`DESCRIPTION:${escapeText(details)}`);
-	if (event.stream_url?.startsWith('https://')) lines.push(`URL:${event.stream_url}`);
+	if (SAFE_URL.test(event.stream_url ?? '')) lines.push(`URL:${event.stream_url}`);
 	lines.push('END:VEVENT');
 	return lines.flatMap(fold);
 }

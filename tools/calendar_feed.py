@@ -69,14 +69,24 @@ def timing(event):
     return True, first.strftime("%Y%m%d"), (last + timedelta(days=1)).strftime("%Y%m%d")
 
 
+# events.json is edited by pull requests and filled by imports: a line break
+# or control character must never start a calendar line of its own.
+CONTROL_RE = re.compile(r"[\x00-\x08\x0a-\x1f\x7f]")
+BREAK_RE = re.compile(r"\r\n|\r|\n")
+SAFE_URL_RE = re.compile(r"^https://[^\s\x00-\x1f\x7f]+$")
+
+
 def _escape(text):
-    return (
+    text = (
         text.replace("\\", "\\\\")
         .replace(";", "\\;")
         .replace(",", "\\,")
-        .replace("\r\n", "\\n")
-        .replace("\n", "\\n")
     )
+    return CONTROL_RE.sub("", BREAK_RE.sub("\\\\n", text))
+
+
+def _plain(text):
+    return CONTROL_RE.sub("", text or "")
 
 
 def _fold(line):
@@ -105,7 +115,7 @@ def event_lines(event, stamp):
     kind = ";VALUE=DATE" if all_day else ""
     lines = [
         "BEGIN:VEVENT",
-        f"UID:{event['id']}@{UID_DOMAIN}",
+        f"UID:{_plain(event['id'])}@{UID_DOMAIN}",
         f"DTSTAMP:{_utc(stamp)}",
         f"DTSTART{kind}:{start}",
         f"DTEND{kind}:{end}",
@@ -114,7 +124,7 @@ def event_lines(event, stamp):
     details = _details(event)
     if details:
         lines.append(f"DESCRIPTION:{_escape(details)}")
-    if (event.get("stream_url") or "").startswith("https://"):
+    if SAFE_URL_RE.match(event.get("stream_url") or ""):
         lines.append(f"URL:{event['stream_url']}")
     lines.append("END:VEVENT")
     return [part for line in lines for part in _fold(line)]
