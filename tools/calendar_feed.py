@@ -8,7 +8,7 @@ file is served by raw.githubusercontent.com like events.json).
 
 One event becomes exactly the lines the app writes for its .ics download
 (app/src/lib/model/calendarExport.ts) - both are tested against
-tools/testdata/calendar-cases.json.
+app/src/lib/model/__fixtures__/calendar-cases.json.
 
     python3 tools/calendar_feed.py [--events public/tv/events.json] [--out public/tv/turniere.ics]
 """

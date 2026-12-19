@@ -3,7 +3,7 @@
 // the event filled in, and the subscription to all tournaments that the daily
 // import writes (tools/calendar_feed.py). One event is the same lines in the
 // file and in the subscription - both are tested against
-// tools/testdata/calendar-cases.json. Your calendar app reminds you, also
+// app/src/lib/model/__fixtures__/calendar-cases.json. Your calendar app reminds you, also
 // while GoTV is closed (GoTV's own reminders need it open).
 import { REMOTE_EVENTS_URL, type TvEvent } from './tv.ts';
 

@@ -665,7 +665,7 @@ raw.githubusercontent.com (Google per `cid=webcal://…`, Kalender-Apps per `web
 schreibt der tägliche Import (`tools/calendar_feed.py`, Schritt „Write the tournament calendar feed“; nur die letzten 30
 Tage und Kommendes, doppelt importierte Übertragungen einmal wie `dropImportedDuplicates`; ändert sich nur `DTSTAMP`,
 bleibt die Datei, sonst gäbe es jeden Tag einen Commit). Ein Termin = dieselben Zeilen in Datei und Abo: App
-(`model/calendarExport.ts`) und Python werden gegen `tools/testdata/calendar-cases.json` geprüft - Änderungen am Format
+(`model/calendarExport.ts`) und Python werden gegen `app/src/lib/model/__fixtures__/calendar-cases.json` geprüft - Änderungen am Format
 in BEIDEN. Zeiten wie das Live-Fenster: ein Tag mit `start` von dort für `duration_minutes` (Vorgabe 240, höchstens 48 h),
 sonst ganze Tage. UID `<id>@ajiai-labs.github.io` - eine neu importierte Datei ersetzt den Termin. Kein VALARM (Google
 ignoriert ihn beim Import, die Kalender-App nimmt ihre Vorgabe). PRIVACY.md nennt Google Kalender. Ungeprüft: ob Google

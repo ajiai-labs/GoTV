@@ -1,6 +1,6 @@
 """Tests for tools/calendar_feed.py: the subscription feed of all tournaments.
 
-The lines of one event come from tools/testdata/calendar-cases.json - the app's
+The lines of one event come from app/src/lib/model/__fixtures__/calendar-cases.json - the app's
 .ics file (app/src/lib/model/calendarExport.ts) is tested against the same file,
 so a subscribed event and a downloaded one never differ.
 """
@@ -14,7 +14,9 @@ from pathlib import Path
 from tools import calendar_feed
 
 CASES = json.loads(
-    (Path(__file__).parent / "testdata" / "calendar-cases.json").read_text(encoding="utf-8")
+    (
+        Path(__file__).parent.parent / "app" / "src" / "lib" / "model" / "__fixtures__" / "calendar-cases.json"
+    ).read_text(encoding="utf-8")
 )
 STAMP = datetime.fromisoformat(CASES["stamp"].replace("Z", "+00:00"))
 

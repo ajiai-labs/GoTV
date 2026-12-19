@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 // The same cases tools/test_calendar_feed.py checks the subscription feed with:
 // a downloaded event and a subscribed one are the same lines.
-import shared from '../../../../tools/testdata/calendar-cases.json';
+import shared from './__fixtures__/calendar-cases.json';
 import {
 	calendarFile,
 	calendarFileName,
