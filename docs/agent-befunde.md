@@ -76,3 +76,9 @@ selben Tag (Velika Gorica, 15:00 und 18:00) stehen ab 17:45 beide auf Live.
 Am Brett lassen sich Züge nur mit Maus/Touch setzen (`Board.svelte`, Felder ohne Fokus). Für „Züge finden“,
 „Heute üben“ und Nachspielen fehlt ein fokussierbarer Cursor (Pfeiltasten, Enter). Größerer Umbau, nicht begonnen.
 
+
+## Wackelnder WebKit-Test im KataGo-Feld (19.12.2026)
+
+`KataGoPanel.svelte.test.ts` › „evaluates the whole game: curve and biggest mistakes“ scheiterte in der CI (WebKit) bei
+`b1a23eb` in beiden Läufen (`expected "vi.fn()" to be called with arguments: [ 1 ]`), lokal im WebKit-Container grün,
+beim erneuten Lauf in der CI auch. Die Änderung betraf nur `CountryPicker.svelte`. Ursache nicht untersucht.
