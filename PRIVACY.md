@@ -32,13 +32,18 @@ type into KGS yourself.
 | Twitch (`api.twitch.tv`) | only when you click "Aktualisieren" on Live or in the calendar | reads the public stream schedules of three Go channels; no login |
 | YouTube (`youtube-nocookie.com`), Twitch (`player.twitch.tv`) | only after you click to load a stream, a video or a chat | the official players of YouTube and Twitch; their privacy policies apply from then on |
 | Addresses you enter | when you open an SGF file by its address | downloads that file |
+| Google Calendar (`calendar.google.com`) | only when you click "In Google Kalender" at a tournament or "In Google Kalender abonnieren" | opens Google Calendar in your browser with the tournament's name, time and notes filled in, or with the address of GoTV's tournament calendar; nothing is saved until you save it there |
 
 Links in GoTV (tournament pages, results, "open on YouTube/Twitch", downloads) open in your
 browser. The Linux script installation additionally asks GitHub for new versions (`git fetch`)
 when you check for updates.
 
+"Kalenderdatei (.ics)" is made in GoTV itself and saved on your device. A calendar you subscribe
+to ("Alle Turniere in deinem Kalender") is fetched by your calendar app from GitHub
+(`raw.githubusercontent.com/…/turniere.ics`), not by GoTV.
+
 The privacy policies of these services apply to what they receive: GitHub, KGS, OGS, YouTube
-(Google) and Twitch.
+(Google), Google Calendar and Twitch.
 
 ## Questions
 

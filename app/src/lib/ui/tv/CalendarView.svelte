@@ -6,6 +6,7 @@
 	import type { Snippet } from 'svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
 	import RefreshEvents from './RefreshEvents.svelte';
+	import CalendarSubscribe from './CalendarSubscribe.svelte';
 	import CalendarMonth from './CalendarMonth.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import {
@@ -209,6 +210,8 @@
 			<p class="CalendarView-empty muted">{t('app.calendar.empty')}</p>
 		{/if}
 	{/if}
+
+	<CalendarSubscribe />
 </div>
 
 <style>

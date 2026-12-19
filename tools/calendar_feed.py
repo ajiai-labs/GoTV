@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""All tournaments of public/tv/events.json as a calendar to subscribe to.
+
+Nutzer 19.12.2026: Google Calendar (or any calendar app) subscribes once to
+public/tv/turniere.ics on GitHub and then shows new and changed tournaments by
+itself. The daily import writes the file after events.json (no server: the
+file is served by raw.githubusercontent.com like events.json).
+
+One event becomes exactly the lines the app writes for its .ics download
+(app/src/lib/model/calendarExport.ts) - both are tested against
+tools/testdata/calendar-cases.json.
+
+    python3 tools/calendar_feed.py [--events public/tv/events.json] [--out public/tv/turniere.ics]
+"""
+
+import argparse
+import json
+import re
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EVENTS = ROOT / "public" / "tv" / "events.json"
+OUT = ROOT / "public" / "tv" / "turniere.ics"
+
+UID_DOMAIN = "ajiai-labs.github.io"
+CALENDAR_NAME = "GoTV – Go-Turniere"
+# as the app's live window (getLiveWindow in app/src/lib/model/tv.ts)
+DEFAULT_MINUTES = 240
+MAX_MINUTES = 48 * 60
+# finished tournaments stay this long (replays, results)
+KEEP_DAYS = 30
+DATE_RE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})")
+
+
+def _day(text):
+    match = DATE_RE.match(text or "")
+    if not match:
+        return None
+    try:
+        return date(int(match[1]), int(match[2]), int(match[3]))
+    except ValueError:
+        return None
+
+
+def _instant(text):
+    try:
+        value = datetime.fromisoformat((text or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return value if value.tzinfo else None
+
+
+def _utc(value):
+    return value.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def timing(event):
+    """(all_day, start, end) as calendar text, end exclusive; None without a date."""
+    first = _day(event.get("date_start"))
+    if not first:
+        return None
+    last = _day(event.get("date_end")) or first
+    start = _instant(event.get("start"))
+    if start and last == first:
+        minutes = min(event.get("duration_minutes") or DEFAULT_MINUTES, MAX_MINUTES)
+        return False, _utc(start), _utc(start + timedelta(minutes=minutes))
+    return True, first.strftime("%Y%m%d"), (last + timedelta(days=1)).strftime("%Y%m%d")
+
+
+def _escape(text):
+    return (
+        text.replace("\\", "\\\\")
+        .replace(";", "\\;")
+        .replace(",", "\\,")
+        .replace("\r\n", "\\n")
+        .replace("\n", "\\n")
+    )
+
+
+def _fold(line):
+    """Lines of at most 75 bytes (RFC 5545), never inside a character."""
+    parts, current, size = [], "", 0
+    for char in line:
+        width = len(char.encode("utf-8"))
+        if size + width > 75:
+            parts.append(current)
+            current, size = " ", 1
+        current += char
+        size += width
+    parts.append(current)
+    return parts
+
+
+def _details(event):
+    return "\n\n".join(text for text in (event.get("notes"), event.get("stream_url")) if text)
+
+
+def event_lines(event, stamp):
+    when = timing(event)
+    if not when:
+        return None
+    all_day, start, end = when
+    kind = ";VALUE=DATE" if all_day else ""
+    lines = [
+        "BEGIN:VEVENT",
+        f"UID:{event['id']}@{UID_DOMAIN}",
+        f"DTSTAMP:{_utc(stamp)}",
+        f"DTSTART{kind}:{start}",
+        f"DTEND{kind}:{end}",
+        f"SUMMARY:{_escape(event.get('name', ''))}",
+    ]
+    details = _details(event)
+    if details:
+        lines.append(f"DESCRIPTION:{_escape(details)}")
+    if (event.get("stream_url") or "").startswith("https://"):
+        lines.append(f"URL:{event['stream_url']}")
+    lines.append("END:VEVENT")
+    return [part for line in lines for part in _fold(line)]
+
+
+def _rank(event):
+    source = event.get("source")
+    return 0 if not source else 1 if source == "speedgo" else 2
+
+
+def _broadcast_key(event):
+    start = _instant(event.get("start"))
+    if not start:
+        return None
+    channel = event.get("channel")
+    where = (
+        f"{channel['platform']}/{channel['id'].lower()}"
+        if channel
+        else (event.get("stream_url") or "").lower()
+    )
+    return f"{start.timestamp()}@{where}"
+
+
+def feed_events(events, stamp):
+    """Recent and coming events, a broadcast imported twice only once (like
+    dropImportedDuplicates in the app)."""
+    best = {}
+    for event in events:
+        key = _broadcast_key(event)
+        if key:
+            best[key] = min(best.get(key, 99), _rank(event))
+    oldest = stamp.date() - timedelta(days=KEEP_DAYS)
+    kept = []
+    for event in events:
+        key = _broadcast_key(event)
+        if key and event.get("source") and _rank(event) > best[key]:
+            continue
+        last = _day(event.get("date_end")) or _day(event.get("date_start"))
+        if not last or last < oldest:
+            continue
+        kept.append(event)
+    return kept
+
+
+def feed(events, stamp):
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//GoTV//Go-Turniere//DE",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        f"X-WR-CALNAME:{CALENDAR_NAME}",
+        "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
+        "X-PUBLISHED-TTL:PT12H",
+    ]
+    for event in events:
+        lines.extend(event_lines(event, stamp) or [])
+    lines.append("END:VCALENDAR")
+    return "".join(line + "\r\n" for line in lines)
+
+
+def write(source, target, stamp):
+    """Writes the feed; an unreadable events.json leaves the old file."""
+    try:
+        data = json.loads(Path(source).read_text(encoding="utf-8"))
+        events = data["events"]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError(f"events.json not readable: {error}") from error
+    kept = [event for event in feed_events(events, stamp) if timing(event)]
+    text = feed(kept, stamp)
+    try:
+        old = Path(target).read_bytes().decode("utf-8", "replace")
+    except OSError:
+        old = None
+    # Only the time stamp new: the file stays, the daily import commits nothing.
+    if old is not None and _without_stamp(old) == _without_stamp(text):
+        return len(kept)
+    temp = Path(target).with_suffix(".ics.tmp")
+    temp.write_bytes(text.encode("utf-8"))
+    temp.replace(target)
+    return len(kept)
+
+
+def _without_stamp(text):
+    return re.sub(r"^DTSTAMP:[^\r\n]*\r?\n", "", text, flags=re.MULTILINE)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--events", default=str(EVENTS))
+    parser.add_argument("--out", default=str(OUT))
+    args = parser.parse_args(argv)
+    try:
+        count = write(args.events, args.out, datetime.now(timezone.utc))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(f"{count} events written to {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

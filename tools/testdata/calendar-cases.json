@@ -1,0 +1,158 @@
+{
+ "stamp": "2026-12-19T08:00:00Z",
+ "cases": [
+  {
+   "name": "timed, one day",
+   "event": {
+    "id": "speedgo-2026-12-20-a-b",
+    "name": "Speed Go Championship: A – B",
+    "date_start": "2026-12-20",
+    "start": "2026-12-20T18:00:00+01:00",
+    "duration_minutes": 180,
+    "platform": "twitch",
+    "stream_url": "https://www.twitch.tv/egfgo",
+    "notes": "Runde 1"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:speedgo-2026-12-20-a-b@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART:20261220T170000Z",
+    "DTEND:20261220T200000Z",
+    "SUMMARY:Speed Go Championship: A – B",
+    "DESCRIPTION:Runde 1\\n\\nhttps://www.twitch.tv/egfgo",
+    "URL:https://www.twitch.tv/egfgo",
+    "END:VEVENT"
+   ],
+   "google": "20261220T170000Z/20261220T200000Z"
+  },
+  {
+   "name": "two days, escaped text",
+   "event": {
+    "id": "berliner-kranich-2026",
+    "name": "Berliner Kranich",
+    "date_start": "2026-11-28",
+    "date_end": "2026-11-29",
+    "platform": "other",
+    "stream_url": "https://example.org/live",
+    "notes": "Wien; Graz, Linz\\Steyr"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:berliner-kranich-2026@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART;VALUE=DATE:20261128",
+    "DTEND;VALUE=DATE:20261130",
+    "SUMMARY:Berliner Kranich",
+    "DESCRIPTION:Wien\\; Graz\\, Linz\\\\Steyr\\n\\nhttps://example.org/live",
+    "URL:https://example.org/live",
+    "END:VEVENT"
+   ],
+   "google": "20261128/20261130"
+  },
+  {
+   "name": "whole day at new year, no notes, no address",
+   "event": {
+    "id": "silvester",
+    "name": "Silvesterturnier",
+    "date_start": "2026-12-31",
+    "platform": "other",
+    "stream_url": ""
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:silvester@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART;VALUE=DATE:20261231",
+    "DTEND;VALUE=DATE:20270101",
+    "SUMMARY:Silvesterturnier",
+    "END:VEVENT"
+   ],
+   "google": "20261231/20270101"
+  },
+  {
+   "name": "several days with a start time: whole days, like the live window",
+   "event": {
+    "id": "gp-zoledowo",
+    "name": "Grand Prix Żołędowo",
+    "date_start": "2026-12-05",
+    "date_end": "2026-12-06",
+    "start": "2026-12-05T10:00:00+01:00",
+    "platform": "youtube",
+    "stream_url": "https://www.youtube.com/watch?v=abcdefg"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:gp-zoledowo@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART;VALUE=DATE:20261205",
+    "DTEND;VALUE=DATE:20261207",
+    "SUMMARY:Grand Prix Żołędowo",
+    "DESCRIPTION:https://www.youtube.com/watch?v=abcdefg",
+    "URL:https://www.youtube.com/watch?v=abcdefg",
+    "END:VEVENT"
+   ],
+   "google": "20261205/20261207"
+  },
+  {
+   "name": "long name folded at 75 bytes, default length 240 minutes",
+   "event": {
+    "id": "egc-2027-final",
+    "name": "Europäische Go-Meisterschaft 2027 – Finalrunde mit Kommentar von Ali Jabarin und Andrii Kravets",
+    "date_start": "2027-07-30",
+    "start": "2027-07-30T09:30:00Z",
+    "platform": "twitch",
+    "stream_url": "https://www.twitch.tv/egfgo"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:egc-2027-final@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART:20270730T093000Z",
+    "DTEND:20270730T133000Z",
+    "SUMMARY:Europäische Go-Meisterschaft 2027 – Finalrunde mit Kommentar von",
+    "  Ali Jabarin und Andrii Kravets",
+    "DESCRIPTION:https://www.twitch.tv/egfgo",
+    "URL:https://www.twitch.tv/egfgo",
+    "END:VEVENT"
+   ],
+   "google": "20270730T093000Z/20270730T133000Z"
+  },
+  {
+   "name": "longer than two days is cut to 48 hours",
+   "event": {
+    "id": "marathon",
+    "name": "Marathon",
+    "date_start": "2027-01-10",
+    "start": "2027-01-10T00:00:00Z",
+    "duration_minutes": 10000,
+    "platform": "other",
+    "stream_url": "https://example.org/m"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:marathon@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART:20270110T000000Z",
+    "DTEND:20270112T000000Z",
+    "SUMMARY:Marathon",
+    "DESCRIPTION:https://example.org/m",
+    "URL:https://example.org/m",
+    "END:VEVENT"
+   ],
+   "google": "20270110T000000Z/20270112T000000Z"
+  },
+  {
+   "name": "no readable date: left out",
+   "event": {
+    "id": "kaputt",
+    "name": "Kaputt",
+    "date_start": "bald",
+    "platform": "other",
+    "stream_url": ""
+   },
+   "lines": null,
+   "google": null
+  }
+ ]
+}

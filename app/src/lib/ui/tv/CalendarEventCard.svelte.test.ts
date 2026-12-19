@@ -31,6 +31,35 @@ const HUNGARIAN_OPEN: TvEvent = {
 };
 
 describe('CalendarEventCard', () => {
+	it('a coming or running tournament goes into your calendar: Google or a file (Nutzer 19.12.2026)', async () => {
+		const clicked: Array<string> = [];
+		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+			this: HTMLAnchorElement
+		) {
+			clicked.push(this.download);
+		});
+		await render(CalendarEventCard, { event: SPEED_GO, now: NOW });
+		const google = page.getByRole('link', { name: 'In Google Kalender' });
+		await expect.element(google).toHaveAttribute('target', '_blank');
+		const href = new URL(google.element().getAttribute('href') ?? '');
+		expect(href.host).toBe('calendar.google.com');
+		expect(href.searchParams.get('text')).toBe(SPEED_GO.name);
+		await page.getByRole('button', { name: 'Kalenderdatei (.ics)' }).click();
+		expect(clicked).toEqual(['speedgo.ics']);
+		click.mockRestore();
+	});
+
+	it('no calendar buttons once a tournament is over', async () => {
+		await render(CalendarEventCard, {
+			event: HUNGARIAN_OPEN,
+			now: new Date(2026, 10, 28).getTime()
+		});
+		await expect.element(page.getByText('Ergebnis anzeigen')).toBeVisible();
+		await expect
+			.element(page.getByRole('link', { name: 'In Google Kalender' }))
+			.not.toBeInTheDocument();
+	});
+
 	it('shows the winner of a finished tournament only on request', async () => {
 		await render(CalendarEventCard, {
 			event: HUNGARIAN_OPEN,

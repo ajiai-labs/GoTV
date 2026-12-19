@@ -13,6 +13,7 @@
 	import ReplayGameList from './ReplayGameList.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
 	import StreamChat from './StreamChat.svelte';
+	import AddToCalendar from './AddToCalendar.svelte';
 	import { getEventChat } from '#lib/model/StreamChat.ts';
 	import {
 		getLiveWindow,
@@ -145,6 +146,9 @@
 		{/if}
 	</header>
 	<p class="CalendarEvent-date">{formatEventDateRange(event)}</p>
+	{#if !isOver}
+		<AddToCalendar {event} />
+	{/if}
 	{#if event.notes}
 		<p class="CalendarEvent-notes">{event.notes}</p>
 	{/if}

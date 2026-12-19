@@ -138,7 +138,7 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store tools.test_calendar_feed`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -645,6 +645,22 @@ letzten Sekunden)“, `BACKUP_SETTING_NAMES`) - Design, Farbton und Klänge reis
   Live-Zustands: Dev-Server einer Kopie (git worktree) mit einem erfundenen laufenden Event
   in `public/tv/events.json`, Kalender dort lokal statt von GitHub laden.
   `public/tv/demo.sgf` bleibt Test-Fixture für `sgf_url`.
+
+## Turniere in den eigenen Kalender (19.12.2026)
+
+Wunsch des Nutzers (Google Kalender), ohne Server: An jeder kommenden oder laufenden Turnierkarte „In meinen Kalender:
+In Google Kalender · Kalenderdatei (.ics)“ (`ui/tv/AddToCalendar.svelte`): der Google-Link öffnet Google Kalender mit dem
+Termin ausgefüllt (`googleCalendarUrl`), die Datei entsteht im Browser (`calendarFile`). Unten auf der Kalenderseite „Alle
+Turniere in deinem Kalender“ (`ui/tv/CalendarSubscribe.svelte`): Abo von `public/tv/turniere.ics` über
+raw.githubusercontent.com (Google per `cid=webcal://…`, Kalender-Apps per `webcal://`, Adresse zum Kopieren). Die Datei
+schreibt der tägliche Import (`tools/calendar_feed.py`, Schritt „Write the tournament calendar feed“; nur die letzten 30
+Tage und Kommendes, doppelt importierte Übertragungen einmal wie `dropImportedDuplicates`; ändert sich nur `DTSTAMP`,
+bleibt die Datei, sonst gäbe es jeden Tag einen Commit). Ein Termin = dieselben Zeilen in Datei und Abo: App
+(`model/calendarExport.ts`) und Python werden gegen `tools/testdata/calendar-cases.json` geprüft - Änderungen am Format
+in BEIDEN. Zeiten wie das Live-Fenster: ein Tag mit `start` von dort für `duration_minutes` (Vorgabe 240, höchstens 48 h),
+sonst ganze Tage. UID `<id>@ajiai-labs.github.io` - eine neu importierte Datei ersetzt den Termin. Kein VALARM (Google
+ignoriert ihn beim Import, die Kalender-App nimmt ihre Vorgabe). PRIVACY.md nennt Google Kalender. Ungeprüft: ob Google
+das Abo von raw.githubusercontent.com annimmt (dort `text/plain`) - beim Nutzer ausprobieren.
 
 ## Jetzt auf KGS, Regeln in der Partieliste (28.11.2026)
 

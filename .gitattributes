@@ -1,0 +1,3 @@
+# The calendar feed keeps CRLF line ends (RFC 5545) - tools/calendar_feed.py
+# compares the committed file byte for byte, a converted one would be rewritten daily.
+public/tv/turniere.ics -text

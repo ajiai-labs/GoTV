@@ -41,7 +41,7 @@ jobs:
       - name: Run import/link tests
         id: tests
         run: |
-          python3 -m unittest tools.test_update_events tools.test_check_links tools.test_speedgo tools.test_youtube_videos -v 2>&1 | tee /tmp/dgob-workflow.log
+          python3 -m unittest tools.test_update_events tools.test_check_links tools.test_speedgo tools.test_youtube_videos tools.test_calendar_feed -v 2>&1 | tee /tmp/dgob-workflow.log
 
       - name: Import DGoB events
         id: import
@@ -104,6 +104,17 @@ jobs:
           set -o pipefail
           python3 tools/update_events.py --source youtube-rss 2>&1 | tee -a /tmp/dgob-workflow.log
 
+      # All tournaments as a calendar to subscribe to (Nutzer 19.12.2026,
+      # tools/calendar_feed.py): written from the events.json above, left
+      # alone when only its time stamp would change. A failure keeps the
+      # old file and reports through the failure issue.
+      - name: Write the tournament calendar feed
+        id: calendar_feed
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 tools/calendar_feed.py 2>&1 | tee -a /tmp/dgob-workflow.log
+
       # A broken/dead link must turn this run red, but must never block
       # the events.json update that already happened above - continued
       # below in "Commit and push" regardless of this step's result.
@@ -116,12 +127,12 @@ jobs:
       - name: Commit and push if events.json changed
         id: commit
         run: |
-          if git diff --quiet -- public/tv/events.json; then
+          if git diff --quiet -- public/tv/events.json public/tv/turniere.ics; then
             echo "No changes to commit."
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add public/tv/events.json
+            git add public/tv/events.json public/tv/turniere.ics
             git commit -m "chore(tv): update DGoB/EGF/Speed Go events"
             git push
           fi
@@ -142,6 +153,7 @@ jobs:
           steps.import_egf_calendar.outcome == 'success' &&
           steps.import_speedgo.outcome == 'success' &&
           steps.import_youtube.outcome == 'success' &&
+          steps.calendar_feed.outcome == 'success' &&
           steps.commit.outcome == 'success'
         run: |
           if [ "$(gh repo view "$GITHUB_REPOSITORY" --json hasIssuesEnabled --jq .hasIssuesEnabled)" != "true" ]; then
@@ -164,6 +176,7 @@ jobs:
            steps.import_egf_calendar.outcome == 'failure' ||
            steps.import_speedgo.outcome == 'failure' ||
            steps.import_youtube.outcome == 'failure' ||
+           steps.calendar_feed.outcome == 'failure' ||
            steps.commit.outcome == 'failure')
         run: |
           # Issues switched off in the repository (28.11.2026): the red run
