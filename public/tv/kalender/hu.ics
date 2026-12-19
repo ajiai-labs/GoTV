@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere HU
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:egf-calendar-hungarian-open-go-championship-2026-2026-11-21@ajiai-labs.
+ github.io
+DTSTAMP:20261219T092536Z
+DTSTART;VALUE=DATE:20261121
+DTEND;VALUE=DATE:20261123
+SUMMARY:Hungarian Open Go Championship 2026
+LOCATION:Budapest\, HU
+DESCRIPTION:EGF Grand Prix Circuit · Level C · Budapest\, Hungary\n\nhttp
+ s://goszovetseg.hu/?page=competition&mode=readid&compid=1098
+URL:https://goszovetseg.hu/?page=competition&mode=readid&compid=1098
+END:VEVENT
+END:VCALENDAR

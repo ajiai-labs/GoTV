@@ -1,12 +1,15 @@
 <script lang="ts">
 	// The Kalender: a month sheet (default) or a list grouped by region, with
 	// the entries of events.json, refreshed every minute.
-	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
 	import RefreshEvents from './RefreshEvents.svelte';
 	import CalendarSubscribe from './CalendarSubscribe.svelte';
+	import CountryPicker from './CountryPicker.svelte';
+	import { countries } from './countries.svelte.ts';
+	import { eventCountries, matchesCountries } from '#lib/model/countries.ts';
 	import CalendarMonth from './CalendarMonth.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import {
@@ -118,11 +121,16 @@
 		};
 	});
 
+	// The chosen countries' tournaments and all without a country (Nutzer
+	// 19.12.2026, model/countries.ts); nothing chosen: all.
+	let shownEvents = $derived(events.filter((event) => matchesCountries(event, countries.chosen)));
+	let codes = $derived(eventCountries(events, locale()));
+
 	// The Kalender zone (today + upcoming + past) and the Archiv zone are each
 	// grouped by region.
 	let listGroups = $derived.by(() => {
 		if (view !== 'list') return [];
-		const timeGroups = groupEventsByTime(events, new Date(now));
+		const timeGroups = groupEventsByTime(shownEvents, new Date(now));
 		const calendar = groupEventsByRegion([
 			...timeGroups.today,
 			...timeGroups.upcoming,
@@ -169,6 +177,10 @@
 		<RefreshEvents onRefreshed={loadEvents} />
 	{/if}
 
+	{#if status === 'ready' && codes.length}
+		<CountryPicker {codes} />
+	{/if}
+
 	{#if status === 'loading'}
 		<Spinner label={t('app.calendar.loading')} />
 	{:else if status === 'error'}
@@ -178,7 +190,7 @@
 		</div>
 	{:else if view === 'month'}
 		<CalendarMonth
-			{events}
+			events={shownEvents}
 			{now}
 			{onOpenReplay}
 			{renderEvent}
@@ -206,7 +218,7 @@
 				</div>
 			</section>
 		{/each}
-		{#if !events.length}
+		{#if !shownEvents.length}
 			<p class="CalendarView-empty muted">{t('app.calendar.empty')}</p>
 		{/if}
 	{/if}

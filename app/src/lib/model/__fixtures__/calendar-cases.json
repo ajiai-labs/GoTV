@@ -185,6 +185,81 @@
 			"google": "20270302/20270303"
 		},
 		{
+			"name": "on site: place, city and country as the location",
+			"event": {
+				"id": "dgob-23398",
+				"name": "43. Braunschweiger Niko-Turnier",
+				"date_start": "2026-12-05",
+				"date_end": "2026-12-06",
+				"platform": "other",
+				"stream_url": "https://www.dgob.de/",
+				"country": "DE",
+				"city": "Braunschweig",
+				"place": "Gaußschule Braunschweig, Löwenwall 18a"
+			},
+			"lines": [
+				"BEGIN:VEVENT",
+				"UID:dgob-23398@ajiai-labs.github.io",
+				"DTSTAMP:20261219T080000Z",
+				"DTSTART;VALUE=DATE:20261205",
+				"DTEND;VALUE=DATE:20261207",
+				"SUMMARY:43. Braunschweiger Niko-Turnier",
+				"LOCATION:Gaußschule Braunschweig\\, Löwenwall 18a\\, Braunschweig\\, DE",
+				"DESCRIPTION:https://www.dgob.de/",
+				"URL:https://www.dgob.de/",
+				"END:VEVENT"
+			],
+			"google": "20261205/20261207",
+			"location": "Gaußschule Braunschweig, Löwenwall 18a, Braunschweig, DE"
+		},
+		{
+			"name": "online: no location, a city alone is one",
+			"event": {
+				"id": "egf-cup",
+				"name": "Cup",
+				"date_start": "2027-02-01",
+				"platform": "other",
+				"stream_url": "",
+				"online": true,
+				"notes": "online-go.com"
+			},
+			"lines": [
+				"BEGIN:VEVENT",
+				"UID:egf-cup@ajiai-labs.github.io",
+				"DTSTAMP:20261219T080000Z",
+				"DTSTART;VALUE=DATE:20270201",
+				"DTEND;VALUE=DATE:20270202",
+				"SUMMARY:Cup",
+				"DESCRIPTION:online-go.com",
+				"END:VEVENT"
+			],
+			"google": "20270201/20270202",
+			"location": null
+		},
+		{
+			"name": "only a country",
+			"event": {
+				"id": "egf-x",
+				"name": "X",
+				"date_start": "2027-02-02",
+				"platform": "other",
+				"stream_url": "",
+				"country": "FR"
+			},
+			"lines": [
+				"BEGIN:VEVENT",
+				"UID:egf-x@ajiai-labs.github.io",
+				"DTSTAMP:20261219T080000Z",
+				"DTSTART;VALUE=DATE:20270202",
+				"DTEND;VALUE=DATE:20270203",
+				"SUMMARY:X",
+				"LOCATION:FR",
+				"END:VEVENT"
+			],
+			"google": "20270202/20270203",
+			"location": "FR"
+		},
+		{
 			"name": "no readable date: left out",
 			"event": {
 				"id": "kaputt",

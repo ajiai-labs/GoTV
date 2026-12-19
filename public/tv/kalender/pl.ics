@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere PL
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:grand-prix-zoledowo-2026@ajiai-labs.github.io
+DTSTAMP:20261219T092536Z
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261207
+SUMMARY:PPiK – Grand Prix – Żołędowo 2026
+LOCATION:Żołędowo\, PL
+DESCRIPTION:EGF-Turnierkalender\, Żołędowo bei Bydgoszcz (Polen). Kein S
+ tream bestätigt.\n\nhttps://roundsboard.com/tournaments/ppik-gp-2026
+URL:https://roundsboard.com/tournaments/ppik-gp-2026
+END:VEVENT
+END:VCALENDAR

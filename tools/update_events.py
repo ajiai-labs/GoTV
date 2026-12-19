@@ -37,7 +37,8 @@ source only ever touches its own entries (events.json "source" field).
   "The Events Calendar" JSON REST API, no key):
     https://www.dgob.de/wp-json/tribe/events/v1/events?start_date=<date>&per_page=50
   Only go-bundesliga / online-turnier / deutsche-meisterschaft events are
-  imported (DGOB_CATEGORIES), tagged region: "de". See the DGoB section
+  imported except tournaments abroad (dgob_is_imported, Nutzer 19.12.2026:
+  city tournaments too), tagged region: "de", country "DE". See the DGoB section
   below for the categories-filter-vs-pagination caveat and the all_day
   caveat, both confirmed live against the real API on 2026-11-13.
 
@@ -317,7 +318,12 @@ def format_diff(added, updated, removed):
 
 DGOB_SOURCE = "dgob"
 DGOB_BASE_URL = "https://www.dgob.de/wp-json/tribe/events/v1/events"
-DGOB_CATEGORIES = ("go-bundesliga", "online-turnier", "deutsche-meisterschaft")
+# Every DGoB event in Germany (Nutzer 19.12.2026: city tournaments too, so a
+# German user finds all of them); tournaments abroad come from the EGF calendar
+# (--source egf), with their own country.
+DGOB_ABROAD = "ausland"
+DGOB_HOME = "inland"
+DGOB_ONLINE = "online-turnier"
 DGOB_RETENTION_DAYS = 90
 DGOB_USER_AGENT = (
     "shinkgs-go-tv-dgob-importer/1.0 (+https://github.com/ajiai-labs/GoTV)"
@@ -398,9 +404,14 @@ def _to_iso_utc(value):
     return date_part + "T" + time_part + "Z"
 
 
-def dgob_matches_categories(raw_event, categories):
-    event_slugs = {c.get("slug") for c in raw_event.get("categories") or []}
-    return bool(event_slugs & set(categories))
+def _dgob_slugs(raw_event):
+    return {c.get("slug") for c in raw_event.get("categories") or []}
+
+
+def dgob_is_imported(raw_event):
+    """Everything but a tournament abroad (that one the EGF calendar brings)."""
+    slugs = _dgob_slugs(raw_event)
+    return DGOB_HOME in slugs or DGOB_ABROAD not in slugs
 
 
 def _fetch_json(url, timeout, retries):
@@ -433,7 +444,7 @@ def fetch_dgob_events(start_date, timeout=20, retries=1):
     """Fetches ALL upcoming DGoB events from start_date (YYYY-MM-DD, UTC),
     following next_rest_url across every page, and returns the raw event
     dicts (category filtering happens separately, client-side, via
-    dgob_matches_categories - see why below). Raises DgobFetchError on any
+    dgob_is_imported - see why below). Raises DgobFetchError on any
     network/shape/JSON failure, or if the API's own "total" is 0.
 
     The categories= query parameter DOES work correctly for a single
@@ -446,7 +457,7 @@ def fetch_dgob_events(start_date, timeout=20, retries=1):
     instead (confirmed live the same day - see the task report). Per
     requirement 1's own fallback rule ("falls nicht zuverlässig -> alle
     Events holen und clientseitig filtern"), this fetches everything
-    and leaves the category match to dgob_matches_categories().
+    and leaves the category match to dgob_is_imported().
     """
     url = DGOB_BASE_URL + "?" + urllib.parse.urlencode(
         {"start_date": start_date, "per_page": 50}
@@ -548,9 +559,26 @@ def dgob_event_to_tv_event(raw_event, stream_map, channels_by_id):
     if not is_genuinely_all_day:
         tv_event["start"] = _to_iso_utc(raw_event.get("utc_start_date"))
 
-    venue = raw_event.get("venue")
-    venue_name = venue.get("venue") if isinstance(venue, dict) else None
-    notes = [venue_name] if venue_name else []
+    # Where it is: in Germany (abroad is left out, see dgob_is_imported); on
+    # site with city and place (calendar apps show the way there), online with
+    # its servers in the notes.
+    tv_event["country"] = "DE"
+    venue = raw_event.get("venue") if isinstance(raw_event.get("venue"), dict) else {}
+    venue_name = _clean_dgob_title(venue.get("venue"))
+    notes = []
+    if DGOB_ONLINE in _dgob_slugs(raw_event):
+        tv_event["online"] = True
+        if venue_name:
+            notes.append(venue_name)
+    else:
+        city = (venue.get("city") or "").strip()
+        place = ", ".join(
+            part for part in (venue_name, (venue.get("address") or "").strip()) if part
+        )
+        if city:
+            tv_event["city"] = city
+        if place:
+            tv_event["place"] = place
 
     # A video link named on the DGoB page itself wins over the channel map:
     # it is the specific stream for this event. The first one becomes the
@@ -641,7 +669,7 @@ EGF_CALENDAR_USER_AGENT = (
     " (+https://github.com/ajiai-labs/GoTV)"
 )
 # A German tournament already has a more authoritative, structured source
-# here (DGOB_CATEGORIES, or hand-curated when that filter misses one - see
+# here (dgob_is_imported, or hand-curated when that filter misses one - see
 # commit 1e3f676, Berliner Kranich). Importing it again from this page too
 # would risk a second calendar entry for the same physical tournament under
 # a different id/source - so it is skipped here, not deduped after the fact.
@@ -793,6 +821,11 @@ def egf_calendar_event_to_tv_event(raw):
         notes.append("Level " + raw["level"])
     notes.append(raw["city"] + ", " + raw["country"])
     tv_event["notes"] = " · ".join(notes)
+    # for the country picker, and so --source egf does not add it again
+    tv_event["city"] = raw["city"]
+    code = egf_calendar.country_code(raw["country"])
+    if code:
+        tv_event["country"] = code
     return tv_event
 
 
@@ -865,9 +898,11 @@ def merge_egf_bt_events(existing_events, fresh_tv_events, today_date):
 
 
 try:  # as a package (tools.refresh_tv_events) or as a script
+    from tools import egf_calendar
     from tools import speedgo
     from tools import youtube_videos
 except ImportError:  # pragma: no cover - script run from tools/
+    import egf_calendar
     import speedgo
     import youtube_videos
 
@@ -905,6 +940,48 @@ def merge_speedgo_events(existing_events, matches, today_date, accounts=None):
         else:
             updated_by_id[event["id"]] = event
     return merged, added, list(updated_by_id.values()), removed
+
+
+def _import_egf_full(data, args):
+    """--source egf: the tournaments of every EGF member country (Nutzer
+    19.12.2026) - see tools/egf_calendar.py. None after an error (printed)."""
+    if args.egf_full_html_file:
+        with open(args.egf_full_html_file, "r", encoding="utf-8") as f:
+            html_text = f.read()
+    else:
+        try:
+            html_text = egf_calendar.fetch_calendar_html(timeout=args.egf_timeout)
+        except (urllib.error.URLError, OSError) as err:
+            print("Failed to fetch the EGF calendar: %s" % err, file=sys.stderr)
+            return None
+    rows = egf_calendar.parse_calendar_html(html_text)
+    if not rows:
+        print(
+            "Refusing to import: no tournaments found on the EGF calendar page"
+            " - looks like a page/parser problem.",
+            file=sys.stderr,
+        )
+        return None
+    today_date = datetime.date.fromisoformat(args.egf_today or _today_utc_str())
+    oldest = today_date - datetime.timedelta(days=egf_calendar.RETENTION_DAYS)
+    existing = data.get("events", [])
+    fresh = [
+        event
+        for event in egf_calendar.fresh_events(rows, existing)
+        if _dgob_event_reference_date(event) >= oldest
+    ]
+    merged, added, updated, removed = _merge_with_retention(
+        existing, fresh, egf_calendar.SOURCE, egf_calendar.RETENTION_DAYS, today_date
+    )
+    old_count = len([e for e in existing if e.get("source") == egf_calendar.SOURCE])
+    if old_count > 0 and len(removed) == old_count:
+        print(
+            "Refusing to import: this run would remove ALL %d existing egf-*"
+            " entries - looks like a page/parser problem." % old_count,
+            file=sys.stderr,
+        )
+        return None
+    return merged, added, updated, removed
 
 
 def _today_utc_str():
@@ -954,6 +1031,7 @@ def main(argv=None):
             TWITCH_SOURCE,
             DGOB_SOURCE,
             EGF_CALENDAR_SOURCE,
+            egf_calendar.SOURCE,
             SPEEDGO_SOURCE,
             YOUTUBE_SOURCE,
         ],
@@ -1005,6 +1083,14 @@ def main(argv=None):
         " to fetch (default: current year). The circuit's own finale"
         " spills into the following January, so this rarely needs to"
         " change.",
+    )
+    parser.add_argument(
+        "--egf-full-html-file",
+        help="--source egf: read the EGF calendar page from this file instead of the network",
+    )
+    parser.add_argument(
+        "--egf-today",
+        help="--source egf: today as YYYY-MM-DD (tests; default: today, UTC)",
     )
     parser.add_argument(
         "--egf-html-file",
@@ -1074,7 +1160,7 @@ def main(argv=None):
             print("Failed to fetch DGoB events: %s" % err, file=sys.stderr)
             return 1
 
-        matching = [e for e in raw_events if dgob_matches_categories(e, DGOB_CATEGORIES)]
+        matching = [e for e in raw_events if dgob_is_imported(e)]
         stream_map = load_dgob_stream_map(args.dgob_stream_map)
         channels_by_id = {
             c["id"]: c for c in data.get("channels", []) if isinstance(c, dict)
@@ -1103,6 +1189,11 @@ def main(argv=None):
                 file=sys.stderr,
             )
             return 1
+    elif args.source == egf_calendar.SOURCE:
+        result = _import_egf_full(data, args)
+        if result is None:
+            return 1
+        merged, added, updated, removed = result
     elif args.source == SPEEDGO_SOURCE:
         if args.speedgo_html_file:
             with open(args.speedgo_html_file, "r", encoding="utf-8") as f:

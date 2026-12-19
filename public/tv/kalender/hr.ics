@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere HR
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:egf-calendar-10th-velika-gorica-city-day-go-tournament-2026-12-12@ajiai
+ -labs.github.io
+DTSTAMP:20261219T092536Z
+DTSTART;VALUE=DATE:20261212
+DTEND;VALUE=DATE:20261214
+SUMMARY:10th Velika Gorica City Day Go Tournament
+LOCATION:Velika Gorica\, HR
+DESCRIPTION:EGF Grand Prix Circuit · Level C · Velika Gorica\, Croatia\n\
+ nhttps://gkvg.hr/
+URL:https://gkvg.hr/
+END:VEVENT
+END:VCALENDAR

@@ -147,7 +147,7 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store tools.test_calendar_feed`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store tools.test_calendar_feed tools.test_egf_calendar`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -670,6 +670,34 @@ in BEIDEN. Zeiten wie das Live-Fenster: ein Tag mit `start` von dort für `durat
 sonst ganze Tage. UID `<id>@ajiai-labs.github.io` - eine neu importierte Datei ersetzt den Termin. Kein VALARM (Google
 ignoriert ihn beim Import, die Kalender-App nimmt ihre Vorgabe). PRIVACY.md nennt Google Kalender. Ungeprüft: ob Google
 das Abo von raw.githubusercontent.com annimmt (dort `text/plain`) - beim Nutzer ausprobieren.
+
+## Länderauswahl im Kalender (19.12.2026)
+
+Wunsch des Nutzers: Jeder wählt sein Land (auch mehrere) und hat dessen Turniere in GoTV und im eigenen Kalender, auch
+Städteturniere vor Ort. Kein GoTV-Konto: die Wahl merkt der Browser (`gotv.countries`, auch in „Meine Daten“).
+- Daten: Termine tragen `country` (ISO 3166, „DE“), `city`, `place` (Veranstaltungsort, Adresse) oder `online: true`
+  (`validateTvEvent` übernimmt sie, eine kaputte Angabe fällt weg, der Termin bleibt). Ohne `country`: Übertragungen und
+  Online-Turniere für alle - immer sichtbar.
+- Quellen: DGoB jetzt ALLE Termine in Deutschland (`dgob_is_imported`: alles außer reinen `ausland`-Terminen; vorher nur
+  Bundesliga/Online/DM), mit Ort aus `venue`; „online-turnier“ → `online`. Alle anderen europäischen Länder aus dem
+  EGF-Turnierkalender eurogofed.org/calendar (`tools/egf_calendar.py`, `--source egf`, robots.txt erlaubt es; Deutschland
+  bleibt beim DGoB; Kontaktspalte = Adressen von Personen wird NICHT übernommen; Name = Linktext, die Grand-Prix-Stufe
+  dahinter gehört nicht dazu). Doppelte: eine EGF-Zeile mit einem Termin einer anderen Quelle am selben Tag in derselben
+  Stadt (Klammerzusatz egal) wird übergangen - deshalb tragen Grand-Prix-Termine (`egf-calendar`) jetzt auch `city`/
+  `country` (englischer Name → Code, `egf_calendar.country_code`) und der Schritt läuft im Workflow nach dem Grand Prix.
+  Außerhalb Europas (USA, Japan, Korea) noch keine Quelle.
+- App: `model/countries.ts`, `ui/tv/countries.svelte.ts`, `ui/tv/CountryPicker.svelte` über dem Kalender (Monat und
+  Liste zeigen nur die gewählten Länder plus alles ohne Land; nichts gewählt = alle), an der Karte „Vor Ort · Orsay,
+  Frankreich“ / „Online-Turnier“ (Ländernamen über `Intl.DisplayNames` in der Sprache der Oberfläche). Live bleibt
+  ungefiltert.
+- Abo: `tools/calendar_feed.py` schreibt neben `turniere.ics` (alle, Adresse bleibt für bestehende Abos) je Land
+  `public/tv/kalender/<code>.ics` und `kalender/online.ics` (alles ohne Land); ein Land ohne Turniere behält einen leeren
+  Kalender (Abos bleiben gültig). `LOCATION` = Ort, Adresse, Stadt, Code (Google zeigt die Anfahrt; auch im Google-Link).
+  Der Abo-Kasten zeigt je gewähltem Land ein Abo, dazu Online und Alle.
+- Link-Check: Termine der Quellen `dgob` und `egf` werden nicht geprüft (`ORGANISER_SOURCES`) - Seiten der Veranstalter,
+  täglich neu gelesen, ein toter Link wäre nicht zu reparieren und färbte jeden Lauf rot.
+- Beim Ansehen im Dev-Server: Außerhalb der Desktop-App lädt GoTV `events.json` zuerst von GitHub - neue Felder erscheinen
+  erst nach dem Push (oder die Anfrage in Playwright auf die lokale Datei umleiten).
 
 ## Jetzt auf KGS, Regeln in der Partieliste (28.11.2026)
 

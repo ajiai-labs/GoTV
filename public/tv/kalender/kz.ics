@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere KZ
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:egf-kazakhstan-go-cup-2026-2026-11-21@ajiai-labs.github.io
+DTSTAMP:20261219T092536Z
+DTSTART;VALUE=DATE:20261121
+DTEND;VALUE=DATE:20261123
+SUMMARY:Kazakhstan Go Cup 2026
+LOCATION:Astana\, KZ
+DESCRIPTION:https://docs.google.com/document/d/1Nsh0OiNsxIq-vaOwd2kanxESmO_
+ JFzum/edit?usp=sharing&ouid=118296452725857566306&rtpof=true&sd=true
+URL:https://docs.google.com/document/d/1Nsh0OiNsxIq-vaOwd2kanxESmO_JFzum/ed
+ it?usp=sharing&ouid=118296452725857566306&rtpof=true&sd=true
+END:VEVENT
+END:VCALENDAR

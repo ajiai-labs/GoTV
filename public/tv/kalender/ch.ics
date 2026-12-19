@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere CH
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:egf-winterthurer-samstagsturnier-2026-11-21@ajiai-labs.github.io
+DTSTAMP:20261219T092536Z
+DTSTART;VALUE=DATE:20261121
+DTEND;VALUE=DATE:20261122
+SUMMARY:Winterthurer Samstagsturnier
+LOCATION:Winterthur\, CH
+DESCRIPTION:https://wintigo.org/turniere/herbst/ausschreibung/
+URL:https://wintigo.org/turniere/herbst/ausschreibung/
+END:VEVENT
+END:VCALENDAR

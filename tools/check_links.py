@@ -34,6 +34,12 @@ ERROR_PATH_RE = re.compile(r"404|410|not-?found|error", re.I)
 USER_AGENT = "shinkgs-go-tv-link-checker/1.0 (+https://github.com/ajiai-labs/GoTV)"
 
 
+# Imports of whole tournament calendars (Nutzer 19.12.2026): their links are
+# the organisers' pages, read again by the import every day - a dead one is
+# nothing GoTV can mend and would turn every run red.
+ORGANISER_SOURCES = {"dgob", "egf"}
+
+
 def find_urls_in_events(events_file):
     """Every string value that looks like a URL, anywhere in an event or
     channel object - generic on purpose, so a new URL-bearing field
@@ -68,6 +74,8 @@ def find_urls_in_events(events_file):
                 walk(v, item_id)
 
     for event in data.get("events", []):
+        if event.get("source") in ORGANISER_SOURCES:
+            continue
         walk(event, event.get("id", "?"))
     for channel in data.get("channels", []):
         walk(channel, channel.get("id", "?"))

@@ -22,6 +22,7 @@ SOURCES = (
     "twitch-usgoweb",
     "twitch-yungusengdojang",
     "egf-calendar",
+    "egf",  # after egf-calendar: it skips what the Grand Prix page has
     "speedgo",
     "youtube-rss",  # the "videos" array, not calendar entries
 )

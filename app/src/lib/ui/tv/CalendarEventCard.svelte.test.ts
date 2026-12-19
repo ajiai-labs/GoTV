@@ -31,6 +31,19 @@ const HUNGARIAN_OPEN: TvEvent = {
 };
 
 describe('CalendarEventCard', () => {
+	it('where a tournament is: on site with city and country, or online (Nutzer 19.12.2026)', async () => {
+		const onSite = { ...HUNGARIAN_OPEN, id: 'orsay', country: 'FR', city: 'Orsay' };
+		const { unmount } = await render(CalendarEventCard, { event: onSite, now: NOW });
+		await expect.element(page.getByText('Vor Ort · Orsay, Frankreich')).toBeVisible();
+		await unmount();
+		await render(CalendarEventCard, {
+			event: { ...HUNGARIAN_OPEN, id: 'liga', country: 'DE', online: true },
+			now: NOW
+		});
+		await expect.element(page.getByText('Online-Turnier')).toBeVisible();
+		await expect.element(page.getByText(/Vor Ort/)).not.toBeInTheDocument();
+	});
+
 	it('a coming or running tournament goes into your calendar: Google or a file (Nutzer 19.12.2026)', async () => {
 		const clicked: Array<string> = [];
 		const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (

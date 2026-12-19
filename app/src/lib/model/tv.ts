@@ -77,6 +77,13 @@ export type TvEvent = {
 	ogs_game_ids?: Array<number>;
 	// With "start": how long the broadcast runs (default LIVE_DEFAULT_MINUTES).
 	duration_minutes?: number;
+	// Where it is (Nutzer 19.12.2026, pick your country): ISO 3166 code
+	// ("DE", "FR"; none for broadcasts and tournaments open to all), city and
+	// place (venue, address) of a tournament on site, or online: true.
+	country?: string;
+	city?: string;
+	place?: string;
+	online?: boolean;
 };
 const YOUTUBE_ID_RE = /^[A-Za-z0-9_-]{6,}$/;
 // Live window for events with a precise start time (see getLiveWindow).
@@ -85,6 +92,8 @@ const LIVE_LEAD_MS = 15 * 60 * 1000; // pre-show: count as live 15 min early
 const LIVE_DEFAULT_MINUTES = 240; // a round incl. commentary, if not given
 
 const MAX_DURATION_MINUTES = 48 * 60;
+// a city or a venue with its address, never a whole text
+const MAX_PLACE = 200;
 
 function isStringList(value: unknown): boolean {
 	return Array.isArray(value) && value.every((item) => typeof item === 'string' && !!item.trim());
@@ -290,6 +299,20 @@ export function validateTvEvent(value: Record<string, any>): TvEvent | null | un
 
 	if (value.duration_minutes) {
 		event.duration_minutes = value.duration_minutes;
+	}
+
+	// Where it is (Nutzer 19.12.2026): a broken value is left out, the event stays.
+	if (typeof value.country === 'string' && /^[A-Z]{2}$/.test(value.country)) {
+		event.country = value.country;
+	}
+
+	for (const key of ['city', 'place'] as const) {
+		const text: unknown = value[key];
+		if (typeof text === 'string' && text.trim()) event[key] = text.trim().slice(0, MAX_PLACE);
+	}
+
+	if (value.online === true) {
+		event.online = true;
 	}
 
 	return event;

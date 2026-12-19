@@ -26,6 +26,11 @@ OUT = ROOT / "public" / "tv" / "turniere.ics"
 
 UID_DOMAIN = "ajiai-labs.github.io"
 CALENDAR_NAME = "GoTV – Go-Turniere"
+# one calendar per country beside the one of all (Nutzer 19.12.2026)
+COUNTRY_FOLDER = "kalender"
+COUNTRY_RE = re.compile(r"[a-z]{2}")
+ONLINE_FILE = "online.ics"
+ONLINE_NAME = "GoTV – Online-Turniere und Übertragungen"
 # as the app's live window (getLiveWindow in app/src/lib/model/tv.ts)
 DEFAULT_MINUTES = 240
 MAX_MINUTES = 48 * 60
@@ -105,6 +110,15 @@ def _fold(line):
     return parts
 
 
+def location(event):
+    """Where it is for the calendar app (Google shows the way there): place,
+    city, country code; none for a tournament online."""
+    if event.get("online"):
+        return None
+    parts = [event.get("place"), event.get("city"), event.get("country")]
+    return ", ".join(part for part in parts if part) or None
+
+
 def _details(event):
     return "\n\n".join(text for text in (event.get("notes"), event.get("stream_url")) if text)
 
@@ -123,6 +137,9 @@ def event_lines(event, stamp):
         f"DTEND{kind}:{end}",
         f"SUMMARY:{_escape(event.get('name', ''))}",
     ]
+    where = location(event)
+    if where:
+        lines.append(f"LOCATION:{_escape(where)}")
     details = _details(event)
     if details:
         lines.append(f"DESCRIPTION:{_escape(details)}")
@@ -171,14 +188,14 @@ def feed_events(events, stamp):
     return kept
 
 
-def feed(events, stamp):
+def feed(events, stamp, name=CALENDAR_NAME):
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
         "PRODID:-//GoTV//Go-Turniere//DE",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        f"X-WR-CALNAME:{CALENDAR_NAME}",
+        f"X-WR-CALNAME:{_escape(name)}",
         "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
         "X-PUBLISHED-TTL:PT12H",
     ]
@@ -189,25 +206,42 @@ def feed(events, stamp):
 
 
 def write(source, target, stamp):
-    """Writes the feed; an unreadable events.json leaves the old file."""
+    """Writes all tournaments to target and one calendar per country (plus
+    one for those without, online and broadcasts) to kalender/ beside it.
+    An unreadable events.json leaves every file as it was."""
     try:
         data = json.loads(Path(source).read_text(encoding="utf-8"))
         events = data["events"]
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise ValueError(f"events.json not readable: {error}") from error
     kept = [event for event in feed_events(events, stamp) if timing(event)]
-    text = feed(kept, stamp)
+    _write_if_changed(Path(target), feed(kept, stamp))
+    folder = Path(target).parent / COUNTRY_FOLDER
+    folder.mkdir(exist_ok=True)
+    by_file = {path.name: [] for path in folder.glob("*.ics")}
+    for event in kept:
+        code = (event.get("country") or "").lower()
+        name = f"{code}.ics" if COUNTRY_RE.fullmatch(code) else ONLINE_FILE
+        by_file.setdefault(name, []).append(event)
+    by_file.setdefault(ONLINE_FILE, [])
+    for name, items in by_file.items():
+        title = ONLINE_NAME if name == ONLINE_FILE else f"{CALENDAR_NAME} {name[:-4].upper()}"
+        # a country without tournaments now keeps an empty calendar
+        _write_if_changed(folder / name, feed(items, stamp, title))
+    return len(kept)
+
+
+def _write_if_changed(target, text):
+    """Only the time stamp new: the file stays, the daily import commits nothing."""
     try:
-        old = Path(target).read_bytes().decode("utf-8", "replace")
+        old = target.read_bytes().decode("utf-8", "replace")
     except OSError:
         old = None
-    # Only the time stamp new: the file stays, the daily import commits nothing.
     if old is not None and _without_stamp(old) == _without_stamp(text):
-        return len(kept)
-    temp = Path(target).with_suffix(".ics.tmp")
+        return
+    temp = target.with_suffix(".ics.tmp")
     temp.write_bytes(text.encode("utf-8"))
     temp.replace(target)
-    return len(kept)
 
 
 def _without_stamp(text):

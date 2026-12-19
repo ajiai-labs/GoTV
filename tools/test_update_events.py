@@ -317,23 +317,23 @@ class ParseDgobDatetimeTest(unittest.TestCase):
         )
 
 
-class DgobMatchesCategoriesTest(unittest.TestCase):
-    def test_matches_when_any_category_slug_is_in_the_target_set(self):
-        raw = {"categories": [{"slug": "go-bundesliga"}, {"slug": "inland"}]}
-        self.assertTrue(
-            update_events.dgob_matches_categories(raw, update_events.DGOB_CATEGORIES)
-        )
-
-    def test_does_not_match_an_unrelated_event(self):
+class DgobIsImportedTest(unittest.TestCase):
+    # Nutzer 19.12.2026: every tournament in Germany (city tournaments too),
+    # not only Bundesliga/online/championships - foreign ones come from the EGF.
+    def test_a_city_tournament_in_germany_is_imported(self):
         raw = {"categories": [{"slug": "wochenendturnier"}, {"slug": "inland"}]}
-        self.assertFalse(
-            update_events.dgob_matches_categories(raw, update_events.DGOB_CATEGORIES)
-        )
+        self.assertTrue(update_events.dgob_is_imported(raw))
 
-    def test_handles_a_missing_categories_list(self):
-        self.assertFalse(
-            update_events.dgob_matches_categories({}, update_events.DGOB_CATEGORIES)
-        )
+    def test_a_tournament_abroad_is_left_to_the_egf(self):
+        raw = {"categories": [{"slug": "ausland"}, {"slug": "wochenendturnier"}]}
+        self.assertFalse(update_events.dgob_is_imported(raw))
+
+    def test_inland_wins_over_ausland(self):
+        raw = {"categories": [{"slug": "ausland"}, {"slug": "inland"}]}
+        self.assertTrue(update_events.dgob_is_imported(raw))
+
+    def test_an_event_without_categories_is_imported(self):
+        self.assertTrue(update_events.dgob_is_imported({}))
 
 
 class DgobFixtureTest(unittest.TestCase):
@@ -352,19 +352,44 @@ class DgobFixtureTest(unittest.TestCase):
         self.assertIn(22103, self.events_by_id)  # multi-day, genuinely all-day
         self.assertIn(10002873, self.events_by_id)  # Bundesliga, all_day bug
 
-    def test_category_matching_against_the_fixture(self):
-        matching_ids = {
-            e["id"]
-            for e in self.fixture["events"]
-            if update_events.dgob_matches_categories(e, update_events.DGOB_CATEGORIES)
-        }
-        # 7 go-bundesliga + 2 deutsche-meisterschaft (22103, 23400) - verified
-        # live against the real API on 2026-11-13 (see task report) and
-        # cross-checked against this exact fixture.
-        self.assertEqual(len(matching_ids), 9)
-        self.assertIn(22103, matching_ids)
-        self.assertIn(10002873, matching_ids)
-        self.assertNotIn(22109, matching_ids)  # Herkules Cup - not a target category
+    def test_imports_everything_but_the_tournaments_abroad(self):
+        imported = {e["id"] for e in self.fixture["events"] if update_events.dgob_is_imported(e)}
+        # 35 in the fixture, 3 abroad: Braga, Velika Gorica, 's-Hertogenbosch
+        self.assertEqual(len(imported), 32)
+        self.assertIn(22109, imported)  # Herkules Cup, a city tournament in Kassel
+        self.assertIn(10002873, imported)
+        self.assertNotIn(23300, imported)
+        self.assertNotIn(23496, imported)
+
+    def test_a_tournament_on_site_carries_country_city_and_place(self):
+        tv_event = update_events.dgob_event_to_tv_event(
+            self.events_by_id[22109], {"by_dgob_id": {}, "by_category": {}}, {}
+        )
+        self.assertEqual(tv_event["country"], "DE")
+        self.assertEqual(tv_event["city"], "Kassel")
+        self.assertEqual(
+            tv_event["place"], "Stadtteilzentrum Vorderer Westen / Kassel, Elfbuchenstr 3"
+        )
+        self.assertNotIn("online", tv_event)
+        self.assertNotIn("notes", tv_event)
+
+    def test_an_online_tournament_is_marked_online_with_its_servers_in_the_notes(self):
+        tv_event = update_events.dgob_event_to_tv_event(
+            self.events_by_id[10002873], {"by_dgob_id": {}, "by_category": {}}, {}
+        )
+        self.assertEqual(tv_event["country"], "DE")
+        self.assertIs(tv_event["online"], True)
+        self.assertNotIn("city", tv_event)
+        self.assertNotIn("place", tv_event)
+        self.assertEqual(tv_event["notes"], "Online (OGS, KGS, Telegram, Discord)")
+
+    def test_without_a_venue_only_the_country(self):
+        tv_event = update_events.dgob_event_to_tv_event(
+            self.events_by_id[23051], {"by_dgob_id": {}, "by_category": {}}, {}
+        )
+        self.assertEqual(tv_event["country"], "DE")
+        self.assertNotIn("city", tv_event)
+        self.assertNotIn("place", tv_event)
 
     def test_maps_a_genuinely_all_day_multi_day_event(self):
         raw = self.events_by_id[22103]
@@ -379,7 +404,7 @@ class DgobFixtureTest(unittest.TestCase):
         self.assertEqual(tv_event["region"], "de")
         self.assertEqual(tv_event["platform"], "other")
         self.assertEqual(tv_event["source"], "dgob")
-        self.assertEqual(tv_event["notes"], "Stadtteilzentrum Vorderer Westen / Kassel")
+        self.assertEqual(tv_event["city"], "Kassel")
 
     def test_maps_the_bundesliga_all_day_flag_bug_as_timed(self):
         # all_day=true but the LOCAL start_date clock time is 20:00, not
@@ -554,10 +579,11 @@ class DgobVideoLinksTest(unittest.TestCase):
         self.assertEqual(tv_event["stream_url"], "https://www.twitch.tv/egf_games")
         self.assertEqual(
             tv_event["notes"],
-            "Schloss Hundisburg · Weitere Streams: "
+            "Weitere Streams: "
             "https://www.twitch.tv/europeangofederation, "
             "https://www.youtube.com/@JuppTube",
         )
+        self.assertEqual(tv_event["place"], "Schloss Hundisburg")
 
     def test_page_without_video_stays_other_with_the_tournament_page(self):
         raw = self.raw('<a href="https://www.dgob.de/">Ausschreibung</a>')
@@ -862,7 +888,7 @@ class DgobMainIntegrationTest(unittest.TestCase):
                         ]
                     )
             self.assertEqual(exit_code, 0)
-            self.assertIn("Would add 9 event(s):", out.getvalue())
+            self.assertIn("Would add 32 event(s):", out.getvalue())
             self.assertEqual(
                 json.loads(events_path.read_text(encoding="utf-8")), original
             )
@@ -888,7 +914,7 @@ class DgobMainIntegrationTest(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             written = json.loads(events_path.read_text(encoding="utf-8"))
             dgob_events = [e for e in written["events"] if e["source"] == "dgob"]
-            self.assertEqual(len(dgob_events), 9)
+            self.assertEqual(len(dgob_events), 32)
             self.assertTrue(all(e["region"] == "de" for e in dgob_events))
 
     def test_second_run_against_the_same_data_is_a_no_op(self):
@@ -1010,13 +1036,13 @@ class DgobMainIntegrationTest(unittest.TestCase):
             original = {"events": [old_dgob], "channels": []}
             events_path.write_text(json.dumps(original), encoding="utf-8")
 
-            # Fetch succeeds but returns 0 events matching our target
-            # categories while total > 0 - fetch_dgob_events itself does
-            # not raise, so the all-would-be-removed guard in main() is
-            # what has to catch this.
+            # Fetch succeeds but returns 0 events to import (only one abroad)
+            # while total > 0 - fetch_dgob_events itself does not raise, so
+            # the all-would-be-removed guard in main() is what has to catch
+            # this.
             payload = {
                 "total": 1,
-                "events": [{"id": 1, "categories": [{"slug": "unrelated"}]}],
+                "events": [{"id": 1, "categories": [{"slug": "ausland"}]}],
                 "next_rest_url": None,
             }
             with mock.patch.object(update_events, "_fetch_json", return_value=payload):
@@ -1231,6 +1257,65 @@ class MergeEgfBtEventsTest(unittest.TestCase):
         self.assertIn(dgob_entry, merged)
 
 
+EGF_FULL_FIXTURE_PATH = (
+    Path(__file__).resolve().parent / "testdata" / "egf-full-calendar-sample.html"
+)
+
+
+class EgfFullCalendarMainIntegrationTest(unittest.TestCase):
+    """main() --source egf (all EGF member countries, Nutzer 19.12.2026)."""
+
+    def run_main(self, events_path, *extra):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = update_events.main(
+                [
+                    "--source",
+                    "egf",
+                    "--events-file",
+                    str(events_path),
+                    "--egf-full-html-file",
+                    str(EGF_FULL_FIXTURE_PATH),
+                    "--egf-today",
+                    "2026-01-01",
+                    *extra,
+                ]
+            )
+        return code, out.getvalue()
+
+    def test_writes_the_tournaments_of_every_country_but_germany(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            events_path = Path(tmp) / "events.json"
+            events_path.write_text(json.dumps({"events": [], "channels": []}), encoding="utf-8")
+            code, out = self.run_main(events_path)
+            self.assertEqual(code, 0, out)
+            written = json.loads(events_path.read_text(encoding="utf-8"))["events"]
+            self.assertEqual(len(written), 11)
+            self.assertEqual({e["source"] for e in written}, {"egf"})
+            self.assertNotIn("DE", {e.get("country") for e in written})
+            self.assertIn("FR", {e.get("country") for e in written})
+            # a second run changes nothing
+            code, out = self.run_main(events_path, "--dry-run")
+            self.assertIn("No changes", out)
+
+    def test_a_page_without_tournaments_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            events_path = Path(tmp) / "events.json"
+            empty = Path(tmp) / "empty.html"
+            empty.write_text("<html></html>", encoding="utf-8")
+            original = {"events": [], "channels": []}
+            events_path.write_text(json.dumps(original), encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stderr(out):
+                code = update_events.main(
+                    ["--source", "egf", "--events-file", str(events_path),
+                     "--egf-full-html-file", str(empty)]
+                )
+            self.assertEqual(code, 1)
+            self.assertIn("Refusing to import", out.getvalue())
+            self.assertEqual(json.loads(events_path.read_text(encoding="utf-8")), original)
+
+
 class EgfCalendarMainIntegrationTest(unittest.TestCase):
     """main() --source egf-calendar end-to-end, via --egf-html-file (no
     real HTTP call) - mirrors DgobMainIntegrationTest."""
@@ -1284,6 +1369,23 @@ class EgfCalendarMainIntegrationTest(unittest.TestCase):
             egf_events = [e for e in written["events"] if e["source"] == "egf-calendar"]
             self.assertEqual(len(egf_events), 1)
             self.assertEqual(egf_events[0]["region"], "intl")
+            # city and country, so the country picker finds it and --source
+            # egf does not add the same tournament again
+            self.assertEqual(egf_events[0]["city"], "Sampletown")
+            self.assertNotIn("country", egf_events[0])  # "Sampleland" is no country
+
+    def test_a_grand_prix_tournament_carries_city_and_country_code(self):
+        raw = {
+            "name": "Hungarian Open",
+            "url": "https://example.org",
+            "date_start": "2026-11-21",
+            "date_end": "2026-11-22",
+            "city": "Budapest",
+            "country": "Hungary",
+            "level": "C",
+        }
+        tv_event = update_events.egf_calendar_event_to_tv_event(raw)
+        self.assertEqual((tv_event["city"], tv_event["country"]), ("Budapest", "HU"))
 
     def test_second_run_against_the_same_data_is_a_no_op(self):
         with tempfile.TemporaryDirectory() as tmp:

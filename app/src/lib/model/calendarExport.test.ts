@@ -17,6 +17,7 @@ const cases = shared.cases as unknown as Array<{
 	event: TvEvent;
 	lines: Array<string> | null;
 	google: string | null;
+	location?: string | null;
 }>;
 
 describe('an event for your own calendar (Nutzer 19.12.2026)', () => {
@@ -50,6 +51,8 @@ describe('an event for your own calendar (Nutzer 19.12.2026)', () => {
 			expect(link.searchParams.get('action')).toBe('TEMPLATE');
 			expect(link.searchParams.get('text')).toBe(item.event.name);
 			expect(link.searchParams.get('dates')).toBe(item.google);
+			if (item.location !== undefined)
+				expect(link.searchParams.get('location')).toBe(item.location);
 		}
 		const details = new URL(googleCalendarUrl(cases[0].event) ?? '').searchParams.get('details');
 		expect(details).toBe('Runde 1\n\nhttps://www.twitch.tv/egfgo');
@@ -65,5 +68,12 @@ describe('an event for your own calendar (Nutzer 19.12.2026)', () => {
 		);
 		const google = new URL(urls.google);
 		expect(google.searchParams.get('cid')).toBe(urls.webcal);
+		// one calendar per country, one for online and broadcasts
+		expect(subscribeUrls('FR').feed).toBe(
+			'https://raw.githubusercontent.com/ajiai-labs/GoTV/master/public/tv/kalender/fr.ics'
+		);
+		expect(subscribeUrls('online').feed).toBe(
+			'https://raw.githubusercontent.com/ajiai-labs/GoTV/master/public/tv/kalender/online.ics'
+		);
 	});
 });

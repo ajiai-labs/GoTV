@@ -902,6 +902,41 @@ describe('getLiveEventForGame', () => {
 		expect(getLiveEventForGame(eventGame(), events, {}, now)).toBe(null);
 	});
 });
+describe('validateTvEvent: where it is (Nutzer 19.12.2026)', () => {
+	const base = {
+		id: 'x',
+		name: 'X',
+		date_start: '2027-01-01',
+		platform: 'other',
+		stream_url: 'https://example.org'
+	};
+
+	it('keeps country, city, place and online', () => {
+		const event = validateTvEvent({
+			...base,
+			country: 'DE',
+			city: ' Kassel ',
+			place: 'Stadtteilzentrum, Elfbuchenstr 3',
+			online: true
+		});
+		expect(event).toMatchObject({
+			country: 'DE',
+			city: 'Kassel',
+			place: 'Stadtteilzentrum, Elfbuchenstr 3',
+			online: true
+		});
+	});
+
+	it('a broken place is left out, the event stays', () => {
+		const event = validateTvEvent({ ...base, country: 'deu', city: 3, place: '  ', online: 'yes' });
+		expect(event).toBeTruthy();
+		expect(event).not.toHaveProperty('country');
+		expect(event).not.toHaveProperty('city');
+		expect(event).not.toHaveProperty('place');
+		expect(event).not.toHaveProperty('online');
+	});
+});
+
 describe('validateTvEvent kgs fields', () => {
 	const base = {
 		id: 'e',

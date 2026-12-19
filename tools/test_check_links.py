@@ -164,6 +164,32 @@ class FindUrlsInEventsTest(unittest.TestCase):
             self.assertEqual(check_links.find_urls_in_events(events_path), {})
 
 
+class OrganiserLinksTest(unittest.TestCase):
+    def test_links_of_the_dgob_and_egf_imports_are_not_checked(self):
+        # Nutzer 19.12.2026: every tournament of DGoB and EGF - their pages
+        # belong to the organisers, the import reads them again every day, and
+        # a dead one is nothing GoTV can mend (it would turn every run red).
+        with tempfile.TemporaryDirectory() as tmp:
+            events_path = Path(tmp) / "events.json"
+            events_path.write_text(
+                json.dumps(
+                    {
+                        "events": [
+                            {"id": "dgob-1", "source": "dgob", "stream_url": "https://club.example/a"},
+                            {"id": "egf-1", "source": "egf", "stream_url": "https://club.example/b"},
+                            {"id": "hand", "stream_url": "https://checked.example/c"},
+                            {"id": "gp", "source": "egf-calendar", "stream_url": "https://checked.example/d"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            found = check_links.find_urls_in_events(events_path)
+            self.assertEqual(
+                sorted(found), ["https://checked.example/c", "https://checked.example/d"]
+            )
+
+
 class FindUrlsInUiDirTest(unittest.TestCase):
     def test_finds_literal_urls_in_js_files(self):
         with tempfile.TemporaryDirectory() as tmp:

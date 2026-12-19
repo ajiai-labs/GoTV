@@ -8,7 +8,8 @@
 	// official stream embed (two-click), and an optional "SGF nachspielen"
 	// shortcut when the event carries a recorded SGF. Used by the Kalender page
 	// and by the Live page (currently-live entries, like the old TvScreen).
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { locale, t } from '#lib/i18n/index.svelte.ts';
+	import { placeOf } from '#lib/model/countries.ts';
 	import StreamEmbed from './StreamEmbed.svelte';
 	import ReplayGameList from './ReplayGameList.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
@@ -110,6 +111,8 @@
 	}
 
 	let currentTime = $derived(now === undefined ? Date.now() : now);
+	// on site in a city or online (Nutzer 19.12.2026)
+	let place = $derived(placeOf(event, locale()));
 	// Finished: the result may be shown - the winner only on request, so a
 	// tournament can still be replayed without knowing it.
 	let isOver = $derived(getLiveWindow(event).end.getTime() < currentTime);
@@ -146,6 +149,13 @@
 		{/if}
 	</header>
 	<p class="CalendarEvent-date">{formatEventDateRange(event)}</p>
+	{#if place}
+		<p class="CalendarEvent-place">
+			{place.online
+				? t('app.calendarCard.online')
+				: t('app.calendarCard.onSite', { place: place.text })}
+		</p>
+	{/if}
 	{#if !isOver}
 		<AddToCalendar {event} />
 	{/if}
@@ -276,6 +286,12 @@
 		text-decoration: underline;
 		cursor: pointer;
 		font: inherit;
+	}
+
+	.CalendarEvent-place {
+		margin: 4px 0 0;
+		font-size: 0.92em;
+		font-weight: 600;
 	}
 
 	.CalendarEvent-notes {

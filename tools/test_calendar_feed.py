@@ -98,6 +98,55 @@ class FeedTest(unittest.TestCase):
             calendar_feed.write(source, target, datetime(2026, 12, 20, 8, tzinfo=timezone.utc))
             self.assertIn(b"DTSTAMP:20261220T080000Z", target.read_bytes())
 
+    def test_one_calendar_per_country_and_one_for_online(self):
+        # Nutzer 19.12.2026: pick your country, subscribe to its tournaments
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "events.json"
+            target = Path(folder) / "turniere.ics"
+            source.write_text(
+                json.dumps(
+                    {
+                        "events": [
+                            event(id="kassel", name="Kassel", date_start="2027-02-01", country="DE"),
+                            event(id="liga", name="Liga", date_start="2027-02-02", country="DE", online=True),
+                            event(id="orsay", name="Orsay", date_start="2027-02-03", country="FR"),
+                            event(id="stream", name="Stream", date_start="2027-02-04"),
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            calendar_feed.write(source, target, STAMP)
+            read = lambda name: (Path(folder) / "kalender" / name).read_bytes().decode("utf-8")
+            self.assertEqual(self._summaries(read("de.ics")), ["Kassel", "Liga"])
+            self.assertEqual(self._summaries(read("fr.ics")), ["Orsay"])
+            self.assertEqual(self._summaries(read("online.ics")), ["Stream"])
+            self.assertEqual(
+                self._summaries(target.read_bytes().decode("utf-8")),
+                ["Kassel", "Liga", "Orsay", "Stream"],
+            )
+            self.assertIn("X-WR-CALNAME:GoTV – Go-Turniere FR\r\n", read("fr.ics"))
+            self.assertIn("X-WR-CALNAME:GoTV – Online-Turniere und Übertragungen\r\n", read("online.ics"))
+
+    def test_a_country_without_tournaments_now_keeps_an_empty_calendar(self):
+        # whoever subscribed keeps a working address
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "events.json"
+            target = Path(folder) / "turniere.ics"
+            (Path(folder) / "kalender").mkdir()
+            (Path(folder) / "kalender" / "it.ics").write_text("old", encoding="utf-8")
+            (Path(folder) / "kalender" / "notes.txt").write_text("keep", encoding="utf-8")
+            source.write_text(json.dumps({"events": []}), encoding="utf-8")
+            calendar_feed.write(source, target, STAMP)
+            italy = (Path(folder) / "kalender" / "it.ics").read_bytes().decode("utf-8")
+            self.assertTrue(italy.startswith("BEGIN:VCALENDAR"))
+            self.assertNotIn("BEGIN:VEVENT", italy)
+            self.assertEqual((Path(folder) / "kalender" / "notes.txt").read_text(), "keep")
+
+    @staticmethod
+    def _summaries(text):
+        return [line[8:] for line in text.split("\r\n") if line.startswith("SUMMARY:")]
+
     def test_nothing_readable_writes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "events.json"

@@ -41,7 +41,7 @@ jobs:
       - name: Run import/link tests
         id: tests
         run: |
-          python3 -m unittest tools.test_update_events tools.test_check_links tools.test_speedgo tools.test_youtube_videos tools.test_calendar_feed -v 2>&1 | tee /tmp/dgob-workflow.log
+          python3 -m unittest tools.test_update_events tools.test_check_links tools.test_speedgo tools.test_youtube_videos tools.test_calendar_feed tools.test_egf_calendar -v 2>&1 | tee /tmp/dgob-workflow.log
 
       - name: Import DGoB events
         id: import
@@ -81,6 +81,18 @@ jobs:
         id: import_egf_calendar
         run: |
           python3 tools/update_events.py --source egf-calendar 2>&1 | tee -a /tmp/dgob-workflow.log
+
+      # Tournaments of every EGF member country (Nutzer 19.12.2026, pick your
+      # country - tools/egf_calendar.py): after the Grand Prix step, so a
+      # tournament on both pages is kept once. Germany comes from the DGoB.
+      # A website: if it fails, the other sources are still committed and the
+      # failure alarm below reports it.
+      - name: Import EGF tournament calendar (all countries)
+        id: import_egf_all
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python3 tools/update_events.py --source egf 2>&1 | tee -a /tmp/dgob-workflow.log
 
       # Speed Go Championship bracket (speedgochampionship.com/bracket, see
       # tools/speedgo.py): upcoming matches as entries, OGS games of played
@@ -127,12 +139,12 @@ jobs:
       - name: Commit and push if events.json changed
         id: commit
         run: |
-          if git diff --quiet -- public/tv/events.json public/tv/turniere.ics; then
+          if [ -z "$(git status --porcelain -- public/tv/events.json public/tv/turniere.ics public/tv/kalender)" ]; then
             echo "No changes to commit."
           else
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add public/tv/events.json public/tv/turniere.ics
+            git add public/tv/events.json public/tv/turniere.ics public/tv/kalender
             git commit -m "chore(tv): update DGoB/EGF/Speed Go events"
             git push
           fi
@@ -151,6 +163,7 @@ jobs:
           steps.import_twitch.outcome == 'success' &&
           steps.import_twitch_more.outcome == 'success' &&
           steps.import_egf_calendar.outcome == 'success' &&
+          steps.import_egf_all.outcome == 'success' &&
           steps.import_speedgo.outcome == 'success' &&
           steps.import_youtube.outcome == 'success' &&
           steps.calendar_feed.outcome == 'success' &&
@@ -174,6 +187,7 @@ jobs:
            steps.import_twitch.outcome == 'failure' ||
            steps.import_twitch_more.outcome == 'failure' ||
            steps.import_egf_calendar.outcome == 'failure' ||
+           steps.import_egf_all.outcome == 'failure' ||
            steps.import_speedgo.outcome == 'failure' ||
            steps.import_youtube.outcome == 'failure' ||
            steps.calendar_feed.outcome == 'failure' ||

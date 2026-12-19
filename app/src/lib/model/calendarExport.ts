@@ -14,8 +14,16 @@ const MAX_MINUTES = 48 * 60;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
 
-// The subscription feed next to events.json on GitHub.
-const FEED_URL = REMOTE_EVENTS_URL.replace(/events\.json$/, 'turniere.ics');
+// The subscription feeds next to events.json on GitHub (tools/calendar_feed.py):
+// all tournaments, one calendar per country, one for those without (online,
+// broadcasts).
+const FEED_BASE = REMOTE_EVENTS_URL.replace(/events\.json$/, '');
+// 'all', 'online' or a country code ("DE")
+export type Feed = string;
+const feedUrl = (feed: Feed) =>
+	feed === 'all'
+		? `${FEED_BASE}turniere.ics`
+		: `${FEED_BASE}kalender/${feed === 'online' ? 'online' : feed.toLowerCase()}.ics`;
 
 type Timing = { allDay: boolean; start: string; end: string };
 
@@ -97,6 +105,13 @@ function fold(line: string): Array<string> {
 	return parts;
 }
 
+// Where it is (calendar apps show the way there): place, city, country
+// code - none for a tournament online.
+export function locationOf(event: TvEvent): string | null {
+	if (event.online) return null;
+	return [event.place, event.city, event.country].filter((part) => !!part).join(', ') || null;
+}
+
 const detailsOf = (event: TvEvent) =>
 	[event.notes, event.stream_url].filter((text) => !!text).join('\n\n');
 
@@ -112,6 +127,8 @@ export function eventLines(event: TvEvent, stamp: Date): Array<string> | null {
 		`DTEND${kind}:${timing.end}`,
 		`SUMMARY:${escapeText(event.name)}`
 	];
+	const where = locationOf(event);
+	if (where) lines.push(`LOCATION:${escapeText(where)}`);
 	const details = detailsOf(event);
 	if (details) lines.push(`DESCRIPTION:${escapeText(details)}`);
 	if (SAFE_URL.test(event.stream_url ?? '')) lines.push(`URL:${event.stream_url}`);
@@ -151,15 +168,18 @@ export function googleCalendarUrl(event: TvEvent): string | null {
 	});
 	const details = detailsOf(event);
 	if (details) params.set('details', details);
+	const where = locationOf(event);
+	if (where) params.set('location', where);
 	return `https://calendar.google.com/calendar/render?${params}`;
 }
 
-// All tournaments to subscribe to: the address for any calendar app, as
-// webcal:// (opens the app) and as Google's "add by URL".
-export function subscribeUrls() {
-	const webcal = FEED_URL.replace(/^https:/, 'webcal:');
+// A calendar to subscribe to: the address for any calendar app, as webcal://
+// (opens the app) and as Google's "add by URL".
+export function subscribeUrls(feed: Feed = 'all') {
+	const url = feedUrl(feed);
+	const webcal = url.replace(/^https:/, 'webcal:');
 	return {
-		feed: FEED_URL,
+		feed: url,
 		webcal,
 		google: `https://calendar.google.com/calendar/render?${new URLSearchParams({ cid: webcal })}`
 	};
