@@ -62,10 +62,11 @@ function timingOf(event: TvEvent): Timing | null {
 
 // events.json is edited by pull requests and filled by imports: a line break
 // or control character must never start a calendar line of its own.
+// C0 except tab, DEL, C1 and the Unicode line and paragraph separators
 // eslint-disable-next-line no-control-regex -- exactly these are removed
-const CONTROL = /[\x00-\x08\x0a-\x1f\x7f]/g;
-// eslint-disable-next-line no-control-regex -- an https address, nothing else in it
-const SAFE_URL = /^https:\/\/[^\s\x00-\x1f\x7f]+$/;
+const CONTROL = /[\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]/g;
+// only the characters of an address (RFC 3986)
+const SAFE_URL = /^https:\/\/[A-Za-z0-9\-._~:/?#[\]@!$&'()*+,;=%]+$/;
 
 const escapeText = (text: string) =>
 	text

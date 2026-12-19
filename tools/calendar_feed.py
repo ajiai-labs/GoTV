@@ -71,9 +71,11 @@ def timing(event):
 
 # events.json is edited by pull requests and filled by imports: a line break
 # or control character must never start a calendar line of its own.
-CONTROL_RE = re.compile(r"[\x00-\x08\x0a-\x1f\x7f]")
+# C0 except tab, DEL, C1 and the Unicode line and paragraph separators
+CONTROL_RE = re.compile(r"[\x00-\x08\x0a-\x1f\x7f-\x9f\u2028\u2029]")
 BREAK_RE = re.compile(r"\r\n|\r|\n")
-SAFE_URL_RE = re.compile(r"^https://[^\s\x00-\x1f\x7f]+$")
+# only the characters of an address (RFC 3986), matched to the very end (fullmatch)
+SAFE_URL_RE = re.compile(r"https://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
 
 
 def _escape(text):
@@ -124,7 +126,7 @@ def event_lines(event, stamp):
     details = _details(event)
     if details:
         lines.append(f"DESCRIPTION:{_escape(details)}")
-    if SAFE_URL_RE.match(event.get("stream_url") or ""):
+    if SAFE_URL_RE.fullmatch(event.get("stream_url") or ""):
         lines.append(f"URL:{event['stream_url']}")
     lines.append("END:VEVENT")
     return [part for line in lines for part in _fold(line)]

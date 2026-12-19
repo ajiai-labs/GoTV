@@ -164,6 +164,27 @@
    "google": "20270301/20270302"
   },
   {
+   "name": "a line break at the end of the address, Unicode line separators and C1 controls",
+   "event": {
+    "id": "trail x",
+    "name": "A BC ",
+    "date_start": "2027-03-02",
+    "platform": "other",
+    "stream_url": "https://example.org/b\n"
+   },
+   "lines": [
+    "BEGIN:VEVENT",
+    "UID:trailx@ajiai-labs.github.io",
+    "DTSTAMP:20261219T080000Z",
+    "DTSTART;VALUE=DATE:20270302",
+    "DTEND;VALUE=DATE:20270303",
+    "SUMMARY:ABC",
+    "DESCRIPTION:https://example.org/b\\n",
+    "END:VEVENT"
+   ],
+   "google": "20270302/20270303"
+  },
+  {
    "name": "no readable date: left out",
    "event": {
     "id": "kaputt",
