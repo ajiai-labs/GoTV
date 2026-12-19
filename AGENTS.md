@@ -33,8 +33,12 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 
 ## Letzter Stand (19.12.2026)
 
-**Erledigt (19.12., alles auf `feature/go-tv` und `master` gepusht, noch KEIN Desktop-Release - die Funktionen kommen
-in die Apps erst mit dem nächsten Tag `desktop-v…`, Nutzer fragen):**
+**Erledigt (19.12.):** Desktop-Release **0.4.20** (Nutzer: „Committen, pushen und taggen“, nachdem die Befunde behoben
+sind; Tag `desktop-v0.4.20` auf `3fb5c23`). Vorher geprüft: Codex (11 Befunde, nichts kritisch, alle behoben in
+`1598d19`: Länge der Bundesliga, Abo-Felder ohne Text, EGF-Kennung mit Stadt, Parallelturniere, Abo-Datei je Land, leerer
+Kalender mit Komponente, Ende vor Beginn, Archivabrufe nacheinander, keine eigenen Partien, Eintrag ohne Weiß, Anhalten in
+der Pause) und DeepSeek V4 Pro (1 Befund: das Abo verwirft, was die App verwirft, `3fb5c23`). MiniMax lief ins
+Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
 - Go lernen: Ausbau aus dem Worktree `shinkgs-lernen-ausbau` zusammengeführt (Freigabe des Nutzers), dazu „‹ Zurück“ /
   „Vor ›“ zwischen den Aufgaben und der G8-Fix in 4-4 (Abschnitt „Go lernen“: Gleichstand < 0,5 Punkte entscheidet die
   Kurslogik). Die geplante exakte Endspielrechnung (Minimax) ist damit nicht mehr nötig - wieder aufgreifen nur, wenn
