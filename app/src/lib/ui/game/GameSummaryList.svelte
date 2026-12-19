@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A list of game summaries (archive of a user, own unfinished games):
-	// type, players (dot at the winner), result, rules and date - or
+	// type, players (dot at the winner), date, result and rules - or
 	// "Läuft gerade" for a game in play. With `player` set, the result is
 	// marked as won or lost from that player's view.
 	import { onMount } from 'svelte';
@@ -71,6 +71,8 @@
 						{game.type === 'review' ? t('play.summary.inReview') : t('play.summary.playingNow')}
 					</span>
 				{:else}
+					<!-- the date first, always as wide: the days stand in one column (Nutzer 19.12.2026) -->
+					<span class="GameSummaryList-item-date">{formatLocaleDateTime(game.timestamp)}</span>
 					<span class="GameSummaryList-item-result-rules">
 						{#if game.score}
 							<span class="GameSummaryList-item-result">
@@ -85,7 +87,6 @@
 							</span>
 						{/if}
 					</span>
-					<span class="GameSummaryList-item-date">{formatLocaleDateTime(game.timestamp)}</span>
 				{/if}
 			</span>
 		</button>
@@ -191,7 +192,9 @@
 	}
 
 	.GameSummaryList-item-date {
+		min-width: 11em;
 		font-size: 0.93em;
+		font-variant-numeric: tabular-nums;
 	}
 
 	@media (max-width: 520px) {

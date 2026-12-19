@@ -33,4 +33,23 @@ describe('GameSummaryList', () => {
 		await render(GameSummaryList, { games, onSelect: vi.fn() });
 		await expect.poll(() => page.getByRole('button').elements().length).toBe(20);
 	});
+
+	it('the date first, in one column: the days are seen at a glance (Nutzer 19.12.2026)', async () => {
+		const games = [
+			{ ...summaries[0], timestamp: '2026-12-09T21:54:00.000Z' },
+			{ ...summaries[0], timestamp: '2026-12-19T07:51:00.000Z', score: 8.5 }
+		];
+		await render(GameSummaryList, { games, player: 'gotvfan', onSelect: vi.fn() });
+		await expect.poll(() => page.getByRole('button').elements().length).toBe(2);
+		const rows = page.getByRole('button').elements();
+		const parts = rows.map((row) => ({
+			date: row.querySelector('.GameSummaryList-item-date')!,
+			result: row.querySelector('.GameSummaryList-item-result')!
+		}));
+		for (const { date, result } of parts)
+			expect(date.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		// a short date ("9. Dez.") and a long one ("19. Dez."): the results still line up
+		const left = parts.map(({ result }) => Math.round(result.getBoundingClientRect().left));
+		expect(left[0]).toBe(left[1]);
+	});
 });
