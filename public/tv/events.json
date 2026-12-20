@@ -701,6 +701,19 @@
       "place": "SAALBAU Gallus, Frankenallee 111"
     },
     {
+      "id": "dgob-23710",
+      "name": "Messeturnier Hannover 2027",
+      "date_start": "2027-04-10",
+      "platform": "other",
+      "stream_url": "https://www.hannover-go.de/messeturnier/messeturnier-2027-ausschreibung/",
+      "region": "de",
+      "source": "dgob",
+      "date_end": "2027-04-11",
+      "country": "DE",
+      "city": "Hannover",
+      "place": "Kulturtreff Hainholz / Hannover, Voltmerstraße 36"
+    },
+    {
       "id": "dgob-10002878",
       "name": "Go-Bundesliga",
       "date_start": "2027-04-15",
@@ -896,66 +909,6 @@
       "country": "DE",
       "city": "Dörverden",
       "place": "Tagungshaus Drübberholz, Drübber 4"
-    },
-    {
-      "id": "egf-2-brno-z-2026-09-18-brno",
-      "name": "2. Brno září!",
-      "date_start": "2026-09-18",
-      "platform": "other",
-      "stream_url": "https://goweb.cz/kalendar-akci/",
-      "region": "intl",
-      "source": "egf",
-      "date_end": "2026-09-20",
-      "country": "CZ",
-      "city": "Brno"
-    },
-    {
-      "id": "egf-hungarian-cup-2026-2026-09-19-budapest",
-      "name": "Hungarian Cup 2026",
-      "date_start": "2026-09-19",
-      "platform": "other",
-      "stream_url": "https://goszovetseg.hu/?page=competition&mode=readid&compid=1102",
-      "region": "intl",
-      "source": "egf",
-      "date_end": "2026-09-20",
-      "country": "HU",
-      "city": "Budapest"
-    },
-    {
-      "id": "egf-viii-rzeszowski-turniej-go-2026-09-19-rzesz-w",
-      "name": "VIII Rzeszowski Turniej Go",
-      "date_start": "2026-09-19",
-      "platform": "other",
-      "stream_url": "https://roundsboard.com/tournaments/viii-rzeszowski-turniej-go",
-      "region": "intl",
-      "source": "egf",
-      "date_end": "2026-09-20",
-      "country": "PL",
-      "city": "Rzeszów"
-    },
-    {
-      "id": "egf-european-student-championships-2026-09-19-zmir",
-      "name": "European Student Championships",
-      "date_start": "2026-09-19",
-      "platform": "other",
-      "stream_url": "https://www.tgod.org.tr/esgc2026/",
-      "region": "intl",
-      "source": "egf",
-      "date_end": "2026-09-20",
-      "country": "TR",
-      "city": "İzmir"
-    },
-    {
-      "id": "egf-swiss-go-championship-2026-09-19-brugg",
-      "name": "Swiss Go Championship",
-      "date_start": "2026-09-19",
-      "platform": "other",
-      "stream_url": "https://swiss-go-championship-2026.pages.dev/",
-      "region": "intl",
-      "source": "egf",
-      "date_end": "2026-09-20",
-      "country": "CH",
-      "city": "Brugg"
     },
     {
       "id": "egf-nordic-go-cruise-2026-09-25-baltic-sea",
@@ -1220,6 +1173,18 @@
       "city": "Rehovot"
     },
     {
+      "id": "egf-winter-solstice-2026-2026-12-18-bratislava",
+      "name": "Winter Solstice 2026",
+      "date_start": "2026-12-18",
+      "platform": "other",
+      "stream_url": "https://sago.sk/tournament/369",
+      "region": "intl",
+      "source": "egf",
+      "date_end": "2026-12-19",
+      "country": "SK",
+      "city": "Bratislava"
+    },
+    {
       "id": "egf-69th-european-go-congress-2027-07-24-den-bosch",
       "name": "69th European Go Congress",
       "date_start": "2027-07-24",
@@ -1321,6 +1286,24 @@
   "videos": [
     {
       "channel": "nihonkiin-youtube",
+      "video_id": "8dDTuIbMZ5I",
+      "title": "【有志棋士応援】第2回新韓銀行世界棋仙戦【2026/12/21】",
+      "published": "2026-12-20T02:04:27Z"
+    },
+    {
+      "channel": "jupptube-youtube",
+      "video_id": "I-AYzTj61eI",
+      "title": "3-4 Partien mit Jupp",
+      "published": "2026-12-19T17:21:02Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "sS_uLFQmuPo",
+      "title": "【有志棋士応援】第2回新韓銀行世界棋仙戦【2026/12/19】",
+      "published": "2026-12-19T07:22:47Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
       "video_id": "NwvOFtsmRp0",
       "title": "【第4局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
       "published": "2026-12-18T07:39:36Z"
@@ -1342,18 +1325,6 @@
       "video_id": "jXRDuAEfMsc",
       "title": "【第3局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
       "published": "2026-12-18T07:28:56Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "RknUk6hzMCU",
-      "title": "【有志棋士応援】第2回新韓銀行世界棋仙戦【2026/12/18】",
-      "published": "2026-12-18T07:27:19Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "cSksXbwl4RI",
-      "title": "【第2局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
-      "published": "2026-12-18T07:20:05Z"
     },
     {
       "channel": "jupptube-youtube",
@@ -1426,12 +1397,6 @@
       "video_id": "trZMxA4GR40",
       "title": "Es gibt sonne und soche: Fake 8 Dans?!",
       "published": "2026-12-09T16:30:39Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "OMSKP_FjHbs",
-      "title": "3. Spieltag Pandanet Team-EM 26/27: Deutschland gegen Rumänien",
-      "published": "2026-12-08T22:17:23Z"
     },
     {
       "channel": "baduk-tv",
