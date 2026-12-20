@@ -68,12 +68,19 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
    - gering: Startzeit mit Sekunden in fremder Zone wird um eine Minute verschoben (`twitchSchedule.ts:46`); Countdown fehlt bei
      einer aus dem Chat geöffneten Übertragung (`routes/+page.svelte:135/184/208`); nach Mitternacht dockt der Stream im
      Monatsblatt nicht wieder an (`ui/tv/LiveStreamPlayer.svelte:140`, `ui/tv/CalendarMonth.svelte:45`).
-3. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
-4. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
-5. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
+3. **GoTV hakt beim Spielen** (Nutzer 20.12.2026, Partie 08:35-09:16, Kanal 110501660): KGS bestätigte alle 126 Züge
+   unter 1 s, kein Abbruch; Rechner ruhig (Last 0,6). Die GoTV-Seite brauchte in 46 Min. nur 29 s CPU (KataGo lief also
+   nicht), Chromiums Grafikprozess aber 9 Min. (im Schnitt 20 %), nach Partieende 0 % - wie am 14.12. Verdacht: die
+   Startschalter für KataGo auf der Grafikkarte (`--enable-unsafe-webgpu --enable-features=Vulkan --use-angle=vulkan`
+   in `launch-gotv`) gelten für das ganze Fenster, Chromium zeichnet auch Brett und Uhr über Vulkan. Nächster Schritt:
+   eine Partie mit `GOTV_GPU=0 launch-gotv` zum Vergleich (Nutzer startet selbst); danach Schalter nur für die Analyse
+   oder weniger Schalter - vorher mit dem Nutzer besprechen. Offen: was genau hakt (Stein spät / Ruckeln / Uhr).
+4. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
+5. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
+6. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
    WebGPU, am 18.12. mit Chromium 159 gemessen). Ausblenden nur über die Richtlinie `CommandLineFlagSecurityWarningsEnabled:
    false` (Codex' Block mit sudo, Flatpak-Erweiterung `org.chromium.Chromium.Extension.gotv`) - führt der Nutzer selbst aus.
-6. Messen im echten Browser: Chrome 159 (Flatpak) öffnete am 19.12. keinen `--remote-debugging-port` mehr (auch mit
+7. Messen im echten Browser: Chrome 159 (Flatpak) öffnete am 19.12. keinen `--remote-debugging-port` mehr (auch mit
    eigenem Profil im Flatpak-Datenordner, Ursache offen). Ersatz: Playwrights Chromium mit Fenster (`headless: false`) und
    den WebGPU-Schaltern hat einen Adapter der RX 7600 (so gemessen, siehe KataGo-Modell).
 
