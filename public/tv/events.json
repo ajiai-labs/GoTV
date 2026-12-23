@@ -98,279 +98,6 @@
       ]
     },
     {
-      "id": "twitch-egf-1f79f1e7-317c-481e-895e-3f2bfe37bfb5",
-      "name": "German Championship 2026 R2 with Andrii Kravets 4p",
-      "date_start": "2026-10-22",
-      "start": "2026-10-22T17:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-528488a1-e7b2-4817-b149-5b7e92b10f14",
-      "name": "German Championship 2026 R1 with Andrii Kravets 4p",
-      "date_start": "2026-10-22",
-      "start": "2026-10-22T11:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-1825fb2e-3c72-40f6-9a8e-6fecb4904cf1",
-      "name": "German Championship 2026 R4 with Andrii Kravets 4p",
-      "date_start": "2026-10-23",
-      "start": "2026-10-23T17:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-1cc0b86b-c458-4c56-b86a-860853b21f4d",
-      "name": "German Championship 2026 R3 with Andrii Kravets 4p",
-      "date_start": "2026-10-23",
-      "start": "2026-10-23T11:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-e88c3108-1f2c-4a02-84ec-86b1aa4af367",
-      "name": "German Championship 2026 R6 with Andrii Kravets 4p",
-      "date_start": "2026-10-24",
-      "start": "2026-10-24T17:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-fd1699ae-a740-4418-923d-09eab8627a49",
-      "name": "German Championship 2026 R5 with Andrii Kravets 4p",
-      "date_start": "2026-10-24",
-      "start": "2026-10-24T11:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-99c970ca-652e-4e48-828f-18e9c5a3bf46",
-      "name": "German Championship 2026 R7 with Andrii Kravets 4p",
-      "date_start": "2026-10-25",
-      "start": "2026-10-25T11:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-b24bbdfe-e392-4305-b52d-e59799c2035b",
-      "name": "Speed Go Championship | Artem Kachanovskyi 3p vs  Rémi Campagnie 6d | Live with Lukas Kraemer 6d",
-      "date_start": "2026-11-01",
-      "start": "2026-11-01T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-0bb5bceb-45b7-4033-aefd-e322214a28b7",
-      "name": "Speed Go Championship | Ali Jabarin 3p vs Tanguy Le Calvé 2p | Live with Valerii Krushelnytskyi 7d - powered by Factorio",
-      "date_start": "2026-11-08",
-      "start": "2026-11-08T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-e1b703d1-510f-4555-a6a9-911f13a10e1c",
-      "name": "Pandanet Go European Team Championship - live with Ali Jabarin 3p",
-      "date_start": "2026-11-10",
-      "start": "2026-11-10T20:40:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-d685ad0c-9b8e-4727-af5c-1f6ca8e01488",
-      "name": "Speed Go Championship powered by Factorio | Mateusz Surma 4p vs Vsevolod Ovsiienko 6d | Live with Andrii Kravets 4p",
-      "date_start": "2026-11-22",
-      "start": "2026-11-22T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-90b480e2-c2e7-44a6-82ce-ed2714567fbb",
-      "name": "Speed Go Championship powered by Factorio | Valerii Krushelnytskyi 7d vs Denis Dobranis 6d | Live with Lukas Podpera 7d",
-      "date_start": "2026-11-29",
-      "start": "2026-11-29T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-511cf1b2-80f3-4b00-848c-3c0800f36f0a",
-      "name": "/! TUESDAY!\\ Speed Go Championship powered by Factorio | Lukáš Podpěra 7d vs Benjamin Dréan-Guénaïzia 1p | Live with Tanguy Le Calvé 2p",
-      "date_start": "2026-12-01",
-      "start": "2026-12-01T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-bc4b4fc8-5d93-4eb0-8b4f-648788edba2f",
-      "name": "Speed Go Championship powered by Factorio | Stanisław Frejlak 2p vs Thomas Debarre 7d | Live with Benjamin Dréan-Guénaïzia 1p",
-      "date_start": "2026-12-06",
-      "start": "2026-12-06T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-65035f7a-c5c7-4a99-afa5-9db189c39502",
-      "name": "Pandanet Go European Team Championship | Review party with Ali Jabarin 3p",
-      "date_start": "2026-12-08",
-      "start": "2026-12-08T20:30:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-19728a0d-c3ab-4447-8cf9-9da63afad319",
-      "name": "Velika Gorica Tournament R2 | Live with Andrii Kravets 4p",
-      "date_start": "2026-12-12",
-      "start": "2026-12-12T15:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-5359ba00-71b7-47a6-8341-5aaa3431e6d8",
-      "name": "Velika Gorica Tournament R3 | Live with Andrii Kravets 4p",
-      "date_start": "2026-12-12",
-      "start": "2026-12-12T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-12b5d9d8-0836-4251-a4a8-896f3fac998b",
-      "name": "Velika Gorica Tournament R4 | Live with Andrii Kravets 4p",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T10:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-46956edb-881b-4e34-8f89-359644cc013c",
-      "name": "Speed Go Championship powered by Factorio | Andrii Kravets 4p vs Damen Woo 7d | Live with Ali Jabarin 3p",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-d5ab37e4-38d8-424a-8b90-c23965967d25",
-      "name": "Velika Gorica Tournament R5 | Live with Andrii Kravets 4p",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T13:30:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-4740de84-7147-4f16-97c8-24245d748cbc",
-      "name": "Speed Go Championship powered by Factorio | Junfu Dai 8d vs Jan Komin 5d | Live with Rémi Campagnie 6d",
-      "date_start": "2026-12-20",
-      "start": "2026-12-20T18:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
       "id": "egf-calendar-hungarian-open-go-championship-2026-2026-11-21",
       "name": "Hungarian Open Go Championship 2026",
       "date_start": "2026-11-21",
@@ -397,123 +124,6 @@
       "winner": "Benjamin Dréan-Guénaïzia 1p (FR)",
       "city": "Velika Gorica",
       "country": "HR"
-    },
-    {
-      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
-      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
-      "date_start": "2026-11-29",
-      "start": "2026-11-29T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Valerii K"
-      ],
-      "ogs_game_ids": [
-        92926202,
-        92927021,
-        92928032,
-        92928733
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
-      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
-      "date_start": "2026-12-01",
-      "start": "2026-12-01T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Lukan",
-        "ben0"
-      ],
-      "ogs_game_ids": [
-        92981749,
-        92983181,
-        92984292,
-        92985185,
-        92986018
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-06-frejlak-debarre",
-      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
-      "date_start": "2026-12-06",
-      "start": "2026-12-06T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Siasio"
-      ],
-      "ogs_game_ids": [
-        93123915,
-        93125192,
-        93125931
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-13-kravets-woo",
-      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "AndriiKravets"
-      ],
-      "ogs_game_ids": [
-        93324088,
-        93325125,
-        93325898,
-        93326841
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-20-dai-komin",
-      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
-      "date_start": "2026-12-20",
-      "start": "2026-12-20T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo"
     },
     {
       "id": "dgob-22103",
@@ -1195,6 +805,375 @@
       "date_end": "2027-08-07",
       "country": "NL",
       "city": "Den Bosch"
+    },
+    {
+      "id": "twitch-egf-1825fb2e-3c72-40f6-9a8e-6fecb4904cf1",
+      "name": "German Championship 2026 R4 with Andrii Kravets 4p",
+      "date_start": "2026-10-23",
+      "start": "2026-10-23T17:00:00+02:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-1cc0b86b-c458-4c56-b86a-860853b21f4d",
+      "name": "German Championship 2026 R3 with Andrii Kravets 4p",
+      "date_start": "2026-10-23",
+      "start": "2026-10-23T11:00:00+02:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-e88c3108-1f2c-4a02-84ec-86b1aa4af367",
+      "name": "German Championship 2026 R6 with Andrii Kravets 4p",
+      "date_start": "2026-10-24",
+      "start": "2026-10-24T17:00:00+02:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-fd1699ae-a740-4418-923d-09eab8627a49",
+      "name": "German Championship 2026 R5 with Andrii Kravets 4p",
+      "date_start": "2026-10-24",
+      "start": "2026-10-24T11:00:00+02:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-99c970ca-652e-4e48-828f-18e9c5a3bf46",
+      "name": "German Championship 2026 R7 with Andrii Kravets 4p",
+      "date_start": "2026-10-25",
+      "start": "2026-10-25T11:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-b24bbdfe-e392-4305-b52d-e59799c2035b",
+      "name": "Speed Go Championship | Artem Kachanovskyi 3p vs  Rémi Campagnie 6d | Live with Lukas Kraemer 6d",
+      "date_start": "2026-11-01",
+      "start": "2026-11-01T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-0bb5bceb-45b7-4033-aefd-e322214a28b7",
+      "name": "Speed Go Championship | Ali Jabarin 3p vs Tanguy Le Calvé 2p | Live with Valerii Krushelnytskyi 7d - powered by Factorio",
+      "date_start": "2026-11-08",
+      "start": "2026-11-08T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-e1b703d1-510f-4555-a6a9-911f13a10e1c",
+      "name": "Pandanet Go European Team Championship - live with Ali Jabarin 3p",
+      "date_start": "2026-11-10",
+      "start": "2026-11-10T20:40:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-d685ad0c-9b8e-4727-af5c-1f6ca8e01488",
+      "name": "Speed Go Championship powered by Factorio | Mateusz Surma 4p vs Vsevolod Ovsiienko 6d | Live with Andrii Kravets 4p",
+      "date_start": "2026-11-22",
+      "start": "2026-11-22T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-90b480e2-c2e7-44a6-82ce-ed2714567fbb",
+      "name": "Speed Go Championship powered by Factorio | Valerii Krushelnytskyi 7d vs Denis Dobranis 6d | Live with Lukas Podpera 7d",
+      "date_start": "2026-11-29",
+      "start": "2026-11-29T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-511cf1b2-80f3-4b00-848c-3c0800f36f0a",
+      "name": "/! TUESDAY!\\ Speed Go Championship powered by Factorio | Lukáš Podpěra 7d vs Benjamin Dréan-Guénaïzia 1p | Live with Tanguy Le Calvé 2p",
+      "date_start": "2026-12-01",
+      "start": "2026-12-01T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-bc4b4fc8-5d93-4eb0-8b4f-648788edba2f",
+      "name": "Speed Go Championship powered by Factorio | Stanisław Frejlak 2p vs Thomas Debarre 7d | Live with Benjamin Dréan-Guénaïzia 1p",
+      "date_start": "2026-12-06",
+      "start": "2026-12-06T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-65035f7a-c5c7-4a99-afa5-9db189c39502",
+      "name": "Pandanet Go European Team Championship | Review party with Ali Jabarin 3p",
+      "date_start": "2026-12-08",
+      "start": "2026-12-08T20:30:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-19728a0d-c3ab-4447-8cf9-9da63afad319",
+      "name": "Velika Gorica Tournament R2 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-12",
+      "start": "2026-12-12T15:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-5359ba00-71b7-47a6-8341-5aaa3431e6d8",
+      "name": "Velika Gorica Tournament R3 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-12",
+      "start": "2026-12-12T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-12b5d9d8-0836-4251-a4a8-896f3fac998b",
+      "name": "Velika Gorica Tournament R4 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T10:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-46956edb-881b-4e34-8f89-359644cc013c",
+      "name": "Speed Go Championship powered by Factorio | Andrii Kravets 4p vs Damen Woo 7d | Live with Ali Jabarin 3p",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-d5ab37e4-38d8-424a-8b90-c23965967d25",
+      "name": "Velika Gorica Tournament R5 | Live with Andrii Kravets 4p",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T13:30:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "twitch-egf-4740de84-7147-4f16-97c8-24245d748cbc",
+      "name": "Speed Go Championship powered by Factorio | Junfu Dai 8d vs Jan Komin 5d | Live with Rémi Campagnie 6d",
+      "date_start": "2026-12-20",
+      "start": "2026-12-20T18:00:00+01:00",
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "source": "twitch-egf"
+    },
+    {
+      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
+      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
+      "date_start": "2026-11-29",
+      "start": "2026-11-29T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Valerii K"
+      ],
+      "ogs_game_ids": [
+        92926202,
+        92927021,
+        92928032,
+        92928733
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
+      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
+      "date_start": "2026-12-01",
+      "start": "2026-12-01T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Lukan",
+        "ben0"
+      ],
+      "ogs_game_ids": [
+        92981749,
+        92983181,
+        92984292,
+        92985185,
+        92986018
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-06-frejlak-debarre",
+      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
+      "date_start": "2026-12-06",
+      "start": "2026-12-06T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Siasio"
+      ],
+      "ogs_game_ids": [
+        93123915,
+        93125192,
+        93125931
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-13-kravets-woo",
+      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "AndriiKravets"
+      ],
+      "ogs_game_ids": [
+        93324088,
+        93325125,
+        93325898,
+        93326841
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-20-dai-komin",
+      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
+      "date_start": "2026-12-20",
+      "start": "2026-12-20T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_game_ids": [
+        93521534,
+        93522365,
+        93523135
+      ]
     }
   ],
   "channels": [
@@ -1286,6 +1265,18 @@
   "videos": [
     {
       "channel": "nihonkiin-youtube",
+      "video_id": "igTEDEScMSk",
+      "title": "【テイケイグループ杯俊英戦】上野梨紗四段による小目の一間低バサミ解説【切り抜き】",
+      "published": "2026-12-23T08:00:21Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "b_APsutX5ss",
+      "title": "【最終第5戦】第6回テイケイグループ杯俊英戦リーグ（解説：大西竜平七段、木部夏生三段）",
+      "published": "2026-12-23T07:24:00Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
       "video_id": "IvZKpKtX33w",
       "title": "【第4戦】第6回テイケイグループ杯俊英戦リーグ",
       "published": "2026-12-22T07:47:56Z"
@@ -1319,18 +1310,6 @@
       "video_id": "NwvOFtsmRp0",
       "title": "【第4局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
       "published": "2026-12-18T07:39:36Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "8bKZWPPjH6U",
-      "title": "【第4局2日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
-      "published": "2026-12-18T07:37:33Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "iey9WW4phNA",
-      "title": "【第3局2日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
-      "published": "2026-12-18T07:30:54Z"
     },
     {
       "channel": "jupptube-youtube",
