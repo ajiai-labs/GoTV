@@ -929,45 +929,6 @@
       ]
     },
     {
-      "id": "twitch-egf-e88c3108-1f2c-4a02-84ec-86b1aa4af367",
-      "name": "German Championship 2026 R6 with Andrii Kravets 4p",
-      "date_start": "2026-10-24",
-      "start": "2026-10-24T17:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-fd1699ae-a740-4418-923d-09eab8627a49",
-      "name": "German Championship 2026 R5 with Andrii Kravets 4p",
-      "date_start": "2026-10-24",
-      "start": "2026-10-24T11:00:00+02:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
-      "id": "twitch-egf-99c970ca-652e-4e48-828f-18e9c5a3bf46",
-      "name": "German Championship 2026 R7 with Andrii Kravets 4p",
-      "date_start": "2026-10-25",
-      "start": "2026-10-25T11:00:00+01:00",
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "source": "twitch-egf"
-    },
-    {
       "id": "twitch-egf-b24bbdfe-e392-4305-b52d-e59799c2035b",
       "name": "Speed Go Championship | Artem Kachanovskyi 3p vs  Rémi Campagnie 6d | Live with Lukas Kraemer 6d",
       "date_start": "2026-11-01",
