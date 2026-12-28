@@ -182,6 +182,15 @@
 				</button>
 			</header>
 			{#if openedBroadcast}
+				{#if openedBroadcast.event.start && !hasStarted(openedBroadcast.event, date)}
+					<p class="opened-begins">
+						{headingOf(openedBroadcast)}
+						<StartCountdown
+							start={openedBroadcast.event.start}
+							onBegin={() => (now = Date.now())}
+						/>
+					</p>
+				{/if}
 				{#key openedBroadcast.event.id}
 					{@render broadcastCard(openedBroadcast)}
 				{/key}
@@ -324,6 +333,11 @@
 		justify-content: center;
 		font-size: 1.2rem;
 		line-height: 1;
+	}
+
+	.opened-begins {
+		margin: 0 0 10px;
+		font-weight: 650;
 	}
 
 	.opened-stream {

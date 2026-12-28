@@ -15,7 +15,7 @@ describe('parseTwitchSchedule', () => {
 				'UID:19728A0D-c3ab\r\nDTSTART;TZID=/Europe/Paris:20261212T150000\r\nSUMMARY:Velika Gorica R2\\, Live with Andrii Kra\r\n vets 4p'
 			)
 		);
-		expect(parseTwitchSchedule(text, EGF)).toEqual([
+		expect(parseTwitchSchedule(text, EGF)?.events).toEqual([
 			{
 				id: 'twitch-egf-19728a0d-c3ab',
 				name: 'Velika Gorica R2, Live with Andrii Kravets 4p',
@@ -31,7 +31,7 @@ describe('parseTwitchSchedule', () => {
 
 	it('knows summer time, UTC and other zones', () => {
 		const start = (from: string) =>
-			parseTwitchSchedule(calendar(entry(`UID:a\r\nDTSTART${from}`)), EGF)?.[0]?.start;
+			parseTwitchSchedule(calendar(entry(`UID:a\r\nDTSTART${from}`)), EGF)?.events[0]?.start;
 		expect(start(';TZID=Europe/Berlin:20270701T190000')).toBe('2027-07-01T17:00:00.000Z');
 		expect(start(':20261212T140000Z')).toBe('2026-12-12T14:00:00.000Z');
 		expect(start(';TZID=America/New_York:20261212T230000')).toBe('2026-12-13T04:00:00.000Z');
@@ -40,6 +40,26 @@ describe('parseTwitchSchedule', () => {
 		expect(start(';TZID=Europe/Berlin:20261025T180000')).toBe('2026-10-25T17:00:00.000Z');
 		// Rather no broadcast than one at the wrong time.
 		expect(start(';TZID=Nowhere/Land:20261212T230000')).toBeUndefined();
+	});
+
+	it('reads a start with seconds in another zone to the second (Codex, 19.12.2026)', () => {
+		const start = (from: string) =>
+			parseTwitchSchedule(calendar(entry(`UID:a\r\nDTSTART${from}`)), EGF)?.events[0]?.start;
+		expect(start(';TZID=Europe/Berlin:20261212T150030')).toBe('2026-12-12T14:00:30.000Z');
+		expect(start(';TZID=Europe/Berlin:20261212T150045')).toBe('2026-12-12T14:00:45.000Z');
+		expect(start(';TZID=America/New_York:20270701T190059')).toBe('2027-07-01T23:00:59.000Z');
+	});
+
+	it('names the broadcasts whose time it cannot read (Codex, 19.12.2026)', () => {
+		const odd = 'DTSTART;TZID=Nowhere/Land:20261212T230000';
+		const text = calendar(
+			entry(`UID:odd\r\n${odd}`),
+			entry(`UID:off\r\n${odd}\r\nSTATUS:CANCELLED`),
+			entry('UID:good\r\nDTSTART:20261212T140000Z')
+		);
+		const schedule = parseTwitchSchedule(text, EGF);
+		expect(schedule?.events.map(({ id }) => id)).toEqual(['twitch-egf-good']);
+		expect(schedule?.unread).toEqual(['twitch-egf-odd']);
 	});
 
 	it('leaves out cancelled and repeated entries; an error page is no empty schedule', () => {
@@ -52,7 +72,7 @@ describe('parseTwitchSchedule', () => {
 				),
 				EGF
 			)
-		).toEqual([]);
+		).toEqual({ events: [], unread: [] });
 		expect(parseTwitchSchedule('<html>503</html>', EGF)).toBeNull();
 	});
 });
@@ -103,5 +123,18 @@ describe('applyTwitchAnswers', () => {
 			'r4',
 			'aga'
 		]);
+	});
+
+	it('a broadcast Twitch still lists with an unreadable time was not cancelled (Codex, 19.12.2026)', () => {
+		const file = { odd: `${START} odd`, off: `${START} off` };
+		const answer = { at: 1, events: [], unread: ['odd'], file };
+		const shown = applyTwitchAnswers([event('odd'), event('off')], { 'twitch-egf': answer });
+		expect(shown).toEqual([event('odd')]);
+	});
+
+	it('what a newer file no longer has does not come back from an older answer (Codex, 19.12.2026)', () => {
+		const answer = { at: 1, events: [event('r2'), event('new')], file: { r2: `${START} r2` } };
+		const shown = applyTwitchAnswers([event('r3')], { 'twitch-egf': answer });
+		expect(shown.map(({ id }) => id)).toEqual(['r3', 'new']);
 	});
 });

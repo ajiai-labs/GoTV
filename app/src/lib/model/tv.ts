@@ -575,8 +575,15 @@ export function dropImportedDuplicates(events: Array<TvEvent>): Array<TvEvent> {
 	});
 }
 
+// The whole answer within this time, the body included: a transfer that stops
+// halfway would keep "Aktualisieren" locked for good (Codex, 19.12.2026).
+const EVENTS_TIMEOUT_MS = 20_000;
+
 function fetchAndValidateTvData(url: string, fresh: boolean): Promise<TvData> {
-	return fetch(url, fresh ? { cache: 'no-cache' } : undefined)
+	return fetch(url, {
+		...(fresh ? { cache: 'no-cache' as const } : {}),
+		signal: AbortSignal.timeout(EVENTS_TIMEOUT_MS)
+	})
 		.then((res) => {
 			if (!res.ok) {
 				throw new Error('HTTP ' + res.status);

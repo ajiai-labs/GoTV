@@ -82,3 +82,10 @@ Am Brett lassen sich Züge nur mit Maus/Touch setzen (`Board.svelte`, Felder ohn
 `KataGoPanel.svelte.test.ts` › „evaluates the whole game: curve and biggest mistakes“ scheiterte in der CI (WebKit) bei
 `b1a23eb` in beiden Läufen (`expected "vi.fn()" to be called with arguments: [ 1 ]`), lokal im WebKit-Container grün,
 beim erneuten Lauf in der CI auch. Die Änderung betraf nur `CountryPicker.svelte`. Ursache nicht untersucht.
+
+## Laufender Stream schließt mit seiner Karte (28.12.2026, beim Lesen gesehen, nicht nachgestellt)
+
+- Live: Endet das Zeitfenster einer Übertragung (Vorgabe 4 Stunden), verschwindet ihre Karte und mit ihr der Stream, auch wenn
+  noch gesendet wird (`routes/+page.svelte`, `getLiveWindow`). Unter Kanäle ist das behoben.
+- Kanäle: Ein Klick auf den Stern während der Stream läuft verschiebt die Karte in einen anderen Abschnitt
+  (`ChannelsView.svelte`); vermutlich schließt der Stream dabei.

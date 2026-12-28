@@ -4,11 +4,12 @@
 	// A calendar event running on a channel right now shows there as a full
 	// broadcast with its boards, as on Live.
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
 	import ChannelsView from '#lib/ui/tv/ChannelsView.svelte';
 	import ChannelCard from '#lib/ui/tv/ChannelCard.svelte';
 	import BroadcastCard from '#lib/ui/tv/BroadcastCard.svelte';
+	import { liveStream } from '#lib/ui/tv/liveStream.svelte.ts';
 	import { fetchTvChannels, fetchTvEvents, fetchTvVideos } from '#lib/model/tv.ts';
 	import type { TvChannel, TvEvent, TvVideo } from '#lib/model/tv.ts';
 	import { kgsTvSource } from '#lib/model/TvSource.ts';
@@ -88,16 +89,40 @@
 		)
 	);
 
-	// A calendar event running on this channel right now.
-	function getBroadcast(channel: TvChannel) {
-		return broadcasts.find(
-			({ event }) =>
-				event.stream_url === channel.url ||
-				(event.channel &&
-					event.channel.platform === channel.platform &&
-					event.channel.id === channel.channel_id)
+	function isOnChannel(event: TvEvent, channel: TvChannel): boolean {
+		return (
+			event.stream_url === channel.url ||
+			(event.channel?.platform === channel.platform && event.channel.id === channel.channel_id)
 		);
 	}
+
+	// A calendar event running on this channel right now.
+	function getBroadcast(channel: TvChannel) {
+		return broadcasts.find(({ event }) => isOnChannel(event, channel));
+	}
+
+	// A broadcast begins or ends: the channel gets another card. A stream
+	// playing in the old one goes on in the new one (Codex, 19.12.2026).
+	// "pre": before the old card is gone - it would close the stream.
+	$effect.pre(() => {
+		const current = broadcasts;
+		untrack(() => {
+			const stream = liveStream.current;
+			if (!stream || !liveStream.returnsTo(stream.key)) return;
+			const channel = channels.find(
+				(item) =>
+					stream.key === 'channel:' + item.id || (stream.event && isOnChannel(stream.event, item))
+			);
+			if (!channel) return;
+			const event = current.find((broadcast) => isOnChannel(broadcast.event, channel))?.event;
+			liveStream.handOver({
+				key: event ? 'event:' + event.id : 'channel:' + channel.id,
+				title: event ? event.name : channel.name,
+				externalUrl: event ? event.stream_url : channel.url,
+				event
+			});
+		});
+	});
 
 	onMount(() => {
 		mounted = true;
@@ -127,15 +152,17 @@
 	{@const broadcast = getBroadcast(channel)}
 	{#if broadcast}
 		<div class="live-broadcast">
-			<BroadcastCard
-				{broadcast}
-				onOpenReplay={(url: string) => app.openReplay(url)}
-				{now}
-				{onAssignOgsLink}
-				hasManualOgsLink={!!ogsLinks[broadcast.event.id]}
-				favorite={favorites.events.includes(broadcast.event.id)}
-				onToggleFavorite={onToggleEventFavorite}
-			/>
+			{#key broadcast.event.id}
+				<BroadcastCard
+					{broadcast}
+					onOpenReplay={(url: string) => app.openReplay(url)}
+					{now}
+					{onAssignOgsLink}
+					hasManualOgsLink={!!ogsLinks[broadcast.event.id]}
+					favorite={favorites.events.includes(broadcast.event.id)}
+					onToggleFavorite={onToggleEventFavorite}
+				/>
+			{/key}
 		</div>
 	{:else}
 		<ChannelCard

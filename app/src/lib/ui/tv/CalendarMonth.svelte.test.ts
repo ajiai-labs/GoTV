@@ -6,6 +6,7 @@ import CalendarView from './CalendarView.svelte';
 import { ogsTvSource } from '#lib/model/OgsTvSource.ts';
 import type { TvEvent } from '#lib/model/tv.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
+import { liveStream } from './liveStream.svelte.ts';
 
 const NOW = new Date(2026, 10, 17, 12).getTime(); // 17 November 2026
 
@@ -221,5 +222,49 @@ describe('CalendarView', () => {
 		window.localStorage.setItem('gotv.calendarView', 'list');
 		await render(CalendarView, { props: { events: [] } });
 		await expect.element(page.getByText('Keine Events im Kalender.')).toBeVisible();
+	});
+});
+
+describe('back in the calendar after midnight (Codex, 19.12.2026)', () => {
+	const MIDNIGHT = new Date(2026, 11, 1, 0, 10).getTime(); // 1 December, 00:10
+	const late = event('Nachtpokal', '2026-11-30', undefined, {
+		platform: 'twitch',
+		stream_url: 'https://www.twitch.tv/somechannel',
+		start: new Date(2026, 10, 30, 22).toISOString()
+	});
+	const play = (tournament: TvEvent, home = window.location.pathname) => {
+		liveStream.start({
+			key: 'event:' + tournament.id,
+			embedUrl: 'https://player.twitch.tv/?channel=somechannel&parent=localhost',
+			externalUrl: tournament.stream_url,
+			title: tournament.name,
+			event: tournament
+		});
+		if (home !== window.location.pathname) {
+			liveStream.current = { ...liveStream.current!, home };
+		}
+	};
+	afterEach(() => liveStream.close());
+
+	it('opens on the day of the stream that is still playing, so it finds its card', async () => {
+		play(late);
+		await render(CalendarMonth, { props: { events: [late], now: MIDNIGHT } });
+		await expect.element(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
+		expect(day('2026-11-30').getAttribute('aria-pressed')).toBe('true');
+	});
+
+	it('opens on today for a stream of today, of another page, or none', async () => {
+		const long = { ...late, date_end: '2026-12-02' };
+		play(long);
+		const first = await render(CalendarMonth, { props: { events: [long], now: MIDNIGHT } });
+		expect(day('2026-12-01').getAttribute('aria-pressed')).toBe('true');
+		await first.unmount();
+		play(late, '/kanaele');
+		const second = await render(CalendarMonth, { props: { events: [late], now: MIDNIGHT } });
+		expect(day('2026-12-01').getAttribute('aria-pressed')).toBe('true');
+		await second.unmount();
+		liveStream.close();
+		await render(CalendarMonth, { props: { events: [late], now: MIDNIGHT } });
+		expect(day('2026-12-01').getAttribute('aria-pressed')).toBe('true');
 	});
 });

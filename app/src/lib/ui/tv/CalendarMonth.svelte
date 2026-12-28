@@ -5,6 +5,7 @@
 	import { tick, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
 	import CalendarEventCard from './CalendarEventCard.svelte';
+	import { liveStream } from './liveStream.svelte.ts';
 	import { getLiveWindow, hasOgsReplay, hasVideoStream } from '#lib/model/tv.ts';
 	import type { TvEvent } from '#lib/model/tv.ts';
 	import { buildMonth, getEventsOnDay, shiftMonth, toDayKey } from '#lib/model/tvCalendar.ts';
@@ -42,7 +43,19 @@
 	const VISIBLE_SLOTS = 3;
 	const SLOTS = Array.from({ length: VISIBLE_SLOTS }, (_, slot) => slot);
 
-	const initial = untrack(() => new Date(now));
+	// Today - or the day of the livestream that went on while you were on
+	// another page: after midnight its card is on yesterday's (Codex,
+	// 19.12.2026), and without the card the stream stays in the small window.
+	function initialDay(): Date {
+		const today = new Date(now);
+		const stream = liveStream.current;
+		if (!stream?.event || !liveStream.returnsTo(stream.key)) return today;
+		if (getEventsOnDay([stream.event], toDayKey(today)).length) return today;
+		const [y, m, d] = stream.event.date_start.split('-').map(Number);
+		const day = new Date(y, m - 1, d);
+		return getEventsOnDay([stream.event], toDayKey(day)).length ? day : today;
+	}
+	const initial = untrack(initialDay);
 	let year = $state(initial.getFullYear());
 	let month = $state(initial.getMonth()); // 0-based
 	let selectedKey = $state(toDayKey(initial));

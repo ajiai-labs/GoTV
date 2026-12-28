@@ -92,6 +92,15 @@ class LiveStreamState {
 		}
 	}
 
+	// Another card stands for the same stream now (Kanäle: the broadcast's card
+	// instead of the channel's, and back): it goes on there, without a new
+	// start. Called before the old card is taken down.
+	handOver(card: Pick<LiveStream, 'key' | 'title' | 'externalUrl' | 'event'>) {
+		if (!this.current || this.#key === card.key) return;
+		this.#key = card.key;
+		this.current = { ...this.current, ...card };
+	}
+
 	// This card's stream plays in the small window, and the card is back.
 	returnsTo(key: string): boolean {
 		return this.current?.key === key && this.current.home === window.location.pathname;

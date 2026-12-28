@@ -6,6 +6,7 @@
 // import and this one describe the same broadcast.
 import type { TvEvent } from './tv';
 
+type TwitchSchedule = { events: Array<TvEvent>; unread: Array<string> };
 type Schedule = { login: string; broadcasterId: string; source: string; fallbackName: string };
 
 export const TWITCH_SCHEDULES: Array<Schedule> = [
@@ -32,7 +33,14 @@ export const TWITCH_SCHEDULES: Array<Schedule> = [
 // What Twitch said about one channel. file: what the calendar file said about
 // the same broadcasts at that moment (id -> start and name) - where it says
 // something else later, the daily import is newer and counts.
-export type TwitchAnswer = { at: number; events: Array<TvEvent>; file: Record<string, string> };
+// unread: ids Twitch lists with a time this browser cannot read (missing in
+// answers stored before 28.12.2026).
+export type TwitchAnswer = {
+	at: number;
+	events: Array<TvEvent>;
+	unread?: Array<string>;
+	file: Record<string, string>;
+};
 export type TwitchAnswers = Record<string, TwitchAnswer>;
 
 const STORE_KEY = 'gotv.twitchSchedule';
@@ -56,7 +64,8 @@ function zoneOffset(time: number, timeZone: string): number {
 	});
 	for (const { type, value } of format.formatToParts(time)) parts[type] = Number(value);
 	const local = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute);
-	return Math.round((local - time) / 60_000);
+	// Without the seconds on both sides: 30 of them would round to a minute.
+	return Math.round(local / 60_000) - Math.floor(time / 60_000);
 }
 
 // "20261212T150000" in a zone; Twitch writes it with a slash in front
@@ -91,11 +100,13 @@ const unescape = (text: string) => text.replace(/\\([,;\\])/g, '$1').trim();
 
 // The broadcasts of one schedule; null when it is no calendar at all (an
 // error page must not read as "no broadcasts"). Cancelled and weekly repeated
-// entries are left out, as in the daily import.
-export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvEvent> | null {
+// entries are left out, as in the daily import. One with a time that cannot be
+// read is named in "unread": still planned, only unknown when.
+export function parseTwitchSchedule(text: string, schedule: Schedule): TwitchSchedule | null {
 	if (!text.includes('BEGIN:VCALENDAR') || !text.includes('END:VCALENDAR')) return null;
 	// By id: an entry named twice counts once, the last one.
 	const events = new Map<string, TvEvent>();
+	const unread = new Set<string>();
 	// Long lines go on in the next one after a space.
 	const lines = text.replace(/\r\n/g, '\n').replace(/\n[ \t]/g, '');
 	for (const block of lines.split('BEGIN:VEVENT').slice(1)) {
@@ -107,10 +118,14 @@ export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvE
 		}
 		const uid = fields.get('UID')?.value;
 		const from = fields.get('DTSTART');
-		const time = from && parseTime(from.value.trim(), from.zone);
-		if (!uid || !time || fields.has('RRULE')) continue;
+		if (!uid || !from || fields.has('RRULE')) continue;
 		if (fields.get('STATUS')?.value.trim().toUpperCase() === 'CANCELLED') continue;
 		const id = schedule.source + '-' + slug(unescape(uid));
+		const time = parseTime(from.value.trim(), from.zone);
+		if (!time) {
+			unread.add(id);
+			continue;
+		}
 		events.set(id, {
 			id,
 			name: unescape(fields.get('SUMMARY')?.value ?? '') || schedule.fallbackName,
@@ -122,7 +137,7 @@ export function parseTwitchSchedule(text: string, schedule: Schedule): Array<TvE
 			source: schedule.source
 		});
 	}
-	return [...events.values()];
+	return { events: [...events.values()], unread: [...unread] };
 }
 
 function slug(text: string): string {
@@ -133,8 +148,8 @@ function slug(text: string): string {
 }
 
 // Asks all channels at once, by source; one that does not answer is left out.
-export async function askTwitch(): Promise<Record<string, Array<TvEvent>>> {
-	const answers: Record<string, Array<TvEvent>> = {};
+export async function askTwitch(): Promise<Record<string, TwitchSchedule>> {
+	const answers: Record<string, TwitchSchedule> = {};
 	await Promise.all(
 		TWITCH_SCHEDULES.map(async (schedule) => {
 			try {
@@ -142,8 +157,8 @@ export async function askTwitch(): Promise<Record<string, Array<TvEvent>>> {
 					'https://api.twitch.tv/helix/schedule/icalendar?broadcaster_id=' + schedule.broadcasterId,
 					{ cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(TIMEOUT_MS) }
 				);
-				const events = response.ok ? parseTwitchSchedule(await response.text(), schedule) : null;
-				if (events) answers[schedule.source] = events;
+				const answer = response.ok ? parseTwitchSchedule(await response.text(), schedule) : null;
+				if (answer) answers[schedule.source] = answer;
 			} catch (err) {
 				console.warn('[tv] Twitch schedule not available:', schedule.login, err);
 			}
@@ -160,16 +175,16 @@ let _memory: TwitchAnswers = {};
 
 // at: when Twitch was asked. An answer to a later question stays.
 export function saveTwitchAnswers(
-	answers: Record<string, Array<TvEvent>>,
+	answers: Record<string, TwitchSchedule>,
 	fileEvents: Array<TvEvent>,
 	at: number
 ) {
 	const next = { ...loadTwitchAnswers(at) };
-	for (const [source, events] of Object.entries(answers)) {
+	for (const [source, answer] of Object.entries(answers)) {
 		if (next[source] && next[source].at > at) continue;
 		const file: Record<string, string> = {};
 		for (const event of fileEvents) if (event.source === source) file[event.id] = signature(event);
-		next[source] = { at, events, file };
+		next[source] = { at, ...answer, file };
 	}
 	_memory = next;
 	try {
@@ -186,6 +201,7 @@ function isAnswer(value: unknown): value is TwitchAnswer {
 		typeof answer.at === 'number' &&
 		Array.isArray(answer.events) &&
 		answer.events.every((event) => !!event?.id && !!event.name && !!event.stream_url) &&
+		(answer.unread === undefined || Array.isArray(answer.unread)) &&
 		!!answer.file &&
 		typeof answer.file === 'object'
 	);
@@ -223,11 +239,14 @@ export function applyTwitchAnswers(events: Array<TvEvent>, answers: TwitchAnswer
 		const answer = event.source ? answers[event.source] : undefined;
 		if (!answer || answer.file[event.id] !== signature(event)) return [event];
 		const fresh = answer.events.find((item) => item.id === event.id);
+		// Still listed, only its time is unreadable here: as in the file.
+		if (!fresh && answer.unread?.includes(event.id)) return [event];
 		if (!fresh) return []; // cancelled since the file was written
 		return [{ ...event, name: fresh.name, date_start: fresh.date_start, start: fresh.start }];
 	});
+	// What the file had when Twitch was asked and has no longer: taken out since.
 	const added = Object.values(answers).flatMap((answer) =>
-		answer.events.filter(({ id }) => !known.has(id))
+		answer.events.filter(({ id }) => !known.has(id) && !(id in answer.file))
 	);
 	return [...merged, ...added];
 }

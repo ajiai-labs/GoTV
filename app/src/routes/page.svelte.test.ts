@@ -148,6 +148,31 @@ describe('Live', () => {
 		await expect.element(page.getByRole('link', { name: /Herbstpokal\s*Turnier/ })).toBeVisible();
 	});
 
+	it('counts down to a broadcast opened from the chat, too (Codex, 19.12.2026)', async () => {
+		const start = new Date(Date.now() + 10 * 60_000);
+		const url = 'https://www.twitch.tv/somechannel';
+		mocked.events = [
+			{
+				id: 'cup',
+				name: 'Herbstpokal',
+				date_start: isoDay(0),
+				start: start.toISOString(),
+				platform: 'twitch',
+				stream_url: url
+			}
+		];
+		app.state = { ...getInitialState(LOGGED_OUT), tvStreamUrl: url };
+		await render(Page);
+		const opened = page.getByRole('region', { name: 'Stream aus dem Chat' });
+		await expect.element(opened.getByText(/^Beginnt um .* Uhr/)).toBeVisible();
+		await expect.element(opened.getByRole('timer')).toBeVisible();
+		expect(page.getByRole('timer').elements()).toHaveLength(1);
+		vi.spyOn(Date, 'now').mockReturnValue(start.getTime() + 1000);
+		// The countdown looks once a second.
+		await expect.poll(() => page.getByRole('timer').query(), { timeout: 5000 }).toBeNull();
+		expect(document.body.textContent).not.toContain('Beginnt um');
+	});
+
 	it('shows the stream opened from the chat as a two-click embed and closes it', async () => {
 		const onCloseTvStream = vi.fn();
 		app._actions = { onCloseTvStream } as unknown as AppActions;

@@ -54,20 +54,15 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
 **To-do / offen:**
 1. Erledigt (19.12. nachmittags): alle Texte in den neun Sprachen (je ein Agent, maschinell, nicht gegengelesen; Go lernen
    als neue `<sprache>/learn.ts`, registriert in `<sprache>.ts`). Neue Texte brauchen weiter nur `de` und `en`.
-2. **Als Nächstes: Befunde der Codex-Prüfung `41d11b4..desktop-v0.4.14` beheben** (19.12.2026, geprüft auf `3fe6733`, von
-   Codex mit beiden Parsern bzw. Abläufen reproduziert, noch NICHT am Code nachgeprüft und nicht behoben):
-   - mittel: Eine Twitch-Antwort mit einem Termin, den der Browser-Parser nicht lesen kann (z. B. `DTSTART;TZID=Nowhere/Land`),
-     den Python aber übernommen hat, blendet den Termin aus - `applyTwitchAnswers` hält die fehlende UID für eine Absage
-     (`model/twitchSchedule.ts:111/226`, `tools/update_events.py:158`).
-   - mittel: Unter „Kanäle“ ersetzt GoTV um 14:45 eine Kanalkarte durch die Übertragungskarte - der laufende Stream schließt
-     (`routes/kanaele/+page.svelte:126`, `ui/tv/liveStream.svelte.ts:114`).
-   - mittel: Ein abgesagter Termin kommt aus einer älteren Twitch-Antwort zurück, wenn die neue events.json ihn nicht mehr
-     hat (`twitchSchedule.ts:229`, prüft beim Hinzufügen nur die aktuelle Datei).
-   - mittel: Bleibt die Übertragung von events.json offen (HTTP 200, Inhalt hängt), wartet `res.json()` ohne Frist -
-     „Aktualisieren“ bleibt gesperrt (`model/tv.ts:579/682`, `ui/tv/RefreshEvents.svelte:41`).
-   - gering: Startzeit mit Sekunden in fremder Zone wird um eine Minute verschoben (`twitchSchedule.ts:46`); Countdown fehlt bei
-     einer aus dem Chat geöffneten Übertragung (`routes/+page.svelte:135/184/208`); nach Mitternacht dockt der Stream im
-     Monatsblatt nicht wieder an (`ui/tv/LiveStreamPlayer.svelte:140`, `ui/tv/CalendarMonth.svelte:45`).
+2. Erledigt (28.12.2026): die 7 Befunde der Codex-Prüfung `41d11b4..desktop-v0.4.14`, jeder am Code bestätigt, mit Test:
+   - Twitch-Antwort mit unlesbarer Zeit: solche Termine stehen in `unread` und bleiben, wie die Datei sie hat (keine Absage).
+   - Was die neue events.json nicht mehr hat, kommt aus einer älteren Twitch-Antwort nicht zurück (`answer.file`). Grenze:
+     ein Termin, den Twitch nannte, bevor er je in der Datei stand, bleibt bis zu 24 h (die Datei nennt keinen Zeitpunkt).
+   - Startzeit mit Sekunden in fremder Zone stimmt auf die Sekunde.
+   - events.json hat 20 s Frist samt Inhalt (`EVENTS_TIMEOUT_MS`), dann die zweite Quelle.
+   - Kanäle: Kanalkarte und Übertragungskarte reichen den laufenden Stream weiter (`liveStream.handOver`), auch am Ende der
+     Übertragung und bei zwei direkt nacheinander; derselbe Player, keine neue Werbung.
+   - Countdown auch bei der aus dem Chat geöffneten Übertragung; das Monatsblatt öffnet nach Mitternacht am Tag des Streams.
 3. **GoTV hakt beim Spielen** (Nutzer 20.12.2026, Partie 08:35-09:16, Kanal 110501660): KGS bestätigte alle 126 Züge
    unter 1 s, kein Abbruch; Rechner ruhig (Last 0,6). Die GoTV-Seite brauchte in 46 Min. nur 29 s CPU (KataGo lief also
    nicht), Chromiums Grafikprozess aber 9 Min. (im Schnitt 20 %), nach Partieende 0 % - wie am 14.12. Verdacht: die

@@ -93,3 +93,26 @@ it('each channel has its own age: one that stays silent does not get younger', a
 	clock.mockReturnValue(start + 25 * 60 * 60_000);
 	expect(Object.keys(loadTwitchAnswers())).toEqual(['twitch-usgoweb']);
 });
+
+it('a calendar file that stops halfway does not lock the button (Codex, 19.12.2026)', async () => {
+	// Runs out at once instead of after many seconds.
+	vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => AbortSignal.abort(new Error('late')));
+	let files = 0;
+	vi.mocked(globalThis.fetch).mockImplementation((input, init) => {
+		const url = input instanceof Request ? input.url : input.toString();
+		if (url.includes('api.twitch.tv')) return Promise.reject(new TypeError('offline'));
+		files++;
+		// HTTP 200, then the body never ends - except through the signal.
+		const response = new Response('{');
+		response.json = () =>
+			new Promise((_, reject) => {
+				if (init?.signal?.aborted) reject(init.signal.reason as Error);
+			});
+		return Promise.resolve(response);
+	});
+	await render(RefreshEvents, { onRefreshed: () => {} });
+	await page.getByRole('button', { name: 'Aktualisieren' }).click();
+	await expect.element(page.getByRole('button', { name: 'Aktualisieren' })).toBeEnabled();
+	await expect.element(page.getByRole('status')).not.toHaveTextContent('Stand:');
+	expect(files).toBe(2); // GitHub, then the copy that came with GoTV
+});
