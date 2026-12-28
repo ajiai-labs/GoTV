@@ -1,5 +1,17 @@
 # Change Log
 
+## Desktop 0.4.22 (29.12.2026)
+
+Änderungen seit `desktop-v0.4.21`:
+
+- **KataGo-Training: Übungsbrett direkt auf der Seite.** Links Partie oder Aufgabe wählen, rechts lösen – auch Zählen. Nichts
+  springt mehr von selbst aufs große Brett; dorthin führt „Brett vergrößern“, zurück „Brett verkleinern“, am selben Stand.
+- **Übungsbrett in der Größe verstellbar:** am Griff ↔ neben dem Brett ziehen, ein zweiter Griff teilt Liste und Brett. GoTV
+  merkt sich beides.
+- **Lernfortschritt sichtbar:** je Partie „1 von 3 sitzt“, je Aufgabe Neu, Versucht, Wiederholen oder Sitzt.
+- Meldet KGS dich mitten in der Partie ab, öffnet sich deine laufende Partie nach dem Anmelden von Hand wieder. Hat der
+  Gegner die Verbindung verloren, sagt GoTV das und wartet auf ihn.
+
 ## Desktop 0.4.21 (28.12.2026)
 
 Änderungen seit `desktop-v0.4.20`:

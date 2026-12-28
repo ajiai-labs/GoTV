@@ -31,7 +31,10 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (28.12.2026)
+## Letzter Stand (29.12.2026)
+
+**Erledigt (29.12.):** Desktop-Release **0.4.22** (Nutzer: „kannst du Committen, pushen und taggen“). Enthalten: `CHANGELOG.md`.
+Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: die laufende Partie nach der Anmeldung von Hand.
 
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
@@ -2017,6 +2020,12 @@ ersetzt „Partie für Partie“ und „Alle Aufgaben“ (`KeptMomentsList`), al
   beantwortet ohne Urteil, gespeichert mit der ersten Antwort (`KeptMoment.tried`).
 - „Zählen“ nimmt die gewählte Partie (`repeatSession.countIn`, `chosenCountGame`), ohne Wahl irgendeine.
 - Bis 900 px Breite zeigt die Liste nur die gewählte Partie, das Brett steht direkt darunter („Andere Partie wählen (N)“).
+
+**Größe zum Ziehen (Nutzer 29.12.2026: „dass man das so vergrößern kann wie beim großen Brett“) - die Griffe nicht entfernen:** ↔ rechts
+neben dem kleinen Brett (`SmallBoard.svelte`, für Aufgaben und Zählen; ist neben dem Text kein Platz mehr, weicht beim
+Weiterziehen die Liste) und ↔ zwischen Liste und Brett (`TrainingToday.svelte`). Gemerkt als Anteile, damit beides mit dem Fenster
+wächst (`deskShares.svelte.ts`, `gotv.trainingBoardShare`, `gotv.trainingListShare`). Das Brett wird nie höher als das Fenster, die
+Liste nie schmaler als 300 px, der Text nie schmaler als rund 190 px. Schmale Fenster ohne Griffe: das Brett nimmt die ganze Breite.
 
 **Kleines Brett (Nutzer 28.12.2026: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her schalten“) -
 nicht wieder wegbauen:** Ohne Wahl steht die erste fällige Aufgabe da, ein Klick ist die Antwort (`PracticeBoard.svelte` =
