@@ -168,8 +168,8 @@ to date. What changed in each version: [CHANGELOG.md](CHANGELOG.md) (in German).
   when one starts a game (while GoTV is open). Favourite KGS rooms are joined
   automatically after login.
 - **After your own game:** "Mit KataGo auswerten" opens it in Nachspielen with
-  KataGo on, "Ins Training aufnehmen" makes exercises from it - only once the game
-  is over, never during a game.
+  KataGo on, "Meine Fehler üben" finds your three costliest mistakes and starts with
+  the first one as an exercise - only once the game is over, never during a game.
 - **Your own KGS games in Nachspielen (desktop apps):** after login, "Meine
   Partien auf KGS" lists your ten latest finished games ("Alle Partien" opens the
   rest); a click starts the analysis right away. Evaluated games are marked with the

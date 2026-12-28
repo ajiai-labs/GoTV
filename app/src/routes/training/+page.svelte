@@ -5,8 +5,6 @@
 	// ?ueben=1: the round itself, on the board.
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { app } from '#lib/app.svelte.ts';
 	import { isDesktop } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
@@ -15,6 +13,7 @@
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { practise } from '#lib/ui/training/practise.ts';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
 	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
@@ -52,14 +51,6 @@
 		trainingRun.games.filter((game) => game.me === account && !game.material)
 	);
 
-	function practise(only: KeptMoment | Array<KeptMoment> | null) {
-		repeatSession.start(only);
-		const target = new URL(resolve('/training'), window.location.href);
-		target.searchParams.set('ueben', '1');
-		// The path comes from resolve(); only the query is added.
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(target.pathname + target.search).catch(() => {});
-	}
 	const analyse = (url: string) => app.openReplay(url, undefined, { kataGo: true });
 </script>
 

@@ -70,6 +70,19 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
    in `launch-gotv`) gelten für das ganze Fenster, Chromium zeichnet auch Brett und Uhr über Vulkan. Nächster Schritt:
    eine Partie mit `GOTV_GPU=0 launch-gotv` zum Vergleich (Nutzer startet selbst); danach Schalter nur für die Analyse
    oder weniger Schalter - vorher mit dem Nutzer besprechen. Offen: was genau hakt (Stein spät / Ruckeln / Uhr).
+   **Neu 28.12.2026: „Meine Fehler üben“** (Wunsch des Nutzers, Rückblick nach der Partie): ein Knopf im Hinweis nach der eigenen
+   Partie und beim Nachspielen (`TrainGameButton.svelte`, ersetzt „Ins Training aufnehmen“) - KataGo sucht die drei teuersten
+   eigenen Fehler, danach öffnet sich im selben Fenster die Übungsrunde nur mit dieser Partie (`ui/training/practise.ts`).
+   Schon ausgewertet: „Meine Fehler üben (3)“ sofort; keiner: „Kein Fehler ab 2 Punkten“. Wer inzwischen weitergeht oder
+   eine neue Partie beginnt, wird nicht umgeleitet, die Aufgaben stehen dann unter „Heute üben“. Gegen das Übungs-KGS mit
+   echtem KataGo durchgespielt. Ungeprüft an echtem KGS: ob files.gokgs.com die Partie gleich nach dem Ende hat (sonst
+   „Ging gerade nicht“, ein neuer Klick fragt wieder).
+   **Als Nächstes besprechen: Turniere in der Nähe** (Nutzer 28.12.: „wäre noch interessant“, Stadt eingeben, ganzes Jahr oder
+   Zeitraum). Daten am 28.12.: 22 kommende Termine mit Stadt, bis Oktober 2027. Offen: woher die Koordinaten (Vorschlag:
+   mitgelieferte Städteliste, nichts verlässt den Rechner).
+   **Ideen von Codex (gpt-6.2-sol, 28.12.2026), nichts davon entschieden:** Fehlermotive (eigene Markierung je Aufgabe, Filter);
+   eigene Partien fürs Training anhaken; Spieltag direkt in die importierten Partien; Spielvorlagen für Herausforderungen;
+   Lesezeichennotizen im SGF-Export; Anmeldeschluss in den Kalender.
 4. Weitere „unlogische“ Züge in Go lernen, die der Nutzer nennt (Nummer oder Bild).
 5. Fremde Partien ins Training und die Länder-Abos an echtem KGS / in Google noch nicht geprüft.
 6. Graue Chromium-Leiste „nicht unterstütztes Befehlszeilen-Flag --enable-unsafe-webgpu“: der Schalter bleibt (ohne ihn kein
@@ -1014,6 +1027,8 @@ Offen bleibt außerdem:
 
 - **Kein Spielmodus gegen KataGo** (12.12.2026, Vorschlag aus zwei Analysen): „Spielen möchte ich
   eigentlich nur über KGS“ - dort laufen auch starke Engines. KataGo ist in GoTV Analyse und Training.
+- **Keine Gegner-Vorschau** (Bilanz gegen den Spieler vor dem Annehmen; Nutzer 28.12.2026): online kennt man die Gegner
+  meistens nicht.
 - **Keine KataGo-Analyse laufender Partien** (Live, Beobachten, Übertragungen) - Nutzer,
   24.11.2026: damit könnte man betrügen (Beispiel Bundesliga: Partie läuft auf KGS, ein zweites
   Fenster mit GoTV zeigt den besseren Zug). KataGo gibt es nur beim Nachspielen beendeter Partien.
@@ -1689,7 +1704,7 @@ Nachspielen) = Lernen über viele eigene Partien:
 - **Ein Stand für alles** (`trainingEntries`: neu / ausgewertet / anderes Netz; Zugriff
   `ui/training/ownGames.svelte.ts`): Knopf immer da („Alles ausgewertet“), „18 von 20 Partien ausgewertet ·
   zuletzt heute um …“, 5/10/20 Partien (`gotv.trainingCount`), Dauer aus dem letzten Lauf mit demselben Netz
-  (`gotv.trainingPace`, nicht in „Meine Daten“), „Ins Training aufnehmen“ (`TrainGameButton.svelte`: Nachspielen
+  (`gotv.trainingPace`, nicht in „Meine Daten“), „Ins Training aufnehmen“ (seit 28.12.2026 „Meine Fehler üben“, `TrainGameButton.svelte`: Nachspielen
   und Hinweis nach der eigenen Partie, auch ältere Partien), Zahl am Menüpunkt (neue Partien, sobald das
   Training benutzt wird, sonst fällige Aufgaben). Fehlgeschlagene Abrufe merkt GoTV nur für die Sitzung.
 - **Was der Lauf gerade macht** (13.12.2026, Nutzer: „Das dauert so lange für drei Partien“; gemessen im echten Chromium

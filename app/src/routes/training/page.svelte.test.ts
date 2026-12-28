@@ -1,12 +1,12 @@
 import { page } from 'vitest/browser';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { app } from '#lib/app.svelte.ts';
 import { config } from '#lib/config.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import { resetGraphicsCardForTests } from '#lib/model/gpu.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import type { GameSummary } from '#lib/model/types.ts';
+import type { GameChannel, GameSummary } from '#lib/model/types.ts';
 import { dueMoments } from '#lib/model/learningMoments.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { STRONG_NET } from '#lib/model/kataGoNet.ts';
@@ -564,21 +564,115 @@ describe('KataGo-Training', () => {
 		expect(trainingNews(Date.now())).toEqual({ games: 2, due: 1 });
 	});
 
-	it('"Ins Training aufnehmen": only this game, only an own finished one (12.12.2026)', async () => {
-		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
-		const own = await render(TrainGameButton, { url: URL_1 });
-		await page.getByRole('button', { name: 'Ins Training aufnehmen' }).click();
-		expect(
-			start.mock.calls[0][0].map((entry) => ('url' in entry ? entry.url : entry.file.key))
-		).toEqual([URL_1]);
-		store([], [trained(1, [])]);
-		await expect.element(page.getByRole('link', { name: 'Im Training' })).toBeVisible();
-		await own.unmount();
+	describe('"Meine Fehler üben" for one game, right after it (user, 28.12.2026)', () => {
+		const find = () => page.getByRole('button', { name: 'Meine Fehler üben', exact: true });
+		const started = (start: MockInstance<typeof trainingRun.start>) =>
+			start.mock.calls[0][0].map((entry) => ('url' in entry ? entry.url : entry.file.key));
+		// The run as it ends: what it found is stored, then it is finished.
+		const evaluates = (
+			moments: Array<unknown>,
+			mistakes: Array<{ move: number; points: number }>
+		) =>
+			vi.spyOn(trainingRun, 'start').mockImplementation(() => {
+				store(moments, [trained(1, mistakes)]);
+				trainingRun.finished = true;
+				return Promise.resolve();
+			});
 
-		const other = await render(TrainGameButton, {
-			url: '/kgs-sgf/games/2026/12/1/bert-carla.sgf'
+		it('one click: KataGo looks for them, then the first exercise', async () => {
+			const start = evaluates(
+				[moment(90), moment(2), moment(40, { color: 'white' }), moment(7, { game: 'url:/other' })],
+				[{ move: 3, points: 4 }]
+			);
+			await render(TrainGameButton, { url: URL_1 });
+			await find().click();
+			expect(started(start)).toEqual([URL_1]);
+			await expect.poll(() => mocked.goto.mock.calls).toEqual([['/training?ueben=1']]);
+			// Only this game's, only mine, in the order of the game.
+			expect(repeatSession.active).toBe(true);
+			expect(repeatSession.queue.map(({ game, move }) => [game, move])).toEqual([
+				['url:' + URL_1, 2],
+				['url:' + URL_1, 90]
+			]);
 		});
-		expect(other.container.textContent?.trim()).toBe('');
+
+		it('evaluated before: straight to the exercises', async () => {
+			const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+			store([moment(2), moment(90)], [trained(1, [{ move: 3, points: 4 }])]);
+			await render(TrainGameButton, { url: URL_1 });
+			await page.getByRole('button', { name: 'Meine Fehler üben (2)' }).click();
+			expect(start).not.toHaveBeenCalled();
+			expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+			expect(repeatSession.queue).toHaveLength(2);
+		});
+
+		it('says so when there is nothing to practise, or nothing left of it', async () => {
+			evaluates([], []);
+			await render(TrainGameButton, { url: URL_1 });
+			await find().click();
+			await expect.element(page.getByText(/Kein Fehler ab 2 Punkten/)).toBeVisible();
+			expect(mocked.goto).not.toHaveBeenCalled();
+			// Mistakes, but their exercises were removed.
+			store([], [trained(1, [{ move: 3, points: 4 }])]);
+			await expect.element(page.getByRole('link', { name: 'Im Training' })).toBeVisible();
+		});
+
+		it('stays where you are: it failed, the button is gone, or your next game runs', async () => {
+			// KGS did not have the record; a position kept by hand is no result.
+			store([moment(2, { made: undefined })], []);
+			const start = vi.spyOn(trainingRun, 'start').mockImplementation(() => {
+				trainingRun.finished = true;
+				trainingRun.failed = [URL_1];
+				return Promise.resolve();
+			});
+			const first = await render(TrainGameButton, { url: URL_1 });
+			await find().click();
+			await expect.element(page.getByText(/^Ging gerade nicht/)).toBeVisible();
+			expect(mocked.goto).not.toHaveBeenCalled();
+			await first.unmount();
+
+			// You went on to another page while KataGo was at it.
+			store([], []);
+			let done = () => {};
+			start.mockImplementation(
+				() =>
+					new Promise((resolve) => {
+						done = () => {
+							store([moment(2)], [trained(1, [{ move: 3, points: 4 }])]);
+							trainingRun.finished = true;
+							resolve();
+						};
+					})
+			);
+			const second = await render(TrainGameButton, { url: URL_1 });
+			await find().click();
+			await second.unmount();
+			done();
+			await Promise.resolve();
+			expect(mocked.goto).not.toHaveBeenCalled();
+			expect(repeatSession.active).toBe(false);
+		});
+
+		it('not for a game that is not yours, and not during your own game', async () => {
+			const other = await render(TrainGameButton, {
+				url: '/kgs-sgf/games/2026/12/1/bert-carla.sgf'
+			});
+			expect(other.container.textContent?.trim()).toBe('');
+			await other.unmount();
+			store([moment(2)], [trained(1, [{ move: 3, points: 4 }])]);
+			const running = { id: 7, type: 'ranked', players: summary(1).players };
+			app.state = {
+				...app.state,
+				gamesById: { 7: running as unknown as GameChannel },
+				channelMembership: {
+					7: { type: 'gameId' }
+				} as unknown as typeof app.state.channelMembership
+			};
+			await render(TrainGameButton, { url: URL_1 });
+			await expect
+				.element(page.getByRole('button', { name: 'Meine Fehler üben (1)' }))
+				.toBeDisabled();
+		});
 	});
 
 	it('lets KataGo answer an older KGS exercise only when its record is over, and goes on (Codex, 12.12.2026)', async () => {
