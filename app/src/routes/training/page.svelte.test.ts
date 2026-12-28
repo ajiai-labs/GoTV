@@ -52,6 +52,14 @@ const moment = (move: number, extra = {}) => ({
 	finished: true,
 	...extra
 });
+// A record long enough for an exercise at this move.
+const long = (moves: number) =>
+	'(;SZ[19]PB[andy1975]PW[kim]' +
+	Array.from({ length: moves }, (_, i) => {
+		const at = (n: number) => String.fromCharCode(97 + n);
+		return `;${i % 2 ? 'W' : 'B'}[${at((i * 2) % 19)}${at(Math.floor((i * 2) / 19))}]`;
+	}).join('') +
+	')';
 const trained = (day: number, mistakes: Array<{ move: number; points: number }>) => ({
 	url: `/kgs-sgf/games/2026/12/${day}/kim-andy1975.sgf`,
 	me: 'andy1975',
@@ -198,21 +206,12 @@ describe('KataGo-Training', () => {
 	it('practises the due exercises of the chosen part of the game', async () => {
 		store([moment(2), moment(90), moment(95), moment(160, { due: Date.now() + 1e9 })], []);
 		await render(Page);
-		// What the round holds, in words (user, 13.12.2026).
-		await expect
-			.element(
-				page.getByText(
-					'Diese Runde · 1× Eröffnung, 2× Mittelspiel – die am längsten fälligen zuerst.'
-				)
-			)
-			.toBeVisible();
+		await expect.element(page.getByText(/^Aufgabe 1 von 3: Zug 3, Schwarz/)).toBeVisible();
 		await page.getByRole('button', { name: /^Endspiel/ }).click();
 		await expect.element(page.getByText('Hier ist heute nichts fällig.')).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel/ }).click();
-		await expect
-			.element(page.getByText('Diese Runde · 2× Mittelspiel – die am längsten fälligen zuerst.'))
-			.toBeVisible();
-		await page.getByRole('button', { name: 'Übung starten' }).click();
+		await vi.waitFor(() => expect(repeatSession.queue).toHaveLength(2));
+		await page.getByRole('button', { name: 'Großes Brett' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
 	});
@@ -234,29 +233,24 @@ describe('KataGo-Training', () => {
 		await games.getByRole('button', { name: 'Aufgaben aus meinen Partien erstellen' }).click();
 		expect(start).toHaveBeenCalledOnce();
 		await games.getByRole('button', { name: 'Zählen', exact: true }).click();
-		await games.getByRole('button', { name: 'Zählen üben' }).click();
-		expect(mocked.goto).toHaveBeenCalledWith('/training?zaehlen=1');
+		await expect.element(games.getByText(/^Drei Stellen aus einer beendeten Partie/)).toBeVisible();
 		await first.unmount();
 
 		// A bar of "Wo deine Punkte bleiben" leads back to the exercises.
 		store([moment(90)], [trained(1, [{ move: 91, points: 12 }])]);
 		await render(Page);
-		await expect.element(page.getByRole('button', { name: 'Zählen üben' })).toBeVisible();
+		await expect.element(page.getByText(/^Drei Stellen aus einer/)).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel 1 Fehler/ }).click();
-		await expect.element(page.getByRole('button', { name: 'Übung starten' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Großes Brett' })).toBeVisible();
 		await games.getByRole('button', { name: /^Alle Phasen/ }).click();
 	});
 
 	it('Heute üben stays current on an open page (13.12.2026)', async () => {
-		store([moment(90, { due: Date.now() + 800 })], []);
+		store([moment(90, { sgf: long(95), due: Date.now() + 800 })], []);
 		await render(Page);
 		await expect.element(page.getByText('Heute ist nichts fällig.')).toBeVisible();
 		// The exercise falls due while the page is open: the round appears.
-		await expect
-			.element(page.getByText('Diese Runde · 1× Mittelspiel – die am längsten fälligen zuerst.'), {
-				timeout: 5000
-			})
-			.toBeVisible();
+		await expect.element(page.getByText(/^Aufgabe 1 von 1/), { timeout: 5000 }).toBeVisible();
 	});
 
 	it('shows the games and exercises of the chosen part of the game (user video, 12.12.2026)', async () => {
@@ -483,7 +477,7 @@ describe('KataGo-Training', () => {
 		store([moment(2)], []);
 		await render(Page);
 		await expect.element(page.getByText(/gibt es in der Desktop-App/)).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Übung starten' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Großes Brett' })).toBeVisible();
 		expect(page.getByRole('button', { name: 'Ordner öffnen' }).query()).toBeNull();
 	});
 
@@ -584,6 +578,126 @@ describe('KataGo-Training', () => {
 		// The known one is not due any more, however long you wait.
 		const open = dueMoments(keptMoments.list, Date.now() + 365 * 86_400_000);
 		expect(open).toHaveLength(1);
+	});
+
+	describe('the small board right on the page (user, 28.12.2026)', () => {
+		const kata = (x: number, y: number, scoreLead: number) => ({
+			x,
+			y,
+			winRate: 0.5,
+			scoreLead,
+			visits: 60,
+			pointsLost: 0,
+			order: 0,
+			pv: []
+		});
+		const sgf = '(;SZ[19]PB[andy1975]PW[kim];B[aa];W[bb];B[sa];W[sb];B[sc])';
+		let analyze: MockInstance;
+		const two = () => store([moment(2, { sgf }), moment(4, { sgf, savedAt: 2 })], []);
+		const click = (container: Element, x: number, y: number) =>
+			container
+				.querySelectorAll('rect.hit')
+				[y * 19 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+		beforeEach(() => {
+			const engine = getKataGoEngine();
+			analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
+				winRate: 0.5,
+				scoreLead: 0,
+				visits: 100,
+				toPlay: 'black',
+				backend: 'wasm',
+				moves: [kata(3, 3, 5), kata(4, 4, 1)]
+			});
+			vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
+				Promise.resolve(kata(point.x, point.y, -4))
+			);
+		});
+
+		it('solves the exercises due without leaving the page', async () => {
+			two();
+			const { container } = await render(Page);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+			// Nothing computes before the first answer.
+			expect(analyze).not.toHaveBeenCalled();
+			// A stone is no answer.
+			click(container, 0, 0);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+			click(container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			// Another try finds it; the first answer stays the one that counts.
+			click(container, 3, 3);
+			await expect.element(page.getByText(/^Gefunden: D16/)).toBeVisible();
+			await page.getByRole('button', { name: 'Später wiederholen' }).click();
+
+			await expect.element(page.getByText(/^Aufgabe 2 von 2: Zug 5/)).toBeVisible();
+			click(container, 3, 3);
+			await expect.element(page.getByText(/^Getroffen/)).toBeVisible();
+			await page.getByRole('button', { name: 'Sitzt', exact: true }).click();
+			await expect.element(page.getByText('Geschafft.')).toBeVisible();
+			await expect.element(page.getByText(/Sitzt: 1 · kommt nochmal: 1/)).toBeVisible();
+			expect(mocked.goto).not.toHaveBeenCalled();
+			expect(keptMoments.list.find((item) => item.move === 2)?.history).toMatchObject([
+				{ hit: false, found: true, tries: 1 }
+			]);
+			expect(keptMoments.list.find((item) => item.move === 4)?.box).toBe(1);
+		});
+
+		it('goes on where it stands on the big board, and back', async () => {
+			two();
+			const first = await render(Page);
+			click(first.container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await page.getByRole('button', { name: 'Großes Brett' }).click();
+			expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+			await first.unmount();
+
+			mocked.url = new URL('http://localhost/training?ueben=1');
+			const big = await render(Page);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+			await big.unmount();
+
+			mocked.url = new URL('http://localhost/training');
+			const back = await render(Page);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			expect(page.getByRole('button', { name: 'Lösung zeigen' }).query()).toBeNull();
+			await back.unmount();
+
+			// "Zurück zur Liste" there ends the round: a new one begins.
+			repeatSession.left = true;
+			await render(Page);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+		});
+
+		it('makes room for your own game, without KataGo', async () => {
+			two();
+			const { container } = await render(Page);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+			app.state = {
+				...app.state,
+				playGameId: 7,
+				channelMembership: { 7: { type: 'game', complete: true, stale: false } },
+				gamesById: {
+					7: {
+						id: 7,
+						type: 'ranked',
+						players: { black: { name: 'andy1975' }, white: { name: 'kim' } }
+					} as unknown as GameChannel
+				}
+			};
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).not.toBeInTheDocument();
+			expect(container.querySelector('rect.hit')).toBeNull();
+		});
+
+		it('leaves an older exercise whose game may still run to the big board', async () => {
+			store([moment(2, { sgf, finished: undefined })], []);
+			const { container } = await render(Page);
+			await expect
+				.element(page.getByText('Diese Aufgabe geht nur auf dem großen Brett.'))
+				.toBeVisible();
+			expect(container.querySelector('rect.hit')).toBeNull();
+		});
 	});
 
 	it('counts new games for the menu only once the training is used, else exercises due', () => {

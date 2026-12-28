@@ -9,7 +9,6 @@
 	import { isDesktop } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
-	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
@@ -33,14 +32,12 @@
 	};
 	let practising = $derived(page.url.searchParams.get('ueben') === '1');
 	let counting = $derived(page.url.searchParams.get('zaehlen') === '1');
-	// Only when the address changes: practise() begins the round before the
-	// page gets there - ending it meanwhile lost the position just picked, and
-	// the due ones came instead (found 12.12.2026).
+	// Opened by its address: the round due. Otherwise one is there already - of
+	// practise() or the small board, which goes on with it after "back".
 	$effect(() => {
 		const on = practising;
 		untrack(() => {
 			if (on && !repeatSession.active) repeatSession.start();
-			if (!on && repeatSession.active) repeatSession.end();
 		});
 	});
 
@@ -74,7 +71,7 @@
 	<h1>{t('app.nav.training')}</h1>
 	<p class="intro muted">{t('replay.training.intro')}</p>
 	<div class="games">
-		<TrainingGames onPractise={(round: Array<KeptMoment>) => practise(round)} />
+		<TrainingGames />
 	</div>
 	<div class="page">
 		{#if hasResults}

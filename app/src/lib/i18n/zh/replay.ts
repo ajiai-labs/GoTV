@@ -453,7 +453,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': '第 {move} 手 · {color} · −{points}',
 	'replay.moments.forget': '取消保存第 {move} 手',
 	'replay.training.dueCounts': '数字：今天待复习',
-	'replay.training.startRound': '开始练习',
 	'replay.training.roundAll': {
 		one: '本轮：各阶段待复习的 {count} 题。',
 		other: '本轮：各阶段待复习的 {count} 题。'
@@ -573,8 +572,6 @@ export const replay: PartialTranslation<typeof de> = {
 		'红色：与 KataGo 的最佳着法相比，你的着法在这里少了地域；绿色：在这里多得。',
 	'replay.train.swingNone': '地域几乎没有差别——更好的着法好在别处（厚势、先手）。',
 	'replay.train.swingFailed': '比较失败。',
-	'replay.training.roundMix': '本轮 · {parts}——待复习最久的在前。',
-	'replay.training.roundPart': '{phase} {count} 题',
 	'replay.import.list.deleteFailed': '无法删除副本。',
 	'replay.import.notKept': {
 		one: '有 {count} 个文件无法保存（存储空间已满？）。',

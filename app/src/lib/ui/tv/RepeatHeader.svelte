@@ -94,7 +94,11 @@
 			</button>
 		{/if}
 	{/if}
-	<a class="button" href={resolve('/training')}>{t('replay.repeat.end')}</a>
+	<!-- Left on purpose: the small board there begins anew. The browser's "back"
+	     keeps the round for it. -->
+	<a class="button" href={resolve('/training')} onclick={() => (repeatSession.left = true)}>
+		{t('replay.repeat.end')}
+	</a>
 </section>
 
 <style>

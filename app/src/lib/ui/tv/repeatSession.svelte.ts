@@ -65,6 +65,10 @@ class RepeatSession {
 
 	// Only this part of the game (null: mixed), remembered for the next round.
 	phase: GamePhase | null = $state(null);
+	// The part of the game chosen when this round began.
+	roundPhase: GamePhase | null = null;
+	// "Zurück zur Liste": the small board there begins a new round.
+	left = false;
 
 	// The positions due in the chosen part of the game.
 	due(now: number = Date.now()): Array<KeptMoment> {
@@ -82,6 +86,8 @@ class RepeatSession {
 	// selection from the overview (all of it, in this order).
 	start(only: KeptMoment | Array<KeptMoment> | null = null, now: number = Date.now()) {
 		this.queue = Array.isArray(only) ? fromDifferentGames(only) : only ? [only] : this.preview(now);
+		this.roundPhase = this.phase;
+		this.left = false;
 		this.index = 0;
 		this.results = [];
 		this.attempts = [];

@@ -500,7 +500,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': 'Jugada {move} · {color} · −{points}',
 	'replay.moments.forget': 'Dejar de guardar la jugada {move}',
 	'replay.training.dueCounts': 'los números: pendientes hoy',
-	'replay.training.startRound': 'Empezar a practicar',
 	'replay.training.roundAll': {
 		one: 'Esta sesión: 1 ejercicio pendiente de todas las fases.',
 		other: 'Esta sesión: {count} ejercicios pendientes de todas las fases.'
@@ -624,9 +623,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'Casi no hay diferencia de territorio: la mejor jugada actúa en otro aspecto (fuerza, sente).',
 	'replay.train.swingFailed': 'La comparación ha fallado.',
-	'replay.training.roundMix':
-		'Esta sesión · {parts} – primero los que llevan más tiempo pendientes.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'No se pudo borrar la copia.',
 	'replay.import.notKept': {
 		one: 'No se pudo guardar 1 archivo (¿almacenamiento lleno?).',

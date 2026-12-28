@@ -532,7 +532,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': 'Ruch {move} · {color} · −{points}',
 	'replay.moments.forget': 'Usuń ruch {move} z powtórek',
 	'replay.training.dueCounts': 'liczby: na dziś do powtórki',
-	'replay.training.startRound': 'Zacznij ćwiczyć',
 	'replay.training.roundAll': {
 		one: 'Ta runda: 1 zadanie do powtórki ze wszystkich faz.',
 		few: 'Ta runda: {count} zadania do powtórki ze wszystkich faz.',
@@ -690,8 +689,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'Prawie żadnej różnicy w terytorium – lepszy ruch działa inaczej (siła, sente).',
 	'replay.train.swingFailed': 'Porównanie się nie udało.',
-	'replay.training.roundMix': 'Ta runda · {parts} – najpierw te, które czekają najdłużej.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'Nie udało się usunąć kopii.',
 	'replay.import.notKept': {
 		one: 'Nie udało się zapisać 1 pliku (pamięć pełna?).',

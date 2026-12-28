@@ -530,7 +530,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': 'Ход {move} · {color} · −{points}',
 	'replay.moments.forget': 'Убрать ход {move} из повторения',
 	'replay.training.dueCounts': 'цифры: к повторению сегодня',
-	'replay.training.startRound': 'Начать тренировку',
 	'replay.training.roundAll': {
 		one: 'Этот раунд: {count} задача к повторению из всех фаз.',
 		few: 'Этот раунд: {count} задачи к повторению из всех фаз.',
@@ -688,8 +687,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'Разницы в территории почти нет – более сильный ход ценен другим (сила, сэнтэ).',
 	'replay.train.swingFailed': 'Сравнение не удалось.',
-	'replay.training.roundMix': 'Этот раунд · {parts} – сначала те, что ждут дольше всего.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'Не удалось удалить копию.',
 	'replay.import.notKept': {
 		one: 'Не удалось сохранить {count} файл (хранилище заполнено?).',

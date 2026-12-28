@@ -11,7 +11,7 @@ import { trainingRun } from './trainingRun.svelte.ts';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn().mockResolvedValue(undefined) }));
 const { default: CountPractice } = await import('./CountPractice.svelte');
-const { default: CountStart } = await import('./CountStart.svelte');
+const { default: CountAverage } = await import('./CountAverage.svelte');
 
 const LOGGED_IN = { status: 'loggedIn', network: 'online', retryTimes: 0 } as const;
 const LETTERS = 'abcdefghijklmnopqrs';
@@ -100,8 +100,8 @@ describe('Zählen üben', () => {
 			.toBeVisible();
 		await view.unmount();
 
-		// Remembered for its start on the training page.
-		await render(CountStart);
+		// Remembered for the training page.
+		await render(CountAverage);
 		await expect.element(page.getByText('Zuletzt im Schnitt 6,7 Punkte daneben.')).toBeVisible();
 	});
 
@@ -148,6 +148,21 @@ describe('Zählen üben', () => {
 		await render(CountPractice);
 		await expect.element(page.getByText('kim', { exact: false }).first()).toBeVisible();
 		await expect.element(page.getByText('laeuft')).not.toBeInTheDocument();
+	});
+
+	it('goes on at the same place between the small board and the big one', async () => {
+		serve(classics);
+		vi.spyOn(getKataGoEngine(), 'analyze').mockResolvedValue(answerOf(7.5));
+		const small = await render(CountPractice, { small: true });
+		await page.getByText('Schwarz', { exact: true }).click();
+		await page.getByRole('button', { name: 'Vergleichen' }).click();
+		await page.getByRole('button', { name: 'Nächste Stelle' }).click();
+		const place = page.getByText(/^Stelle 2 von 3/).element().textContent;
+		await page.getByRole('button', { name: 'Großes Brett' }).click();
+		await small.unmount();
+		await render(CountPractice);
+		await expect.element(page.getByText(/^Stelle 2 von 3/)).toBeVisible();
+		expect(page.getByText(/^Stelle 2 von 3/).element().textContent).toBe(place);
 	});
 
 	it('stops when your own game begins', async () => {

@@ -4,11 +4,9 @@
 	// practise with them - opening, middle game, endgame, counting.
 	import { isDesktop } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import TrainingMake from './TrainingMake.svelte';
 	import TrainingToday from './TrainingToday.svelte';
 
-	let { onPractise }: { onPractise: (round: Array<KeptMoment>) => unknown } = $props();
 	const uid = $props.id();
 	const desktop = isDesktop();
 </script>
@@ -25,7 +23,7 @@
 			{/if}
 		</div>
 		<div class="step">
-			<TrainingToday {onPractise} />
+			<TrainingToday />
 		</div>
 	</div>
 </section>
@@ -33,10 +31,16 @@
 <style>
 	.steps {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 		/* the line between two steps, beside or below each other */
 		gap: 1px;
 		background: var(--rule);
+	}
+
+	@media (max-width: 900px) {
+		.steps {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.step {

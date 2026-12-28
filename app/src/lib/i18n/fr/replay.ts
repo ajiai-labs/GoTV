@@ -498,7 +498,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': 'Coup {move} · {color} · −{points}',
 	'replay.moments.forget': 'Ne plus garder le coup {move}',
 	'replay.training.dueCounts': 'les nombres : à revoir aujourd’hui',
-	'replay.training.startRound': 'Commencer la séance',
 	'replay.training.roundAll': {
 		one: 'Cette séance : 1 exercice à revoir, toutes phases confondues.',
 		other: 'Cette séance : {count} exercices à revoir, toutes phases confondues.'
@@ -623,8 +622,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'Presque aucune différence de territoire – le meilleur coup agit ailleurs (force, sente).',
 	'replay.train.swingFailed': 'La comparaison a échoué.',
-	'replay.training.roundMix': 'Cette séance · {parts} – les plus en retard d’abord.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'Impossible de supprimer la copie.',
 	'replay.import.notKept': {
 		one: '1 fichier n’a pas pu être enregistré (stockage plein ?).',

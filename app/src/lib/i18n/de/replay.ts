@@ -398,7 +398,6 @@ export const replay = {
 	'replay.moments.keptEntry': 'Zug {move} · {color} · −{points}',
 	'replay.moments.forget': 'Zug {move} nicht mehr merken',
 	'replay.training.dueCounts': 'die Zahlen: heute fällig',
-	'replay.training.startRound': 'Übung starten',
 	'replay.training.roundAll': {
 		one: 'Diese Runde: 1 fällige Aufgabe aus allen Phasen.',
 		other: 'Diese Runde: {count} fällige Aufgaben aus allen Phasen.'
@@ -523,8 +522,6 @@ export const replay = {
 	'replay.train.swingNone':
 		'Kaum ein Unterschied im Gebiet – der bessere Zug wirkt woanders (Stärke, Vorhand).',
 	'replay.train.swingFailed': 'Der Vergleich ging nicht.',
-	'replay.training.roundMix': 'Diese Runde · {parts} – die am längsten fälligen zuerst.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'Die Kopie ließ sich nicht löschen.',
 	'replay.import.notKept': {
 		one: '1 Datei ließ sich nicht ablegen (Speicher voll?).',
@@ -558,6 +555,13 @@ export const replay = {
 	'replay.training.how':
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, ist erledigt – der Rest kommt wieder.',
 	'replay.training.gamesTitle': 'Meine Partien',
+	'replay.training.clickBoard': 'Klick deinen Zug direkt hier auf das Brett.',
+	'replay.training.tryHere':
+		'Noch nicht der beste Zug? Klick weitere Züge an, KataGo bewertet jeden.',
+	'replay.training.big': 'Großes Brett',
+	'replay.training.bigHint': 'Dort geht es an derselben Stelle weiter, mit Tipps und Analyse.',
+	'replay.training.bigOnly': 'Diese Aufgabe geht nur auf dem großen Brett.',
+	'replay.training.unreadable': 'Diese Stellung lässt sich nicht zeigen.',
 	'replay.training.stepMake': '1. Von KataGo auswerten lassen',
 	'replay.training.stepPractise': '2. Üben',
 	'replay.training.makeHint':
@@ -636,7 +640,6 @@ export const replay = {
 	'replay.count.intro':
 		'Drei Stellen aus einer beendeten Partie: Du schätzt, wer mit wie vielen Punkten vorn liegt. Danach zeigt KataGo seinen Wert und das Gebiet.',
 	'replay.count.sources': 'Genommen wird eine deiner Partien, sonst ein Klassiker.',
-	'replay.count.start': 'Zählen üben',
 	'replay.count.average': 'Zuletzt im Schnitt {points} Punkte daneben.',
 	'replay.count.averageBefore': 'Zuletzt im Schnitt {points} Punkte daneben, davor {before}.',
 	'replay.count.loading': 'Partie wird geholt …',

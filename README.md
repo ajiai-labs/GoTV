@@ -329,8 +329,10 @@ can be practised in the browser version too.
    erstellen". KataGo looks for your mistakes; the costliest become exercises, at most
    three per game. Nothing starts by itself, each game is fetched and evaluated once, and
    you can stop at any time. Later the button says "2 neue Partien auswerten".
-2. **Practise:** "Heute üben" asks three positions, from all parts of the game or only
-   opening, middle game or endgame. You see the position before your mistake and look for
+2. **Practise:** three positions a round, from all parts of the game or only opening,
+   middle game or endgame. The first one is on a small board right on the page: click your
+   move there, or go on at the same point with "Großes Brett". "Zählen" asks who is ahead,
+   on the same small board. You see the position before your mistake and look for
    a better move; up to one point behind KataGo's best counts as a hit. Only your first
    answer counts - after it the board stays open like a lab: try more moves, play a line
    with both colours, compare "Dein Zug", "Partie" and "KataGo" move by move, open

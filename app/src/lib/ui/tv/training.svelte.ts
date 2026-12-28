@@ -219,6 +219,11 @@ export class Training {
 		this.#host = host;
 	}
 
+	// The board's size (for the names of its points).
+	get size(): number {
+		return this.#host.size();
+	}
+
 	// KataGo's best move may show: the answer or a tried move found it, or
 	// you asked for it.
 	get solutionShown(): boolean {

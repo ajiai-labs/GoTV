@@ -385,7 +385,6 @@ export const replay: Translation<typeof de> = {
 	'replay.moments.keptEntry': 'Move {move} · {color} · −{points}',
 	'replay.moments.forget': 'Stop keeping move {move}',
 	'replay.training.dueCounts': 'the numbers: due today',
-	'replay.training.startRound': 'Start practising',
 	'replay.training.roundAll': {
 		one: 'This round: 1 task due, from all phases.',
 		other: 'This round: {count} tasks due, from all phases.'
@@ -509,8 +508,6 @@ export const replay: Translation<typeof de> = {
 	'replay.train.swingNone':
 		'Hardly a difference in territory – the better move works elsewhere (strength, sente).',
 	'replay.train.swingFailed': 'The comparison failed.',
-	'replay.training.roundMix': 'This round · {parts} – the longest due first.',
-	'replay.training.roundPart': '{count}× {phase}',
 	'replay.import.list.deleteFailed': 'The copy could not be deleted.',
 	'replay.import.notKept': {
 		one: '1 file could not be stored (storage full?).',
@@ -544,6 +541,12 @@ export const replay: Translation<typeof de> = {
 	'replay.training.how':
 		'You see the position before your mistake and look for the better move. What you know is done – the rest comes back.',
 	'replay.training.gamesTitle': 'My games',
+	'replay.training.clickBoard': 'Click your move right here on the board.',
+	'replay.training.tryHere': 'Not the best move yet? Click more moves, KataGo rates each one.',
+	'replay.training.big': 'Big board',
+	'replay.training.bigHint': 'It goes on there at the same point, with hints and analysis.',
+	'replay.training.bigOnly': 'This exercise works on the big board only.',
+	'replay.training.unreadable': 'This position cannot be shown.',
 	'replay.training.stepMake': '1. Let KataGo evaluate them',
 	'replay.training.stepPractise': '2. Practise',
 	'replay.training.makeHint':
@@ -616,7 +619,6 @@ export const replay: Translation<typeof de> = {
 	'replay.count.intro':
 		'Three places from a finished game: you estimate who is ahead and by how many points. Then KataGo shows its value and the territory.',
 	'replay.count.sources': 'It takes one of your games, otherwise a classic one.',
-	'replay.count.start': 'Practise counting',
 	'replay.count.average': 'Lately {points} points off on average.',
 	'replay.count.averageBefore': 'Lately {points} points off on average, before that {before}.',
 	'replay.count.loading': 'Getting a game …',

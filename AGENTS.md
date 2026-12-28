@@ -2004,13 +2004,23 @@ als spätere Idee (ohne Server nur lokal).
 Nutzer: „Meine Partien, das ist das Wichtigste beim KataGo-Training. Das sollte eigentlich immer ganz nach oben.“ Oben über
 die ganze Breite ein Kasten „Meine Partien“ (`TrainingGames.svelte`) mit zwei Schritten nebeneinander (Handy untereinander):
 „1. Von KataGo auswerten lassen“ (`TrainingMake`) und „2. Üben“ (`TrainingToday`: Alle Phasen, Eröffnung, Mittelspiel,
-Endspiel, Zählen - immer sichtbar, auch ohne Aufgaben; Zählen = `CountStart.svelte`). Darunter links, was dabei herauskam („Wo
+Endspiel, Zählen - immer sichtbar, auch ohne Aufgaben). Darunter links, was dabei herauskam („Wo
 deine Punkte bleiben“, „Alle Aufgaben“), rechts Importierte Partien und KataGo-Modell. Neues auf der Seite nie über „Meine
 Partien“ setzen; neue Übungsarten kommen als Wahl in „2. Üben“, nicht als eigener Kasten.
 
+**Kleines Brett (Nutzer 28.12.2026 abends: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her
+schalten“) - nicht wieder wegbauen:** Unter „2. Üben“ steht die erste fällige Aufgabe gleich auf einem Brett, ein Klick ist die
+Antwort (`PracticeBoard.svelte` = Runde, `PracticeExercise.svelte` = eine Aufgabe). Dieselbe `Training`-Logik und dieselbe Runde
+(`repeatSession`) wie auf dem großen Brett: weitere Versuche, Lösung, Folgen, „Sitzt“/„Später wiederholen“, vorige Aufgabe; Tipps,
+Labor und Analyse nur groß. „Großes Brett“ (`?ueben=1`) macht am selben Stand weiter, der Zurück-Knopf des Browsers bringt ihn
+zurück, „Zurück zur Liste“ beendet die Runde (`repeatSession.left`). Eine andere Phase beginnt eine neue Runde (`roundPhase`).
+KataGo rechnet erst nach der ersten Antwort; während der eigenen Partie ist das Brett weg. Alte Aufgaben ohne Stellung oder ohne
+geprüftes Partieende gehen nur groß. „Zählen“ ebenso klein (`CountPractice small`), Übergabe über `handedOver`.
+`TrainingResult.svelte` = Urteil und Bewertung, für beide Bretter.
+
 ## Zählen üben (28.12.2026)
 
-Idee von MiniMax/DeepSeek, vom Nutzer gewählt. KataGo-Training → Meine Partien → Üben → „Zählen“ (`/training?zaehlen=1`): drei Stellen einer
+Idee von MiniMax/DeepSeek, vom Nutzer gewählt. KataGo-Training → Meine Partien → Üben → „Zählen“ (klein auf der Seite, groß `/training?zaehlen=1`): drei Stellen einer
 beendeten Partie, je eine Farbe und eine Punktzahl; erst nach der Antwort KataGos Vorsprung, seine Gebietskarte und der Abstand.
 - `model/countPractice.ts`: Stellen ab Zug 60 bzw. 40 % der Partie (19×19, kleinere Bretter anteilig), eine je Drittel; Partien
   unter 100 Zügen nicht. Bis 3 Punkte daneben „Sehr gut gezählt“, bis 8 „Gut geschätzt“. Runden in `gotv.countRounds` (50, auch

@@ -14,6 +14,7 @@
 	import SgfReplayView from '#lib/ui/tv/SgfReplayView.svelte';
 	import { repeatSession, type RepeatResult } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import type { TrainingSnapshot } from '#lib/ui/tv/training.svelte.ts';
+	import { gameOpener } from './exerciseGame.ts';
 	import { importLibrary } from './importLibrary.svelte.ts';
 
 	// The record of an older exercise: longer than that is not worth waiting.
@@ -91,13 +92,6 @@
 	// Where each exercise stands, kept for its way to the game and for "‹ Vorige
 	// Aufgabe" (13.12.2026) - by the exercise's own place in the round: the
 	// block below is made anew for each one (Codex review: this script is not).
-	function openGame(index: number) {
-		// The game shows KataGo: the solution counts as seen (Codex review).
-		const state = repeatSession.states[index];
-		if (state) repeatSession.states[index] = { ...state, revealed: true };
-		if (moment?.url) app.openReplay(moment.url, moment.move, { kataGo: true });
-		else if (copy && moment) app.openSgfText(copy, moment.move);
-	}
 	const keepState = (index: number) => (snapshot: TrainingSnapshot | null) => {
 		repeatSession.report(index, snapshot);
 	};
@@ -121,7 +115,7 @@
 					number: repeatSession.index + 1,
 					total: repeatSession.queue.length,
 					onResult,
-					onOpenGame: moment.url || copy ? () => openGame(index) : undefined,
+					onOpenGame: gameOpener(moment, index, copy),
 					resume: untrack(() => repeatSession.states[index] ?? null),
 					onState: keepState(index)
 				}}

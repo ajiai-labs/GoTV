@@ -5,8 +5,6 @@
 	// work: board clicks, the other side's moves, KataGo.
 	import { formatPoint } from '#lib/model/KataGoEngine.ts';
 	import {
-		answerHit,
-		beatsGame,
 		findsSolution,
 		trainSummary,
 		type TrainSide,
@@ -16,6 +14,7 @@
 	import type { PlayerColor, Point } from '#lib/model/types.ts';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import type { Training } from './training.svelte.ts';
+	import TrainingResult from './TrainingResult.svelte';
 	import type { RepeatTask } from './repeatSession.svelte.ts';
 
 	let {
@@ -64,7 +63,6 @@
 	let answer = $derived(training.answer);
 	let rating = $derived(answer?.rating ?? null);
 	let summary = $derived(trainSummary(training.answers, round?.target ?? 'game'));
-	let hit = $derived(answer && round ? answerHit(answer, round.target) : null);
 	let disabled = $derived(blocked || ownGame);
 
 	const point = (p: Point) => formatPoint(p.x, p.y, size);
@@ -203,8 +201,11 @@
 					</p>
 				{/if}
 			{:else if question && answer}
-				{@render verdict()}
-				{@render ratingText()}
+				<TrainingResult {training} />
+				{#if answer.guess && rating}
+					{@render better()}
+					<p class="muted small">{t('replay.train.estimate')}</p>
+				{/if}
 				{@render tryMore()}
 				<!-- In "Heute üben" RepeatVerdict above the tabs leads on. -->
 				{#if !repeat}
@@ -293,104 +294,6 @@
 			</button>
 		{/each}
 	</p>
-{/snippet}
-
-{#snippet verdict()}
-	{#if question && answer && round}
-		{@const game = answer.gamePoint ? point(answer.gamePoint) : ''}
-		{#if !answer.guess}
-			<p role="status">{t('replay.train.skippedAnswer', { game })}</p>
-		{:else if hit === null && answer.ratingStatus === 'failed'}
-			<!-- KataGo could not rate it: your own verdict counts, as such -->
-			<p class="muted" role="status">{t('replay.train.unratedSelf')}</p>
-		{:else if hit === null}
-			<p class="muted" role="status">{t('replay.train.judging')}</p>
-		{:else if hit}
-			<p class="hit" role="status">
-				{round.target !== 'kataGo' && answer.gamePoint && samePoint(answer.guess, answer.gamePoint)
-					? t('replay.train.hitGame', { point: game })
-					: rating && rating.behindBest >= 0.05
-						? t('replay.train.hitNear', { point: point(answer.guess) })
-						: t('replay.train.hitKataGo', { point: point(answer.guess) })}
-			</p>
-		{:else if round.target !== 'game' && beatsGame(rating)}
-			<!-- Better than the mistake, not yet the best: no red (user, 15.12.2026). -->
-			<p class="near" role="status">{t('replay.train.beatsGame')}</p>
-		{:else}
-			<p class="miss" role="status">
-				{round.target !== 'game' &&
-				rating &&
-				!(answer.gamePoint && samePoint(answer.gamePoint, rating.best)) &&
-				training.solutionShown
-					? t('replay.train.missKataGo', { best: point(rating.best), game })
-					: t('replay.train.miss', { game })}
-			</p>
-		{/if}
-	{/if}
-{/snippet}
-
-{#snippet ratingText()}
-	{#if answer?.guess}
-		{#if answer.ratingStatus === 'pending'}
-			<p class="muted">{t('replay.train.ratingPending')}</p>
-		{:else if answer.ratingStatus === 'failed'}
-			<p class="row">
-				<span class="muted">{t('replay.train.ratingFailed')}</span>
-				<button type="button" class="small-button" onclick={() => training.retryRating()}>
-					{t('replay.train.retry')}
-				</button>
-			</p>
-		{:else if rating}
-			<p class="rating">
-				{rating.behindBest < 0.05
-					? t('replay.train.ratingBest', {
-							point: point(rating.point),
-							win: percent(rating.winRate)
-						})
-					: training.solutionShown
-						? t('replay.train.rating', {
-								point: point(rating.point),
-								win: percent(rating.winRate),
-								drop: percent(rating.bestWinRate - rating.winRate),
-								points: points(rating.behindBest),
-								best: point(rating.best)
-							})
-						: t('replay.train.ratingHidden', {
-								point: point(rating.point),
-								win: percent(rating.winRate),
-								drop: percent(rating.bestWinRate - rating.winRate),
-								points: points(rating.behindBest)
-							})}
-				{#if rating.vsGame !== null && answer.gamePoint && !samePoint(answer.gamePoint, rating.point) && (!training.solutionShown || !samePoint(answer.gamePoint, rating.best))}
-					{@const game = point(answer.gamePoint)}
-					<strong class:better={rating.vsGame >= EQUAL} class:worse={rating.vsGame <= -EQUAL}>
-						{rating.vsGame >= EQUAL
-							? t('replay.train.vsGameBetter', { points: points(rating.vsGame), game })
-							: rating.vsGame <= -EQUAL
-								? t('replay.train.vsGameWorse', { points: points(rating.vsGame), game })
-								: t('replay.train.vsGameEqual', { game })}
-					</strong>
-				{/if}
-			</p>
-			<p class="row" role="group" aria-label={t('replay.train.showLine')}>
-				<span class="choice">{t('replay.train.showLine')}</span>
-				{#each ['own', 'game', 'best'] as const as line (line)}
-					{#if (line !== 'game' || rating.moves.game) && (line !== 'best' || (training.solutionShown && !samePoint(rating.point, rating.best)))}
-						<button
-							type="button"
-							class="small-button"
-							aria-pressed={training.compare === line}
-							onclick={() => training.showLine(training.compare === line ? null : line)}
-						>
-							{t(`replay.train.line.${line}`)}
-						</button>
-					{/if}
-				{/each}
-			</p>
-			{@render better()}
-			<p class="muted small">{t('replay.train.estimate')}</p>
-		{/if}
-	{/if}
 {/snippet}
 
 <!-- "Was ändert der bessere Zug?" (13.12.2026): the shown line move by move,
@@ -673,15 +576,6 @@
 	.better {
 		color: var(--tone-good, #2e8b57);
 		font-weight: 650;
-	}
-
-	.near {
-		font-weight: 650;
-	}
-
-	.miss,
-	.worse {
-		color: var(--tone-poor, #c0462f);
 	}
 
 	.notice {

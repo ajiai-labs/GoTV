@@ -5,21 +5,19 @@
 
 <script lang="ts">
 	// Second step of "Meine Partien" (TrainingGames.svelte): what to practise -
-	// the exercises due, from all parts of the game or one, three at a time
-	// (repeatSession.svelte.ts), or counting (user, 28.12.2026: it belongs to
-	// your games too). The choices are always there, also without exercises.
+	// the exercises due, from all parts of the game or one, on a small board
+	// right here (PracticeBoard.svelte), or counting (user, 28.12.2026: it belongs
+	// to your games too). The choices are always there, also without exercises.
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount } from 'svelte';
 	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
-	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 
-	import CountStart from './CountStart.svelte';
-
-	// The round shown is the round started (Codex review, 13.12.2026).
-	let { onPractise }: { onPractise: (round: Array<KeptMoment>) => unknown } = $props();
+	import CountAverage from './CountAverage.svelte';
+	import CountPractice from './CountPractice.svelte';
+	import PracticeBoard from './PracticeBoard.svelte';
 
 	const PHASES: Array<[GamePhase | null, MessageKey]> = [
 		[null, 'replay.training.mixed'],
@@ -28,6 +26,7 @@
 		['endgame', 'chat.myGames.endgame']
 	];
 	const uid = $props.id();
+	let countRounds = $state(0);
 
 	// "Heute üben" stays current on an open page (13.12.2026): the next due
 	// time moves the clock on, so does coming back to the window.
@@ -61,21 +60,6 @@
 		phase ? due.filter((moment) => phaseOfMoment(moment) === phase).length : due.length
 	);
 	let chosen = $derived(dueIn(repeatSession.phase));
-	// The round itself, by part of the game: "2× Mittelspiel, 1× Endspiel" -
-	// the longest due first, as "Übung starten" takes them.
-	let round = $derived((void repeatSession.phase, void due, repeatSession.preview(now)));
-	let roundParts = $derived(
-		(['opening', 'middle', 'endgame'] as const)
-			.map(
-				(phase) =>
-					[phase, round.filter((moment) => phaseOfMoment(moment) === phase).length] as const
-			)
-			.filter(([, count]) => count > 0)
-			.map(([phase, count]) =>
-				t('replay.training.roundPart', { count, phase: t(PHASE_NAME[phase]) })
-			)
-			.join(', ')
-	);
 	// The teacher: where the first moves miss most (13.12.2026).
 	let weakest = $derived(weakestPhase(keptMoments.list));
 	const PHASE_NAME: Record<GamePhase, MessageKey> = {
@@ -120,21 +104,15 @@
 			</button>
 		</div>
 		{#if countingShown}
-			<CountStart />
+			<CountPractice small onround={() => countRounds++} />
+			{#key countRounds}
+				<CountAverage />
+			{/key}
 		{:else if !keptMoments.list.length}
 			<p>{t('replay.training.noTasks')}</p>
 		{:else}
 			<p class="muted small">{t('replay.training.dueCounts')}</p>
-			{#if chosen}
-				<p>{t('replay.training.roundMix', { parts: roundParts })}</p>
-				<button type="button" class="button button-katago start" onclick={() => onPractise(round)}>
-					{t('replay.training.startRound')}
-				</button>
-			{:else}
-				<p role="status">
-					{t(due.length ? 'replay.training.noneInPhase' : 'replay.repeat.noneDue')}
-				</p>
-			{/if}
+			<PracticeBoard due={chosen} dueAnywhere={due.length > 0} />
 			{#if weakest}
 				<p class="teacher">
 					{t('replay.training.teacher', {
@@ -155,10 +133,11 @@
 </section>
 
 <style>
+	/* The small board stands beside its text where this box has room. */
 	.body {
+		container: practice / inline-size;
 		display: flex;
 		flex-direction: column;
-		align-items: flex-start;
 		gap: 12px;
 	}
 
@@ -220,10 +199,6 @@
 	.count {
 		color: var(--ink-soft);
 		font-variant-numeric: tabular-nums;
-	}
-
-	.start {
-		font-size: 1.1em;
 	}
 
 	:global([data-design='oldschool']) .choice {

@@ -475,7 +475,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': '{move} 手目 · {color} · −{points}',
 	'replay.moments.forget': '{move} 手目の保存をやめる',
 	'replay.training.dueCounts': '数字: 今日の復習対象',
-	'replay.training.startRound': '練習を始める',
 	'replay.training.roundAll': {
 		one: '今回: すべての段階から復習対象 {count} 問。',
 		other: '今回: すべての段階から復習対象 {count} 問。'
@@ -599,8 +598,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'地の差はほとんどありません – より良い手は別のところで効いています（厚み、先手）。',
 	'replay.train.swingFailed': '比較できませんでした。',
-	'replay.training.roundMix': '今回 · {parts} – 復習期限の古い順。',
-	'replay.training.roundPart': '{phase} {count} 問',
 	'replay.import.list.deleteFailed': 'コピーを削除できませんでした。',
 	'replay.import.notKept': {
 		one: '{count} ファイルを保存できませんでした（容量不足？）。',

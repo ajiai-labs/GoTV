@@ -1,3 +1,11 @@
+<script lang="ts" module>
+	import type { CountGame } from './countGames.ts';
+
+	// Between the small board on KataGo-Training and the big one: the round goes
+	// on there. Read once.
+	let handedOver: { game: CountGame; off: Array<number> } | null = null;
+</script>
+
 <script lang="ts">
 	// "Zählen üben" (user, 28.12.2026): three places of one finished game. You
 	// say who is ahead by how many points; only then KataGo's value and its
@@ -25,8 +33,19 @@
 	import Board from '#lib/ui/Board.svelte';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import ReplayInfo from '#lib/ui/tv/ReplayInfo.svelte';
-	import { nextCountGame, type CountGame } from './countGames.ts';
+	import { nextCountGame } from './countGames.ts';
 	import { formatLead, formatPoints } from './countText.ts';
+	import { showBigCount } from './practise.ts';
+
+	let {
+		small = false,
+		onround
+	}: {
+		// under "2. Üben" on KataGo-Training, without a page of its own
+		small?: boolean;
+		// a round is done and stored
+		onround?: () => unknown;
+	} = $props();
 
 	const GROUP = 'count-practice';
 	// More than the analysis' default: the lead is the whole answer here.
@@ -89,11 +108,24 @@
 		status = 'loading';
 		game = null;
 		off = [];
+		const kept = handedOver;
+		handedOver = null;
+		if (kept) {
+			game = kept.game;
+			off = kept.off;
+			status = 'ready';
+			ask(kept.off.length);
+			return;
+		}
 		const next = await nextCountGame(last, mine.signal);
 		if (mine.signal.aborted) return;
 		game = next;
 		status = next ? 'ready' : 'none';
 		if (next) ask(0);
+	}
+
+	function handOver() {
+		handedOver = game && !finished ? { game, off } : null;
 	}
 
 	function ask(at: number) {
@@ -136,7 +168,10 @@
 	function settle() {
 		if (guess === null || !analysis || off.length > index) return;
 		off = [...off, pointsOff(guess, analysis.scoreLead)];
-		if (finished) saveCountRound({ at: Date.now(), off });
+		if (finished) {
+			saveCountRound({ at: Date.now(), off });
+			onround?.();
+		}
 		void tick().then(() => {
 			if (document.activeElement === document.body) nextButton?.focus();
 		});
@@ -154,12 +189,18 @@
 	}
 </script>
 
-<div class="top">
-	<a class="button" href={resolve('/training')}>{t('replay.repeat.end')}</a>
+{#if !small}
+	<div class="top">
+		<a class="button" href={resolve('/training')} onclick={handOver}>{t('replay.repeat.end')}</a>
+		{@render other()}
+	</div>
+{/if}
+
+{#snippet other()}
 	{#if status === 'ready' && !playing && !finished}
 		<button type="button" class="button" onclick={begin}>{t('replay.count.other')}</button>
 	{/if}
-</div>
+{/snippet}
 
 {#if playing}
 	<p role="status">{t('replay.training.ownGame')}</p>
@@ -169,7 +210,7 @@
 	<p role="alert">{t('replay.count.noGame')}</p>
 	<button type="button" class="button" onclick={begin}>{t('replay.count.retry')}</button>
 {:else if game && place && position}
-	<div class="count">
+	<div class="count" class:small>
 		<div class="board">
 			<Board
 				board={position.board}
@@ -180,9 +221,13 @@
 			/>
 		</div>
 		<div class="side">
-			<ReplayInfo black={game.black} white={game.white} boardSize={String(game.size)} large />
-			<section class="panel panel-katago" aria-labelledby="{uid}-title">
-				<h2 id="{uid}-title" class="panel-title">{t('replay.count.title')}</h2>
+			{#if small}
+				<p class="muted">{game.black} – {game.white}</p>
+			{:else}
+				<ReplayInfo black={game.black} white={game.white} boardSize={String(game.size)} large />
+			{/if}
+			<section class={small ? '' : 'panel panel-katago'} aria-label={t('replay.count.title')}>
+				{#if !small}<h2 class="panel-title">{t('replay.count.title')}</h2>{/if}
 				<div class="body">
 					<p>
 						<strong>
@@ -325,6 +370,24 @@
 			</section>
 		</div>
 	</div>
+	{#if small}
+		<div class="choices">
+			{@render other()}
+			{#if !finished}
+				<button
+					type="button"
+					class="button"
+					title={t('replay.training.bigHint')}
+					onclick={() => {
+						handOver();
+						showBigCount();
+					}}
+				>
+					{t('replay.training.big')}
+				</button>
+			{/if}
+		</div>
+	{/if}
 {/if}
 
 <style>
@@ -470,6 +533,22 @@
 	@media (max-width: 900px) {
 		.count {
 			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	/* As the small board of an exercise (PracticeExercise.svelte). */
+	.count.small {
+		grid-template-columns: minmax(0, 460px);
+		gap: 12px 16px;
+	}
+
+	.small .body {
+		padding: 0;
+	}
+
+	@container practice (min-width: 540px) {
+		.count.small {
+			grid-template-columns: minmax(300px, 460px) minmax(200px, 1fr);
 		}
 	}
 </style>

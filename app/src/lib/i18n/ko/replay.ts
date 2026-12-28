@@ -470,7 +470,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.moments.keptEntry': '{move}수 · {color} · −{points}',
 	'replay.moments.forget': '{move}수 저장 해제',
 	'replay.training.dueCounts': '숫자: 오늘 복습 예정',
-	'replay.training.startRound': '연습 시작',
 	'replay.training.roundAll': {
 		one: '이번 회차: 모든 단계에서 복습할 문제 {count}개.',
 		other: '이번 회차: 모든 단계에서 복습할 문제 {count}개.'
@@ -591,8 +590,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.train.swingNone':
 		'집 차이는 거의 없습니다 – 더 좋은 수는 다른 데서 효과를 냅니다(두터움, 선수).',
 	'replay.train.swingFailed': '비교에 실패했습니다.',
-	'replay.training.roundMix': '이번 회차 · {parts} – 복습이 가장 오래 밀린 것부터.',
-	'replay.training.roundPart': '{phase} {count}개',
 	'replay.import.list.deleteFailed': '사본을 삭제하지 못했습니다.',
 	'replay.import.notKept': {
 		one: '파일 {count}개를 저장하지 못했습니다(저장 공간 부족?).',
