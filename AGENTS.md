@@ -1549,6 +1549,20 @@ Banner sagt „GoTV meldet dich neu an …“. Abmelden von Hand bricht ab. Test
 `model/autoRelogin.test.ts`. NOCH NICHT an einer echten KGS-Sitzung geprüft (der Fehler lässt sich
 nicht auslösen) und nicht gegen das Übungs-KGS (kann keinen „Internal error“ schicken).
 
+## „Unknown channel“, weil der Gegner die Verbindung verlor (28.12.2026)
+
+Befund des Nutzers („ein Runtime Error“), `kgs-protocol.log` 14:58:32: Der Gegner fiel aus dem Partiekanal, KGS vertagte die
+Partie, eine Sekunde später kam er zurück, und KGS meldete den Nutzer mit `RuntimeException: Unknown channel` ab. GoTV hatte
+67 s nichts gesendet - der Fehler liegt bei KGS. Drei Dinge machte GoTV danach falsch:
+1. Keine automatische Neuanmeldung (Anmeldung von Hand nach 24 s, auch um 13:23): sehr wahrscheinlich kein gespeichertes
+   Passwort (nicht nachgesehen). GoTV gab stumm auf und vergaß die laufende Partie. Jetzt merkt `_resume` sie 5 Minuten
+   (`RESUME_AFTER_LOGIN_MS`): nach der Anmeldung von Hand (nur dasselbe Konto) tritt GoTV ihr bei und zeigt sie unter Spielen.
+2. Statt der Java-Meldung steht da, was los ist und dass „Passwort in diesem Browser speichern“ hilft (`app.kgs.internalError`).
+3. „Fortsetzen“, obwohl die Partie bei KGS noch offen war und nur der Gegner fehlte → `CANT_PLAY_TWICE`. Verlässt der Gegner die
+   eigene laufende Partie (`USER_REMOVED`), gilt sie jetzt als geladen (`loadedGames`): „Warte auf NAME“. Ebenso, wenn KGS
+   das Laden einer Partie ablehnt, in der man schon ist.
+An echtem KGS ungeprüft (lässt sich nicht auslösen). Tests: `autoRelogin.test.ts`, `loadGame.test.ts`, `kgsText.test.ts`.
+
 ## Verbindungsabbruch mitten in der Partie (06.12.2026)
 
 Befund aus `kgs-protocol.log` (Partie gegen Poitiv, Kanal 110031711): 17:23:45 antwortete KGS selbst mit

@@ -7,6 +7,7 @@ import {
 	getGameLine
 } from './tree';
 import { sortGames } from './display';
+import { isOwnRunningGame } from './ownGame';
 import type {
 	AppState,
 	AutomatchPrefs,
@@ -405,6 +406,17 @@ function _handleGameMessage(prevState: AppState, msg: KgsMessage): AppState {
 		gamesById[chanId] = game;
 		return { ...prevState, gamesById };
 	} else if (msg.type === 'USER_REMOVED' && chanId && prevState.gamesById[chanId]) {
+		// My opponent left our running game: if KGS adjourns it now, it stays
+		// open here and only the opponent is missing (28.12.2026: "Fortsetzen"
+		// asked KGS to load an open game - CANT_PLAY_TWICE).
+		const left = msg.user.name;
+		if (
+			left !== prevState.currentUser?.name &&
+			isOwnRunningGame(prevState, chanId) &&
+			isGamePlayer(left, prevState.gamesById[chanId].players)
+		) {
+			prevState = { ...prevState, loadedGames: { ...prevState.loadedGames, [chanId]: true } };
+		}
 		const gamesById: Index<GameChannel> = { ...prevState.gamesById };
 		const users = gamesById[chanId].users;
 

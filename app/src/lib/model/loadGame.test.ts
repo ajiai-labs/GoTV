@@ -166,6 +166,50 @@ describe('loading a game from the archive', () => {
 	});
 });
 
+// 28.12.2026, 14:59: the opponent's connection broke, KGS adjourned the game
+// but kept it open; "Fortsetzen" could only fail (CANT_PLAY_TWICE).
+describe('an own game whose opponent is gone', () => {
+	const stamp = '2026-12-28T13:20:00.000Z';
+	const players = { white: ME, black: ANNA };
+	const joined = {
+		...gameJoin(930, 'ranked', players),
+		users: [ME, ANNA],
+		gameSummary: { gameType: 'ranked', timestamp: stamp, players, score: 'UNFINISHED' }
+	};
+
+	it('is still open at KGS: only the opponent is missing', () => {
+		const { store, actions } = setup();
+		actions.onReceiveServerMessages([joined]);
+		expect(store.getState().loadedGames).toEqual({});
+		actions.onReceiveServerMessages([
+			{ type: 'USER_REMOVED', channelId: 930, user: ANNA },
+			{ type: 'GAME_STATE', channelId: 930, adjourned: true, actions: [] }
+		]);
+		expect(store.getState().loadedGames).toEqual({ 930: true });
+	});
+
+	it('a leaving spectator or another game changes nothing', () => {
+		const { store, actions } = setup();
+		const kibitz = { name: 'kibitz', rank: '1k', flags: {} };
+		actions.onReceiveServerMessages([
+			joined,
+			gameJoin(931, 'ranked', { white: kibitz, black: ANNA }),
+			{ type: 'USER_REMOVED', channelId: 930, user: kibitz },
+			{ type: 'USER_REMOVED', channelId: 931, user: ANNA }
+		]);
+		expect(store.getState().loadedGames).toEqual({});
+	});
+
+	it('KGS refusing to load a game I am in says the same', () => {
+		const { store, actions } = setup();
+		actions.onReceiveServerMessages([joined]);
+		actions.onLoadGame(stamp, 5, false);
+		actions.onReceiveServerMessages([{ type: 'CANT_PLAY_TWICE' }]);
+		expect(store.getState().loadedGames).toEqual({ 930: true });
+		expect(store.getState().loadFailed).toBeNull();
+	});
+});
+
 describe('copying a watched game into a room', () => {
 	it('asks KGS to clone it and opens the copy on Beobachten', () => {
 		const { store, sendMessage, history, actions } = setup();

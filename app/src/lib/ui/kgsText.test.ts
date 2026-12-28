@@ -10,6 +10,14 @@ describe('kgsMessage', () => {
 		expect(kgsMessage(null)).toBeNull();
 	});
 
+	it('says an internal error of KGS in words, not in Java (28.12.2026)', () => {
+		const text = kgsMessage(
+			'Internal error (check webapp logs for stack trace): java.lang.RuntimeException: Unknown channel 726'
+		);
+		expect(text).toContain('interner Fehler bei KGS');
+		expect(text).not.toMatch(/java|channel/i);
+	});
+
 	it('shows the original English text in English', () => {
 		language.current = 'en';
 		expect(kgsMessage('Login failed - bad password')).toBe('Login failed - bad password');

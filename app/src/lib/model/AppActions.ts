@@ -9,6 +9,7 @@ import {
 	loadSavedLogin,
 	ownRunningGameTimestamps,
 	ReloginBudget,
+	RESUME_AFTER_LOGIN_MS,
 	usableSavedLogin
 } from './autoRelogin';
 import { isGamePlayer, isGamePlaying, isGameProposalPlayer, proposalsEqual } from './game';
@@ -48,7 +49,7 @@ const MANUAL_LOGOUT_MS = 15_000;
 // Shorter breaks (a slow answer) are not worth a line in the report.
 const NETWORK_NOTE_MS = 3000;
 import { mailboxDeleteEntry, type FriendType, type MailboxMessage } from './community';
-import { hasOwnRunningGame } from './game/ownGame';
+import { hasOwnRunningGame, isOwnRunningGame } from './game/ownGame';
 import { isAdjournedGame } from './game/fairPlay';
 import { classifyLogout, markRelogin, recordConnectionEvent } from './connectionLog';
 import { loadNoChats } from './noChats';
@@ -132,7 +133,12 @@ export class AppActions {
 	// Logging in again by itself after a KGS internal error (autoRelogin.ts).
 	_reloginBudget = new ReloginBudget();
 	_reloginTimer: ReturnType<typeof setTimeout> | null = null;
-	_resumeTimestamps: Array<string> = [];
+	// My running games when the session broke, for the next login - by itself
+	// or by hand.
+	_resume: { name: string; at: number; timestamps: Array<string> } | null = null;
+	// Of these, the ones to show when KGS brings them: after a login by hand
+	// their windows are closed.
+	_showRejoined = new Set<string>();
 	// Own games rejoined after a new login (time stamp -> when): if KGS has
 	// adjourned one meanwhile, it is loaded again (onResumeGame).
 	_rejoinedGames = new Map<string, number>();
@@ -302,6 +308,7 @@ export class AppActions {
 		}
 
 		for (const msg of msgs) {
+			if (msg.type === 'GAME_JOIN') this._showRejoinedGame(msg);
 			if (msg.type === 'LOGOUT') this._noteLogout(msg.text);
 			if (msg.type === 'LOGOUT' && isKgsInternalError(msg.text)) {
 				this._startAutoRelogin();
@@ -366,11 +373,17 @@ export class AppActions {
 				// KGS refused to load the game (one of your games is open): the
 				// loading notice ends with the reason (user's video, 06.12.2026).
 				this._loadRequestedAt = 0;
-				this._store.dispatch({
-					type: 'LOAD_FAILED',
-					reason: 'cantPlayTwice',
-					gameSummary: { timestamp: this._loadRequestedGame }
-				});
+				const open = this._openOwnGame(this._loadRequestedGame);
+				this._store.dispatch(
+					open !== null
+						? // The very game is open already: only the opponent is missing.
+							{ type: 'GAME_LOADED', gameId: open }
+						: {
+								type: 'LOAD_FAILED',
+								reason: 'cantPlayTwice',
+								gameSummary: { timestamp: this._loadRequestedGame }
+							}
+				);
 			} else if (
 				msg.type === 'GAME_JOIN' &&
 				msg.channelId &&
@@ -402,8 +415,8 @@ export class AppActions {
 		const state = this._store.getState();
 		const me = state.currentUser?.name;
 		if (!me || this._reloginTimer || state.autoRelogin) return;
+		this._resume = { name: me, at: Date.now(), timestamps: ownRunningGameTimestamps(state) };
 		if (!this._reloginBudget.take(Date.now())) return;
-		this._resumeTimestamps = ownRunningGameTimestamps(state);
 		this._store.dispatch({ type: 'AUTO_RELOGIN_START' });
 		this._reloginTimer = setTimeout(() => {
 			this._reloginTimer = null;
@@ -428,18 +441,25 @@ export class AppActions {
 	_endAutoRelogin = () => {
 		if (this._reloginTimer) clearTimeout(this._reloginTimer);
 		this._reloginTimer = null;
-		this._resumeTimestamps = [];
 		if (this._store.getState().autoRelogin) this._store.dispatch({ type: 'AUTO_RELOGIN_END' });
 	};
 	onLoginSuccess = () => {
 		const state = this._store.getState();
-		// Logged in again by itself: back into my running games (KGS gives
-		// them their old channel).
-		if (this._reloginTimer) markRelogin();
+		// Logged in again after the session broke, by itself or by hand: back
+		// into my running games (KGS gives them their old channel).
+		const byItself = !!this._reloginTimer;
+		if (byItself) markRelogin();
 		if (this._reloginTimer) clearTimeout(this._reloginTimer);
 		this._reloginTimer = null;
-		const resume = this._resumeTimestamps;
-		this._resumeTimestamps = [];
+		const broken = this._resume;
+		this._resume = null;
+		this._showRejoined.clear();
+		const resume =
+			broken &&
+			broken.name === state.currentUser?.name &&
+			Date.now() - broken.at <= RESUME_AFTER_LOGIN_MS
+				? broken.timestamps
+				: [];
 
 		// Make sure URL is sync'd with state
 		this._history.replace('/' + state.nav);
@@ -465,6 +485,7 @@ export class AppActions {
 
 		for (const timestamp of resume) {
 			this._rejoinedGames.set(timestamp, Date.now());
+			if (!byItself) this._showRejoined.add(timestamp);
 			this._client.sendMessage({ type: 'JOIN_GAME_BY_ID', timestamp });
 		}
 	};
@@ -481,6 +502,8 @@ export class AppActions {
 	onLogout = () => {
 		this._manualLogoutAt = Date.now();
 		this._endAutoRelogin();
+		// "Abmelden" in a session that is already broken only leads to the form.
+		if (this._store.getState().clientState.status !== 'loggedOut') this._resume = null;
 		this._history.push('/');
 
 		this._store.dispatch({
@@ -1743,6 +1766,27 @@ export class AppActions {
 		if (!game || (!game.adjourned && !Object.keys(game.clocks ?? {}).length)) return false;
 		this._rejoinedChannels.delete(channel);
 		return isAdjournedGame(game);
+	};
+	// The channel of my own running game with this time stamp that I am in.
+	_openOwnGame = (timestamp: string): number | null => {
+		const state = this._store.getState();
+		const game = Object.values(state.gamesById).find(
+			(one) =>
+				!!one &&
+				!!state.channelMembership[one.id] &&
+				one.summary?.timestamp === timestamp &&
+				isOwnRunningGame(state, one.id)
+		);
+		return game?.id ?? null;
+	};
+	// After a login by hand my running game is shown again; its clock runs.
+	_showRejoinedGame = (msg: KgsMessage) => {
+		const stamp = (msg.gameSummary as { timestamp?: unknown } | undefined)?.timestamp;
+		if (typeof stamp !== 'string' || !this._showRejoined.delete(stamp)) return;
+		const gameId = msg.channelId as number;
+		if (this._gameViews.has(gameId) || !isOwnRunningGame(this._store.getState(), gameId)) return;
+		this._store.dispatch({ type: 'PLAY_GAME', gameId });
+		this.onChangeNav('play');
 	};
 	onLoadedGameJoined = (gameId: number) => {
 		const state = this._store.getState();

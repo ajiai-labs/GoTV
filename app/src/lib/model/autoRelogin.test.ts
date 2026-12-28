@@ -13,6 +13,7 @@ import {
 	isKgsInternalError,
 	ownRunningGameTimestamps,
 	ReloginBudget,
+	RESUME_AFTER_LOGIN_MS,
 	usableSavedLogin
 } from './autoRelogin';
 import { getInitialState, handleMessage } from './index';
@@ -272,5 +273,54 @@ describe('auto relogin', () => {
 			}
 		]);
 		expect(sent('ROOM_LOAD_GAME')).toEqual([]);
+	});
+
+	// 28.12.2026, 14:58: "Unknown channel" in his running game, no password
+	// saved - GoTV gave up silently and forgot the game; he logged in by hand
+	// 24 s later and had to look for it.
+	const REJOINED = {
+		type: 'GAME_JOIN',
+		channelId: 726,
+		gameType: 'ranked',
+		players: { white: ME, black: { name: 'bert' } },
+		sgfEvents: [],
+		users: [],
+		gameSummary: {
+			timestamp: '2026-11-29T12:32:46.000Z',
+			gameType: 'ranked',
+			score: 'UNFINISHED',
+			players: { white: ME, black: { name: 'bert' } }
+		}
+	};
+
+	it('opens my running game again after logging in by hand', async () => {
+		const { store, actions, login, sent, kgsLogout } = setup({ username: 'andy1975' });
+		kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(24_000);
+		expect(login).not.toHaveBeenCalled();
+		actions.onLogin('andy1975', 'typed');
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		expect(sent('JOIN_GAME_BY_ID')).toEqual([
+			{ type: 'JOIN_GAME_BY_ID', timestamp: '2026-11-29T12:32:46.000Z' }
+		]);
+		actions.onReceiveServerMessages([REJOINED]);
+		expect(store.getState().playGameId).toBe(726);
+		expect(store.getState().nav).toBe('play');
+	});
+
+	it('joins no old game for another account, or long after the error', async () => {
+		const other = setup({ username: 'andy1975' });
+		other.kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(24_000);
+		other.actions.onReceiveServerMessages([
+			{ ...LOGIN_SUCCESS, you: { ...ME, name: 'someoneelse' } }
+		]);
+		expect(other.sent('JOIN_GAME_BY_ID')).toEqual([]);
+
+		const late = setup({ username: 'andy1975' });
+		late.kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(RESUME_AFTER_LOGIN_MS + 1);
+		late.actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		expect(late.sent('JOIN_GAME_BY_ID')).toEqual([]);
 	});
 });

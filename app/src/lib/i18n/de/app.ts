@@ -220,6 +220,8 @@ export const app = {
 	'app.kgs.badPassword': 'Anmeldung fehlgeschlagen: Das Passwort stimmt nicht.',
 	'app.kgs.userExists': 'Anmeldung fehlgeschlagen: Den Benutzer gibt es schon.',
 	'app.kgs.loggedInElsewhere': 'Abgemeldet, weil das Konto anderswo angemeldet wurde',
+	'app.kgs.internalError':
+		'Ein interner Fehler bei KGS hat dich abgemeldet. Melde dich gleich wieder an, dann öffnet GoTV deine laufende Partie. Mit dem Haken „Passwort in diesem Browser speichern“ meldet GoTV dich beim nächsten Mal selbst wieder an.',
 	'app.kgs.sessionExpired': 'Die vorige Sitzung ist abgelaufen',
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)

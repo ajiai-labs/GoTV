@@ -216,6 +216,8 @@ export const app: Translation<typeof de> = {
 	'app.kgs.userExists': 'Login failed - user already exists',
 	'app.kgs.loggedInElsewhere':
 		'Automatically logged out because your account has been logged into another system',
+	'app.kgs.internalError':
+		'An internal error at KGS logged you out. Log in again and GoTV opens your running game. With "Remember password in this browser" ticked, GoTV logs you in again by itself next time.',
 	'app.kgs.sessionExpired': 'Previous session expired or became invalid',
 
 	// Dialogs (Modal, FeedbackModal, UnderConstructionModal)

@@ -18,6 +18,9 @@ export const AUTO_RELOGIN_MAX = 3;
 export const AUTO_RELOGIN_WINDOW_MS = 10 * 60_000;
 // Without an answer to the login this long, GoTV stops waiting.
 export const AUTO_RELOGIN_GIVE_UP_MS = 30_000;
+// Logged in by hand instead (no password saved): the running games are opened
+// again this long after the error (28.12.2026).
+export const RESUME_AFTER_LOGIN_MS = 5 * 60_000;
 
 // What the login form keeps in IndexedDB (LoginForm.svelte).
 export type SavedLogin = {
