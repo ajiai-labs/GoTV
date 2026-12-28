@@ -31,7 +31,12 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (19.12.2026)
+## Letzter Stand (28.12.2026)
+
+**Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
+Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
+üben“ direkt nach der Partie. Eine automatische tägliche Sicherung von „Meine Daten“ hat der Nutzer abgelehnt („braucht man
+nicht unbedingt“; Anlass: `docs/agent-befunde.md`, Browser-Speicher verloren).
 
 **Erledigt (19.12.):** Desktop-Release **0.4.20** (Nutzer: „Committen, pushen und taggen“, nachdem die Befunde behoben
 sind; Tag `desktop-v0.4.20` auf `3fb5c23`). Vorher geprüft: Codex (11 Befunde, nichts kritisch, alle behoben in

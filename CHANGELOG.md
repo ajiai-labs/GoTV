@@ -1,6 +1,27 @@
 # Change Log
 
-## Unveröffentlicht
+## Desktop 0.4.21 (28.12.2026)
+
+Änderungen seit `desktop-v0.4.20`:
+
+- **KataGo-Training neu geordnet:** „Meine Partien“ steht immer oben, links auswerten, rechts üben: Alle Phasen, Eröffnung,
+  Mittelspiel, Endspiel und Zählen.
+- **Neu: Zählen üben.** Drei Stellen aus einer beendeten Partie: Du sagst, wer mit wie vielen Punkten vorn liegt, danach
+  zeigt KataGo seinen Wert und das Gebiet.
+- **Neu: „Meine Fehler üben“** direkt nach der eigenen Partie: KataGo sucht deine drei teuersten Fehler, die erste Aufgabe
+  steht gleich da.
+- **Neu im Kalender: „In der Nähe“.** Stadt eingeben, Turniere für 3, 6 oder 12 Monate nach Entfernung sehen, mit Route in
+  Google Maps.
+- Kalender-Abos brauchen je nur noch eine Zeile, die Länderauswahl ist hübscher.
+- Ein laufender Stream bleibt an, wenn die Übertragung seines Kanals beginnt oder endet – ohne neue Werbung.
+- Alle Texte bis 0.4.20 gibt es jetzt in allen elf Sprachen; ganz neue erscheinen außer auf Deutsch vorerst auf Englisch.
+
+## Desktop 0.4.20 (19.12.2026)
+
+Änderungen seit `desktop-v0.4.19`:
+
+- Turniere in den eigenen Kalender (Google, Kalenderdatei, Abo) und Länderauswahl im Kalender.
+- Partien anderer Spieler aus dem KGS-Archiv als Studienmaterial ins Training übernehmen.
 
 - **Go lernen, ausgebaut (37 statt 28 Aufgaben):**
   - Kapitel 3: eine Gruppe mit nur einem Auge selbst fangen (zu früh ins Auge ist verboten, GoTV sagt warum), bei zwei
