@@ -296,6 +296,9 @@ replay; background tone "Warmes Papier":
 
 <img src="./docs/screenshots/app/kalender.png" width="800" alt="Calendar month November 2026 with tournaments as bars">
 
+**In der Nähe** (near you): enter your town and see the tournaments on site by distance, for 3 or 6 months
+or the whole year, each with a link to the way there in Google Maps. Your town stays in your browser.
+
 **Kanäle** - week plan of fixed air times and the newest videos of the channels,
 design "Classic":
 
@@ -699,6 +702,9 @@ More in [`app/README.md`](app/README.md).
 GoTV shows tournament dates, games and videos of others: KGS, OGS (online-go.com), the
 European Go Federation, the Deutscher Go-Bund, the Speed Go Championship, YouTube and Twitch.
 GoTV links to them; the rights stay with them, and GoTV grants none.
+
+The towns behind "In der Nähe" (`public/tv/towns.tsv`) come from [GeoNames](https://www.geonames.org),
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), selected and shortened by `tools/make_towns.py`.
 
 **Text and data mining of GoTV and its calendar file (`public/tv/events.json`) for training AI
 models is not permitted** – reservation of rights under Art. 4 of EU Directive 2019/790

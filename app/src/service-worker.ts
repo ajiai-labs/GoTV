@@ -159,7 +159,12 @@ sw.addEventListener('fetch', (event) => {
 			event.respondWith(networkFirst(request, APP_CACHE, SCOPE));
 		} else if (/\/tv\/events\.json$/.test(url.pathname)) {
 			event.respondWith(networkFirst(request, DATA_CACHE));
-		} else if (url.pathname.includes('/_app/') || url.pathname.includes('/katago/')) {
+		} else if (
+			url.pathname.includes('/_app/') ||
+			url.pathname.includes('/katago/') ||
+			// the towns of "Turniere in der Nähe": 1 MB, only once used
+			url.pathname.endsWith('/tv/towns.tsv')
+		) {
 			event.respondWith(cacheFirst(request, APP_CACHE));
 		} else if (!url.pathname.includes('/json/')) {
 			event.respondWith(networkFirst(request, APP_CACHE));

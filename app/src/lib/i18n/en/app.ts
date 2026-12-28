@@ -264,6 +264,28 @@ export const app: Translation<typeof de> = {
 	'app.calendar.error': 'The calendar could not be loaded (events.json unreachable).',
 	'app.calendar.retry': 'Try again',
 	'app.calendar.empty': 'No events in the calendar.',
+	'app.calendar.nearby.view': 'Near you',
+	'app.calendar.nearby.town': 'Your town',
+	'app.calendar.nearby.placeholder': 'e.g. Cologne',
+	'app.calendar.nearby.privacy': 'Your town stays in this browser.',
+	'app.calendar.nearby.change': 'Change',
+	'app.calendar.nearby.period': 'Period',
+	'app.calendar.nearby.m3': '3 months',
+	'app.calendar.nearby.m6': '6 months',
+	'app.calendar.nearby.m12': 'Whole year',
+	'app.calendar.nearby.loading': 'Loading the list of towns …',
+	'app.calendar.nearby.error': 'The list of towns could not be loaded.',
+	'app.calendar.nearby.noTown':
+		'No town of this name found. The list has towns in Europe with 1,000 inhabitants or more – otherwise take the next larger one.',
+	'app.calendar.nearby.km': '{city} · {km} km',
+	'app.calendar.nearby.here': '{city} · in your town',
+	'app.calendar.nearby.unknown': 'Distance unknown',
+	'app.calendar.nearby.none': 'No tournament on site is in the calendar for this period.',
+	'app.calendar.nearby.count': {
+		one: '{count} tournament on site in the next {months} months, by distance (as the crow flies)',
+		other:
+			'{count} tournaments on site in the next {months} months, by distance (as the crow flies)'
+	},
 	'app.calendar.countries.label': 'Countries: {countries}',
 	'app.calendar.countries.all': 'all',
 	'app.calendar.countries.reset': 'All countries',
@@ -321,6 +343,7 @@ export const app: Translation<typeof de> = {
 	'app.calendarCard.winner': 'Winner: {winner}',
 	'app.calendarCard.results': 'Results',
 	'app.calendarCard.onSite': 'On site · {place}',
+	'app.calendarCard.route': 'Directions in Google Maps',
 	'app.calendarCard.online': 'Online tournament',
 	'app.calendarCard.addLabel': 'Add to my calendar:',
 	'app.calendarCard.addGoogle': 'Google Calendar',
@@ -384,6 +407,8 @@ export const app: Translation<typeof de> = {
 	'app.update.sources': 'Data and sources',
 	'app.update.sourcesText':
 		'Dates, games and videos in GoTV come from their organisers and platforms: KGS, OGS (online-go.com), the European Go Federation, the German Go Association, the Speed Go Championship, YouTube and Twitch. GoTV shows them and links to the sources; the rights stay with them.',
+	'app.update.sourcesTowns':
+		'The towns and distances under “Near you” are based on data of GeoNames (geonames.org), licence CC BY 4.0, shortened for GoTV.',
 	'app.update.noAiTraining':
 		'Automated reading of GoTV and its calendar file for training AI models (text and data mining) is not permitted – reservation of rights under Art. 4 of EU Directive 2019/790 (§ 44b UrhG).',
 	'app.update.web': 'Web version – always up to date.'

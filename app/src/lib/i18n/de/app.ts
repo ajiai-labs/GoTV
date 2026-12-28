@@ -268,6 +268,27 @@ export const app = {
 	'app.calendar.error': 'Kalender konnte nicht geladen werden (events.json nicht erreichbar).',
 	'app.calendar.retry': 'Erneut versuchen',
 	'app.calendar.empty': 'Keine Events im Kalender.',
+	'app.calendar.nearby.view': 'In der Nähe',
+	'app.calendar.nearby.town': 'Deine Stadt',
+	'app.calendar.nearby.placeholder': 'z. B. Köln',
+	'app.calendar.nearby.privacy': 'Deine Stadt bleibt in diesem Browser.',
+	'app.calendar.nearby.change': 'Ändern',
+	'app.calendar.nearby.period': 'Zeitraum',
+	'app.calendar.nearby.m3': '3 Monate',
+	'app.calendar.nearby.m6': '6 Monate',
+	'app.calendar.nearby.m12': 'Ganzes Jahr',
+	'app.calendar.nearby.loading': 'Städteliste wird geladen …',
+	'app.calendar.nearby.error': 'Die Städteliste konnte nicht geladen werden.',
+	'app.calendar.nearby.noTown':
+		'Kein Ort mit diesem Namen gefunden. Die Liste kennt Orte in Europa ab 1.000 Einwohnern – nimm sonst den nächsten größeren.',
+	'app.calendar.nearby.km': '{city} · {km} km',
+	'app.calendar.nearby.here': '{city} · in deiner Stadt',
+	'app.calendar.nearby.unknown': 'Entfernung unbekannt',
+	'app.calendar.nearby.none': 'In diesem Zeitraum steht kein Turnier vor Ort im Kalender.',
+	'app.calendar.nearby.count': {
+		one: '{count} Turnier vor Ort in den nächsten {months} Monaten, nach Entfernung (Luftlinie)',
+		other: '{count} Turniere vor Ort in den nächsten {months} Monaten, nach Entfernung (Luftlinie)'
+	},
 	'app.calendar.countries.label': 'Länder: {countries}',
 	'app.calendar.countries.all': 'alle',
 	'app.calendar.countries.reset': 'Alle Länder',
@@ -327,6 +348,7 @@ export const app = {
 	'app.calendarCard.winner': 'Sieger: {winner}',
 	'app.calendarCard.results': 'Ergebnisse',
 	'app.calendarCard.onSite': 'Vor Ort · {place}',
+	'app.calendarCard.route': 'Route in Google Maps',
 	'app.calendarCard.online': 'Online-Turnier',
 	'app.calendarCard.addLabel': 'In meinen Kalender:',
 	'app.calendarCard.addGoogle': 'In Google Kalender',
@@ -392,6 +414,8 @@ export const app = {
 	'app.update.sources': 'Daten und Quellen',
 	'app.update.sourcesText':
 		'Termine, Partien und Videos in GoTV stammen von ihren Veranstaltern und Plattformen: KGS, OGS (online-go.com), European Go Federation, Deutscher Go-Bund, Speed Go Championship, YouTube und Twitch. GoTV zeigt sie an und verlinkt auf die Quellen; die Rechte bleiben bei ihnen.',
+	'app.update.sourcesTowns':
+		'Die Orte und Entfernungen unter „In der Nähe“ beruhen auf Daten von GeoNames (geonames.org), Lizenz CC BY 4.0, für GoTV gekürzt.',
 	'app.update.noAiTraining':
 		'Das automatische Auslesen von GoTV und seiner Kalenderdatei für das Training von KI-Modellen (Text- und Data-Mining) ist nicht gestattet – Nutzungsvorbehalt nach § 44b UrhG und Art. 4 der EU-Richtlinie 2019/790.',
 	'app.update.web': 'Web-Version – sie ist immer auf dem neuesten Stand.'

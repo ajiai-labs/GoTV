@@ -10,6 +10,7 @@
 		navOrder: 'replay.backup.setting.navOrder',
 		learnMenu: 'replay.backup.setting.learnMenu',
 		countries: 'replay.backup.setting.countries',
+		nearby: 'replay.backup.setting.nearby',
 		sounds: 'replay.backup.setting.sounds',
 		stoneSound: 'replay.backup.setting.stoneSound',
 		startSound: 'replay.backup.setting.startSound',

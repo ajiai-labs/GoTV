@@ -77,9 +77,7 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
    eine neue Partie beginnt, wird nicht umgeleitet, die Aufgaben stehen dann unter „Heute üben“. Gegen das Übungs-KGS mit
    echtem KataGo durchgespielt. Ungeprüft an echtem KGS: ob files.gokgs.com die Partie gleich nach dem Ende hat (sonst
    „Ging gerade nicht“, ein neuer Klick fragt wieder).
-   **Als Nächstes besprechen: Turniere in der Nähe** (Nutzer 28.12.: „wäre noch interessant“, Stadt eingeben, ganzes Jahr oder
-   Zeitraum). Daten am 28.12.: 22 kommende Termine mit Stadt, bis Oktober 2027. Offen: woher die Koordinaten (Vorschlag:
-   mitgelieferte Städteliste, nichts verlässt den Rechner).
+   **Neu 28.12.2026: „In der Nähe“** im Kalender (Abschnitt „Turniere in der Nähe“).
    **Ideen von Codex (gpt-6.2-sol, 28.12.2026), nichts davon entschieden:** Fehlermotive (eigene Markierung je Aufgabe, Filter);
    eigene Partien fürs Training anhaken; Spieltag direkt in die importierten Partien; Spielvorlagen für Herausforderungen;
    Lesezeichennotizen im SGF-Export; Anmeldeschluss in den Kalender.
@@ -183,7 +181,7 @@ Desktop-Release 0.4.5 enthält den Stand vom 05.12. (alles oben).
 - Nach jedem Schritt grün (wie die GitHub-CI): `cd app && npm run check && npm run lint &&
   npm test && npm run build`, dazu die Python-Tool-Tests (`python3 -m unittest
   tools.test_update_events tools.test_check_links tools.test_refresh_tv_events
-  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store tools.test_calendar_feed tools.test_egf_calendar`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
+  tools.test_speedgo tools.test_fake_kgs tools.test_script_update tools.test_youtube_videos tools.test_kgs_log tools.test_server_log tools.test_local_sgf tools.test_launch_gotv tools.test_import_store tools.test_calendar_feed tools.test_egf_calendar tools.test_make_towns`). Regeln für Oberflächen-Arbeit: `docs/neubau-regeln.md`.
 - Vor jeder Änderung die betroffenen bestehenden Dateien lesen.
 - Kein KGS-Logo, kein Branding, das den Fork als offiziellen KGS-Client ausgibt.
   `LICENSE.txt` unverändert lassen.
@@ -757,6 +755,20 @@ Städteturniere vor Ort. Kein GoTV-Konto: die Wahl merkt der Browser (`gotv.coun
   täglich neu gelesen, ein toter Link wäre nicht zu reparieren und färbte jeden Lauf rot.
 - Beim Ansehen im Dev-Server: Außerhalb der Desktop-App lädt GoTV `events.json` zuerst von GitHub - neue Felder erscheinen
   erst nach dem Push (oder die Anfrage in Playwright auf die lokale Datei umleiten).
+
+## Turniere in der Nähe (28.12.2026)
+
+Wunsch des Nutzers: Stadt eingeben, Turniere für einen Zeitraum oder das ganze Jahr. Dritte Ansicht im Kalender neben Monat und
+Liste (`ui/tv/NearbyTournaments.svelte`, `gotv.calendarView` = `near`): Stadt mit Vorschlägen, 3 Monate / 6 Monate (Vorgabe) /
+Ganzes Jahr, Karten nach Luftlinie („Den Bosch · 143 km“). Die Länderauswahl gilt dort nicht (Turniere hinter der Grenze).
+- **Keine eingebaute Karte** (Nutzer: „mit Verlinkung immer besser“): an jeder kommenden Turnierkarte vor Ort, in allen Ansichten,
+  „Route in Google Maps“ (`routeUrl`, `model/towns.ts`) - nur das Ziel, nie die eigene Stadt.
+- Die Stadt bleibt im Browser (`gotv.nearby`, auch in „Meine Daten“). Städteliste `public/tv/towns.tsv`: Orte ab 1000 Einwohnern
+  in Europa und den EGF-Ländern (63.719, 2,3 MB, übertragen rund 1 MB), aus GeoNames (CC BY 4.0 - Nennung in der Datei, „Über
+  GoTV“ und README behalten), von Hand erzeugt mit `tools/make_towns.py`, nicht im täglichen Import. Geladen erst mit der Ansicht.
+- Ort eines Termins = `city` + `country` (`locateCity`: Schreibweisen, „Koeln“, englische Namen, „X (near Y)“). Was fehlt (z. B.
+  Damüls, rund 300 Einwohner), steht am Ende unter „Entfernung unbekannt“.
+- Ungeprüft: ob Google jede Adresse des DGoB richtig findet (der Link enthält Veranstaltungsort, Straße, Stadt, Land).
 
 ## Jetzt auf KGS, Regeln in der Partieliste (28.11.2026)
 

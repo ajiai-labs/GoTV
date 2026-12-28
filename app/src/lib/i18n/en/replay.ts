@@ -318,6 +318,7 @@ export const replay: Translation<typeof de> = {
 	'replay.backup.setting.font': 'font',
 	'replay.backup.setting.language': 'language',
 	'replay.backup.setting.countries': 'Countries in the calendar',
+	'replay.backup.setting.nearby': 'your town',
 	'replay.backup.setting.navOrder': 'menu',
 	'replay.backup.setting.learnMenu': '“Learn Go” in the menu',
 	'replay.backup.setting.sounds': 'sounds',

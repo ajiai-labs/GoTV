@@ -54,6 +54,7 @@
 	{/if}
 	<h3 class="AboutGoTv-sub">{t('app.update.sources')}</h3>
 	<p class="muted">{t('app.update.sourcesText')}</p>
+	<p class="muted">{t('app.update.sourcesTowns')}</p>
 	<p class="muted">{t('app.update.noAiTraining')}</p>
 </section>
 

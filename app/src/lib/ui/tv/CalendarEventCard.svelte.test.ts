@@ -31,6 +31,23 @@ const HUNGARIAN_OPEN: TvEvent = {
 };
 
 describe('CalendarEventCard', () => {
+	it('the way there: a link to Google Maps, until the tournament is over (Nutzer 28.12.2026)', async () => {
+		const event = { ...HUNGARIAN_OPEN, id: 'orsay', country: 'FR', city: 'Orsay' };
+		const { unmount } = await render(CalendarEventCard, { event, now: NOW });
+		const link = page.getByRole('link', { name: 'Route in Google Maps' });
+		await expect
+			.element(link)
+			.toHaveAttribute(
+				'href',
+				'https://www.google.com/maps/dir/?api=1&destination=Orsay%2C+France'
+			);
+		await expect.element(link).toHaveAttribute('rel', 'noopener noreferrer');
+		await unmount();
+		await render(CalendarEventCard, { event, now: NOW + 7 * 24 * 3600 * 1000 });
+		await expect.element(page.getByText('Vor Ort · Orsay, Frankreich')).toBeVisible();
+		expect(link.query()).toBeNull();
+	});
+
 	it('where a tournament is: on site with city and country, or online (Nutzer 19.12.2026)', async () => {
 		const onSite = { ...HUNGARIAN_OPEN, id: 'orsay', country: 'FR', city: 'Orsay' };
 		const { unmount } = await render(CalendarEventCard, { event: onSite, now: NOW });

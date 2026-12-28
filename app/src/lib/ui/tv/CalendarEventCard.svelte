@@ -10,6 +10,7 @@
 	// and by the Live page (currently-live entries, like the old TvScreen).
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
 	import { placeOf } from '#lib/model/countries.ts';
+	import { routeUrl } from '#lib/model/towns.ts';
 	import StreamEmbed from './StreamEmbed.svelte';
 	import ReplayGameList from './ReplayGameList.svelte';
 	import FavoriteStar from './FavoriteStar.svelte';
@@ -113,6 +114,8 @@
 	let currentTime = $derived(now === undefined ? Date.now() : now);
 	// on site in a city or online (Nutzer 19.12.2026)
 	let place = $derived(placeOf(event, locale()));
+	// the way there, a link only (Nutzer 28.12.2026: no map built in)
+	let route = $derived(routeUrl(event));
 	// Finished: the result may be shown - the winner only on request, so a
 	// tournament can still be replayed without knowing it.
 	let isOver = $derived(getLiveWindow(event).end.getTime() < currentTime);
@@ -151,9 +154,18 @@
 	<p class="CalendarEvent-date">{formatEventDateRange(event)}</p>
 	{#if place}
 		<p class="CalendarEvent-place">
-			{place.online
-				? t('app.calendarCard.online')
-				: t('app.calendarCard.onSite', { place: place.text })}
+			<span>
+				{place.online
+					? t('app.calendarCard.online')
+					: t('app.calendarCard.onSite', { place: place.text })}
+			</span>
+			{#if route && !isOver}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- Google Maps -->
+				<a href={route} target="_blank" rel="noopener noreferrer">
+					{t('app.calendarCard.route')}
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{/if}
 		</p>
 	{/if}
 	{#if !isOver}
@@ -289,6 +301,9 @@
 	}
 
 	.CalendarEvent-place {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 14px;
 		margin: 4px 0 0;
 		font-size: 0.92em;
 		font-weight: 600;

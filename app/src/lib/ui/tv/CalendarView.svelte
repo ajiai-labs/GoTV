@@ -1,6 +1,7 @@
 <script lang="ts">
-	// The Kalender: a month sheet (default) or a list grouped by region, with
-	// the entries of events.json, refreshed every minute.
+	// The Kalender: a month sheet (default), a list grouped by region or the
+	// tournaments near your town, with the entries of events.json, refreshed
+	// every minute.
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount, untrack } from 'svelte';
 	import type { Snippet } from 'svelte';
@@ -11,6 +12,7 @@
 	import { countries } from './countries.svelte.ts';
 	import { eventCountries, matchesCountries } from '#lib/model/countries.ts';
 	import CalendarMonth from './CalendarMonth.svelte';
+	import NearbyTournaments from './NearbyTournaments.svelte';
 	import Spinner from '#lib/ui/Spinner.svelte';
 	import {
 		fetchTvEvents,
@@ -37,7 +39,7 @@
 		onToggleFavorite?: (eventId: string) => unknown;
 	} = $props();
 
-	type ViewMode = 'month' | 'list';
+	type ViewMode = 'month' | 'list' | 'near';
 	type Region = 'de' | 'intl';
 
 	const VIEW_KEY = 'gotv.calendarView';
@@ -49,12 +51,14 @@
 	};
 	const VIEWS: Array<[ViewMode, MessageKey]> = [
 		['month', 'app.calendar.month'],
-		['list', 'app.calendar.list']
+		['list', 'app.calendar.list'],
+		['near', 'app.calendar.nearby.view']
 	];
 
 	function loadView(): ViewMode {
 		try {
-			return window.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'month';
+			const saved = window.localStorage.getItem(VIEW_KEY);
+			return saved === 'list' || saved === 'near' ? saved : 'month';
 		} catch {
 			return 'month'; // storage disabled
 		}
@@ -177,7 +181,8 @@
 		<RefreshEvents onRefreshed={loadEvents} />
 	{/if}
 
-	{#if status === 'ready' && codes.length}
+	<!-- near you the distance decides, also across a border -->
+	{#if status === 'ready' && codes.length && view !== 'near'}
 		<CountryPicker {codes} />
 	{/if}
 
@@ -191,6 +196,15 @@
 	{:else if view === 'month'}
 		<CalendarMonth
 			events={shownEvents}
+			{now}
+			{onOpenReplay}
+			{renderEvent}
+			{favoriteEventIds}
+			{onToggleFavorite}
+		/>
+	{:else if view === 'near'}
+		<NearbyTournaments
+			{events}
 			{now}
 			{onOpenReplay}
 			{renderEvent}

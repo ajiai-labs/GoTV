@@ -33,6 +33,7 @@ type into KGS yourself.
 | YouTube (`youtube-nocookie.com`), Twitch (`player.twitch.tv`) | only after you click to load a stream, a video or a chat | the official players of YouTube and Twitch; their privacy policies apply from then on |
 | Addresses you enter | when you open an SGF file by its address | downloads that file |
 | Google Calendar (`calendar.google.com`) | only when you click "In Google Kalender" at a tournament or "In Google Kalender abonnieren" | opens Google Calendar in your browser with the tournament's name, time and notes filled in, or with the address of GoTV's tournament calendar; nothing is saved until you save it there |
+| Google Maps (`www.google.com/maps`) | only when you click "Route in Google Maps" at a tournament | opens Google Maps in your browser with the tournament's place as the destination; not your town |
 
 Links in GoTV (tournament pages, results, "open on YouTube/Twitch", downloads) open in your
 browser. The Linux script installation additionally asks GitHub for new versions (`git fetch`)
@@ -42,8 +43,11 @@ when you check for updates.
 to ("Alle Turniere in deinem Kalender") is fetched by your calendar app from GitHub
 (`raw.githubusercontent.com/…/turniere.ics`), not by GoTV.
 
+The town you enter under "In der Nähe" in the calendar stays in your browser: the list of towns
+ships with GoTV, and the distances are worked out on your device.
+
 The privacy policies of these services apply to what they receive: GitHub, KGS, OGS, YouTube
-(Google), Google Calendar and Twitch.
+(Google), Google Calendar, Google Maps and Twitch.
 
 ## Questions
 

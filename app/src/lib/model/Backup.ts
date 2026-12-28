@@ -59,6 +59,7 @@ export const BACKUP_SETTING_NAMES = {
 	'gotv.navOrder': 'navOrder',
 	'gotv.learnMenu': 'learnMenu',
 	'gotv.countries': 'countries',
+	'gotv.nearby': 'nearby',
 	'gotv.sounds': 'sounds',
 	'gotv.stoneSound': 'stoneSound',
 	'gotv.startSound': 'startSound',

@@ -329,6 +329,7 @@ export const replay = {
 	'replay.backup.setting.font': 'Schrift',
 	'replay.backup.setting.language': 'Sprache',
 	'replay.backup.setting.countries': 'Länder im Kalender',
+	'replay.backup.setting.nearby': 'Deine Stadt',
 	'replay.backup.setting.navOrder': 'Menü',
 	'replay.backup.setting.learnMenu': '„Go lernen“ im Menü',
 	'replay.backup.setting.sounds': 'Töne',
