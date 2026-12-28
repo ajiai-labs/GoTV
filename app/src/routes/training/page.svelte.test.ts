@@ -15,6 +15,7 @@ import { strongNet } from '#lib/ui/tv/strongNet.svelte.ts';
 import { kataGoNet, resetKataGoNetForTests } from '#lib/ui/tv/kataGoNet.svelte.ts';
 import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 import { trainingCount, trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
+import { boardShare, listShare } from '#lib/ui/training/deskShares.svelte.ts';
 import TrainGameButton from '#lib/ui/training/TrainGameButton.svelte';
 import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 
@@ -726,6 +727,60 @@ describe('KataGo-Training', () => {
 				expect(list.getByRole('button', { name: /andy1975 – kim/ }).query()).toBeNull();
 			} finally {
 				media.narrow = false;
+			}
+		});
+
+		it('drags the small board bigger, and the list smaller; both stay so (user, 29.12.2026)', async () => {
+			await page.viewport(1300, 900);
+			try {
+				two();
+				const first = await render(Page);
+				const board = () => first.container.querySelector('.exercise svg')!.getBoundingClientRect();
+				await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+				const before = board().width;
+				const grip = page.getByRole('slider', { name: 'Brett größer oder kleiner' });
+				// Made-up pointers cannot be captured.
+				vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => {});
+				vi.spyOn(Element.prototype, 'releasePointerCapture').mockImplementation(() => {});
+				const drag = async (slider: typeof grip, by: number) => {
+					const element = slider.element();
+					const { left, width } = element.getBoundingClientRect();
+					const at = (type: string, clientX: number) =>
+						element.dispatchEvent(new PointerEvent(type, { clientX, bubbles: true }));
+					const end = left + width / 2 + by;
+					at('pointerdown', left + width / 2);
+					at('pointermove', end);
+					// Once more: the page may have got its scroll bar meanwhile.
+					await new Promise((done) => setTimeout(done, 50));
+					at('pointermove', end);
+					at('pointerup', end);
+				};
+				await drag(grip, 25);
+				await vi.waitFor(() => expect(Math.abs(board().width - before - 25)).toBeLessThan(4));
+				// Less list: more room, the board grows with it.
+				const dragged = board().width;
+				const list = page.getByRole('slider', { name: /^Breite von Liste/ });
+				await drag(list, -80);
+				await vi.waitFor(() => expect(board().width).toBeGreaterThan(dragged + 30));
+				// Never wider than leaves room for the text, never higher than the window.
+				const beside = list.element().getBoundingClientRect().left;
+				await drag(grip, 2000);
+				// Pulled on, the list gives way.
+				await vi.waitFor(() =>
+					expect(list.element().getBoundingClientRect().left).toBeLessThan(beside - 10)
+				);
+				await vi.waitFor(() => expect(board().width).toBeGreaterThan(dragged + 60));
+				expect(board().height).toBeLessThanOrEqual(900 - 60);
+				expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1300);
+				const shares = ['gotv.trainingBoardShare', 'gotv.trainingListShare'].map((key) =>
+					Number(window.localStorage.getItem(key))
+				);
+				expect(shares[0]).toBe(boardShare.current);
+				expect(shares[1]).toBe(listShare.current);
+			} finally {
+				await page.viewport(414, 896);
+				boardShare.set(0.62);
+				listShare.set(0.36);
 			}
 		});
 

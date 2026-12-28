@@ -36,6 +36,7 @@
 	import { chosenCountGame, nextCountGame } from './countGames.ts';
 	import { formatLead, formatPoints } from './countText.ts';
 	import { showBigCount } from './practise.ts';
+	import SmallBoard from './SmallBoard.svelte';
 
 	let {
 		small = false,
@@ -232,166 +233,178 @@
 	<p role="alert">{t('replay.count.unusable')}</p>
 	<button type="button" class="button" onclick={() => begin()}>{t('replay.count.other')}</button>
 {:else if game && place && position}
-	<div class="count" class:small>
-		<div class="board">
-			<Board
-				board={position.board}
-				markup={position.markup}
-				ownership={squares}
-				label={t('replay.count.boardLabel', { move: place.move })}
-				zoomable
+	{@const current = game}
+	{#snippet boardPart()}
+		<Board
+			board={position.board}
+			markup={position.markup}
+			ownership={squares}
+			label={t('replay.count.boardLabel', { move: place.move })}
+			zoomable
+		/>
+	{/snippet}
+	{#snippet sidePart()}
+		{#if small}
+			<p class="muted">{current.black} – {current.white}</p>
+		{:else}
+			<ReplayInfo
+				black={current.black}
+				white={current.white}
+				boardSize={String(current.size)}
+				large
 			/>
-		</div>
-		<div class="side">
-			{#if small}
-				<p class="muted">{game.black} – {game.white}</p>
-			{:else}
-				<ReplayInfo black={game.black} white={game.white} boardSize={String(game.size)} large />
-			{/if}
-			<section class={small ? '' : 'panel panel-katago'} aria-label={t('replay.count.title')}>
-				{#if !small}<h2 class="panel-title">{t('replay.count.title')}</h2>{/if}
-				<div class="body">
-					<p>
-						<strong>
-							{t('replay.count.progress', {
-								number: index + 1,
-								total: game.places.length,
-								move: place.move
-							})}
-						</strong><br />
-						<span class="muted">
-							{t('replay.count.facts', {
-								black: position.blackCaptures,
-								white: position.whiteCaptures,
-								komi: formatPoints(komi)
-							})}
-						</span>
-					</p>
+		{/if}
+		<section class={small ? '' : 'panel panel-katago'} aria-label={t('replay.count.title')}>
+			{#if !small}<h2 class="panel-title">{t('replay.count.title')}</h2>{/if}
+			<div class="body" class:small>
+				<p>
+					<strong>
+						{t('replay.count.progress', {
+							number: index + 1,
+							total: current.places.length,
+							move: place.move
+						})}
+					</strong><br />
+					<span class="muted">
+						{t('replay.count.facts', {
+							black: position.blackCaptures,
+							white: position.whiteCaptures,
+							komi: formatPoints(komi)
+						})}
+					</span>
+				</p>
 
-					{#if guess === null}
-						<form onsubmit={answer}>
-							<fieldset>
-								<legend>{t('replay.count.question')}</legend>
-								<div class="choices">
-									{#each COLORS as side (side)}
-										<label class="choice" class:chosen={color === side}>
-											<input type="radio" name="{uid}-color" value={side} bind:group={color} />
-											<span class="stone {side}" aria-hidden="true"></span>
-											{t(COLOR_LABEL[side])}
-										</label>
-									{/each}
-								</div>
-							</fieldset>
-							<div class="field">
-								<label for="{uid}-points">{t('replay.count.points')}</label>
-								<div class="points">
-									{#each STEPS as by (by)}
-										{#if by === 1}
-											<input
-												id="{uid}-points"
-												type="number"
-												inputmode="decimal"
-												min="0"
-												max={MAX_POINTS}
-												step="any"
-												aria-describedby="{uid}-hint"
-												bind:value={points}
-											/>
-										{/if}
-										<button
-											type="button"
-											class="button"
-											aria-label={t(by < 0 ? 'replay.count.less' : 'replay.count.more', {
-												points: Math.abs(by)
-											})}
-											onclick={() => step(by)}
-										>
-											{by < 0 ? '−' : '+'}{Math.abs(by)}
-										</button>
-									{/each}
-								</div>
-								<p id="{uid}-hint" class="muted">{t('replay.count.pointsHint')}</p>
+				{#if guess === null}
+					<form onsubmit={answer}>
+						<fieldset>
+							<legend>{t('replay.count.question')}</legend>
+							<div class="choices">
+								{#each COLORS as side (side)}
+									<label class="choice" class:chosen={color === side}>
+										<input type="radio" name="{uid}-color" value={side} bind:group={color} />
+										<span class="stone {side}" aria-hidden="true"></span>
+										{t(COLOR_LABEL[side])}
+									</label>
+								{/each}
 							</div>
-							<button type="submit" class="button button-katago" disabled={!color || !validPoints}>
-								{t('replay.count.check')}
-							</button>
-						</form>
-					{:else}
-						<div class="result" role="status">
-							{#if shown}
-								<p class="verdict">
-									{t(`replay.count.verdict.${verdictOf(shown.guess, shown.lead)}`)}
-								</p>
-								<dl>
-									<dt>{t('replay.count.yours')}</dt>
-									<dd>{formatLead(shown.guess)}</dd>
-									<dt>{t('replay.count.katago')}</dt>
-									<dd>{formatLead(shown.lead)}</dd>
-								</dl>
-								<p>
-									{t('replay.count.off', {
-										points: formatPoints(pointsOff(shown.guess, shown.lead))
-									})}
-								</p>
-							{:else if !error}
-								<p>{t('replay.count.thinking')}</p>
-							{/if}
+						</fieldset>
+						<div class="field">
+							<label for="{uid}-points">{t('replay.count.points')}</label>
+							<div class="points">
+								{#each STEPS as by (by)}
+									{#if by === 1}
+										<input
+											id="{uid}-points"
+											type="number"
+											inputmode="decimal"
+											min="0"
+											max={MAX_POINTS}
+											step="any"
+											aria-describedby="{uid}-hint"
+											bind:value={points}
+										/>
+									{/if}
+									<button
+										type="button"
+										class="button"
+										aria-label={t(by < 0 ? 'replay.count.less' : 'replay.count.more', {
+											points: Math.abs(by)
+										})}
+										onclick={() => step(by)}
+									>
+										{by < 0 ? '−' : '+'}{Math.abs(by)}
+									</button>
+								{/each}
+							</div>
+							<p id="{uid}-hint" class="muted">{t('replay.count.pointsHint')}</p>
 						</div>
-						{#if squares.length}
-							<p class="muted">{t('replay.count.map')}</p>
+						<button type="submit" class="button button-katago" disabled={!color || !validPoints}>
+							{t('replay.count.check')}
+						</button>
+					</form>
+				{:else}
+					<div class="result" role="status">
+						{#if shown}
+							<p class="verdict">
+								{t(`replay.count.verdict.${verdictOf(shown.guess, shown.lead)}`)}
+							</p>
+							<dl>
+								<dt>{t('replay.count.yours')}</dt>
+								<dd>{formatLead(shown.guess)}</dd>
+								<dt>{t('replay.count.katago')}</dt>
+								<dd>{formatLead(shown.lead)}</dd>
+							</dl>
+							<p>
+								{t('replay.count.off', {
+									points: formatPoints(pointsOff(shown.guess, shown.lead))
+								})}
+							</p>
+						{:else if !error}
+							<p>{t('replay.count.thinking')}</p>
 						{/if}
-						{#if shown && !finished}
+					</div>
+					{#if squares.length}
+						<p class="muted">{t('replay.count.map')}</p>
+					{/if}
+					{#if shown && !finished}
+						<button
+							type="button"
+							class="button button-katago"
+							bind:this={nextButton}
+							onclick={() => ask(index + 1)}
+						>
+							{t('replay.count.next')}
+						</button>
+					{/if}
+				{/if}
+
+				{#if error}
+					<p class="error" role="alert">{t('replay.count.failed', { error })}</p>
+					<button type="button" class="button" onclick={count}>{t('replay.count.retry')}</button>
+				{/if}
+
+				{#if finished}
+					<div class="done">
+						<p>
+							<strong>
+								{t('replay.count.done', {
+									points: formatPoints(averageOff([{ at: 0, off }]) ?? 0)
+								})}
+							</strong>
+						</p>
+						<ul>
+							{#each current.places as asked, at (asked.move)}
+								<li>
+									{t('replay.count.row', { move: asked.move, points: formatPoints(off[at]) })}
+								</li>
+							{/each}
+						</ul>
+						<div class="choices">
 							<button
 								type="button"
 								class="button button-katago"
 								bind:this={nextButton}
-								onclick={() => ask(index + 1)}
+								onclick={() => begin()}
 							>
-								{t('replay.count.next')}
+								{t('replay.count.again')}
 							</button>
-						{/if}
-					{/if}
-
-					{#if error}
-						<p class="error" role="alert">{t('replay.count.failed', { error })}</p>
-						<button type="button" class="button" onclick={count}>{t('replay.count.retry')}</button>
-					{/if}
-
-					{#if finished}
-						<div class="done">
-							<p>
-								<strong>
-									{t('replay.count.done', {
-										points: formatPoints(averageOff([{ at: 0, off }]) ?? 0)
-									})}
-								</strong>
-							</p>
-							<ul>
-								{#each game.places as asked, at (asked.move)}
-									<li>
-										{t('replay.count.row', { move: asked.move, points: formatPoints(off[at]) })}
-									</li>
-								{/each}
-							</ul>
-							<div class="choices">
-								<button
-									type="button"
-									class="button button-katago"
-									bind:this={nextButton}
-									onclick={() => begin()}
-								>
-									{t('replay.count.again')}
-								</button>
-								<button type="button" class="button" onclick={openGame}>
-									{t('replay.count.openGame')}
-								</button>
-							</div>
+							<button type="button" class="button" onclick={openGame}>
+								{t('replay.count.openGame')}
+							</button>
 						</div>
-					{/if}
-				</div>
-			</section>
+					</div>
+				{/if}
+			</div>
+		</section>
+	{/snippet}
+	{#if small}
+		<div class="count-small"><SmallBoard board={boardPart} side={sidePart} /></div>
+	{:else}
+		<div class="count">
+			<div class="board">{@render boardPart()}</div>
+			<div class="side">{@render sidePart()}</div>
 		</div>
-	</div>
+	{/if}
 	{#if small}
 		<div class="choices">
 			{@render other()}
@@ -558,19 +571,7 @@
 		}
 	}
 
-	/* As the small board of an exercise (PracticeExercise.svelte). */
-	.count.small {
-		grid-template-columns: minmax(0, 460px);
-		gap: 12px 16px;
-	}
-
-	.small .body {
+	.body.small {
 		padding: 0;
-	}
-
-	@container practice (min-width: 540px) {
-		.count.small {
-			grid-template-columns: minmax(300px, 460px) minmax(200px, 1fr);
-		}
 	}
 </style>

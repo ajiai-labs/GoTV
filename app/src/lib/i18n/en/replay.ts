@@ -540,6 +540,8 @@ export const replay: Translation<typeof de> = {
 	'replay.training.how':
 		'You see the position before your mistake and look for the better move. What you know is done – the rest comes back.',
 	'replay.training.pickTitle': 'Games and exercises',
+	'replay.training.split': 'Width of list and practice board – drag or arrow keys',
+	'replay.training.boardValue': 'Board {percent} %',
 	'replay.training.boardTitle': 'Practice board',
 	'replay.training.gameProgress': '{known} of {total} done',
 	'replay.training.noExercise': 'no exercise',

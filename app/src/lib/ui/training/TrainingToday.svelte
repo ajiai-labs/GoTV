@@ -10,11 +10,14 @@
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { media } from '#lib/ui/media.svelte.ts';
+	import Splitter from '#lib/ui/Splitter.svelte';
 
 	import CountAverage from './CountAverage.svelte';
 	import CountPractice from './CountPractice.svelte';
 	import ExercisePicker from './ExercisePicker.svelte';
 	import { evaluatedGames } from './ownGames.svelte.ts';
+	import { desk, LIST_MIN, listShare } from './deskShares.svelte.ts';
 	import PracticeBoard from './PracticeBoard.svelte';
 
 	const PHASES: Array<[GamePhase | null, MessageKey]> = [
@@ -67,6 +70,23 @@
 	};
 
 	let counting = $derived(repeatSession.counting);
+	// The line between the list and the board (user, 29.12.2026).
+	let box: HTMLElement | undefined = $state();
+	let boxWidth = $state(0);
+	// For the board's own grip, which pushes the list (SmallBoard.svelte).
+	$effect(() => {
+		desk.width = hasGames && !media.narrow ? boxWidth : 0;
+	});
+	function onListPointer(clientX: number) {
+		const rect = box?.getBoundingClientRect();
+		if (rect?.width) {
+			listShare.set((clientX - rect.left - 13) / rect.width, LIST_MIN / rect.width);
+		}
+	}
+	function onListKey(step: -1 | 1 | 'min' | 'max') {
+		if (boxWidth) listShare.step(step, LIST_MIN / boxWidth);
+	}
+
 	let hasGames = $derived(keptMoments.list.length > 0 || evaluatedGames().length > 0);
 </script>
 
@@ -94,8 +114,29 @@
 		<span class="muted small">{t('replay.training.dueCounts')}</span>
 	{/if}
 </div>
-<div class="desk" class:two={hasGames}>
-	{#if hasGames}<ExercisePicker />{/if}
+<div
+	bind:this={box}
+	bind:clientWidth={boxWidth}
+	class="desk"
+	class:two={hasGames}
+	style:--list="{listShare.current * 100}%"
+>
+	{#if hasGames}
+		<ExercisePicker />
+		<div class="split">
+			<Splitter
+				label={t('replay.training.split')}
+				valuenow={Math.round(listShare.current * 100)}
+				valuemin={Math.round(listShare.min * 100)}
+				valuemax={Math.round(listShare.max * 100)}
+				valuetext={t('replay.katago.splitValue', {
+					percent: Math.round(listShare.current * 100)
+				})}
+				onpointer={onListPointer}
+				onkey={onListKey}
+			/>
+		</div>
+	{/if}
 	<section class="body" aria-labelledby="{uid}-title">
 		<h3 id="{uid}-title">{t('replay.training.boardTitle')}</h3>
 		{#if counting}
@@ -143,12 +184,27 @@
 	}
 
 	.two {
-		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		grid-template-columns: max(300px, var(--list)) 18px minmax(0, 1fr);
+		gap: 0 4px;
+	}
+
+	.split {
+		display: flex;
+		justify-content: center;
+	}
+
+	.split > :global(.splitter) {
+		height: 100%;
 	}
 
 	@media (max-width: 900px) {
 		.two {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 16px;
+		}
+
+		.split {
+			display: none;
 		}
 	}
 

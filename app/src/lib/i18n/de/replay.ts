@@ -554,6 +554,8 @@ export const replay = {
 	'replay.training.how':
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, ist erledigt – der Rest kommt wieder.',
 	'replay.training.pickTitle': 'Partien und Aufgaben',
+	'replay.training.split': 'Breite von Liste und Übungsbrett – ziehen oder Pfeiltasten',
+	'replay.training.boardValue': 'Brett {percent} %',
 	'replay.training.boardTitle': 'Übungsbrett',
 	'replay.training.gameProgress': '{known} von {total} sitzt',
 	'replay.training.noExercise': 'keine Aufgabe',

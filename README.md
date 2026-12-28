@@ -332,7 +332,8 @@ can be practised in the browser version too.
 2. **Practise:** choose on the left, solve on the right. The list shows your games with
    their exercises and how far you are ("1 von 3 sitzt"; each one new, tried, to repeat or
    done). A click puts the position on the small board beside it; without a choice, what is
-   due is there. "Brett vergrößern" goes on at the same point on the big board. You see the position before your mistake and look for
+   due is there. Drag the ↔ beside the board to make it bigger or smaller.
+   "Brett vergrößern" goes on at the same point on the big board. You see the position before your mistake and look for
    a better move; up to one point behind KataGo's best counts as a hit. Only your first
    answer counts - after it the board stays open like a lab: try more moves, play a line
    with both colours, compare "Dein Zug", "Partie" and "KataGo" move by move, open

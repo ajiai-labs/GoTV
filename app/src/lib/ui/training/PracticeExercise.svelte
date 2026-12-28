@@ -22,6 +22,7 @@
 	} from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { Training } from '#lib/ui/tv/training.svelte.ts';
 	import TrainingResult from '#lib/ui/tv/TrainingResult.svelte';
+	import SmallBoard from './SmallBoard.svelte';
 
 	// Made anew for every exercise (PracticeBoard.svelte): both stay the same.
 	let { moment, index }: { moment: KeptMoment; index: number } = $props();
@@ -126,75 +127,62 @@
 </script>
 
 <div class="exercise">
-	{#if position}
-		<div class="board">
-			<Board
-				board={position.board}
-				markup={position.markup}
-				{labels}
-				{preview}
-				ghost={training.open ? exercise.color : null}
-				label={t('replay.count.boardLabel', { move: exercise.move })}
-				zoomable
-				{onpoint}
-			/>
-		</div>
-	{/if}
-	<div class="side">
-		<p class="muted">{exercise.title}</p>
-		{#if !position || training.finished}
-			<p role="alert">{t('replay.training.unreadable')}</p>
-		{:else if !answer}
-			<p>
-				<strong>
-					{t('replay.repeat.ask', {
-						number: task.number,
-						total: task.total,
-						move: exercise.move + 1,
-						color
-					})}
-				</strong>
-			</p>
-			<p class="muted">{t('replay.training.clickBoard')}</p>
-		{:else}
-			<TrainingResult {training} />
-			{#if found}
-				<p class="found" role="status">
-					{t(found.checked ? 'replay.train.foundChecked' : 'replay.train.found', {
-						point: formatPoint(found.point.x, found.point.y, training.size)
-					})}
+	<SmallBoard>
+		{#snippet board()}
+			{#if position}
+				<Board
+					board={position.board}
+					markup={position.markup}
+					{labels}
+					{preview}
+					ghost={training.open ? exercise.color : null}
+					label={t('replay.count.boardLabel', { move: exercise.move })}
+					zoomable
+					{onpoint}
+				/>
+			{/if}
+		{/snippet}
+		{#snippet side()}
+			<p class="muted">{exercise.title}</p>
+			{#if !position || training.finished}
+				<p role="alert">{t('replay.training.unreadable')}</p>
+			{:else if !answer}
+				<p>
+					<strong>
+						{t('replay.repeat.ask', {
+							number: task.number,
+							total: task.total,
+							move: exercise.move + 1,
+							color
+						})}
+					</strong>
 				</p>
+				<p class="muted">{t('replay.training.clickBoard')}</p>
+			{:else}
+				<TrainingResult {training} />
+				{#if found}
+					<p class="found" role="status">
+						{t(found.checked ? 'replay.train.foundChecked' : 'replay.train.found', {
+							point: formatPoint(found.point.x, found.point.y, training.size)
+						})}
+					</p>
+				{/if}
+				{#if answer.rating && !training.solutionShown}
+					<p class="muted">{t('replay.training.tryHere')}</p>
+					<button type="button" class="button" onclick={() => training.reveal()}>
+						{t('replay.train.reveal')}
+					</button>
+				{/if}
+				<RepeatVerdict {training} repeat={task} />
 			{/if}
-			{#if answer.rating && !training.solutionShown}
-				<p class="muted">{t('replay.training.tryHere')}</p>
-				<button type="button" class="button" onclick={() => training.reveal()}>
-					{t('replay.train.reveal')}
-				</button>
+			{#if notice}
+				<p role="status">{t(notice)}</p>
 			{/if}
-			<RepeatVerdict {training} repeat={task} />
-		{/if}
-		{#if notice}
-			<p role="status">{t(notice)}</p>
-		{/if}
-	</div>
+		{/snippet}
+	</SmallBoard>
 </div>
 
 <style>
-	.exercise {
-		display: grid;
-		grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-		gap: 12px 16px;
-		align-items: start;
-	}
-
-	.side {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
-		min-width: 0;
-	}
-
 	p {
 		margin: 0;
 	}
@@ -202,18 +190,5 @@
 	.found {
 		color: var(--tone-good, #2e8b57);
 		font-weight: 650;
-	}
-
-	/* Beside the board only where both have room (TrainingToday.svelte). */
-	@container practice (min-width: 540px) {
-		.exercise {
-			grid-template-columns: minmax(300px, 460px) minmax(200px, 1fr);
-		}
-	}
-
-	@container practice (max-width: 539.98px) {
-		.exercise {
-			grid-template-columns: minmax(0, 460px);
-		}
 	}
 </style>
