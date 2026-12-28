@@ -178,9 +178,10 @@
 	$effect(() => {
 		if (trainingRun.running && hasOwnRunningGame(appState)) trainingRun.ownGameBegan();
 	});
-	// An exercise of KataGo-Training is on the board.
+	// An exercise of KataGo-Training ("Heute üben", "Zählen üben") is on the board.
 	let practising = $derived(
-		page.route.id === '/training' && page.url.searchParams.get('ueben') === '1'
+		page.route.id === '/training' &&
+			(page.url.searchParams.get('ueben') === '1' || page.url.searchParams.get('zaehlen') === '1')
 	);
 	// Go lernen: a task is open (its board).
 	let learning = $derived(

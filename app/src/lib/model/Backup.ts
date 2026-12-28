@@ -6,6 +6,7 @@
 // Restoring merges and never deletes: lists are joined, a replayed game
 // keeps its newer state, plain settings come from the file.
 import { mergeLearned } from './learn/progress.ts';
+import { mergeCountRounds, readCountRounds } from './countPractice.ts';
 import { mergeMoments, readKeptMoments } from './learningMoments.ts';
 import { mergeEvaluations, readEvaluations } from './savedEvaluations.ts';
 import { mergeTrainedGames, readTrainedGames } from './trainingGames.ts';
@@ -250,6 +251,8 @@ const MERGERS: Record<string, (own: any, incoming: any) => any> = {
 		mergeTrainedGames(readTrainedGames(own), readTrainedGames(incoming)),
 	'gotv.reviewMoments': (own, incoming) =>
 		mergeMoments(readKeptMoments(own), readKeptMoments(incoming)),
+	'gotv.countRounds': (own, incoming) =>
+		mergeCountRounds(readCountRounds(own), readCountRounds(incoming)),
 	'gotv.gameEvaluations': (own, incoming) =>
 		mergeEvaluations(readEvaluations(own), readEvaluations(incoming)),
 	// Your names elsewhere: both lists, each name once (any case).

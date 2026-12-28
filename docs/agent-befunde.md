@@ -89,3 +89,9 @@ beim erneuten Lauf in der CI auch. Die Änderung betraf nur `CountryPicker.svelt
   noch gesendet wird (`routes/+page.svelte`, `getLiveWindow`). Unter Kanäle ist das behoben.
 - Kanäle: Ein Klick auf den Stern während der Stream läuft verschiebt die Karte in einen anderen Abschnitt
   (`ChannelsView.svelte`); vermutlich schließt der Stream dabei.
+
+## Drei Klassiker ohne Komi-Angabe (28.12.2026)
+
+`shusaku-gennan-1846`, `shusaku-sanchi-1849` und `shusaku-ota-1853` in `public/tv/klassiker/` haben kein `KM`. Der SGF-Parser
+nimmt dann 6,5 an, KataGo rechnet beim Nachspielen also mit 6,5 Punkten Komi für Partien, die ohne Komi gespielt wurden.
+„Zählen üben“ lässt diese drei aus.

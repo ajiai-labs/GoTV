@@ -2,7 +2,7 @@
 	// KataGo-Training (user, 12.12.2026): Nachspielen is for one game, this is
 	// for learning over many own games. "Heute üben" first, then exercises
 	// from the own games, where the points go, all exercises.
-	// ?ueben=1: the round itself, on the board.
+	// ?ueben=1: the round itself, on the board; ?zaehlen=1: "Zählen üben".
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { app } from '#lib/app.svelte.ts';
@@ -14,6 +14,8 @@
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { practise } from '#lib/ui/training/practise.ts';
+	import CountBox from '#lib/ui/training/CountBox.svelte';
+	import CountPractice from '#lib/ui/training/CountPractice.svelte';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
 	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
@@ -31,6 +33,7 @@
 		endgame: 'chat.myGames.endgame'
 	};
 	let practising = $derived(page.url.searchParams.get('ueben') === '1');
+	let counting = $derived(page.url.searchParams.get('zaehlen') === '1');
 	// Only when the address changes: practise() begins the round before the
 	// page gets there - ending it meanwhile lost the position just picked, and
 	// the due ones came instead (found 12.12.2026).
@@ -62,12 +65,17 @@
 	<h1 class="visually-hidden">{t('replay.repeat.title')}</h1>
 	<div class="board-top"><HomeLink /></div>
 	<RepeatBoard onPractise={practise} />
+{:else if counting}
+	<h1 class="visually-hidden">{t('replay.count.title')}</h1>
+	<div class="board-top"><HomeLink /></div>
+	<CountPractice />
 {:else}
 	<h1>{t('app.nav.training')}</h1>
 	<p class="intro muted">{t('replay.training.intro')}</p>
 	<div class="page">
 		<div class="column">
 			<TrainingToday onPractise={(round: Array<KeptMoment>) => practise(round)} />
+			<CountBox />
 			<TrainingModel />
 			{#if desktop}
 				<TrainingMake />

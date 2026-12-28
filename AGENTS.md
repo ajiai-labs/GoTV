@@ -78,6 +78,7 @@ Tarif-Limit (HTTP 429 nach 53 Anfragen) und lieferte nichts. Enthalten:
    echtem KataGo durchgespielt. Ungeprüft an echtem KGS: ob files.gokgs.com die Partie gleich nach dem Ende hat (sonst
    „Ging gerade nicht“, ein neuer Klick fragt wieder).
    **Neu 28.12.2026: „In der Nähe“** im Kalender (Abschnitt „Turniere in der Nähe“).
+   **Neu 28.12.2026: „Zählen üben“** unter KataGo-Training (Abschnitt „Zählen üben“).
    **Ideen von Codex (gpt-6.2-sol, 28.12.2026), nichts davon entschieden:** Fehlermotive (eigene Markierung je Aufgabe, Filter);
    eigene Partien fürs Training anhaken; Spieltag direkt in die importierten Partien; Spielvorlagen für Herausforderungen;
    Lesezeichennotizen im SGF-Export; Anmeldeschluss in den Kalender.
@@ -1038,6 +1039,11 @@ Offen bleibt außerdem:
 
 ## Bewusst NICHT bauen (Entscheidungen des Nutzers)
 
+- **Keine Saisonübersicht der Bundesliga** (28.12.2026): „Bundesliga hat das schon alles, die Webseite“ - GoTV verlinkt dorthin.
+- **Nicht gewünscht** (28.12.2026, Ideen von MiniMax und DeepSeek): eigene Termine, eigene Partiesammlung, Planer für den
+  Spieleabend, Trainingstagebuch.
+- **Leben und Tod nur aus wirklich freien Quellen** (28.12.2026: „Da will ich jetzt nichts klauen“); nichts übernommen,
+  nichts entschieden. Recherche: `docs/tsumego-quellen.md`.
 - **Kein Spielmodus gegen KataGo** (12.12.2026, Vorschlag aus zwei Analysen): „Spielen möchte ich
   eigentlich nur über KGS“ - dort laufen auch starke Engines. KataGo ist in GoTV Analyse und Training.
 - **Keine Gegner-Vorschau** (Bilanz gegen den Spieler vor dem Annehmen; Nutzer 28.12.2026): online kennt man die Gegner
@@ -1973,6 +1979,19 @@ als spätere Idee (ohne Server nur lokal).
   automatischem Urteil bewusst nicht: der Nutzer will selbst „Sitzt“ oder „Wiederholen“ sagen.
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
+
+## Zählen üben (28.12.2026)
+
+Idee von MiniMax/DeepSeek, vom Nutzer gewählt. KataGo-Training → „Zählen üben“ (`/training?zaehlen=1`): drei Stellen einer
+beendeten Partie, je eine Farbe und eine Punktzahl; erst nach der Antwort KataGos Vorsprung, seine Gebietskarte und der Abstand.
+- `model/countPractice.ts`: Stellen ab Zug 60 bzw. 40 % der Partie (19×19, kleinere Bretter anteilig), eine je Drittel; Partien
+  unter 100 Zügen nicht. Bis 3 Punkte daneben „Sehr gut gezählt“, bis 8 „Gut geschätzt“. Runden in `gotv.countRounds` (50, auch
+  in „Meine Daten“), im Kasten der Schnitt der letzten 5 Runden gegen die 5 davor.
+- `ui/training/countGames.ts` wählt zufällig: eigene KGS-Partien (letzte 20 und ausgewertete, nur Desktop, höchstens 3 Versuche
+  je Partie-Wahl) oder importierte, sonst ein Klassiker mit angegebenem Komi. `/kgs-sgf/` nur mit endgültigem Ergebnis im SGF.
+- `ui/training/CountPractice.svelte`: KataGo rechnet (400 Visits, Gruppe `count-practice`), sobald die Stelle erscheint; ohne
+  Grafikkarte knapp 8 s (gemessen, b6, zwei Seiten zugleich). Beginnt die eigene KGS-Partie, endet die Übung sofort.
+- Eigene Seite statt dritter Reiter beim Nachspielen: das Analyse-Werkzeug bleibt, wie es ist. An echtem KGS ungeprüft.
 
 ## Go lernen (15.12.2026)
 
