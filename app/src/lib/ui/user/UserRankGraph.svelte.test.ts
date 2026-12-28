@@ -1,12 +1,19 @@
 import { page } from 'vitest/browser';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { parseRankGraph } from '#lib/model/user.ts';
 import UserRankGraph from './UserRankGraph.svelte';
 
 describe('UserRankGraph', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	it('draws a detailed graph: period, every rank, quarter ranks, years', async () => {
 		await page.viewport(960, 600);
+		// The graph ends today: in late December its 390 days hold one year label
+		// only, so the day is fixed.
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 10, 28, 12) });
 		// A year between about 1d and 2d.
 		const data = Array.from({ length: 390 }, (_, i) => 20 + Math.round(30 * Math.sin(i / 20)));
 		const view = await render(UserRankGraph, { graph: parseRankGraph(data), name: 'andy1975' });
