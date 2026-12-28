@@ -1,4 +1,5 @@
 <script lang="ts">
+	// First step of "Meine Partien" (TrainingGames.svelte):
 	// "Aufgaben aus meinen Partien erstellen" (trainingRun.svelte.ts): how far
 	// it is, how many games, how long it takes, KataGo's net and the folder
 	// with the games. The button is always there (user, 12.12.2026: it was not
@@ -75,8 +76,8 @@
 	}
 </script>
 
-<section class="make panel" aria-labelledby="{uid}-title">
-	<h2 id="{uid}-title" class="panel-title">{t('replay.training.makeTitle')}</h2>
+<section aria-labelledby="{uid}-title">
+	<h3 id="{uid}-title">{t('replay.training.stepMake')}</h3>
 	<div class="body">
 		{#if trainingRun.running && trainingRun.kind === 'kgs'}
 			<TrainingRunProgress />
@@ -162,7 +163,11 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 10px;
-		padding: 10px 16px 14px;
+	}
+
+	h3 {
+		margin: 0 0 10px;
+		font-size: 1.05em;
 	}
 
 	p {
@@ -221,9 +226,5 @@
 
 	:global([data-design='oldschool']) .count[aria-pressed='true'] {
 		border-style: inset;
-	}
-
-	:global([data-design='oldschool']) .body {
-		padding: 8px 10px 10px;
 	}
 </style>

@@ -653,13 +653,11 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.intro':
 		'Apprendre de ses propres parties : KataGo cherche vos erreurs, vous trouvez le meilleur coup.',
 	'replay.training.mixed': 'Toutes les phases',
-	'replay.training.phase': 'Phase de la partie',
 	'replay.training.noTasks':
 		'Pas encore d’exercices. Créez-en à partir de vos parties ou gardez une position pour la revoir en rejouant une partie.',
 	'replay.training.noneInPhase': 'Rien à revoir ici aujourd’hui.',
 	'replay.training.how':
 		'Vous voyez la position avant votre erreur et cherchez le meilleur coup. Ce qui est acquis est terminé, le reste revient.',
-	'replay.training.makeTitle': 'Mes parties sur KGS',
 	'replay.training.makeHint':
 		'KataGo cherche les erreurs dans vos dernières parties KGS terminées. Les plus coûteuses deviennent des exercices, trois au maximum par partie. Chaque partie est récupérée une fois, évaluée une fois et enregistrée. Rien ne démarre sans votre clic.',
 	'replay.training.make': 'Créer des exercices à partir de mes parties',

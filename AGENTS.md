@@ -1980,13 +1980,22 @@ als spätere Idee (ohne Server nur lokal).
 - Später (Idee des Nutzers): Bestenliste / Wettbewerb, „ein Spiel im Spiel“ - ohne Server nur lokal (eigene
   Bestwerte, Serien) oder über die Sicherungsdatei.
 
+## KataGo-Training: Aufbau der Seite (28.12.2026)
+
+Nutzer: „Meine Partien, das ist das Wichtigste beim KataGo-Training. Das sollte eigentlich immer ganz nach oben.“ Oben über
+die ganze Breite ein Kasten „Meine Partien“ (`TrainingGames.svelte`) mit zwei Schritten nebeneinander (Handy untereinander):
+„1. Von KataGo auswerten lassen“ (`TrainingMake`) und „2. Üben“ (`TrainingToday`: Alle Phasen, Eröffnung, Mittelspiel,
+Endspiel, Zählen - immer sichtbar, auch ohne Aufgaben; Zählen = `CountStart.svelte`). Darunter links, was dabei herauskam („Wo
+deine Punkte bleiben“, „Alle Aufgaben“), rechts Importierte Partien und KataGo-Modell. Neues auf der Seite nie über „Meine
+Partien“ setzen; neue Übungsarten kommen als Wahl in „2. Üben“, nicht als eigener Kasten.
+
 ## Zählen üben (28.12.2026)
 
-Idee von MiniMax/DeepSeek, vom Nutzer gewählt. KataGo-Training → „Zählen üben“ (`/training?zaehlen=1`): drei Stellen einer
+Idee von MiniMax/DeepSeek, vom Nutzer gewählt. KataGo-Training → Meine Partien → Üben → „Zählen“ (`/training?zaehlen=1`): drei Stellen einer
 beendeten Partie, je eine Farbe und eine Punktzahl; erst nach der Antwort KataGos Vorsprung, seine Gebietskarte und der Abstand.
 - `model/countPractice.ts`: Stellen ab Zug 60 bzw. 40 % der Partie (19×19, kleinere Bretter anteilig), eine je Drittel; Partien
   unter 100 Zügen nicht. Bis 3 Punkte daneben „Sehr gut gezählt“, bis 8 „Gut geschätzt“. Runden in `gotv.countRounds` (50, auch
-  in „Meine Daten“), im Kasten der Schnitt der letzten 5 Runden gegen die 5 davor.
+  in „Meine Daten“), bei der Wahl „Zählen“ der Schnitt der letzten 5 Runden gegen die 5 davor.
 - `ui/training/countGames.ts` wählt zufällig: eigene KGS-Partien (letzte 20 und ausgewertete, nur Desktop, höchstens 3 Versuche
   je Partie-Wahl) oder importierte, sonst ein Klassiker mit angegebenem Komi. `/kgs-sgf/` nur mit endgültigem Ergebnis im SGF.
 - `ui/training/CountPractice.svelte`: KataGo rechnet (400 Visits, Gruppe `count-practice`), sobald die Stelle erscheint; ohne

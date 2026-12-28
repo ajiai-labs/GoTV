@@ -343,7 +343,7 @@ can be practised in the browser version too.
 5. **See where your points go:** by part of the game and game by game, with the loss of a
    typical game lately against before.
 
-6. **Practise counting:** "Zählen üben" shows three places from one of your finished games
+6. **Practise counting:** "Zählen" beside the parts of the game shows three places from one of your finished games
    (or a classic one). You say who is ahead and by how many points, then KataGo shows its
    value and the territory, and GoTV how far off you were. Works in the browser version too.
 

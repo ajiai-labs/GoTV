@@ -199,7 +199,6 @@ describe('KataGo-Training', () => {
 		store([moment(2), moment(90), moment(95), moment(160, { due: Date.now() + 1e9 })], []);
 		await render(Page);
 		// What the round holds, in words (user, 13.12.2026).
-		await expect.element(page.getByText(/^Spielphase/)).toBeVisible();
 		await expect
 			.element(
 				page.getByText(
@@ -216,6 +215,36 @@ describe('KataGo-Training', () => {
 		await page.getByRole('button', { name: 'Übung starten' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+	});
+
+	it('has your games on top, with every kind of practice at hand (user, 28.12.2026)', async () => {
+		const start = vi.spyOn(trainingRun, 'start').mockResolvedValue();
+		const first = await render(Page);
+		const games = page.getByRole('region', { name: 'Meine Partien', exact: true });
+		// Before anything else on the page, also without exercises.
+		expect(document.querySelector('section.panel')).toBe(games.element());
+		const kinds = games.getByRole('group', { name: '2. Üben' }).getByRole('button');
+		expect(kinds.elements().map((button) => button.textContent?.trim())).toEqual([
+			'Alle Phasen',
+			'Eröffnung',
+			'Mittelspiel',
+			'Endspiel',
+			'Zählen'
+		]);
+		await games.getByRole('button', { name: 'Aufgaben aus meinen Partien erstellen' }).click();
+		expect(start).toHaveBeenCalledOnce();
+		await games.getByRole('button', { name: 'Zählen', exact: true }).click();
+		await games.getByRole('button', { name: 'Zählen üben' }).click();
+		expect(mocked.goto).toHaveBeenCalledWith('/training?zaehlen=1');
+		await first.unmount();
+
+		// A bar of "Wo deine Punkte bleiben" leads back to the exercises.
+		store([moment(90)], [trained(1, [{ move: 91, points: 12 }])]);
+		await render(Page);
+		await expect.element(page.getByRole('button', { name: 'Zählen üben' })).toBeVisible();
+		await page.getByRole('button', { name: /^Mittelspiel 1 Fehler/ }).click();
+		await expect.element(page.getByRole('button', { name: 'Übung starten' })).toBeVisible();
+		await games.getByRole('button', { name: /^Alle Phasen/ }).click();
 	});
 
 	it('Heute üben stays current on an open page (13.12.2026)', async () => {

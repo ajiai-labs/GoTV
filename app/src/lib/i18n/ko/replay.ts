@@ -620,13 +620,11 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.intro':
 		'내 대국에서 배우기: KataGo가 실수를 찾고, 당신이 더 좋은 수를 찾습니다.',
 	'replay.training.mixed': '모든 단계',
-	'replay.training.phase': '대국 단계',
 	'replay.training.noTasks':
 		'아직 문제가 없습니다. 내 대국으로 만들거나, 복기하면서 국면을 복습용으로 저장하세요.',
 	'replay.training.noneInPhase': '여기에는 오늘 복습할 것이 없습니다.',
 	'replay.training.how':
 		'실수하기 직전의 국면을 보고 더 좋은 수를 찾습니다. 익힌 것은 끝난 것으로 보고, 나머지는 다시 나옵니다.',
-	'replay.training.makeTitle': 'KGS에서 둔 내 대국',
 	'replay.training.makeHint':
 		'KataGo가 최근에 끝난 KGS 대국에서 실수를 찾습니다. 손해가 가장 큰 것이 문제가 되며, 한 대국에 최대 세 개입니다. 각 대국은 한 번만 가져와 한 번만 분석하고 저장합니다. 클릭할 때만 시작합니다.',
 	'replay.training.make': '내 대국으로 문제 만들기',

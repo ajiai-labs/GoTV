@@ -1,7 +1,7 @@
 <script lang="ts">
 	// KataGo-Training (user, 12.12.2026): Nachspielen is for one game, this is
-	// for learning over many own games. "Heute üben" first, then exercises
-	// from the own games, where the points go, all exercises.
+	// for learning over many own games. "Meine Partien" first (evaluate,
+	// practise), then what came out of them; imports and the model last.
 	// ?ueben=1: the round itself, on the board; ?zaehlen=1: "Zählen üben".
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
@@ -12,17 +12,16 @@
 	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
 	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
+	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { practise } from '#lib/ui/training/practise.ts';
-	import CountBox from '#lib/ui/training/CountBox.svelte';
 	import CountPractice from '#lib/ui/training/CountPractice.svelte';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
 	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
+	import TrainingGames from '#lib/ui/training/TrainingGames.svelte';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
-	import TrainingMake from '#lib/ui/training/TrainingMake.svelte';
 	import TrainingModel from '#lib/ui/training/TrainingModel.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
-	import TrainingToday from '#lib/ui/training/TrainingToday.svelte';
 	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 
 	// The part of the game chosen under "Heute üben" applies to the whole page:
@@ -54,6 +53,8 @@
 		trainingRun.games.filter((game) => game.me === account && !game.material)
 	);
 
+	let hasResults = $derived(evaluated.length > 0 || keptMoments.list.length > 0);
+
 	const analyse = (url: string) => app.openReplay(url, undefined, { kataGo: true });
 </script>
 
@@ -72,32 +73,34 @@
 {:else}
 	<h1>{t('app.nav.training')}</h1>
 	<p class="intro muted">{t('replay.training.intro')}</p>
+	<div class="games">
+		<TrainingGames onPractise={(round: Array<KeptMoment>) => practise(round)} />
+	</div>
 	<div class="page">
-		<div class="column">
-			<TrainingToday onPractise={(round: Array<KeptMoment>) => practise(round)} />
-			<CountBox />
-			<TrainingModel />
-			{#if desktop}
-				<TrainingMake />
-			{:else}
-				<p class="muted">{t('replay.training.desktopOnly')}</p>
-			{/if}
+		{#if hasResults}
+			<div class="column">
+				<TrainingStats
+					games={evaluated}
+					onOpen={desktop ? (url: string) => url.startsWith('/') && analyse(url) : null}
+					phase={repeatSession.phase}
+					onPhase={(phase: GamePhase | null) => (repeatSession.phase = phase)}
+				/>
+				<KeptMomentsList
+					onPractise={practise}
+					onPractiseSelection={practise}
+					phase={repeatSession.phase}
+					phaseName={repeatSession.phase ? t(PHASE_NAMES[repeatSession.phase]) : ''}
+				/>
+			</div>
+			<div class="column">
+				<TrainingImport />
+				<TrainingModel />
+			</div>
+		{:else}
+			<!-- Nothing evaluated yet: no empty half. -->
 			<TrainingImport />
-		</div>
-		<div class="column">
-			<TrainingStats
-				games={evaluated}
-				onOpen={desktop ? (url: string) => url.startsWith('/') && analyse(url) : null}
-				phase={repeatSession.phase}
-				onPhase={(phase: GamePhase | null) => (repeatSession.phase = phase)}
-			/>
-			<KeptMomentsList
-				onPractise={practise}
-				onPractiseSelection={practise}
-				phase={repeatSession.phase}
-				phaseName={repeatSession.phase ? t(PHASE_NAMES[repeatSession.phase]) : ''}
-			/>
-		</div>
+			<TrainingModel />
+		{/if}
 	</div>
 {/if}
 
@@ -124,8 +127,8 @@
 		min-width: 0;
 	}
 
-	.column:empty {
-		display: none;
+	.games {
+		margin-bottom: var(--gap);
 	}
 
 	.board-top {

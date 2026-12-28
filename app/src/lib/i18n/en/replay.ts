@@ -538,13 +538,14 @@ export const replay: Translation<typeof de> = {
 	'replay.training.intro':
 		'Learn from your own games: KataGo finds your mistakes, you find the better move.',
 	'replay.training.mixed': 'All phases',
-	'replay.training.phase': 'Part of the game',
 	'replay.training.noTasks':
 		'No exercises yet. Make some from your games, or keep a position to repeat while replaying.',
 	'replay.training.noneInPhase': 'Nothing is due here today.',
 	'replay.training.how':
 		'You see the position before your mistake and look for the better move. What you know is done – the rest comes back.',
-	'replay.training.makeTitle': 'My games on KGS',
+	'replay.training.gamesTitle': 'My games',
+	'replay.training.stepMake': '1. Let KataGo evaluate them',
+	'replay.training.stepPractise': '2. Practise',
 	'replay.training.makeHint':
 		'KataGo looks for the mistakes in your latest finished KGS games. The costliest become exercises, at most three per game. Each game is fetched once, evaluated once and kept. It only starts when you click.',
 	'replay.training.make': 'Make exercises from my games',
@@ -610,6 +611,7 @@ export const replay: Translation<typeof de> = {
 	'replay.training.full':
 		'The browser’s storage is full. This game is not stored, the ones before are. Remove old exercises or back up your data.',
 	'replay.repeat.skip': 'Next exercise ›',
+	'replay.count.choice': 'Counting',
 	'replay.count.title': 'Practise counting',
 	'replay.count.intro':
 		'Three places from a finished game: you estimate who is ahead and by how many points. Then KataGo shows its value and the territory.',

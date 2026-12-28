@@ -11,7 +11,7 @@ import { trainingRun } from './trainingRun.svelte.ts';
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn().mockResolvedValue(undefined) }));
 const { default: CountPractice } = await import('./CountPractice.svelte');
-const { default: CountBox } = await import('./CountBox.svelte');
+const { default: CountStart } = await import('./CountStart.svelte');
 
 const LOGGED_IN = { status: 'loggedIn', network: 'online', retryTimes: 0 } as const;
 const LETTERS = 'abcdefghijklmnopqrs';
@@ -100,8 +100,8 @@ describe('Zählen üben', () => {
 			.toBeVisible();
 		await view.unmount();
 
-		// Remembered for the box on the training page.
-		await render(CountBox);
+		// Remembered for its start on the training page.
+		await render(CountStart);
 		await expect.element(page.getByText('Zuletzt im Schnitt 6,7 Punkte daneben.')).toBeVisible();
 	});
 

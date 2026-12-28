@@ -95,3 +95,11 @@ beim erneuten Lauf in der CI auch. Die Änderung betraf nur `CountryPicker.svelt
 `shusaku-gennan-1846`, `shusaku-sanchi-1849` und `shusaku-ota-1853` in `public/tv/klassiker/` haben kein `KM`. Der SGF-Parser
 nimmt dann 6,5 an, KataGo rechnet beim Nachspielen also mit 6,5 Punkten Komi für Partien, die ohne Komi gespielt wurden.
 „Zählen üben“ lässt diese drei aus.
+
+## Browser-Speicher der Desktop-App verloren (21.12.2026, gefunden 28.12.2026)
+
+Im Chromium-Profil des Nutzers fehlen alle Trainingsdaten (`gotv.trainingGames`, `gotv.reviewMoments`,
+`gotv.gameEvaluations`), obwohl am 12./13.12. ausgewertet wurde. Der Ordner „Local Storage“ wurde am 21.12. um 08:54 neu
+angelegt, der älteste Eintrag im Verbindungsbericht ist vom 22.12., `exit_type` steht auf „Crashed“; IndexedDB (b18, 94 MB)
+blieb erhalten. Vermutlich hat Chromium die Datenbank nach einem Absturz verworfen (nicht bewiesen). GoTV selbst löscht diese
+Schlüssel nirgends. Eine Sicherung gibt es nur von Hand („Meine Daten“). Die geholten SGFs liegen noch in `partien/`.

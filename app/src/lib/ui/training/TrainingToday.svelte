@@ -1,6 +1,13 @@
+<script lang="ts" module>
+	// Kept while GoTV is open: back from a round of counting, it is still chosen.
+	let counting = $state(false);
+</script>
+
 <script lang="ts">
-	// "Heute üben": the exercises due, mixed or from one part of the game,
-	// three at a time (repeatSession.svelte.ts).
+	// Second step of "Meine Partien" (TrainingGames.svelte): what to practise -
+	// the exercises due, from all parts of the game or one, three at a time
+	// (repeatSession.svelte.ts), or counting (user, 28.12.2026: it belongs to
+	// your games too). The choices are always there, also without exercises.
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount } from 'svelte';
 	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
@@ -8,6 +15,8 @@
 	import type { KeptMoment } from '#lib/model/learningMoments.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+
+	import CountStart from './CountStart.svelte';
 
 	// The round shown is the round started (Codex review, 13.12.2026).
 	let { onPractise }: { onPractise: (round: Array<KeptMoment>) => unknown } = $props();
@@ -74,29 +83,48 @@
 		middle: 'chat.myGames.middle',
 		endgame: 'chat.myGames.endgame'
 	};
+
+	function choose(phase: GamePhase | null) {
+		counting = false;
+		repeatSession.phase = phase;
+	}
+	// A bar of "Wo deine Punkte bleiben" chooses a part of the game as well.
+	let countingShown = $derived(counting && !repeatSession.phase);
 </script>
 
-<section class="today panel panel-katago" aria-labelledby="{uid}-title">
-	<h2 id="{uid}-title" class="panel-title">{t('replay.repeat.title')}</h2>
+<section aria-labelledby="{uid}-title">
+	<h3 id="{uid}-title">{t('replay.training.stepPractise')}</h3>
 	<div class="body">
-		{#if !keptMoments.list.length}
+		<div class="choices" role="group" aria-labelledby="{uid}-title">
+			{#each PHASES as [phase, label] (label)}
+				<button
+					type="button"
+					class="choice"
+					aria-pressed={!countingShown && repeatSession.phase === phase}
+					onclick={() => choose(phase)}
+				>
+					{t(label)}
+					{#if keptMoments.list.length}<span class="count">{dueIn(phase)}</span>{/if}
+				</button>
+			{/each}
+			<button
+				type="button"
+				class="choice"
+				aria-pressed={countingShown}
+				onclick={() => {
+					counting = true;
+					repeatSession.phase = null;
+				}}
+			>
+				{t('replay.count.choice')}
+			</button>
+		</div>
+		{#if countingShown}
+			<CountStart />
+		{:else if !keptMoments.list.length}
 			<p>{t('replay.training.noTasks')}</p>
 		{:else}
-			<p class="label" id="{uid}-phase">
-				{t('replay.training.phase')} <span class="muted">· {t('replay.training.dueCounts')}</span>
-			</p>
-			<div class="phases" role="group" aria-labelledby="{uid}-phase">
-				{#each PHASES as [phase, label] (label)}
-					<button
-						type="button"
-						class="phase"
-						aria-pressed={repeatSession.phase === phase}
-						onclick={() => (repeatSession.phase = phase)}
-					>
-						{t(label)} <span class="count">{dueIn(phase)}</span>
-					</button>
-				{/each}
-			</div>
+			<p class="muted small">{t('replay.training.dueCounts')}</p>
 			{#if chosen}
 				<p>{t('replay.training.roundMix', { parts: roundParts })}</p>
 				<button type="button" class="button button-katago start" onclick={() => onPractise(round)}>
@@ -115,11 +143,7 @@
 						practised: weakest.practised
 					})}
 					{#if repeatSession.phase !== weakest.phase && dueIn(weakest.phase)}
-						<button
-							type="button"
-							class="link"
-							onclick={() => (repeatSession.phase = weakest?.phase ?? null)}
-						>
+						<button type="button" class="link" onclick={() => choose(weakest?.phase ?? null)}>
 							{t('replay.training.teacherPick', { phase: t(PHASE_NAME[weakest.phase]) })}
 						</button>
 					{/if}
@@ -136,7 +160,11 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 12px;
-		padding: 12px 16px 14px;
+	}
+
+	h3 {
+		margin: 0 0 10px;
+		font-size: 1.05em;
 	}
 
 	p {
@@ -159,22 +187,22 @@
 		cursor: pointer;
 	}
 
-	.label {
-		font-weight: 600;
-	}
-
-	.label .muted {
-		font-weight: normal;
+	.small {
+		margin-top: -6px;
 		font-size: 0.9em;
 	}
 
-	.phases {
+	.small::first-letter {
+		text-transform: uppercase;
+	}
+
+	.choices {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 	}
 
-	.phase {
+	.choice {
 		padding: 5px 12px;
 		border: var(--button-border);
 		border-radius: var(--radius-pill);
@@ -183,7 +211,7 @@
 		cursor: pointer;
 	}
 
-	.phase[aria-pressed='true'] {
+	.choice[aria-pressed='true'] {
 		border-color: var(--katago-edge);
 		background: color-mix(in srgb, var(--katago) 30%, var(--surface));
 		font-weight: 600;
@@ -198,15 +226,11 @@
 		font-size: 1.1em;
 	}
 
-	:global([data-design='oldschool']) .body {
-		padding: 8px 10px 10px;
-	}
-
-	:global([data-design='oldschool']) .phase {
+	:global([data-design='oldschool']) .choice {
 		padding: 2px 8px;
 	}
 
-	:global([data-design='oldschool']) .phase[aria-pressed='true'] {
+	:global([data-design='oldschool']) .choice[aria-pressed='true'] {
 		border-style: inset;
 	}
 </style>

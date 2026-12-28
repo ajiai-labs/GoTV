@@ -599,12 +599,10 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.pageTitle': 'KataGo 训练 – GoTV',
 	'replay.training.intro': '从自己的对局中学习：KataGo 找出你的失误，你来找更好的着法。',
 	'replay.training.mixed': '所有阶段',
-	'replay.training.phase': '对局阶段',
 	'replay.training.noTasks': '还没有题目。用你的对局生成题目，或在复盘时把局面保存下来以便复习。',
 	'replay.training.noneInPhase': '这里今天没有待复习的题目。',
 	'replay.training.how':
 		'你会看到失误之前的局面，并寻找更好的着法。记住了的就算完成，其余的会再次出现。',
-	'replay.training.makeTitle': '我在 KGS 上的对局',
 	'replay.training.makeHint':
 		'KataGo 在你最近结束的 KGS 对局中寻找失误。损失最大的会成为题目，每局最多三题。每局棋只获取一次、分析一次，并保存下来。只有你点击后才会开始。',
 	'replay.training.make': '用我的对局生成题目',

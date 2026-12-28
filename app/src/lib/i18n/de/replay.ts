@@ -552,13 +552,14 @@ export const replay = {
 	'replay.training.intro':
 		'Aus eigenen Partien lernen: KataGo sucht deine Fehler, du findest den besseren Zug.',
 	'replay.training.mixed': 'Alle Phasen',
-	'replay.training.phase': 'Spielphase',
 	'replay.training.noTasks':
 		'Noch keine Aufgaben. Erstelle sie aus deinen Partien oder merke dir beim Nachspielen eine Stellung zum Wiederholen.',
 	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',
 	'replay.training.how':
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, ist erledigt – der Rest kommt wieder.',
-	'replay.training.makeTitle': 'Meine Partien auf KGS',
+	'replay.training.gamesTitle': 'Meine Partien',
+	'replay.training.stepMake': '1. Von KataGo auswerten lassen',
+	'replay.training.stepPractise': '2. Üben',
 	'replay.training.makeHint':
 		'KataGo sucht die Fehler in deinen letzten beendeten KGS-Partien. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird einmal geholt, einmal ausgewertet und gespeichert. Es beginnt nur, wenn du klickst.',
 	'replay.training.make': 'Aufgaben aus meinen Partien erstellen',
@@ -630,6 +631,7 @@ export const replay = {
 	'replay.training.full':
 		'Der Speicher des Browsers ist voll. Diese Partie ist nicht gespeichert, die vorigen sind es. Lösche alte Aufgaben oder sichere deine Daten.',
 	'replay.repeat.skip': 'Nächste Aufgabe ›',
+	'replay.count.choice': 'Zählen',
 	'replay.count.title': 'Zählen üben',
 	'replay.count.intro':
 		'Drei Stellen aus einer beendeten Partie: Du schätzt, wer mit wie vielen Punkten vorn liegt. Danach zeigt KataGo seinen Wert und das Gebiet.',

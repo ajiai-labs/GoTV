@@ -628,13 +628,11 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.intro':
 		'自分の対局から学ぶ: KataGo があなたのミスを見つけ、あなたがより良い手を見つけます。',
 	'replay.training.mixed': 'すべての段階',
-	'replay.training.phase': '対局の段階',
 	'replay.training.noTasks':
 		'まだ問題がありません。自分の対局から作るか、棋譜再生中に局面を復習用に保存してください。',
 	'replay.training.noneInPhase': 'ここには今日の復習はありません。',
 	'replay.training.how':
 		'ミスをする前の局面が出るので、より良い手を探してください。覚えたものは完了、それ以外はまた出ます。',
-	'replay.training.makeTitle': 'KGS の自分の対局',
 	'replay.training.makeHint':
 		'KataGo が最近終局した KGS の対局からミスを探します。損の大きいものが問題になります（1 局につき最大 3 問）。各対局の取得と評価は一度だけで、結果は保存されます。クリックしたときだけ始まります。',
 	'replay.training.make': '自分の対局から問題を作る',
