@@ -300,6 +300,7 @@ export const app = {
 	'app.calendar.subscribe.title': 'Alle Turniere in deinem Kalender',
 	'app.calendar.subscribe.text':
 		'Einmal abonnieren: Neue und geänderte Turniere erscheinen dann von selbst, und deine Kalender-App erinnert dich – auch wenn GoTV zu ist. Google aktualisiert Abos etwa alle 12 bis 24 Stunden.',
+	'app.calendar.subscribe.open': 'Abonnieren',
 	'app.calendar.subscribe.google': 'In Google Kalender abonnieren',
 	'app.calendar.subscribe.app': 'In Kalender-App öffnen',
 	'app.calendar.subscribe.byHand':

@@ -237,7 +237,7 @@
 		{/if}
 	{/if}
 
-	<CalendarSubscribe />
+	<CalendarSubscribe countryChoice={view !== 'near'} />
 </div>
 
 <style>

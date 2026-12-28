@@ -750,7 +750,8 @@ Städteturniere vor Ort. Kein GoTV-Konto: die Wahl merkt der Browser (`gotv.coun
 - Abo: `tools/calendar_feed.py` schreibt neben `turniere.ics` (alle, Adresse bleibt für bestehende Abos) je Land
   `public/tv/kalender/<code>.ics` und `kalender/online.ics` (alles ohne Land); ein Land ohne Turniere behält einen leeren
   Kalender (Abos bleiben gültig). `LOCATION` = Ort, Adresse, Stadt, Code (Google zeigt die Anfahrt; auch im Google-Link).
-  Der Abo-Kasten zeigt je gewähltem Land ein Abo, dazu Online und Alle.
+  Der Abo-Kasten zeigt je gewähltem Land ein Abo, dazu Online und Alle - je eine Zeile, „Abonnieren“ klappt Google, Kalender-App
+  und Adresse auf (28.12.2026, Idee von Codex; das KataGo-Modell-Feld bleibt bewusst wie es ist).
 - Link-Check: Termine der Quellen `dgob` und `egf` werden nicht geprüft (`ORGANISER_SOURCES`) - Seiten der Veranstalter,
   täglich neu gelesen, ein toter Link wäre nicht zu reparieren und färbte jeden Lauf rot.
 - Beim Ansehen im Dev-Server: Außerhalb der Desktop-App lädt GoTV `events.json` zuerst von GitHub - neue Felder erscheinen

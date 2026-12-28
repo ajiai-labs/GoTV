@@ -297,6 +297,7 @@ export const app: Translation<typeof de> = {
 	'app.calendar.subscribe.title': 'All tournaments in your calendar',
 	'app.calendar.subscribe.text':
 		'Subscribe once: new and changed tournaments then appear by themselves, and your calendar app reminds you – even while GoTV is closed. Google refreshes subscriptions about every 12 to 24 hours.',
+	'app.calendar.subscribe.open': 'Subscribe',
 	'app.calendar.subscribe.google': 'Subscribe in Google Calendar',
 	'app.calendar.subscribe.app': 'Open in calendar app',
 	'app.calendar.subscribe.byHand':
