@@ -4,6 +4,7 @@
 	// (repeatSession.svelte.ts): "Großes Brett" and back go on where it stands.
 	import { onMount, untrack } from 'svelte';
 	import { app } from '#lib/app.svelte.ts';
+	import { isDesktop } from '#lib/config.ts';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
@@ -12,6 +13,8 @@
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import { REPEAT_COUNT, repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { gameOpener } from './exerciseGame.ts';
+	import { importLibrary } from './importLibrary.svelte.ts';
 	import PracticeExercise from './PracticeExercise.svelte';
 	import { showBigBoard } from './practise.ts';
 
@@ -39,10 +42,21 @@
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.filter((result) => result === 'again').length);
 
+	// The whole game with KataGo: from its address, or GoTV's copy of the file
+	// it was imported from.
+	let openGame = $derived(
+		moment &&
+			gameOpener(
+				moment,
+				repeatSession.index,
+				moment.url ? null : (importLibrary.find(moment.game)?.text ?? null)
+			)
+	);
+
 	onMount(() => {
 		void restoreKataGoNet();
-		// Left on the big board, or finished earlier: a new round.
-		if (repeatSession.left || repeatSession.finished) repeatSession.end();
+		// Finished earlier: a new round.
+		if (repeatSession.finished) repeatSession.end();
 	});
 
 	// There is always an exercise on the board while one is due; another part of
@@ -95,6 +109,11 @@
 		>
 			{t('replay.training.big')}
 		</button>
+		{#if openGame && !(isKgsRecordUrl(moment.url) && !isDesktop())}
+			<button type="button" class="button" onclick={openGame}>
+				{t('replay.training.analyseGame')}
+			</button>
+		{/if}
 		<span class="muted">
 			{t(PHASE_NAMES[phaseOfMoment(moment)])}
 			{#if hits.length}

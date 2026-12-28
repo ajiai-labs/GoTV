@@ -94,10 +94,9 @@
 			</button>
 		{/if}
 	{/if}
-	<!-- Left on purpose: the small board there begins anew. The browser's "back"
-	     keeps the round for it. -->
-	<a class="button" href={resolve('/training')} onclick={() => (repeatSession.left = true)}>
-		{t('replay.repeat.end')}
+	<!-- The small board on the page goes on at the same place. -->
+	<a class="button" href={resolve('/training')}>
+		{t(repeatSession.current ? 'replay.repeat.shrink' : 'replay.repeat.end')}
 	</a>
 </section>
 

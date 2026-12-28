@@ -474,7 +474,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': '新题',
 	'replay.training.state.repeat': '再练',
 	'replay.training.state.known': '记住了',
-	'replay.training.dueOn': '{day} 再练',
 	'replay.training.practiseSelection': { one: '练习这 {count} 题', other: '练习这 {count} 题' },
 	'replay.training.record': '练习 {practised} 次 · 命中 {hits} 次',
 	'replay.training.teacherPick': '练习{phase}',
@@ -619,7 +618,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': '你获取的对局以 SGF 文件形式保存在这里。',
 	'replay.training.folderFailed': '无法打开文件夹。',
 	'replay.training.statsTitle': '你的目数丢在哪里',
-	'replay.training.perGame': '逐局查看',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'典型一局的损失：最近 {recent} 目，之前 {before} 目（各 {count} 局 19×19 对局，使用同一模型）。',
@@ -632,7 +630,6 @@ export const replay: PartialTranslation<typeof de> = {
 	},
 	'replay.training.added': { one: '新增 {count} 题。', other: '新增 {count} 题。' },
 	'replay.training.statsOf': { one: '已分析 {count} 局。', other: '已分析 {count} 局。' },
-	'replay.training.allTasks': { one: '全部题目（{count}）', other: '全部题目（{count}）' },
 	'replay.training.today': '上次：今天 {time}',
 	'replay.training.onDay': '上次：{day} {time}',
 	'replay.training.howMany': '最近对局：',
@@ -654,7 +651,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.left': { one: '大约还需 {count} 分钟', other: '大约还需 {count} 分钟' },
 	'replay.training.newsGames': { one: '{count} 局新对局可分析', other: '{count} 局新对局可分析' },
 	'replay.training.newsDue': { one: '{count} 题待复习', other: '{count} 题待复习' },
-	'replay.training.phaseTasks': '题目：{phase}（{count}）',
 	'replay.training.cpuHint': 'KataGo 在这里用处理器运行。请继续使用标准模型——b18 会慢得没法用。',
 	'replay.training.full':
 		'浏览器的存储空间已满。这局棋没有保存，之前的都已保存。请删除旧题目或备份你的数据。',
@@ -681,7 +677,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': '完成。',
 	'replay.repeat.summary': '记住了：{known} · 再来：{again}',
 	'replay.repeat.end': '返回列表',
-	'replay.moments.listTitle': '全部题目',
 	'replay.moments.noAddress':
 		'这个较早的条目既没有网址也没有保存的局面——只有你自己重新加载该对局时才能打开。',
 	'replay.moments.next': '下一个要点',

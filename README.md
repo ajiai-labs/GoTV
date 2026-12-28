@@ -329,20 +329,20 @@ can be practised in the browser version too.
    erstellen". KataGo looks for your mistakes; the costliest become exercises, at most
    three per game. Nothing starts by itself, each game is fetched and evaluated once, and
    you can stop at any time. Later the button says "2 neue Partien auswerten".
-2. **Practise:** three positions a round, from all parts of the game or only opening,
-   middle game or endgame. The first one is on a small board right on the page: click your
-   move there, or go on at the same point with "Großes Brett". "Zählen" asks who is ahead,
-   on the same small board. You see the position before your mistake and look for
+2. **Practise:** choose on the left, solve on the right. The list shows your games with
+   their exercises and how far you are ("1 von 3 sitzt"; each one new, tried, to repeat or
+   done). A click puts the position on the small board beside it; without a choice, what is
+   due is there. "Brett vergrößern" goes on at the same point on the big board. You see the position before your mistake and look for
    a better move; up to one point behind KataGo's best counts as a hit. Only your first
    answer counts - after it the board stays open like a lab: try more moves, play a line
    with both colours, compare "Dein Zug", "Partie" and "KataGo" move by move, open
-   "Analyse" for KataGo's full view. "Zur Partie" opens the whole game there.
+   "Analyse" for KataGo's full view. "Ganze Partie analysieren" opens the whole game.
 3. **Decide:** after your answer it goes on only with "Sitzt" (done, it does not come
-   again - "Alle Aufgaben" still has it) or "Später wiederholen" (comes back soon).
+   again - the list still has it) or "Später wiederholen" (comes back soon).
 4. **Imported games:** SGF files from OGS, Fox or the club – or another player's KGS game
    as study material – go through the same evaluation ("Importierte Partien"). Your own
    count in your statistics, study material only gives exercises.
-5. **See where your points go:** by part of the game and game by game, with the loss of a
+5. **See where your points go:** by part of the game, and per game in the list, with the loss of a
    typical game lately against before.
 
 6. **Practise counting:** "Zählen" beside the parts of the game shows three places from one of your finished games

@@ -1,13 +1,12 @@
 <script lang="ts">
-	// Where the points go: by part of the game, and game by game (the list is
-	// chart and table in one - every bar has its number). One hue: the length
+	// Where the points go, by part of the game (chart and table in one - every
+	// bar has its number); game by game it stands beside the small board. One hue: the length
 	// says how much.
 	import { locale, t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import {
 		lossByPhase,
 		lossTrend,
-		pointsLostIn,
 		TRAINING_GAMES,
 		TREND_GAMES,
 		type TrainedGame
@@ -15,16 +14,13 @@
 
 	let {
 		games,
-		onOpen,
 		phase = null,
 		onPhase
 	}: {
 		// The evaluated own games, newest first.
 		games: Array<TrainedGame>;
-		// Opens a game for the analysis; null: not possible here.
-		onOpen: ((url: string) => unknown) | null;
-		// The part of the game chosen under "Heute üben": the games show only
-		// its mistakes. A click on a part chooses it (again: all).
+		// The part of the game chosen under "Heute üben": the list
+		// beside the board shows only it. A click on a part chooses it (again: all).
 		phase?: GamePhase | null;
 		onPhase: (phase: GamePhase | null) => unknown;
 	} = $props();
@@ -42,21 +38,10 @@
 	let worst = $derived(
 		phases.reduce((a, b) => (b.points > a.points ? b : a)) // three phases, never empty
 	);
-	let rows = $derived(
-		shown.map((game) => {
-			const part = phase
-				? lossByPhase([game]).find((loss) => loss.phase === phase)
-				: { points: pointsLostIn(game), mistakes: game.mistakes.length };
-			return { game, points: part?.points ?? 0, mistakes: part?.mistakes ?? 0 };
-		})
-	);
-	let mostInGame = $derived(Math.max(...rows.map((item) => item.points), 0.1));
 	let trend = $derived(lossTrend(games));
 
 	const number = (value: number) =>
 		value.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-	const day = (timestamp: string) =>
-		new Date(timestamp).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 </script>
 
 {#snippet row(name: string, points: number, most: number, mistakes: number)}
@@ -102,29 +87,6 @@
 					})}
 				</p>
 			{/if}
-			<h3>
-				{t('replay.training.perGame')}{phase ? ` · ${t(PHASE_NAMES[phase])}` : ''}
-			</h3>
-			<ul>
-				{#each rows as { game, points, mistakes } (game.url)}
-					{@const name =
-						t('replay.training.gameRow', {
-							date: day(game.timestamp),
-							name: game.opponent
-						}) + (game.imported ? ' · ' + t('replay.import.source') : '')}
-					<li>
-						{#if onOpen}
-							<button type="button" class="row open" onclick={() => onOpen(game.url)}>
-								{@render row(name, points, mostInGame, mistakes)}
-							</button>
-						{:else}
-							<span class="row">
-								{@render row(name, points, mostInGame, mistakes)}
-							</span>
-						{/if}
-					</li>
-				{/each}
-			</ul>
 			<p class="muted">{t('replay.training.statsNote')}</p>
 		</div>
 	</section>
@@ -138,13 +100,8 @@
 		padding: 10px 16px 14px;
 	}
 
-	p,
-	h3 {
+	p {
 		margin: 0;
-	}
-
-	h3 {
-		font-size: 1em;
 	}
 
 	ul {

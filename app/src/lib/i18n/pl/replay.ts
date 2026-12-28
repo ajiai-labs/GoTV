@@ -561,7 +561,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': 'Nowe',
 	'replay.training.state.repeat': 'Do powtórki',
 	'replay.training.state.known': 'Umiem',
-	'replay.training.dueOn': 'wróci {day}',
 	'replay.training.practiseSelection': {
 		one: 'Ćwicz to zadanie',
 		few: 'Ćwicz te {count} zadania',
@@ -745,7 +744,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': 'Tu są twoje pobrane partie jako pliki SGF.',
 	'replay.training.folderFailed': 'Nie udało się otworzyć folderu.',
 	'replay.training.statsTitle': 'Gdzie tracisz punkty',
-	'replay.training.perGame': 'Partia po partii',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Strata w typowej partii: ostatnio {recent} pkt, wcześniej {before} (po {count} partii na 19×19 z tą samą siecią).',
@@ -775,12 +773,6 @@ export const replay: PartialTranslation<typeof de> = {
 		few: 'Oceniono {count} partie.',
 		many: 'Oceniono {count} partii.',
 		other: 'Oceniono {count} partii.'
-	},
-	'replay.training.allTasks': {
-		one: 'Wszystkie zadania ({count})',
-		few: 'Wszystkie zadania ({count})',
-		many: 'Wszystkie zadania ({count})',
-		other: 'Wszystkie zadania ({count})'
 	},
 	'replay.training.today': 'ostatnio dziś o {time}',
 	'replay.training.onDay': 'ostatnio {day} o {time}',
@@ -823,7 +815,6 @@ export const replay: PartialTranslation<typeof de> = {
 		many: '{count} zadań do powtórki',
 		other: '{count} zadania do powtórki'
 	},
-	'replay.training.phaseTasks': 'Zadania: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo liczy tu na procesorze. Zostań przy standardowym modelu – b18 byłby o wiele za wolny.',
 	'replay.training.full':
@@ -855,7 +846,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Gotowe.',
 	'replay.repeat.summary': 'Umiem: {known} · wróci: {again}',
 	'replay.repeat.end': 'Wróć do listy',
-	'replay.moments.listTitle': 'Wszystkie zadania',
 	'replay.moments.noAddress':
 		'Ten starszy wpis nie ma ani adresu, ani zapisanej pozycji – otworzy się tylko, gdy samodzielnie wczytasz tę partię ponownie.',
 	'replay.moments.next': 'Następny moment',

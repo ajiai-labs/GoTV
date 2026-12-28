@@ -158,7 +158,7 @@ describe('Zählen üben', () => {
 		await page.getByRole('button', { name: 'Vergleichen' }).click();
 		await page.getByRole('button', { name: 'Nächste Stelle' }).click();
 		const place = page.getByText(/^Stelle 2 von 3/).element().textContent;
-		await page.getByRole('button', { name: 'Großes Brett' }).click();
+		await page.getByRole('button', { name: 'Brett vergrößern' }).click();
 		await small.unmount();
 		await render(CountPractice);
 		await expect.element(page.getByText(/^Stelle 2 von 3/)).toBeVisible();

@@ -22,8 +22,6 @@
 	} from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { Training } from '#lib/ui/tv/training.svelte.ts';
 	import TrainingResult from '#lib/ui/tv/TrainingResult.svelte';
-	import { gameOpener } from './exerciseGame.ts';
-	import { importLibrary } from './importLibrary.svelte.ts';
 
 	// Made anew for every exercise (PracticeBoard.svelte): both stay the same.
 	let { moment, index }: { moment: KeptMoment; index: number } = $props();
@@ -116,15 +114,12 @@
 		else training.explore(point);
 	}
 
-	// An exercise from an imported game: the game from GoTV's copy.
-	let copy = $derived(exercise.url ? null : (importLibrary.find(exercise.game)?.text ?? null));
 	let task: RepeatTask = $derived({
 		move: exercise.move,
 		number: place + 1,
 		total: repeatSession.queue.length,
 		onResult: (result: RepeatResult, attempt?: Attempt) =>
-			repeatSession.answer(result, Date.now(), attempt),
-		onOpenGame: gameOpener(exercise, place, copy)
+			repeatSession.answer(result, Date.now(), attempt)
 	});
 	let color = $derived(t(exercise.color === 'black' ? 'replay.train.black' : 'replay.train.white'));
 	let found = $derived(training.foundByTrying);

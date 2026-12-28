@@ -521,7 +521,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': 'Nuevo',
 	'replay.training.state.repeat': 'Repetir',
 	'replay.training.state.known': 'Lo sé',
-	'replay.training.dueOn': 'otra vez el {day}',
 	'replay.training.practiseSelection': {
 		one: 'Practicar este ejercicio',
 		other: 'Practicar estos {count} ejercicios'
@@ -676,7 +675,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': 'Aquí están tus partidas descargadas como archivos SGF.',
 	'replay.training.folderFailed': 'No se pudo abrir la carpeta.',
 	'replay.training.statsTitle': 'Adónde van tus puntos',
-	'replay.training.perGame': 'Partida a partida',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Pérdida en una partida típica: {recent} puntos últimamente, {before} antes (cada vez {count} partidas en 19×19 con la misma red).',
@@ -693,10 +691,6 @@ export const replay: PartialTranslation<typeof de> = {
 	},
 	'replay.training.added': { one: '1 ejercicio nuevo.', other: '{count} ejercicios nuevos.' },
 	'replay.training.statsOf': { one: '1 partida evaluada.', other: '{count} partidas evaluadas.' },
-	'replay.training.allTasks': {
-		one: 'Todos los ejercicios ({count})',
-		other: 'Todos los ejercicios ({count})'
-	},
 	'replay.training.today': 'última vez hoy a las {time}',
 	'replay.training.onDay': 'última vez el {day} a las {time}',
 	'replay.training.howMany': 'Últimas partidas:',
@@ -727,7 +721,6 @@ export const replay: PartialTranslation<typeof de> = {
 		one: '1 ejercicio pendiente',
 		other: '{count} ejercicios pendientes'
 	},
-	'replay.training.phaseTasks': 'Ejercicios: {phase} ({count})',
 	'replay.training.cpuHint':
 		'Aquí KataGo funciona en el procesador. Quédate con el modelo estándar: b18 sería demasiado lento.',
 	'replay.training.full':
@@ -755,7 +748,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Hecho.',
 	'replay.repeat.summary': 'Lo sé: {known} · vuelve: {again}',
 	'replay.repeat.end': 'Volver a la lista',
-	'replay.moments.listTitle': 'Todos los ejercicios',
 	'replay.moments.noAddress':
 		'Esta entrada antigua no tiene dirección ni posición guardada: solo se abre si vuelves a cargar tú mismo la partida.',
 	'replay.moments.next': 'Siguiente momento',

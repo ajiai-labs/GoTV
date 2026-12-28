@@ -2002,21 +2002,30 @@ als spätere Idee (ohne Server nur lokal).
 ## KataGo-Training: Aufbau der Seite (28.12.2026)
 
 Nutzer: „Meine Partien, das ist das Wichtigste beim KataGo-Training. Das sollte eigentlich immer ganz nach oben.“ Oben über
-die ganze Breite ein Kasten „Meine Partien“ (`TrainingGames.svelte`) mit zwei Schritten nebeneinander (Handy untereinander):
-„1. Von KataGo auswerten lassen“ (`TrainingMake`) und „2. Üben“ (`TrainingToday`: Alle Phasen, Eröffnung, Mittelspiel,
-Endspiel, Zählen - immer sichtbar, auch ohne Aufgaben). Darunter links, was dabei herauskam („Wo
-deine Punkte bleiben“, „Alle Aufgaben“), rechts Importierte Partien und KataGo-Modell. Neues auf der Seite nie über „Meine
-Partien“ setzen; neue Übungsarten kommen als Wahl in „2. Üben“, nicht als eigener Kasten.
+die ganze Breite ein Kasten „Meine Partien“ (`TrainingGames.svelte`): eine Zeile zum Auswerten (`TrainingMake`), darunter Üben
+(`TrainingToday`): Alle Phasen, Eröffnung, Mittelspiel, Endspiel, Zählen - immer sichtbar, auch ohne Aufgaben. Darunter „Wo deine
+Punkte bleiben“ mit dem KataGo-Modell und Importierte Partien. Neues auf der Seite nie über „Meine Partien“ setzen; neue
+Übungsarten kommen als Wahl neben „Zählen“, nicht als eigener Kasten.
 
-**Kleines Brett (Nutzer 28.12.2026 abends: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her
-schalten“) - nicht wieder wegbauen:** Unter „2. Üben“ steht die erste fällige Aufgabe gleich auf einem Brett, ein Klick ist die
-Antwort (`PracticeBoard.svelte` = Runde, `PracticeExercise.svelte` = eine Aufgabe). Dieselbe `Training`-Logik und dieselbe Runde
-(`repeatSession`) wie auf dem großen Brett: weitere Versuche, Lösung, Folgen, „Sitzt“/„Später wiederholen“, vorige Aufgabe; Tipps,
-Labor und Analyse nur groß. „Großes Brett“ (`?ueben=1`) macht am selben Stand weiter, der Zurück-Knopf des Browsers bringt ihn
-zurück, „Zurück zur Liste“ beendet die Runde (`repeatSession.left`). Eine andere Phase beginnt eine neue Runde (`roundPhase`).
-KataGo rechnet erst nach der ersten Antwort; während der eigenen Partie ist das Brett weg. Alte Aufgaben ohne Stellung oder ohne
-geprüftes Partieende gehen nur groß. „Zählen“ ebenso klein (`CountPractice small`), Übergabe über `handedOver`.
-`TrainingResult.svelte` = Urteil und Bewertung, für beide Bretter.
+**Links wählen, rechts lösen (Video des Nutzers 28.12.2026 abends: links oben leer, jeder Klick sprang aufs große Brett):** Links
+„Partien und Aufgaben“ (`ExercisePicker.svelte`, Daten `model/exerciseGames.ts`), so hoch wie das Brett, scrollt in sich. Sie
+ersetzt „Partie für Partie“ und „Alle Aufgaben“ (`KeptMomentsList`), alles daraus steckt darin.
+- Partie anklicken: Aufgaben klappen auf, die erste offene steht auf dem kleinen Brett. Aufgabe anklicken: genau diese
+  (`repeatSession.open`; eine Antwort ohne Urteil bleibt erhalten). **Kein Klick in der Liste verlässt die Seite.** Aufs große
+  Brett nur über „Brett vergrößern“, in die Analyse nur über „Ganze Partie analysieren“.
+- Fortschritt: je Partie „1 von 3 sitzt“, je Aufgabe Neu / Versucht / Wiederholen / Sitzt (`momentStatus`). „Versucht“ =
+  beantwortet ohne Urteil, gespeichert mit der ersten Antwort (`KeptMoment.tried`).
+- „Zählen“ nimmt die gewählte Partie (`repeatSession.countIn`, `chosenCountGame`), ohne Wahl irgendeine.
+- Bis 900 px Breite zeigt die Liste nur die gewählte Partie, das Brett steht direkt darunter („Andere Partie wählen (N)“).
+
+**Kleines Brett (Nutzer 28.12.2026: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her schalten“) -
+nicht wieder wegbauen:** Ohne Wahl steht die erste fällige Aufgabe da, ein Klick ist die Antwort (`PracticeBoard.svelte` =
+Runde, `PracticeExercise.svelte` = eine Aufgabe). Dieselbe `Training`-Logik und dieselbe Runde (`repeatSession`) wie auf dem
+großen Brett: weitere Versuche, Lösung, Folgen, „Sitzt“/„Später wiederholen“; Tipps, Labor und Analyse nur groß. „Brett
+vergrößern“ (`?ueben=1`) und „Brett verkleinern“ machen am selben Stand weiter. Eine andere Phase beginnt eine neue Runde
+(`roundPhase`). KataGo rechnet erst nach der ersten Antwort; während der eigenen Partie ist das Brett weg. Alte Aufgaben ohne
+Stellung oder ohne geprüftes Partieende gehen nur groß. „Zählen“ ebenso klein (`CountPractice small`), Übergabe über
+`handedOver`. `TrainingResult.svelte` = Urteil und Bewertung, für beide Bretter.
 
 ## Zählen üben (28.12.2026)
 

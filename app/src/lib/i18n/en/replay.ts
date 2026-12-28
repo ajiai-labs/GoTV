@@ -406,7 +406,6 @@ export const replay: Translation<typeof de> = {
 	'replay.training.state.new': 'New',
 	'replay.training.state.repeat': 'Repeat',
 	'replay.training.state.known': 'Got it',
-	'replay.training.dueOn': 'again on {day}',
 	'replay.training.practiseSelection': {
 		one: 'Practise this task',
 		other: 'Practise these {count} tasks'
@@ -540,15 +539,31 @@ export const replay: Translation<typeof de> = {
 	'replay.training.noneInPhase': 'Nothing is due here today.',
 	'replay.training.how':
 		'You see the position before your mistake and look for the better move. What you know is done – the rest comes back.',
+	'replay.training.pickTitle': 'Games and exercises',
+	'replay.training.boardTitle': 'Practice board',
+	'replay.training.gameProgress': '{known} of {total} done',
+	'replay.training.noExercise': 'no exercise',
+	'replay.training.exerciseRow': 'Move {move} · {phase} · −{points}',
+	'replay.training.state.tried': 'Tried',
+	'replay.training.analyseGame': 'Analyse whole game',
+	'replay.training.otherGames': {
+		one: 'Choose another game (1)',
+		other: 'Choose another game ({count})'
+	},
+	'replay.training.noneHere': 'No exercises here.',
+	'replay.repeat.shrink': 'Shrink board',
+	'replay.count.pickGame': 'Count in which game?',
+	'replay.count.unusable':
+		'Counting is not possible in this game: it is too short, not available or has no final result.',
 	'replay.training.gamesTitle': 'My games',
 	'replay.training.clickBoard': 'Click your move right here on the board.',
 	'replay.training.tryHere': 'Not the best move yet? Click more moves, KataGo rates each one.',
-	'replay.training.big': 'Big board',
+	'replay.training.big': 'Enlarge board',
 	'replay.training.bigHint': 'It goes on there at the same point, with hints and analysis.',
 	'replay.training.bigOnly': 'This exercise works on the big board only.',
 	'replay.training.unreadable': 'This position cannot be shown.',
-	'replay.training.stepMake': '1. Let KataGo evaluate them',
-	'replay.training.stepPractise': '2. Practise',
+	'replay.training.stepMake': 'Let KataGo evaluate your games',
+	'replay.training.stepPractise': 'Practise',
 	'replay.training.makeHint':
 		'KataGo looks for the mistakes in your latest finished KGS games. The costliest become exercises, at most three per game. Each game is fetched once, evaluated once and kept. It only starts when you click.',
 	'replay.training.make': 'Make exercises from my games',
@@ -569,7 +584,6 @@ export const replay: Translation<typeof de> = {
 	'replay.training.folderHint': 'Your fetched games are here as SGF files.',
 	'replay.training.folderFailed': 'The folder could not be opened.',
 	'replay.training.statsTitle': 'Where your points go',
-	'replay.training.perGame': 'Game by game',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Loss in a typical game: {recent} points lately, {before} before (each {count} games on 19×19 with the same net).',
@@ -583,7 +597,6 @@ export const replay: Translation<typeof de> = {
 	},
 	'replay.training.added': { one: '1 new exercise.', other: '{count} new exercises.' },
 	'replay.training.statsOf': { one: '1 game evaluated.', other: '{count} games evaluated.' },
-	'replay.training.allTasks': { one: 'All exercises ({count})', other: 'All exercises ({count})' },
 	'replay.training.today': 'last today at {time}',
 	'replay.training.onDay': 'last on {day} at {time}',
 	'replay.training.howMany': 'Latest games:',
@@ -608,7 +621,6 @@ export const replay: Translation<typeof de> = {
 		other: '{count} new games to evaluate'
 	},
 	'replay.training.newsDue': { one: '1 exercise due', other: '{count} exercises due' },
-	'replay.training.phaseTasks': 'Exercises: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo runs on the processor here. Stay with the standard model – b18 would be far too slow.',
 	'replay.training.full':
@@ -674,7 +686,6 @@ export const replay: Translation<typeof de> = {
 	'replay.repeat.finished': 'Done.',
 	'replay.repeat.summary': 'Got it: {known} · comes again: {again}',
 	'replay.repeat.end': 'Back to the list',
-	'replay.moments.listTitle': 'All exercises',
 	'replay.moments.noAddress':
 		'This older entry has neither an address nor a saved position – it opens only when you load the game yourself again.',
 	'replay.moments.next': 'Next learning moment',

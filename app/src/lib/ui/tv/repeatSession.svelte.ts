@@ -2,6 +2,7 @@
 // the kept positions that are due, three at a time, one after the other on
 // the Nachspielen page. After each answer "Nochmal" (again in a few minutes)
 // or "Sitzt" (later again, a little later each time).
+import { untrack } from 'svelte';
 import {
 	type Attempt,
 	dueMoments,
@@ -67,8 +68,13 @@ class RepeatSession {
 	phase: GamePhase | null = $state(null);
 	// The part of the game chosen when this round began.
 	roundPhase: GamePhase | null = null;
-	// "Zurück zur Liste": the small board there begins a new round.
-	left = false;
+	// The game chosen in the list beside the small board; null: what is due.
+	picked: string | null = $state(null);
+	// "Zählen" is chosen instead of exercises: in this game (null: any), and
+	// the game its positions come from now.
+	counting = $state(false);
+	countRequest: { key: string } | null = $state.raw(null);
+	countShown: string | null = $state(null);
 
 	// The positions due in the chosen part of the game.
 	due(now: number = Date.now()): Array<KeptMoment> {
@@ -87,7 +93,8 @@ class RepeatSession {
 	start(only: KeptMoment | Array<KeptMoment> | null = null, now: number = Date.now()) {
 		this.queue = Array.isArray(only) ? fromDifferentGames(only) : only ? [only] : this.preview(now);
 		this.roundPhase = this.phase;
-		this.left = false;
+		this.picked = null;
+		this.counting = false;
 		this.index = 0;
 		this.results = [];
 		this.attempts = [];
@@ -101,6 +108,44 @@ class RepeatSession {
 		this.serial++;
 	}
 
+	// One exercise of a game chosen in the list. An answer without a verdict
+	// yet is still there when you come back to it.
+	open(list: Array<KeptMoment>, moment: KeptMoment) {
+		const at = (all: Array<KeptMoment>, one: KeptMoment) =>
+			all.findIndex((item) => item.game === one.game && item.move === one.move);
+		const same = list.length === this.queue.length && list.every((m) => at(this.queue, m) >= 0);
+		if (!this.active || !same) {
+			const before = this.active ? this.queue : [];
+			const kept = before.flatMap((item, index) => {
+				const place = at(list, item);
+				const state = this.states[index];
+				return place >= 0 && state && !this.results[index] ? [[place, state] as const] : [];
+			});
+			this.start(list);
+			this.states = Object.fromEntries(kept);
+		}
+		this.counting = false;
+		this.index = Math.max(0, at(this.queue, moment));
+	}
+
+	choosePhase(phase: GamePhase | null) {
+		this.counting = false;
+		this.phase = phase;
+	}
+
+	// "Zählen": in the game chosen in the list, else in any of yours.
+	count() {
+		if (this.counting) return;
+		this.phase = null;
+		this.countIn(this.picked);
+	}
+
+	countIn(key: string | null) {
+		this.counting = true;
+		this.picked = key;
+		this.countRequest = key ? { key } : null;
+	}
+
 	get notSaved(): number {
 		return Object.keys(this.#unsaved).length;
 	}
@@ -109,9 +154,19 @@ class RepeatSession {
 	report(index: number, snapshot: TrainingSnapshot | null) {
 		if (!snapshot) return;
 		this.states[index] = snapshot;
+		untrack(() => this.#markTried(index));
 		if (!snapshot.pending && index === this.index) this.#rated = index;
 		const hit = answerHit(snapshot.answer, 'kataGo');
 		if (hit !== null && this.hits[index] !== hit) this.hits = { ...this.hits, [index]: hit };
+	}
+
+	// Answered for the first time: the list says so, whatever comes of it.
+	#markTried(index: number) {
+		const moment = this.queue[index];
+		const kept = keptMoments.list.find(
+			(item) => item.game === moment?.game && item.move === moment.move
+		);
+		if (kept && !kept.tried) keptMoments.update({ ...kept, tried: Date.now() });
 	}
 
 	// Answered, and waiting for your verdict.

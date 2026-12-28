@@ -1,8 +1,8 @@
 <script lang="ts">
-	// First step of "Meine Partien" (TrainingGames.svelte):
+	// The top line of "Meine Partien" (TrainingGames.svelte):
 	// "Aufgaben aus meinen Partien erstellen" (trainingRun.svelte.ts): how far
-	// it is, how many games, how long it takes, KataGo's net and the folder
-	// with the games. The button is always there (user, 12.12.2026: it was not
+	// it is, how many games, how long it takes and the folder with the games.
+	// The long explanation only until the first game is evaluated. The button is always there (user, 12.12.2026: it was not
 	// clear that nothing is made twice) - nothing to do: "Alles ausgewertet".
 	import { onMount } from 'svelte';
 	import { locale, t } from '#lib/i18n/index.svelte.ts';
@@ -76,98 +76,98 @@
 	}
 </script>
 
-<section aria-labelledby="{uid}-title">
-	<h3 id="{uid}-title">{t('replay.training.stepMake')}</h3>
-	<div class="body">
-		{#if trainingRun.running && trainingRun.kind === 'kgs'}
-			<TrainingRunProgress />
-		{:else if !me}
-			<p>{t('replay.training.login')}</p>
-		{:else}
-			<p class="muted">{t('replay.training.makeHint')}</p>
-			<div class="counts" role="group" aria-labelledby="{uid}-count">
-				<span id="{uid}-count">{t('replay.training.howMany')}</span>
-				{#each TRAINING_COUNTS as count (count)}
-					<button
-						type="button"
-						class="count"
-						aria-pressed={trainingCount.current === count}
-						onclick={() => trainingCount.set(count)}
-					>
-						{count}
-					</button>
-				{/each}
-			</div>
-			{#if entries.length}
-				<p>
-					<strong>{t('replay.training.state', { done, total: entries.length })}</strong>
-					{#if lastAt}<span class="muted">{when(lastAt)}</span>{/if}
-				</p>
-				<p>
-					<button
-						type="button"
-						class="button button-katago"
-						disabled={ownGame || !fresh.length}
-						onclick={() => run(fresh)}
-					>
-						{!fresh.length
-							? t('replay.training.allDone')
-							: done
-								? t('replay.training.more', { count: fresh.length })
-								: t('replay.training.make')}
-					</button>
-					{#if fresh.length}
-						{@const all = seconds(fresh.length)}
-						<span class="muted">
-							{all ? aboutTime(all) : t('replay.training.noPace')}
-						</span>
-					{/if}
-				</p>
-			{:else}
-				<p>{t('replay.training.noGames')}</p>
-			{/if}
-			{#if withOtherNet.length}
-				{@const all = seconds(withOtherNet.length)}
-				<p>
-					<button type="button" class="button" disabled={ownGame} onclick={() => run(withOtherNet)}>
-						{t('replay.training.otherNet', {
-							count: withOtherNet.length,
-							net: netLabel(kataGoNet.name)
-						})}
-					</button>
-					{#if all}<span class="muted">{aboutTime(all)}</span>{/if}
-				</p>
-			{/if}
-			{#if ownGame}<p class="muted">{t('replay.training.ownGame')}</p>{/if}
-		{/if}
-
-		<TrainingRunResult kind="kgs" />
-
-		<div class="foot">
-			<p>
-				<button type="button" class="button" onclick={openFolder}>
-					{t('replay.training.folder')}
+<section class="body" aria-label={t('replay.training.stepMake')}>
+	{#if trainingRun.running && trainingRun.kind === 'kgs'}
+		<TrainingRunProgress />
+	{:else if !me}
+		<p>{t('replay.training.login')}</p>
+	{:else}
+		{#if !done}<p class="muted wide">{t('replay.training.makeHint')}</p>{/if}
+		<div class="counts" role="group" aria-labelledby="{uid}-count">
+			<span id="{uid}-count">{t('replay.training.howMany')}</span>
+			{#each TRAINING_COUNTS as count (count)}
+				<button
+					type="button"
+					class="count"
+					aria-pressed={trainingCount.current === count}
+					onclick={() => trainingCount.set(count)}
+				>
+					{count}
 				</button>
-				<span class="muted">{t('replay.training.folderHint')}</span>
-			</p>
-			{#if folderFailed}
-				<p class="error" role="alert">{t('replay.training.folderFailed')}</p>
-			{/if}
+			{/each}
 		</div>
-	</div>
+		{#if entries.length}
+			<p>
+				<strong>{t('replay.training.state', { done, total: entries.length })}</strong>
+				{#if lastAt}<span class="muted">{when(lastAt)}</span>{/if}
+			</p>
+			<p>
+				<button
+					type="button"
+					class="button button-katago"
+					disabled={ownGame || !fresh.length}
+					onclick={() => run(fresh)}
+				>
+					{!fresh.length
+						? t('replay.training.allDone')
+						: done
+							? t('replay.training.more', { count: fresh.length })
+							: t('replay.training.make')}
+				</button>
+				{#if fresh.length}
+					{@const all = seconds(fresh.length)}
+					<span class="muted">
+						{all ? aboutTime(all) : t('replay.training.noPace')}
+					</span>
+				{/if}
+			</p>
+		{:else}
+			<p>{t('replay.training.noGames')}</p>
+		{/if}
+		{#if withOtherNet.length}
+			{@const all = seconds(withOtherNet.length)}
+			<p>
+				<button type="button" class="button" disabled={ownGame} onclick={() => run(withOtherNet)}>
+					{t('replay.training.otherNet', {
+						count: withOtherNet.length,
+						net: netLabel(kataGoNet.name)
+					})}
+				</button>
+				{#if all}<span class="muted">{aboutTime(all)}</span>{/if}
+			</p>
+		{/if}
+		{#if ownGame}<p class="muted">{t('replay.training.ownGame')}</p>{/if}
+	{/if}
+
+	<TrainingRunResult kind="kgs" />
+
+	<button
+		type="button"
+		class="button folder"
+		title={t('replay.training.folderHint')}
+		onclick={openFolder}
+	>
+		{t('replay.training.folder')}
+	</button>
+	{#if folderFailed}
+		<p class="error wide" role="alert">{t('replay.training.folderFailed')}</p>
+	{/if}
 </section>
 
 <style>
 	.body {
 		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 10px;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 18px;
 	}
 
-	h3 {
-		margin: 0 0 10px;
-		font-size: 1.05em;
+	.wide {
+		flex-basis: 100%;
+	}
+
+	.folder {
+		margin-left: auto;
 	}
 
 	p {
@@ -199,16 +199,6 @@
 		border-color: var(--katago-edge);
 		background: color-mix(in srgb, var(--katago) 30%, var(--surface));
 		font-weight: 600;
-	}
-
-	.foot {
-		display: flex;
-		flex-direction: column;
-		gap: 8px;
-		align-self: stretch;
-		padding-top: 10px;
-		border-top: 1px solid var(--rule);
-		font-size: 0.94em;
 	}
 
 	.button:disabled {

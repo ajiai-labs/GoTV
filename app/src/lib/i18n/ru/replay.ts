@@ -559,7 +559,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': 'Новое',
 	'replay.training.state.repeat': 'Повторить',
 	'replay.training.state.known': 'Запомнил',
-	'replay.training.dueOn': 'снова {day}',
 	'replay.training.practiseSelection': {
 		one: 'Решить {count} выбранную задачу',
 		few: 'Решить {count} выбранные задачи',
@@ -743,7 +742,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': 'Здесь лежат твои загруженные партии в виде файлов SGF.',
 	'replay.training.folderFailed': 'Не удалось открыть папку.',
 	'replay.training.statsTitle': 'Где ты теряешь очки',
-	'replay.training.perGame': 'Партия за партией',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Потери в типичной партии: в последнее время {recent} очк., до этого {before} (по {count} партий на 19×19 с одной и той же сетью).',
@@ -773,12 +771,6 @@ export const replay: PartialTranslation<typeof de> = {
 		few: 'Оценены {count} партии.',
 		many: 'Оценено {count} партий.',
 		other: 'Оценено {count} партии.'
-	},
-	'replay.training.allTasks': {
-		one: 'Все задачи ({count})',
-		few: 'Все задачи ({count})',
-		many: 'Все задачи ({count})',
-		other: 'Все задачи ({count})'
 	},
 	'replay.training.today': 'последний раз сегодня в {time}',
 	'replay.training.onDay': 'последний раз {day} в {time}',
@@ -821,7 +813,6 @@ export const replay: PartialTranslation<typeof de> = {
 		many: '{count} задач к повторению',
 		other: '{count} задачи к повторению'
 	},
-	'replay.training.phaseTasks': 'Задачи: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo считает здесь на процессоре. Оставайся на стандартной модели – b18 была бы слишком медленной.',
 	'replay.training.full':
@@ -853,7 +844,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Готово.',
 	'replay.repeat.summary': 'Запомнил: {known} · повторить: {again}',
 	'replay.repeat.end': 'Назад к списку',
-	'replay.moments.listTitle': 'Все задачи',
 	'replay.moments.noAddress':
 		'У этой старой записи нет ни адреса, ни сохранённой позиции – она откроется, только если ты сам снова загрузишь партию.',
 	'replay.moments.next': 'Следующий момент',

@@ -1,13 +1,9 @@
-<script lang="ts" module>
-	// Kept while GoTV is open: back from a round of counting, it is still chosen.
-	let counting = $state(false);
-</script>
-
 <script lang="ts">
-	// Second step of "Meine Partien" (TrainingGames.svelte): what to practise -
-	// the exercises due, from all parts of the game or one, on a small board
-	// right here (PracticeBoard.svelte), or counting (user, 28.12.2026: it belongs
-	// to your games too). The choices are always there, also without exercises.
+	// Practising under "Meine Partien" (TrainingGames.svelte): on top the part of
+	// the game or counting, on the left your games and exercises
+	// (ExercisePicker.svelte), on the right the small board for what is chosen -
+	// at first what is due (user, 28.12.2026: choose left, solve right). The
+	// choices are always there, also without exercises.
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount } from 'svelte';
 	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
@@ -17,6 +13,8 @@
 
 	import CountAverage from './CountAverage.svelte';
 	import CountPractice from './CountPractice.svelte';
+	import ExercisePicker from './ExercisePicker.svelte';
+	import { evaluatedGames } from './ownGames.svelte.ts';
 	import PracticeBoard from './PracticeBoard.svelte';
 
 	const PHASES: Array<[GamePhase | null, MessageKey]> = [
@@ -68,50 +66,51 @@
 		endgame: 'chat.myGames.endgame'
 	};
 
-	function choose(phase: GamePhase | null) {
-		counting = false;
-		repeatSession.phase = phase;
-	}
-	// A bar of "Wo deine Punkte bleiben" chooses a part of the game as well.
-	let countingShown = $derived(counting && !repeatSession.phase);
+	let counting = $derived(repeatSession.counting);
+	let hasGames = $derived(keptMoments.list.length > 0 || evaluatedGames().length > 0);
 </script>
 
-<section aria-labelledby="{uid}-title">
-	<h3 id="{uid}-title">{t('replay.training.stepPractise')}</h3>
-	<div class="body">
-		<div class="choices" role="group" aria-labelledby="{uid}-title">
-			{#each PHASES as [phase, label] (label)}
-				<button
-					type="button"
-					class="choice"
-					aria-pressed={!countingShown && repeatSession.phase === phase}
-					onclick={() => choose(phase)}
-				>
-					{t(label)}
-					{#if keptMoments.list.length}<span class="count">{dueIn(phase)}</span>{/if}
-				</button>
-			{/each}
-			<button
-				type="button"
-				class="choice"
-				aria-pressed={countingShown}
-				onclick={() => {
-					counting = true;
-					repeatSession.phase = null;
-				}}
-			>
-				{t('replay.count.choice')}
-			</button>
-		</div>
-		{#if countingShown}
-			<CountPractice small onround={() => countRounds++} />
+<div class="choices" role="group" aria-label={t('replay.training.stepPractise')}>
+	{#each PHASES as [phase, label] (label)}
+		<button
+			type="button"
+			class="choice"
+			aria-pressed={!counting && repeatSession.phase === phase}
+			onclick={() => repeatSession.choosePhase(phase)}
+		>
+			{t(label)}
+			{#if keptMoments.list.length}<span class="count">{dueIn(phase)}</span>{/if}
+		</button>
+	{/each}
+	<button
+		type="button"
+		class="choice"
+		aria-pressed={counting}
+		onclick={() => repeatSession.count()}
+	>
+		{t('replay.count.choice')}
+	</button>
+	{#if keptMoments.list.length && !counting}
+		<span class="muted small">{t('replay.training.dueCounts')}</span>
+	{/if}
+</div>
+<div class="desk" class:two={hasGames}>
+	{#if hasGames}<ExercisePicker />{/if}
+	<section class="body" aria-labelledby="{uid}-title">
+		<h3 id="{uid}-title">{t('replay.training.boardTitle')}</h3>
+		{#if counting}
+			<CountPractice
+				small
+				chosen={repeatSession.countRequest}
+				onround={() => countRounds++}
+				ongame={(key: string | null) => (repeatSession.countShown = key)}
+			/>
 			{#key countRounds}
 				<CountAverage />
 			{/key}
 		{:else if !keptMoments.list.length}
 			<p>{t('replay.training.noTasks')}</p>
 		{:else}
-			<p class="muted small">{t('replay.training.dueCounts')}</p>
 			<PracticeBoard due={chosen} dueAnywhere={due.length > 0} />
 			{#if weakest}
 				<p class="teacher">
@@ -121,7 +120,11 @@
 						practised: weakest.practised
 					})}
 					{#if repeatSession.phase !== weakest.phase && dueIn(weakest.phase)}
-						<button type="button" class="link" onclick={() => choose(weakest?.phase ?? null)}>
+						<button
+							type="button"
+							class="link"
+							onclick={() => repeatSession.choosePhase(weakest?.phase ?? null)}
+						>
 							{t('replay.training.teacherPick', { phase: t(PHASE_NAME[weakest.phase]) })}
 						</button>
 					{/if}
@@ -129,20 +132,37 @@
 			{/if}
 			<p class="muted">{t('replay.training.how')}</p>
 		{/if}
-	</div>
-</section>
+	</section>
+</div>
 
 <style>
+	.desk {
+		display: grid;
+		gap: 16px;
+		margin-top: 12px;
+	}
+
+	.two {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+
+	@media (max-width: 900px) {
+		.two {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
 	/* The small board stands beside its text where this box has room. */
 	.body {
 		container: practice / inline-size;
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 8px;
+		min-width: 0;
 	}
 
 	h3 {
-		margin: 0 0 10px;
+		margin: 0;
 		font-size: 1.05em;
 	}
 
@@ -167,17 +187,13 @@
 	}
 
 	.small {
-		margin-top: -6px;
 		font-size: 0.9em;
-	}
-
-	.small::first-letter {
-		text-transform: uppercase;
 	}
 
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 6px;
 	}
 

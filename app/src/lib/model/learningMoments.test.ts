@@ -4,7 +4,6 @@ import {
 	attemptsOf,
 	weakestPhase,
 	canRepeat,
-	dueLater,
 	momentStatus,
 	dueMoments,
 	forgetMoment,
@@ -127,7 +126,8 @@ describe('learning moments', () => {
 			// Answered "Sitzt" before this rule, its old date reached: done too.
 			const old = kept(2, { box: 2, due: now - 1 });
 			expect(dueMoments([old], now)).toEqual([]);
-			expect(dueLater({ ...old, due: now + DAY }, now)).toBeNull();
+			expect(momentStatus(kept(3))).toBe('new');
+			expect(momentStatus(kept(3, { tried: now }))).toBe('tried');
 			// Taken back: it is open again.
 			const again = repeatMoment(known, 'again', now);
 			expect(again).toMatchObject({ box: 0, due: now + AGAIN_MS });

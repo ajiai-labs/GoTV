@@ -27,6 +27,13 @@ function archive(me: string) {
 	return app.state.gameSummariesByUser[me] ?? [];
 }
 
+// Your evaluated games, newest first; logged out: of the account evaluated
+// last. Only your own speak for you: study material stays out (13.12.2026).
+export function evaluatedGames() {
+	const account = ownAccount()?.toLowerCase() ?? trainingRun.games[0]?.me;
+	return trainingRun.games.filter((game) => game.me === account && !game.material);
+}
+
 export function ownEntries(count: number) {
 	const me = ownAccount();
 	return me ? trainingEntries(archive(me), me, trainingRun.games, kataGoNet, count) : [];

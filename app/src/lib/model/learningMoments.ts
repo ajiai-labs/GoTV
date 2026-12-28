@@ -57,6 +57,9 @@ export type KeptMoment = {
 	// Every time it was practised (13.12.2026, the last 20): the first move a
 	// hit, hints taken, the solution found by trying or shown.
 	history?: Array<Attempt>;
+	// When you first answered it, also without "Sitzt" or "Später wiederholen"
+	// (user, 28.12.2026: the list shows what you tried already).
+	tried?: number;
 };
 
 export type Attempt = {
@@ -107,6 +110,7 @@ function isKept(value: unknown): value is KeptMoment {
 		(moment.made === undefined || typeof moment.made === 'boolean') &&
 		(moment.finished === undefined || typeof moment.finished === 'boolean') &&
 		(moment.material === undefined || typeof moment.material === 'boolean') &&
+		(moment.tried === undefined || typeof moment.tried === 'number') &&
 		(moment.history === undefined ||
 			(Array.isArray(moment.history) && moment.history.every(isAttempt)))
 	);
@@ -263,18 +267,12 @@ export function dueMoments(list: Array<KeptMoment>, now: number): Array<KeptMome
 }
 
 // The state of an exercise for the overview (13.12.2026): never answered,
-// "Später wiederholen" last time, or "Sitzt" last time.
-export type MomentStatus = 'new' | 'repeat' | 'known';
+// answered without a verdict, "Später wiederholen" last time, or "Sitzt".
+export type MomentStatus = 'new' | 'tried' | 'repeat' | 'known';
 
 export function momentStatus(moment: KeptMoment): MomentStatus {
-	if (moment.box === undefined) return 'new';
+	if (moment.box === undefined) return moment.tried ? 'tried' : 'new';
 	return moment.box >= 1 ? 'known' : 'repeat';
-}
-
-// When it is due again; null: now, never answered, or known.
-export function dueLater(moment: KeptMoment, now: number): number | null {
-	if (momentStatus(moment) === 'known') return null;
-	return typeof moment.due === 'number' && moment.due > now ? moment.due : null;
 }
 
 // One position of every game first (a round of three mistakes from the same

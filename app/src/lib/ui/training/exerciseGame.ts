@@ -15,7 +15,9 @@ export function gameOpener(
 		// The game shows KataGo: the solution counts as seen (Codex review).
 		const state = repeatSession.states[index];
 		if (state) repeatSession.states[index] = { ...state, revealed: true };
-		if (url) app.openReplay(url, move, { kataGo: true });
-		else if (copy) app.openSgfText(copy, move);
+		// Not answered yet: the game from its beginning, not KataGo's move there.
+		const at = state ? move : undefined;
+		if (url) app.openReplay(url, at, { kataGo: true });
+		else if (copy) app.openSgfText(copy, at);
 	};
 }

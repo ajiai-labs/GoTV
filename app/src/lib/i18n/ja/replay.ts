@@ -496,7 +496,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': '新規',
 	'replay.training.state.repeat': 'もう一度',
 	'replay.training.state.known': '覚えた',
-	'replay.training.dueOn': '次回 {day}',
 	'replay.training.practiseSelection': {
 		one: 'この {count} 問を練習',
 		other: 'この {count} 問を練習'
@@ -650,7 +649,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': '取得した対局が SGF ファイルとしてここにあります。',
 	'replay.training.folderFailed': 'フォルダーを開けませんでした。',
 	'replay.training.statsTitle': 'どこで目を損しているか',
-	'replay.training.perGame': '対局ごと',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'標準的な 1 局での損: 最近は {recent} 目、その前は {before} 目（同じモデルで評価した 19×19 の対局、各 {count} 局）。',
@@ -666,7 +664,6 @@ export const replay: PartialTranslation<typeof de> = {
 		one: '{count} 局を評価しました。',
 		other: '{count} 局を評価しました。'
 	},
-	'replay.training.allTasks': { one: 'すべての問題（{count}）', other: 'すべての問題（{count}）' },
 	'replay.training.today': '前回は今日 {time}',
 	'replay.training.onDay': '前回は {day} {time}',
 	'replay.training.howMany': '最近の対局:',
@@ -691,7 +688,6 @@ export const replay: PartialTranslation<typeof de> = {
 		other: '評価できる新しい対局 {count} 局'
 	},
 	'replay.training.newsDue': { one: '復習対象 {count} 問', other: '復習対象 {count} 問' },
-	'replay.training.phaseTasks': '問題: {phase}（{count}）',
 	'replay.training.cpuHint':
 		'ここでは KataGo はプロセッサーで動いています。標準モデルのままにしてください – b18 では遅すぎます。',
 	'replay.training.full':
@@ -719,7 +715,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': '完了。',
 	'replay.repeat.summary': '覚えた: {known} · もう一度: {again}',
 	'replay.repeat.end': 'リストに戻る',
-	'replay.moments.listTitle': 'すべての問題',
 	'replay.moments.noAddress':
 		'この古い項目にはアドレスも保存された局面もありません – 自分で対局を読み込み直したときだけ開きます。',
 	'replay.moments.next': '次の学習ポイント',

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// "Meine Partien" (user, 28.12.2026: the most important part of
-	// KataGo-Training, always on top): 1. KataGo evaluates your games, 2. you
-	// practise with them - opening, middle game, endgame, counting.
+	// KataGo-Training, always on top): one line for KataGo's evaluation of new
+	// games, below it practising - choose a game on the left, solve on the right.
 	import { isDesktop } from '#lib/config.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import TrainingMake from './TrainingMake.svelte';
@@ -13,51 +13,32 @@
 
 <section class="panel panel-katago" aria-labelledby="{uid}-title">
 	<h2 id="{uid}-title" class="panel-title">{t('replay.training.gamesTitle')}</h2>
-	<div class="steps">
-		<div class="step">
-			{#if desktop}
-				<TrainingMake />
-			{:else}
-				<h3>{t('replay.training.stepMake')}</h3>
-				<p class="muted">{t('replay.training.desktopOnly')}</p>
-			{/if}
-		</div>
-		<div class="step">
-			<TrainingToday />
-		</div>
+	<div class="step">
+		{#if desktop}
+			<TrainingMake />
+		{:else}
+			<p class="muted">{t('replay.training.desktopOnly')}</p>
+		{/if}
+	</div>
+	<div class="step">
+		<TrainingToday />
 	</div>
 </section>
 
 <style>
-	.steps {
-		display: grid;
-		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-		/* the line between two steps, beside or below each other */
-		gap: 1px;
-		background: var(--rule);
-	}
-
-	@media (max-width: 900px) {
-		.steps {
-			grid-template-columns: minmax(0, 1fr);
-		}
-	}
-
 	.step {
 		min-width: 0;
-		padding: 14px 16px 16px;
-		background: var(--surface);
+		padding: 12px 16px;
+	}
+
+	.step + .step {
+		border-top: 1px solid var(--rule);
 	}
 
 	/* Long labels wrap on a phone instead of running over the edge. */
 	.step :global(.button) {
 		max-width: 100%;
 		white-space: normal;
-	}
-
-	h3 {
-		margin: 0 0 10px;
-		font-size: 1.05em;
 	}
 
 	p {

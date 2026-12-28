@@ -419,7 +419,6 @@ export const replay = {
 	'replay.training.state.new': 'Neu',
 	'replay.training.state.repeat': 'Wiederholen',
 	'replay.training.state.known': 'Sitzt',
-	'replay.training.dueOn': 'wieder am {day}',
 	'replay.training.practiseSelection': {
 		one: 'Diese Aufgabe üben',
 		other: 'Diese {count} Aufgaben üben'
@@ -554,16 +553,32 @@ export const replay = {
 	'replay.training.noneInPhase': 'Hier ist heute nichts fällig.',
 	'replay.training.how':
 		'Du siehst die Stellung vor deinem Fehler und suchst den besseren Zug. Was sitzt, ist erledigt – der Rest kommt wieder.',
+	'replay.training.pickTitle': 'Partien und Aufgaben',
+	'replay.training.boardTitle': 'Übungsbrett',
+	'replay.training.gameProgress': '{known} von {total} sitzt',
+	'replay.training.noExercise': 'keine Aufgabe',
+	'replay.training.exerciseRow': 'Zug {move} · {phase} · −{points}',
+	'replay.training.state.tried': 'Versucht',
+	'replay.training.analyseGame': 'Ganze Partie analysieren',
+	'replay.training.otherGames': {
+		one: 'Andere Partie wählen (1)',
+		other: 'Andere Partie wählen ({count})'
+	},
+	'replay.training.noneHere': 'Hier gibt es keine Aufgaben.',
+	'replay.repeat.shrink': 'Brett verkleinern',
+	'replay.count.pickGame': 'In welcher Partie zählen?',
+	'replay.count.unusable':
+		'In dieser Partie lässt sich nicht zählen: Sie ist zu kurz, nicht erreichbar oder ohne Endergebnis.',
 	'replay.training.gamesTitle': 'Meine Partien',
 	'replay.training.clickBoard': 'Klick deinen Zug direkt hier auf das Brett.',
 	'replay.training.tryHere':
 		'Noch nicht der beste Zug? Klick weitere Züge an, KataGo bewertet jeden.',
-	'replay.training.big': 'Großes Brett',
+	'replay.training.big': 'Brett vergrößern',
 	'replay.training.bigHint': 'Dort geht es an derselben Stelle weiter, mit Tipps und Analyse.',
 	'replay.training.bigOnly': 'Diese Aufgabe geht nur auf dem großen Brett.',
 	'replay.training.unreadable': 'Diese Stellung lässt sich nicht zeigen.',
-	'replay.training.stepMake': '1. Von KataGo auswerten lassen',
-	'replay.training.stepPractise': '2. Üben',
+	'replay.training.stepMake': 'Von KataGo auswerten lassen',
+	'replay.training.stepPractise': 'Üben',
 	'replay.training.makeHint':
 		'KataGo sucht die Fehler in deinen letzten beendeten KGS-Partien. Die teuersten werden Aufgaben, höchstens drei je Partie. Jede Partie wird einmal geholt, einmal ausgewertet und gespeichert. Es beginnt nur, wenn du klickst.',
 	'replay.training.make': 'Aufgaben aus meinen Partien erstellen',
@@ -584,7 +599,6 @@ export const replay = {
 	'replay.training.folderHint': 'Hier liegen deine geholten Partien als SGF-Dateien.',
 	'replay.training.folderFailed': 'Der Ordner ließ sich nicht öffnen.',
 	'replay.training.statsTitle': 'Wo deine Punkte bleiben',
-	'replay.training.perGame': 'Partie für Partie',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Verlust in einer typischen Partie: zuletzt {recent} Punkte, davor {before} (je {count} Partien auf 19×19 mit demselben Netz).',
@@ -604,7 +618,6 @@ export const replay = {
 		one: '1 Partie ausgewertet.',
 		other: '{count} Partien ausgewertet.'
 	},
-	'replay.training.allTasks': { one: 'Alle Aufgaben ({count})', other: 'Alle Aufgaben ({count})' },
 	'replay.training.today': 'zuletzt heute um {time}',
 	'replay.training.onDay': 'zuletzt am {day} um {time}',
 	'replay.training.howMany': 'Letzte Partien:',
@@ -629,7 +642,6 @@ export const replay = {
 		other: '{count} neue Partien zum Auswerten'
 	},
 	'replay.training.newsDue': { one: '1 Aufgabe fällig', other: '{count} Aufgaben fällig' },
-	'replay.training.phaseTasks': 'Aufgaben: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo rechnet hier auf dem Prozessor. Bleib beim Standardmodell – b18 wäre viel zu langsam.',
 	'replay.training.full':
@@ -695,7 +707,6 @@ export const replay = {
 	'replay.repeat.finished': 'Geschafft.',
 	'replay.repeat.summary': 'Sitzt: {known} · kommt nochmal: {again}',
 	'replay.repeat.end': 'Zurück zur Liste',
-	'replay.moments.listTitle': 'Alle Aufgaben',
 	'replay.moments.noAddress':
 		'Diese ältere Stellung hat weder Adresse noch gespeicherte Stellung – sie öffnet sich nur, wenn du die Partie selbst wieder lädst.',
 	'replay.moments.next': 'Nächster Lernmoment',

@@ -5,31 +5,19 @@
 	// ?ueben=1: the round itself, on the board; ?zaehlen=1: "Zählen üben".
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { app } from '#lib/app.svelte.ts';
-	import { isDesktop } from '#lib/config.ts';
-	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import HomeLink from '#lib/ui/HomeLink.svelte';
-	import KeptMomentsList from '#lib/ui/tv/KeptMomentsList.svelte';
-	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { practise } from '#lib/ui/training/practise.ts';
 	import CountPractice from '#lib/ui/training/CountPractice.svelte';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
-	import { ownAccount } from '#lib/ui/training/ownGames.svelte.ts';
+	import { evaluatedGames } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingGames from '#lib/ui/training/TrainingGames.svelte';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
 	import TrainingModel from '#lib/ui/training/TrainingModel.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
-	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 
-	// The part of the game chosen under "Heute üben" applies to the whole page:
-	// games and exercises beside it follow (user's video, 12.12.2026).
-	const PHASE_NAMES: Record<GamePhase, MessageKey> = {
-		opening: 'chat.myGames.opening',
-		middle: 'chat.myGames.middle',
-		endgame: 'chat.myGames.endgame'
-	};
 	let practising = $derived(page.url.searchParams.get('ueben') === '1');
 	let counting = $derived(page.url.searchParams.get('zaehlen') === '1');
 	// Opened by its address: the round due. Otherwise one is there already - of
@@ -41,18 +29,7 @@
 		});
 	});
 
-	let desktop = isDesktop();
-	let me = $derived(ownAccount());
-	// Logged out: the account evaluated last.
-	let account = $derived(me?.toLowerCase() ?? trainingRun.games[0]?.me);
-	// Only your own games speak for you: study material stays out (13.12.2026).
-	let evaluated = $derived(
-		trainingRun.games.filter((game) => game.me === account && !game.material)
-	);
-
-	let hasResults = $derived(evaluated.length > 0 || keptMoments.list.length > 0);
-
-	const analyse = (url: string) => app.openReplay(url, undefined, { kataGo: true });
+	let evaluated = $derived(evaluatedGames());
 </script>
 
 <svelte:head>
@@ -74,25 +51,17 @@
 		<TrainingGames />
 	</div>
 	<div class="page">
-		{#if hasResults}
+		{#if evaluated.length}
 			<div class="column">
+				<!-- A part of the game chosen here applies above as well. -->
 				<TrainingStats
 					games={evaluated}
-					onOpen={desktop ? (url: string) => url.startsWith('/') && analyse(url) : null}
 					phase={repeatSession.phase}
-					onPhase={(phase: GamePhase | null) => (repeatSession.phase = phase)}
+					onPhase={(phase: GamePhase | null) => repeatSession.choosePhase(phase)}
 				/>
-				<KeptMomentsList
-					onPractise={practise}
-					onPractiseSelection={practise}
-					phase={repeatSession.phase}
-					phaseName={repeatSession.phase ? t(PHASE_NAMES[repeatSession.phase]) : ''}
-				/>
-			</div>
-			<div class="column">
-				<TrainingImport />
 				<TrainingModel />
 			</div>
+			<TrainingImport />
 		{:else}
 			<!-- Nothing evaluated yet: no empty half. -->
 			<TrainingImport />

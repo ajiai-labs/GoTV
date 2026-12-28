@@ -556,7 +556,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': 'Нове',
 	'replay.training.state.repeat': 'Повторити',
 	'replay.training.state.known': 'Запам’ятав',
-	'replay.training.dueOn': 'знову {day}',
 	'replay.training.practiseSelection': {
 		one: 'Розв’язати {count} вибрану задачу',
 		few: 'Розв’язати {count} вибрані задачі',
@@ -741,7 +740,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': 'Тут лежать твої завантажені партії як файли SGF.',
 	'replay.training.folderFailed': 'Не вдалося відкрити папку.',
 	'replay.training.statsTitle': 'Де ти втрачаєш очки',
-	'replay.training.perGame': 'Партія за партією',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'Втрати в типовій партії: останнім часом {recent} очок, до того {before} (по {count} партій на 19×19 з тією самою мережею).',
@@ -771,12 +769,6 @@ export const replay: PartialTranslation<typeof de> = {
 		few: 'Оцінено {count} партії.',
 		many: 'Оцінено {count} партій.',
 		other: 'Оцінено {count} партії.'
-	},
-	'replay.training.allTasks': {
-		one: 'Усі задачі ({count})',
-		few: 'Усі задачі ({count})',
-		many: 'Усі задачі ({count})',
-		other: 'Усі задачі ({count})'
 	},
 	'replay.training.today': 'останній раз сьогодні о {time}',
 	'replay.training.onDay': 'останній раз {day} о {time}',
@@ -819,7 +811,6 @@ export const replay: PartialTranslation<typeof de> = {
 		many: '{count} задач до повторення',
 		other: '{count} задачі до повторення'
 	},
-	'replay.training.phaseTasks': 'Задачі: {phase} ({count})',
 	'replay.training.cpuHint':
 		'KataGo рахує тут на процесорі. Залишайся на стандартній моделі – b18 була б занадто повільною.',
 	'replay.training.full':
@@ -851,7 +842,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': 'Готово.',
 	'replay.repeat.summary': 'Запам’ятав: {known} · повторити: {again}',
 	'replay.repeat.end': 'Назад до списку',
-	'replay.moments.listTitle': 'Усі задачі',
 	'replay.moments.noAddress':
 		'Цей старіший запис не має ні адреси, ні збереженої позиції – він відкриється, лише якщо ти сам знову завантажиш партію.',
 	'replay.moments.next': 'Наступний момент',

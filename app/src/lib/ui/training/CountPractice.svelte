@@ -33,18 +33,24 @@
 	import Board from '#lib/ui/Board.svelte';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import ReplayInfo from '#lib/ui/tv/ReplayInfo.svelte';
-	import { nextCountGame } from './countGames.ts';
+	import { chosenCountGame, nextCountGame } from './countGames.ts';
 	import { formatLead, formatPoints } from './countText.ts';
 	import { showBigCount } from './practise.ts';
 
 	let {
 		small = false,
-		onround
+		chosen = null,
+		onround,
+		ongame
 	}: {
 		// under "2. Üben" on KataGo-Training, without a page of its own
 		small?: boolean;
+		// the game picked in the list, a new object for every click; null: any
+		chosen?: { key: string } | null;
 		// a round is done and stored
 		onround?: () => unknown;
+		// the game its positions come from (null: none now)
+		ongame?: (key: string | null) => unknown;
 	} = $props();
 
 	const GROUP = 'count-practice';
@@ -57,7 +63,7 @@
 	const uid = $props.id();
 
 	let playing = $derived(hasOwnRunningGame(app.state));
-	let status = $state<'loading' | 'none' | 'ready'>('loading');
+	let status = $state<'loading' | 'none' | 'unusable' | 'ready'>('loading');
 	let game = $state.raw<CountGame | null>(null);
 	let index = $state(0);
 	let analysis = $state.raw<KataGoAnalysis | null>(null);
@@ -90,8 +96,9 @@
 
 	// Your own game comes first: everything stops, afterwards a new game.
 	$effect(() => {
+		const pick = chosen;
 		if (playing) return;
-		untrack(() => void begin());
+		untrack(() => void begin(pick));
 		return stop;
 	});
 
@@ -101,7 +108,7 @@
 		getKataGoEngine().cancelGroup(GROUP);
 	}
 
-	async function begin() {
+	async function begin(pick: { key: string } | null = null) {
 		stop();
 		const mine = (loading = new AbortController());
 		const last = game?.source.key ?? null;
@@ -114,14 +121,24 @@
 			game = kept.game;
 			off = kept.off;
 			status = 'ready';
+			tell();
 			ask(kept.off.length);
 			return;
 		}
-		const next = await nextCountGame(last, mine.signal);
+		const next = pick
+			? await chosenCountGame(pick.key, mine.signal)
+			: await nextCountGame(last, mine.signal);
 		if (mine.signal.aborted) return;
 		game = next;
-		status = next ? 'ready' : 'none';
+		status = next ? 'ready' : pick ? 'unusable' : 'none';
+		if (next) tell();
+		else ongame?.(pick?.key ?? null);
 		if (next) ask(0);
+	}
+
+	function tell() {
+		const key = game?.source.key ?? null;
+		ongame?.(key?.startsWith('/') ? `url:${key}` : key);
 	}
 
 	function handOver() {
@@ -191,14 +208,16 @@
 
 {#if !small}
 	<div class="top">
-		<a class="button" href={resolve('/training')} onclick={handOver}>{t('replay.repeat.end')}</a>
+		<a class="button" href={resolve('/training')} onclick={handOver}>
+			{t(status === 'ready' && !finished ? 'replay.repeat.shrink' : 'replay.repeat.end')}
+		</a>
 		{@render other()}
 	</div>
 {/if}
 
 {#snippet other()}
 	{#if status === 'ready' && !playing && !finished}
-		<button type="button" class="button" onclick={begin}>{t('replay.count.other')}</button>
+		<button type="button" class="button" onclick={() => begin()}>{t('replay.count.other')}</button>
 	{/if}
 {/snippet}
 
@@ -208,7 +227,10 @@
 	<p class="muted" role="status">{t('replay.count.loading')}</p>
 {:else if status === 'none'}
 	<p role="alert">{t('replay.count.noGame')}</p>
-	<button type="button" class="button" onclick={begin}>{t('replay.count.retry')}</button>
+	<button type="button" class="button" onclick={() => begin()}>{t('replay.count.retry')}</button>
+{:else if status === 'unusable'}
+	<p role="alert">{t('replay.count.unusable')}</p>
+	<button type="button" class="button" onclick={() => begin()}>{t('replay.count.other')}</button>
 {:else if game && place && position}
 	<div class="count" class:small>
 		<div class="board">
@@ -356,7 +378,7 @@
 									type="button"
 									class="button button-katago"
 									bind:this={nextButton}
-									onclick={begin}
+									onclick={() => begin()}
 								>
 									{t('replay.count.again')}
 								</button>

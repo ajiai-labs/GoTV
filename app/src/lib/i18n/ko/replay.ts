@@ -491,7 +491,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.state.new': '새 문제',
 	'replay.training.state.repeat': '다시',
 	'replay.training.state.known': '익혔음',
-	'replay.training.dueOn': '{day}에 다시',
 	'replay.training.practiseSelection': { one: '이 {count}문제 연습', other: '이 {count}문제 연습' },
 	'replay.training.record': '연습 {practised}회 · 정답 {hits}회',
 	'replay.training.teacherPick': '{phase} 연습',
@@ -642,7 +641,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.training.folderHint': '가져온 대국이 여기에 SGF 파일로 있습니다.',
 	'replay.training.folderFailed': '폴더를 열지 못했습니다.',
 	'replay.training.statsTitle': '집을 어디서 잃는가',
-	'replay.training.perGame': '대국별',
 	'replay.training.gameRow': '{date} · {name}',
 	'replay.training.trend':
 		'보통 한 대국의 손해: 최근 {recent}집, 그 전 {before}집 (같은 모델로 분석한 19×19 대국 각 {count}개).',
@@ -655,7 +653,6 @@ export const replay: PartialTranslation<typeof de> = {
 	},
 	'replay.training.added': { one: '새 문제 {count}개.', other: '새 문제 {count}개.' },
 	'replay.training.statsOf': { one: '대국 {count}개 분석됨.', other: '대국 {count}개 분석됨.' },
-	'replay.training.allTasks': { one: '모든 문제 ({count})', other: '모든 문제 ({count})' },
 	'replay.training.today': '마지막: 오늘 {time}',
 	'replay.training.onDay': '마지막: {day} {time}',
 	'replay.training.howMany': '최근 대국:',
@@ -680,7 +677,6 @@ export const replay: PartialTranslation<typeof de> = {
 		other: '분석할 새 대국 {count}개'
 	},
 	'replay.training.newsDue': { one: '복습할 문제 {count}개', other: '복습할 문제 {count}개' },
-	'replay.training.phaseTasks': '문제: {phase} ({count})',
 	'replay.training.cpuHint':
 		'여기서는 KataGo가 프로세서로 실행됩니다. 표준 모델을 그대로 쓰세요 – b18은 너무 느립니다.',
 	'replay.training.full':
@@ -708,7 +704,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.repeat.finished': '완료.',
 	'replay.repeat.summary': '익혔음: {known} · 다시: {again}',
 	'replay.repeat.end': '목록으로 돌아가기',
-	'replay.moments.listTitle': '모든 문제',
 	'replay.moments.noAddress':
 		'이 오래된 항목에는 주소도 저장된 국면도 없습니다 – 직접 대국을 다시 불러올 때만 열립니다.',
 	'replay.moments.next': '다음 학습 포인트',

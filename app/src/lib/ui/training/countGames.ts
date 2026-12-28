@@ -1,7 +1,7 @@
 // The game "Zählen üben" asks about: one of your own finished games - from
 // your KGS archive (desktop) or imported - else one of the classic games that
 // come with GoTV. Only finished ones: KataGo answers here (fair play).
-import { config } from '#lib/config.ts';
+import { config, isDesktop } from '#lib/config.ts';
 import { CLASSIC_GAMES, classicGameUrl } from '#lib/model/classicGames.ts';
 import { countMoves } from '#lib/model/countPractice.ts';
 import { isFinishedRecord, isKgsRecordUrl } from '#lib/model/game/fairPlay.ts';
@@ -76,6 +76,22 @@ async function open(source: CountSource, signal: AbortSignal): Promise<CountGame
 	if (!places.length) return null;
 	const names = getSgfPlayerNames(tree);
 	return { source, tree, black: names.black ?? '?', white: names.white ?? '?', size, places };
+}
+
+// The game chosen in the list; null when it cannot be counted in (too short,
+// without a final result, or not to be had here).
+export async function chosenCountGame(key: string, signal: AbortSignal): Promise<CountGame | null> {
+	await importLibrary.ready();
+	const url = key.startsWith('url:') ? key.slice(4) : null;
+	const text = url ? undefined : importLibrary.find(key)?.text;
+	if (!url && !text) return null;
+	if (isKgsRecordUrl(url) && !isDesktop()) return null;
+	try {
+		return await open(url ? { key: url, own: true, url } : { key, own: true, text }, signal);
+	} catch (err) {
+		if (!signal.aborted) console.warn('[count] game not usable:', err);
+		return null;
+	}
 }
 
 // Another game than `last`; null when none could be opened.

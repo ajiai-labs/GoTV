@@ -8,6 +8,7 @@ import { resetGraphicsCardForTests } from '#lib/model/gpu.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameChannel, GameSummary } from '#lib/model/types.ts';
 import { dueMoments } from '#lib/model/learningMoments.ts';
+import { media } from '#lib/ui/media.svelte.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { STRONG_NET } from '#lib/model/kataGoNet.ts';
 import { strongNet } from '#lib/ui/tv/strongNet.svelte.ts';
@@ -101,7 +102,8 @@ describe('KataGo-Training', () => {
 		mocked.goto.mockReset().mockResolvedValue(undefined);
 		resetKataGoNetForTests();
 		repeatSession.end();
-		repeatSession.phase = null;
+		repeatSession.choosePhase(null);
+		repeatSession.picked = null;
 		store([], []);
 		app.state = {
 			...getInitialState(LOGGED_IN),
@@ -211,7 +213,7 @@ describe('KataGo-Training', () => {
 		await expect.element(page.getByText('Hier ist heute nichts fällig.')).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel/ }).click();
 		await vi.waitFor(() => expect(repeatSession.queue).toHaveLength(2));
-		await page.getByRole('button', { name: 'Großes Brett' }).click();
+		await page.getByRole('button', { name: 'Brett vergrößern' }).click();
 		expect(repeatSession.queue.map((item) => item.move)).toEqual([90, 95]);
 		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
 	});
@@ -222,7 +224,7 @@ describe('KataGo-Training', () => {
 		const games = page.getByRole('region', { name: 'Meine Partien', exact: true });
 		// Before anything else on the page, also without exercises.
 		expect(document.querySelector('section.panel')).toBe(games.element());
-		const kinds = games.getByRole('group', { name: '2. Üben' }).getByRole('button');
+		const kinds = games.getByRole('group', { name: 'Üben' }).getByRole('button');
 		expect(kinds.elements().map((button) => button.textContent?.trim())).toEqual([
 			'Alle Phasen',
 			'Eröffnung',
@@ -241,7 +243,7 @@ describe('KataGo-Training', () => {
 		await render(Page);
 		await expect.element(page.getByText(/^Drei Stellen aus einer/)).toBeVisible();
 		await page.getByRole('button', { name: /^Mittelspiel 1 Fehler/ }).click();
-		await expect.element(page.getByRole('button', { name: 'Großes Brett' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Brett vergrößern' })).toBeVisible();
 		await games.getByRole('button', { name: /^Alle Phasen/ }).click();
 	});
 
@@ -255,7 +257,7 @@ describe('KataGo-Training', () => {
 
 	it('shows the games and exercises of the chosen part of the game (user video, 12.12.2026)', async () => {
 		store(
-			[moment(20), moment(90), moment(95)],
+			[moment(20), moment(90), moment(95, { game: 'text:x', url: null, title: 'Uli – Vera' })],
 			[
 				trained(1, [
 					{ move: 21, points: 3 },
@@ -264,27 +266,20 @@ describe('KataGo-Training', () => {
 			]
 		);
 		await render(Page);
-		const tasks = page
-			.getByRole('region', { name: /Aufgaben/ })
-			.getByRole('button', { name: /– kim/ });
-		expect(tasks.elements()).toHaveLength(3);
-		await page.getByRole('button', { name: /^Mittelspiel 2/ }).click();
+		const list = page.getByRole('region', { name: 'Partien und Aufgaben' });
+		await expect.element(list.getByRole('button', { name: /· kim.*−15,0/ })).toBeVisible();
+		await page.getByRole('button', { name: /^Eröffnung 1$/ }).click();
 		await expect
-			.element(page.getByRole('heading', { name: 'Aufgaben: Mittelspiel (2)' }))
+			.element(list.getByRole('button', { name: /· kim.*−3,0.*0 von 1 sitzt/ }))
 			.toBeVisible();
-		expect(tasks.elements()).toHaveLength(2);
-		await expect
-			.element(page.getByRole('heading', { name: 'Partie für Partie · Mittelspiel' }))
-			.toBeVisible();
-		await expect
-			.element(page.getByRole('button', { name: /· kim.*1 Fehler · −12,0/ }))
-			.toBeVisible();
+		expect(list.getByRole('button', { name: /Uli – Vera/ }).query()).toBeNull();
 		// The bar chooses as well, a second click shows everything again.
-		const bar = page.getByRole('button', { name: /^Eröffnung 1 Fehler/ });
+		const bar = page.getByRole('button', { name: /^Mittelspiel 1 Fehler/ });
 		await bar.click();
-		expect(tasks.elements()).toHaveLength(1);
+		await expect.element(list.getByRole('button', { name: /· kim.*−12,0/ })).toBeVisible();
+		await expect.element(list.getByRole('button', { name: /Uli – Vera/ })).toBeVisible();
 		await bar.click();
-		expect(tasks.elements()).toHaveLength(3);
+		await expect.element(list.getByRole('button', { name: /· kim.*−15,0/ })).toBeVisible();
 	});
 
 	it('recommends the strong net only where a graphics card computes (12.12.2026)', async () => {
@@ -342,14 +337,11 @@ describe('KataGo-Training', () => {
 	});
 
 	it('practises exactly the position picked in the list, also one that is not due', async () => {
-		store([moment(2), moment(160, { due: Date.now() + 1e9 })], []);
+		store([moment(2), moment(160, { box: 1, due: Date.now() + 1e9 })], []);
 		await render(Page);
-		await page
-			.getByRole('button', { name: /Zug 161/ })
-			.first()
-			.click();
-		await new Promise((done) => setTimeout(done, 50));
-		expect(repeatSession.queue.map((item) => item.move)).toEqual([160]);
+		await page.getByRole('button', { name: /^Zug 161 ·/ }).click();
+		expect(repeatSession.current?.move).toBe(160);
+		expect(mocked.goto).not.toHaveBeenCalled();
 	});
 
 	it('shows where the points go and opens a game for the analysis', async () => {
@@ -372,7 +364,10 @@ describe('KataGo-Training', () => {
 			.element(page.getByText('Die meisten Punkte verlierst du im Mittelspiel.'))
 			.toBeVisible();
 		expect(document.body.textContent).not.toContain('50');
-		await page.getByRole('button', { name: /1\. Dez\. · kim.*15,4 Punkte/ }).click();
+		// No exercise in it: the whole game is still at hand, by its own button.
+		await page.getByRole('button', { name: /1\. Dez\. · kim.*−15,4.*keine Aufgabe/ }).click();
+		expect(open).not.toHaveBeenCalled();
+		await page.getByRole('button', { name: 'Ganze Partie analysieren' }).click();
 		expect(open).toHaveBeenCalledWith(URL_1, undefined, { kataGo: true });
 	});
 
@@ -395,6 +390,7 @@ describe('KataGo-Training', () => {
 		store(
 			[
 				moment(20),
+				moment(30, { tried: 5 }),
 				moment(90, { box: 0, due: Date.now() - 1 }),
 				moment(95, { box: 2, due: later }),
 				moment(160, { box: 1, due: later })
@@ -402,19 +398,19 @@ describe('KataGo-Training', () => {
 			[]
 		);
 		await render(Page);
-		const list = page.getByRole('region', { name: 'Alle Aufgaben' });
+		const list = page.getByRole('region', { name: 'Partien und Aufgaben' });
+		await expect
+			.element(list.getByRole('button', { name: /andy1975 – kim.*2 von 5 sitzt/ }))
+			.toBeVisible();
+		await expect.element(list.getByRole('button', { name: /^Zug 31 .*Versucht/ })).toBeVisible();
 		const states = list.getByRole('group', { name: 'Lernstand' });
-		await expect.element(states.getByRole('button', { name: 'Alle 4' })).toBeVisible();
-		await expect.element(states.getByRole('button', { name: 'Neu 1' })).toBeVisible();
-		await expect.element(states.getByRole('button', { name: 'Wiederholen 1' })).toBeVisible();
-		await expect.element(states.getByRole('button', { name: 'Sitzt 2' })).toBeVisible();
-		// What you know does not come again (user, 15.12.2026): no date there.
-		await expect.element(list.getByText('Sitzt', { exact: true }).first()).toBeVisible();
-		expect(list.getByText(/wieder am/).query()).toBeNull();
+		for (const name of ['Alle 5', 'Neu 1', 'Versucht 1', 'Wiederholen 1', 'Sitzt 2']) {
+			await expect.element(states.getByRole('button', { name })).toBeVisible();
+		}
 		await states.getByRole('button', { name: 'Sitzt 2' }).click();
 		await list.getByRole('button', { name: 'Diese 2 Aufgaben üben' }).click();
 		expect(repeatSession.queue.map((item) => item.move).sort()).toEqual([160, 95]);
-		expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
+		expect(mocked.goto).not.toHaveBeenCalled();
 	});
 
 	it('imports SGF files with a preview, apart from the own KGS games (13.12.2026)', async () => {
@@ -477,7 +473,7 @@ describe('KataGo-Training', () => {
 		store([moment(2)], []);
 		await render(Page);
 		await expect.element(page.getByText(/gibt es in der Desktop-App/)).toBeVisible();
-		await expect.element(page.getByRole('button', { name: 'Großes Brett' })).toBeVisible();
+		await expect.element(page.getByRole('button', { name: 'Brett vergrößern' })).toBeVisible();
 		expect(page.getByRole('button', { name: 'Ordner öffnen' }).query()).toBeNull();
 	});
 
@@ -648,7 +644,7 @@ describe('KataGo-Training', () => {
 			const first = await render(Page);
 			click(first.container, 4, 4);
 			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
-			await page.getByRole('button', { name: 'Großes Brett' }).click();
+			await page.getByRole('button', { name: 'Brett vergrößern' }).click();
 			expect(mocked.goto).toHaveBeenCalledWith('/training?ueben=1');
 			await first.unmount();
 
@@ -663,11 +659,99 @@ describe('KataGo-Training', () => {
 			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
 			expect(page.getByRole('button', { name: 'Lösung zeigen' }).query()).toBeNull();
 			await back.unmount();
+		});
 
-			// "Zurück zur Liste" there ends the round: a new one begins.
-			repeatSession.left = true;
-			await render(Page);
+		it('choose a game or an exercise on the left, solve it on the right (user, 28.12.2026)', async () => {
+			const other = { game: 'text:x', url: null, title: 'Uli – Vera', sgf };
+			store(
+				[
+					moment(2, { sgf }),
+					moment(2, { ...other, box: 1, savedAt: 3 }),
+					moment(4, { ...other, savedAt: 3 })
+				],
+				[]
+			);
+			const { container } = await render(Page);
+			const list = page.getByRole('region', { name: 'Partien und Aufgaben' });
 			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+
+			// The game's first open position, not the one that sits.
+			const game = list.getByRole('button', { name: /Uli – Vera/ });
+			await game.click();
+			await expect.element(game).toHaveAttribute('aria-expanded', 'true');
+			await expect.element(page.getByText(/^Aufgabe 2 von 2: Zug 5/)).toBeVisible();
+
+			// Tried, then another one: the list says so, the answer is still there.
+			const five = list.getByRole('button', { name: /^Zug 5 ·/ });
+			await expect.poll(() => five.element().textContent).toContain('Neu');
+			click(container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await expect.poll(() => five.element().textContent).toContain('Versucht');
+			await list.getByRole('button', { name: /^Zug 3 ·/ }).click();
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+			await five.click();
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+
+			await page.getByRole('button', { name: 'Sitzt', exact: true }).click();
+			await expect.poll(() => game.element().textContent).toContain('2 von 2 sitzt');
+			await expect.element(list.getByText('1× geübt · 0× getroffen')).toBeVisible();
+			expect(mocked.goto).not.toHaveBeenCalled();
+		});
+
+		it('keeps an answer without a verdict when its game is chosen from the round', async () => {
+			two();
+			const { container } = await render(Page);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+			click(container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			// Another part of the game and back to this exercise.
+			repeatSession.open([keptMoments.list.find((item) => item.move === 2)!], keptMoments.list[0]);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+		});
+
+		it('on a narrow window the board is right below the chosen game', async () => {
+			media.narrow = true;
+			try {
+				store(
+					[moment(2, { sgf }), moment(4, { game: 'text:x', url: null, title: 'Uli – Vera', sgf })],
+					[]
+				);
+				await render(Page);
+				const list = page.getByRole('region', { name: 'Partien und Aufgaben' });
+				await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+				expect(list.getByRole('button', { name: /Uli – Vera/ }).query()).toBeNull();
+				await list.getByRole('button', { name: 'Andere Partie wählen (1)' }).click();
+				await list.getByRole('button', { name: /Uli – Vera/ }).click();
+				await expect.element(page.getByText(/^Aufgabe 1 von 1: Zug 5/)).toBeVisible();
+				expect(list.getByRole('button', { name: /andy1975 – kim/ }).query()).toBeNull();
+			} finally {
+				media.narrow = false;
+			}
+		});
+
+		it('counts in the game chosen in the list', async () => {
+			const record = long(120).replace('PW[kim]', 'PW[kim]RE[B+3.5]KM[6.5]');
+			const fetched = vi
+				.spyOn(globalThis, 'fetch')
+				.mockImplementation((input) =>
+					Promise.resolve(
+						input === URL_1 ? new Response(record) : new Response('', { status: 404 })
+					)
+				);
+			store([moment(2, { sgf })], []);
+			await render(Page);
+			const list = page.getByRole('region', { name: 'Partien und Aufgaben' });
+			const game = list.getByRole('button', { name: /andy1975 – kim/ });
+			// Open already (it is due): closed, and chosen.
+			await game.click();
+			await game.click();
+			await page.getByRole('button', { name: 'Zählen', exact: true }).click();
+			await expect.element(page.getByText(/^Stelle 1 von 3/)).toBeVisible();
+			expect(fetched).toHaveBeenCalledWith(URL_1, expect.anything());
+			await expect.element(page.getByText('In welcher Partie zählen?')).toBeVisible();
+			// Exercises again.
+			await page.getByRole('button', { name: /^Alle Phasen/ }).click();
+			await expect.element(page.getByText(/^Aufgabe 1 von 1: Zug 3/)).toBeVisible();
 		});
 
 		it('makes room for your own game, without KataGo', async () => {
