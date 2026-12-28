@@ -10,7 +10,8 @@ vi.mock('$app/navigation', () => ({ goto }));
 const { default: LiveStreamPlayer } = await import('./LiveStreamPlayer.svelte');
 const { default: StreamEmbed } = await import('./StreamEmbed.svelte');
 
-const today = new Date().toISOString().slice(0, 10);
+// The local day, as the app reads it: in UTC it is still yesterday after midnight.
+const today = new Date().toLocaleDateString('sv-SE');
 const event = (extra: Partial<TvEvent> = {}): TvEvent => ({
 	id: 'cup',
 	name: 'Herbstpokal',
