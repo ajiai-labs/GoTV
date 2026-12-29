@@ -5,8 +5,11 @@ import { desk } from './desk.svelte.ts';
 
 async function box(room: number, height: number) {
 	await page.viewport(1200, height);
-	await vi.waitFor(() => expect(window.innerHeight).toBe(height));
 	desk.beside = true;
+	// Until the desk knows the new height: WebKit reports the resize later than
+	// the size itself (CI, 29.12.2026). Here only the height limits the board.
+	desk.room = 5000;
+	await vi.waitFor(() => expect(desk.boardMax).toBe(height - 60));
 	desk.room = room;
 	desk.base = Math.min(room, 1384);
 }

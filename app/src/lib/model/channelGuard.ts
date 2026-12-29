@@ -74,6 +74,33 @@ export function saveChannelGuardState(state: ChannelGuardState) {
 	}
 }
 
+// What a restored state missed: the browser stores it only as the page goes and
+// may not get it done, the gate's channels are stored at once. Without this a
+// game left and over long ago counted as your own running one after a reload:
+// KataGo answered nothing, no update went in (user, 29.12.2026).
+export function missedMessages(
+	known: ChannelGuardState | null,
+	members: Array<number>
+): Array<KgsMessage> {
+	if (!known) return [];
+	const offAllLists = new Set(
+		known.listedIn.filter(([, lists]) => !lists.length).map(([id]) => id)
+	);
+	const left = isIdList(known.left) ? known.left : [];
+	return members.flatMap((channelId) => {
+		const type = known.closed.includes(channelId)
+			? 'CLOSE'
+			: left.includes(channelId)
+				? 'UNJOIN'
+				: null;
+		if (!type) return [];
+		return [
+			...(offAllLists.has(channelId) ? [{ type: 'GAME_OVER', channelId }] : []),
+			{ type, channelId }
+		];
+	});
+}
+
 export class ChannelGuard {
 	private joined = new Set<number>();
 	private joining = new Map<number, number>();
@@ -111,7 +138,7 @@ export class ChannelGuard {
 		this.closed = new Set(state?.closed ?? []);
 		this.left = new Set(isIdList(state?.left) ? state.left : []);
 		this.listedIn = new Map((state?.listedIn ?? []).map(([id, lists]) => [id, new Set(lists)]));
-		for (const id of this.closed) this.joined.delete(id);
+		for (const id of [...this.closed, ...this.left]) this.joined.delete(id);
 		this.onChange?.();
 	}
 

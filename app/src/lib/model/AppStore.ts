@@ -81,7 +81,9 @@ export class AppStore {
 			});
 		}
 
-		set(saveKey, saveState);
+		void (async () => set(saveKey, saveState))().catch((err: unknown) =>
+			console.warn('Unable to save app state: ', err)
+		);
 	};
 	restoreSavedState = (saveKey: string, done: (arg0: AppState) => any) => {
 		const prevState = this.getState();

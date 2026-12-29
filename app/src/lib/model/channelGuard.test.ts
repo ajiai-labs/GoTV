@@ -1,7 +1,7 @@
 // KGS ends the whole session on a join or unjoin for a channel it does not
 // know - the cases found in the review of 26.11.2026.
 import { describe, expect, it } from 'vitest';
-import { ChannelGuard } from './channelGuard';
+import { ChannelGuard, missedMessages } from './channelGuard';
 import { handleMessage, getInitialState } from './index';
 
 const join = (channelId: number) => ({ type: 'JOIN_REQUEST', channelId });
@@ -77,6 +77,28 @@ describe('channel guard', () => {
 		expect(after.allow(join(9))).toBe(false); // already asked
 		now = 25_000; // no answer: may ask again
 		expect(after.allow(join(9))).toBe(true);
+	});
+
+	it('finds what a restored state missed: a game left meanwhile, a closed channel (29.12.2026)', () => {
+		const gate = new ChannelGuard();
+		for (const channelId of [7, 8, 9, 10]) gate.observe({ type: 'GAME_JOIN', channelId });
+		gate.observe({ type: 'GAME_LIST', channelId: 1, games: [{ channelId: 7 }, { channelId: 8 }] });
+		gate.observe({ type: 'GAME_CONTAINER_REMOVE_GAME', channelId: 1, gameId: 7 });
+		gate.observe({ type: 'UNJOIN', channelId: 7 });
+		gate.observe({ type: 'UNJOIN', channelId: 8 });
+		gate.observe({ type: 'CLOSE', channelId: 9 });
+		expect(missedMessages(gate.toJSON(), [7, 8, 9, 10])).toEqual([
+			{ type: 'GAME_OVER', channelId: 7 },
+			{ type: 'UNJOIN', channelId: 7 },
+			{ type: 'UNJOIN', channelId: 8 },
+			{ type: 'CLOSE', channelId: 9 }
+		]);
+		expect(missedMessages(null, [7])).toEqual([]);
+		// Nothing goes to a channel we left either.
+		const after = new ChannelGuard();
+		after.restore(gate.toJSON(), [7, 10]);
+		expect(after.isJoined(7)).toBe(false);
+		expect(after.isJoined(10)).toBe(true);
 	});
 
 	it('tells every change, so the owner window can store it', () => {

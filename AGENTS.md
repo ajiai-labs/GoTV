@@ -39,6 +39,10 @@ Codex (`gpt-6.2-sol`), MiniMax M4 (beide: nicht abgenommen) und DeepSeek V4 Pro 
 KataGo rechnete beim Nachspielen auch während der eigenen Partie; jetzt sperrt `KataGoEngine.setLocked` (gesetzt in
 `routes/+layout.svelte`) jede Rechnung an EINER Stelle - neue KataGo-Funktionen brauchen dafür nichts Eigenes.
 Ungeprüft an echtem KGS: die laufende Partie nach der Anmeldung von Hand.
+**Beendete Partie galt nach dem Neuladen als laufend (Bild des Nutzers, 29.12.):** KataGo blieb gesperrt, Updates ebenso. Der
+beim Schließen gespeicherte Zustand (IndexedDB, asynchron) war von mitten in der Partie; die Kanal-Schranke (localStorage)
+wusste es besser. Jetzt spielt `missedMessages` (`channelGuard.ts`) nach dem Laden nach, was fehlt, und der Zustand wird bei
+`GAME_JOIN`/`GAME_OVER`/`UNJOIN` sofort gespeichert. Tests: `staleState.test.ts`.
 **Logs 20.-29.12.:** KGS meldet nach rund einer Stunde ohne eigene Aktion ab (sechsmal, 60-61 Min. nach der letzten Anfrage;
 `ROOM_NAMES_REQUEST` zählt nicht), rund 11 Min. vorher kommt `IDLE_WARNING`, das GoTV nicht auswertet. „Einmal sehr langsam“
 (Nutzer, ohne Uhrzeit): kein KGS-Grund gefunden. **Keine Tests, Builds oder Browser-Läufe, während der Nutzer spielt**

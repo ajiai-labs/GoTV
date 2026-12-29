@@ -12,6 +12,7 @@
 - Meldet KGS dich mitten in der Partie ab, öffnet sich deine laufende Partie nach dem Anmelden von Hand wieder. Hat der
   Gegner die Verbindung verloren, sagt GoTV das und wartet auf ihn.
 - **KataGo rechnet nie, während du selbst auf KGS spielst** – jetzt auch nicht beim Nachspielen. Danach geht es weiter.
+- Eine beendete Partie gilt nach dem Neuladen nicht mehr als laufend. Das hielt KataGo und Updates auf.
 - Eine Antwort ohne „Sitzt“ oder „Später wiederholen“ bleibt erhalten, wenn du zwischendurch eine andere Partie wählst.
 
 ## Desktop 0.4.21 (28.12.2026)

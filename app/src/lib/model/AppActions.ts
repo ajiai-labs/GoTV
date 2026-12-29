@@ -15,7 +15,12 @@ import {
 import { isGamePlayer, isGamePlaying, isGameProposalPlayer, proposalsEqual } from './game';
 import { playGameStart, playMessage } from '../sound/gameSounds';
 import { isChatForMe, newChatAuthors } from './chatSound';
-import { ChannelGuard, loadChannelGuardState, saveChannelGuardState } from './channelGuard';
+import {
+	ChannelGuard,
+	loadChannelGuardState,
+	saveChannelGuardState,
+	missedMessages
+} from './channelGuard';
 import { buildDetailsChange } from './user';
 import { CHALLENGE_TEXT_MAX, CHAT_MAX } from './kgsLimits';
 import {
@@ -253,6 +258,10 @@ export class AppActions {
 	onRestoreAppState = () => {
 		this._store.restoreSavedState(APP_STATE_SAVE_KEY, (appState) => {
 			this._client.setState(appState.clientState);
+			if (appState.clientState.status === 'loggedIn') {
+				const missed = missedMessages(loadChannelGuardState(), this._joinedChannels());
+				if (missed.length) this._store.dispatch(missed);
+			}
 			// The same KGS session goes on (F5): the channels it is in and what
 			// the gate knew before the reload.
 			this._restoreChannels();
@@ -335,6 +344,12 @@ export class AppActions {
 			if (msg.type === 'UNJOIN' && typeof msg.channelId === 'number') {
 				if (this._gameViews.has(msg.channelId)) this._joinForViews(msg.channelId);
 			}
+		}
+
+		// A game began, ended or was left: stored now, not only as the page goes
+		// (see missedMessages).
+		if (msgs.some((msg) => ['GAME_JOIN', 'GAME_OVER', 'UNJOIN'].includes(msg.type))) {
+			this.onSaveAppState();
 		}
 
 		for (const msg of msgs) {
