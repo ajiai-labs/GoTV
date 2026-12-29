@@ -126,128 +126,6 @@
       "country": "HR"
     },
     {
-      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
-      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
-      "date_start": "2026-11-29",
-      "start": "2026-11-29T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Valerii K"
-      ],
-      "ogs_game_ids": [
-        92926202,
-        92927021,
-        92928032,
-        92928733
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
-      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
-      "date_start": "2026-12-01",
-      "start": "2026-12-01T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Lukan",
-        "ben0"
-      ],
-      "ogs_game_ids": [
-        92981749,
-        92983181,
-        92984292,
-        92985185,
-        92986018
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-06-frejlak-debarre",
-      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
-      "date_start": "2026-12-06",
-      "start": "2026-12-06T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "Siasio"
-      ],
-      "ogs_game_ids": [
-        93123915,
-        93125192,
-        93125931
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-13-kravets-woo",
-      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
-      "date_start": "2026-12-13",
-      "start": "2026-12-13T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_players": [
-        "AndriiKravets"
-      ],
-      "ogs_game_ids": [
-        93324088,
-        93325125,
-        93325898,
-        93326841
-      ]
-    },
-    {
-      "id": "speedgo-2026-12-20-dai-komin",
-      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
-      "date_start": "2026-12-20",
-      "start": "2026-12-20T18:00:00+01:00",
-      "duration_minutes": 180,
-      "platform": "twitch",
-      "stream_url": "https://www.twitch.tv/europeangofederation",
-      "channel": {
-        "platform": "twitch",
-        "id": "europeangofederation"
-      },
-      "region": "intl",
-      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
-      "source": "speedgo",
-      "ogs_game_ids": [
-        93521534,
-        93522365,
-        93523135
-      ]
-    },
-    {
       "id": "twitch-egf-b24bbdfe-e392-4305-b52d-e59799c2035b",
       "name": "Speed Go Championship | Artem Kachanovskyi 3p vs  Rémi Campagnie 6d | Live with Lukas Kraemer 6d",
       "date_start": "2026-11-01",
@@ -1084,6 +962,207 @@
       "country": "DE",
       "city": "Dörverden",
       "place": "Tagungshaus Drübberholz, Drübber 4"
+    },
+    {
+      "id": "speedgo-2026-11-29-krushelnytskyi-dobranis",
+      "name": "Speed Go Championship: Valerii Krushelnytskyi 7d – Denis Dobranis 6d",
+      "date_start": "2026-11-29",
+      "start": "2026-11-29T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Valerii K"
+      ],
+      "ogs_game_ids": [
+        92926202,
+        92927021,
+        92928032,
+        92928733
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-01-podpera-drean-guenaizia",
+      "name": "Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Guénaïzia 1p",
+      "date_start": "2026-12-01",
+      "start": "2026-12-01T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Lukan",
+        "ben0"
+      ],
+      "ogs_game_ids": [
+        92981749,
+        92983181,
+        92984292,
+        92985185,
+        92986018
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-06-frejlak-debarre",
+      "name": "Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d",
+      "date_start": "2026-12-06",
+      "start": "2026-12-06T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Siasio"
+      ],
+      "ogs_game_ids": [
+        93123915,
+        93125192,
+        93125931
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-13-kravets-woo",
+      "name": "Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d",
+      "date_start": "2026-12-13",
+      "start": "2026-12-13T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "AndriiKravets"
+      ],
+      "ogs_game_ids": [
+        93324088,
+        93325125,
+        93325898,
+        93326841
+      ]
+    },
+    {
+      "id": "speedgo-2026-12-20-dai-komin",
+      "name": "Speed Go Championship: Junfu Dai 8d – Jan Komin 5d",
+      "date_start": "2026-12-20",
+      "start": "2026-12-20T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Achtelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_game_ids": [
+        93521534,
+        93522365,
+        93523135
+      ]
+    },
+    {
+      "id": "speedgo-2027-01-05-kachanovskyi-debarre",
+      "name": "Speed Go Championship: Artem Kachanovskyi 3p – Thomas Debarre 7d",
+      "date_start": "2027-01-05",
+      "start": "2027-01-05T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Viertelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "artem92",
+        "ThomasDeb"
+      ]
+    },
+    {
+      "id": "speedgo-2027-01-10-kravets-podpera",
+      "name": "Speed Go Championship: Andrii Kravets 4p – Lukáš Podpěra 7d",
+      "date_start": "2027-01-10",
+      "start": "2027-01-10T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Viertelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "AndriiKravets",
+        "Lukan"
+      ]
+    },
+    {
+      "id": "speedgo-2027-01-17-dai-jabarin",
+      "name": "Speed Go Championship: Junfu Dai 8d – Ali Jabarin 3p",
+      "date_start": "2027-01-17",
+      "start": "2027-01-17T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Viertelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "Avtikh"
+      ]
+    },
+    {
+      "id": "speedgo-2027-01-24-surma-krushelnytskyi",
+      "name": "Speed Go Championship: Mateusz Surma 4p – Valerii Krushelnytskyi 7d",
+      "date_start": "2027-01-24",
+      "start": "2027-01-24T18:00:00+01:00",
+      "duration_minutes": 180,
+      "platform": "twitch",
+      "stream_url": "https://www.twitch.tv/europeangofederation",
+      "channel": {
+        "platform": "twitch",
+        "id": "europeangofederation"
+      },
+      "region": "intl",
+      "notes": "Viertelfinale, Best of five. Die Partien laufen auf online-go.com (OGS).",
+      "source": "speedgo",
+      "ogs_players": [
+        "mateusz.surma1995",
+        "Valerii K"
+      ]
     }
   ],
   "channels": [
@@ -1175,9 +1254,21 @@
   "videos": [
     {
       "channel": "jupptube-youtube",
+      "video_id": "fPHUC97JRqU",
+      "title": "von wegen weiße Weste...",
+      "published": "2026-12-29T11:55:58Z"
+    },
+    {
+      "channel": "nihonkiin-youtube",
+      "video_id": "8n01Bskzu48",
+      "title": "【雑談Live】詰碁王決定戦2026/東京（出演：河野臨九段と奥田あや五段、ほか）",
+      "published": "2026-12-29T03:33:22Z"
+    },
+    {
+      "channel": "jupptube-youtube",
       "video_id": "4nuLoNyr-vc",
       "title": "Hält Waldorfs weiße Weste?",
-      "published": "2026-12-28T10:55:19Z"
+      "published": "2026-12-28T18:45:21Z"
     },
     {
       "channel": "jupptube-youtube",
@@ -1232,18 +1323,6 @@
       "video_id": "sS_uLFQmuPo",
       "title": "【有志棋士応援】第2回新韓銀行世界棋仙戦【2026/12/19】",
       "published": "2026-12-19T07:22:47Z"
-    },
-    {
-      "channel": "nihonkiin-youtube",
-      "video_id": "NwvOFtsmRp0",
-      "title": "【第4局1日目】第51期棋聖戦挑戦手合七番勝負【芝野虎丸棋聖 vs 一力遼九段】",
-      "published": "2026-12-18T07:39:36Z"
-    },
-    {
-      "channel": "jupptube-youtube",
-      "video_id": "7kyuMGmEeNo",
-      "title": "Viele Gruppen machen viele Punkte??",
-      "published": "2026-12-17T16:00:16Z"
     },
     {
       "channel": "egf-youtube",
