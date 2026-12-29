@@ -413,6 +413,19 @@ export class KataGoEngine {
 		return this._modelEpoch;
 	}
 
+	// Your own KGS game runs: KataGo answers nothing, wherever it is asked, and
+	// leaves the graphics memory (Sol's review, 29.12.2026: Nachspielen still
+	// searched). Set by the layout; what was being computed ends as canceled.
+	_locked: boolean = false;
+
+	setLocked(locked: boolean) {
+		if (locked === this._locked) return;
+		this._locked = locked;
+		if (!locked) return;
+		this._failAll(new Error('canceled'));
+		if (this._worker) this._endWorker();
+	}
+
 	_openCount: number = 0;
 	// How often KataGo was ended: its search trees are gone then.
 	_ended: number = 0;
@@ -523,6 +536,7 @@ export class KataGoEngine {
 		background: boolean = false,
 		options: AnalyzeOptions = {}
 	): Promise<KataGoAnalysis> {
+		if (this._locked) return Promise.reject(new Error(t('replay.training.ownGame')));
 		const worker = this._getWorker();
 
 		const position = getKataGoPosition(tree, nodeId);
@@ -610,6 +624,7 @@ export class KataGoEngine {
 		rules: string,
 		group?: string
 	): Promise<Array<Record<string, any>>> {
+		if (this._locked) return Promise.reject(new Error(t('replay.training.ownGame')));
 		const worker = this._getWorker();
 
 		const id = this._nextId++;

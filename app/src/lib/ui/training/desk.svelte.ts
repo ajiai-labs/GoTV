@@ -18,6 +18,8 @@ const LIST_LINE = 26;
 // The grip and the text beside the board: at least, and where there is room.
 const SIDE_MIN = 210;
 const SIDE = 280;
+// Without the list: from this width on the text is beside the board.
+const SPLIT_MIN = 540;
 
 function load(key: string): number | null {
 	try {
@@ -54,6 +56,12 @@ class Desk {
 		this.beside ? Math.max(LIST_MIN, Math.min(LIST_SHARE_MAX, this.#list) * this.base) : 0
 	);
 
+	// Text beside the board, with the grips; else below it and no grips. Beside
+	// the list always where all three fit (Sol's review, 29.12.2026: a wider
+	// list made the board jump to the whole width).
+	readonly split = $derived(
+		this.room >= (this.beside ? LIST_MIN + LIST_LINE + SIDE_MIN + BOARD_MIN : SPLIT_MIN)
+	);
 	readonly boardMin = BOARD_MIN;
 	readonly boardMax = $derived(
 		Math.max(
@@ -92,6 +100,8 @@ class Desk {
 	);
 
 	setBoard(pixels: number) {
+		// At its largest already: a bigger size from a wider window stays.
+		if (pixels >= this.boardMax && this.#boardWanted >= this.boardMax) return;
 		const size = Math.min(this.boardMax, Math.max(BOARD_MIN, pixels));
 		this.#board = Math.min(1, size / this.#height);
 		save(BOARD_KEY, this.#board);
@@ -100,6 +110,7 @@ class Desk {
 	// A wider list takes from the board only once the page cannot get wider.
 	setList(pixels: number) {
 		if (!this.base) return;
+		if (pixels >= this.listMax && this.#listWanted >= this.listMax) return;
 		const size = Math.min(this.listMax, Math.max(LIST_MIN, pixels));
 		const left = this.room - this.#line - SIDE_MIN - size;
 		if (this.board > left) this.setBoard(left);

@@ -16,7 +16,7 @@ export function gameOpener(
 		const state = repeatSession.states[index];
 		if (state) repeatSession.states[index] = { ...state, revealed: true };
 		// Not answered yet: the game from its beginning, not KataGo's move there.
-		const at = state ? move : undefined;
+		const at = state ? move : 0;
 		if (url) app.openReplay(url, at, { kataGo: true });
 		else if (copy) app.openSgfText(copy, at);
 	};

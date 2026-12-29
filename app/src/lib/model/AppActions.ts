@@ -109,6 +109,31 @@ export class AppActions {
 		return !!game && !!game.over && !isReviewGame(game);
 	};
 
+	// The same for a rejoin by time stamp after logging in again: the archive,
+	// read just before, may already know the final result (29.12.2026).
+	_rejoinsFinishedGame = (msg: KgsMessage): boolean => {
+		if (msg.type !== 'JOIN_GAME_BY_ID' || typeof msg.timestamp !== 'string') return false;
+		if (!this._rejoinedGames.has(msg.timestamp)) return false;
+		const state = this._store.getState();
+		const mine = state.gameSummariesByUser[state.currentUser?.name ?? ''] ?? [];
+		const over = mine.some((game) => game.timestamp === msg.timestamp && hasFinalScore(game.score));
+		if (over) this._rejoinedGames.delete(msg.timestamp);
+		return over;
+	};
+	// My running game is being joined again since the login (JOIN_GAME_BY_ID on
+	// its way): asked for by hand meanwhile, it shows once KGS answers - no
+	// second join (Sol's review, 29.12.2026).
+	_showsWhenRejoined = (gameId: number | string): boolean => {
+		const stamp =
+			typeof gameId === 'string'
+				? gameId
+				: this._store.getState().gamesById[gameId]?.summary?.timestamp;
+		const at = stamp ? this._rejoinedGames.get(stamp) : undefined;
+		if (!stamp || at === undefined || Date.now() - at >= LOAD_JOIN_GRACE_MS) return false;
+		this._showRejoined.add(stamp);
+		return true;
+	};
+
 	// A game we only watch has ended: leave it at once. KGS closes the
 	// channel of a finished game once its last people have gone, and a client
 	// still inside is logged out with "Unknown channel" (seven times on
@@ -133,6 +158,10 @@ export class AppActions {
 	// Logging in again by itself after a KGS internal error (autoRelogin.ts).
 	_reloginBudget = new ReloginBudget();
 	_reloginTimer: ReturnType<typeof setTimeout> | null = null;
+	// The login under way was GoTV's own. Not told from the timer: after a
+	// refused saved password a login by hand came while it still ran, and the
+	// running game was not shown (MiniMax' review, 29.12.2026).
+	_loginByItself = false;
 	// My running games when the session broke, for the next login - by itself
 	// or by hand.
 	_resume: { name: string; at: number; timestamps: Array<string> } | null = null;
@@ -169,7 +198,8 @@ export class AppActions {
 		// closed meanwhile, no join of a game that ended meanwhile.
 		client.sendCheck = (msg) =>
 			!(typeof msg.channelId === 'number' && this._channels.isClosed(msg.channelId)) &&
-			!this._joinsFinishedGame(msg);
+			!this._joinsFinishedGame(msg) &&
+			!this._rejoinsFinishedGame(msg);
 		// A state taken over from another window: the same KGS session goes on,
 		// with what the gate knew there (closed channels, open requests).
 		this._restoreChannels();
@@ -394,6 +424,7 @@ export class AppActions {
 		}
 	};
 	onLogin = (username: string | null | undefined, password: string | null | undefined) => {
+		this._loginByItself = false;
 		if (!username || !password) {
 			this._store.dispatch({
 				type: 'LOGIN_FAILED_MISSING_INFO'
@@ -430,6 +461,7 @@ export class AppActions {
 						return;
 					}
 					this.onLogin(login.username, login.password);
+					this._loginByItself = true;
 					// No answer (network gone): the windows may close after all.
 					this._reloginTimer = setTimeout(() => {
 						this._reloginTimer = null;
@@ -447,7 +479,8 @@ export class AppActions {
 		const state = this._store.getState();
 		// Logged in again after the session broke, by itself or by hand: back
 		// into my running games (KGS gives them their old channel).
-		const byItself = !!this._reloginTimer;
+		const byItself = this._loginByItself;
+		this._loginByItself = false;
 		if (byItself) markRelogin();
 		if (this._reloginTimer) clearTimeout(this._reloginTimer);
 		this._reloginTimer = null;
@@ -561,6 +594,8 @@ export class AppActions {
 			this.onChangeNav('play');
 			return;
 		}
+
+		if (this._showsWhenRejoined(gameId)) return;
 
 		let players;
 		// Only a game that is played is "ours" to play on Spielen; a review of
@@ -1765,6 +1800,8 @@ export class AppActions {
 		// Not known yet (no clocks): wait for the next state.
 		if (!game || (!game.adjourned && !Object.keys(game.clocks ?? {}).length)) return false;
 		this._rejoinedChannels.delete(channel);
+		// Open here, only the opponent left again: loading would be refused.
+		if (this._store.getState().loadedGames?.[channel]) return false;
 		return isAdjournedGame(game);
 	};
 	// The channel of my own running game with this time stamp that I am in.

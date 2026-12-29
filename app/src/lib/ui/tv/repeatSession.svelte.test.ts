@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { keptMoments } from './keptMoments.svelte.ts';
 import { repeatSession } from './repeatSession.svelte.ts';
 import type { KeptMoment } from '#lib/model/learningMoments.ts';
+import type { TrainingSnapshot } from './training.svelte.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const moment = (move: number, due: number): KeptMoment => ({
@@ -51,6 +52,77 @@ describe('repeatSession', () => {
 		expect(stored(2)).toMatchObject({ box: 1, due: now });
 		expect(stored(5)).toMatchObject({ box: 0, due: now + 10 * 60 * 1000 });
 		expect(stored(3)).toMatchObject({ due: now + DAY });
+	});
+
+	const answered = (tries: number) =>
+		({
+			nodeId: 1,
+			answer: { guess: { x: 3, y: 3 }, rating: null, ratingStatus: 'failed' },
+			tries: [],
+			tried: tries
+		}) as unknown as TrainingSnapshot;
+
+	it('keeps an answer without a verdict while you look at another game (Sol, 29.12.2026)', () => {
+		const a = moment(1, 0);
+		const b = { ...moment(2, 0), game: 'game:kgs-2' };
+		keptMoments.keep(a);
+		keptMoments.keep(b);
+		repeatSession.open([a], a);
+		repeatSession.report(0, answered(1));
+		repeatSession.open([b], b);
+		expect(repeatSession.states).toEqual({});
+		repeatSession.open([a], a);
+		expect(repeatSession.states[0]).toEqual(answered(1));
+		// With a verdict it is done: next time from the beginning.
+		repeatSession.answer('known');
+		repeatSession.open([b], b);
+		repeatSession.open([a], a);
+		expect(repeatSession.states).toEqual({});
+	});
+
+	it('takes a forgotten exercise out of the round, the others keep their place (Sol, 29.12.2026)', () => {
+		const list = [moment(1, 0), moment(2, 0), moment(3, 0)];
+		list.forEach((item) => keptMoments.keep(item));
+		repeatSession.open(list, list[0]);
+		repeatSession.answer('known');
+		repeatSession.report(1, answered(2));
+		const { serial } = repeatSession;
+		repeatSession.forget('game:kgs-1', 2);
+		expect(keptMoments.list.map((item) => item.move)).not.toContain(2);
+		expect(repeatSession.queue.map((item) => item.move)).toEqual([1, 3]);
+		expect(repeatSession.current?.move).toBe(3);
+		expect(repeatSession.states[1]).toBeUndefined();
+		expect(repeatSession.serial).toBe(serial + 1); // a new board for the next one
+		repeatSession.forget('game:kgs-1', 1);
+		expect(repeatSession.current?.move).toBe(3);
+		expect(repeatSession.results).toEqual([]);
+		repeatSession.forget('game:kgs-1', 3);
+		expect(repeatSession.active).toBe(false);
+		expect(repeatSession.finished).toBe(false);
+	});
+
+	it('a second click on the game you count in keeps the round (DeepSeek, 29.12.2026)', () => {
+		repeatSession.countIn('url:/a.sgf');
+		const request = repeatSession.countRequest;
+		repeatSession.countIn('url:/a.sgf');
+		expect(repeatSession.countRequest).toBe(request);
+		repeatSession.countIn('url:/b.sgf');
+		expect(repeatSession.countRequest).toEqual({ key: 'url:/b.sgf' });
+		repeatSession.countIn('url:/a.sgf');
+		expect(repeatSession.countRequest).toEqual({ key: 'url:/a.sgf' });
+	});
+
+	it('"Versucht" never overwrites a verdict from another window (Sol, 29.12.2026)', () => {
+		const a = moment(1, 0);
+		keptMoments.keep(a);
+		repeatSession.open([a], a);
+		// Another window stored "Sitzt"; its event has not arrived here yet.
+		const text = localStorage.getItem('gotv.reviewMoments')!.replace('"box":0', '"box":1');
+		expect(text).toContain('"box":1');
+		localStorage.setItem('gotv.reviewMoments', text);
+		repeatSession.report(0, answered(1));
+		expect(keptMoments.list[0]).toMatchObject({ box: 1 });
+		expect(keptMoments.list[0].tried).toBeGreaterThan(0);
 	});
 
 	it('practises one picked position, also when nothing is due', () => {

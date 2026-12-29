@@ -28,10 +28,14 @@
 	} = $props();
 
 	let dragging = $state(false);
+	// The pointer that took hold: a second finger changes nothing.
+	let held: number | null = null;
 
 	function down(event: PointerEvent) {
 		event.preventDefault();
+		if (dragging) return;
 		dragging = true;
+		held = event.pointerId;
 		onstart?.(event.clientX);
 		const target = event.currentTarget as HTMLElement;
 		// Keeps the drag when the pointer passes over an iframe or the board.
@@ -39,11 +43,13 @@
 	}
 
 	function move(event: PointerEvent) {
-		if (dragging) onpointer(event.clientX);
+		if (dragging && event.pointerId === held) onpointer(event.clientX);
 	}
 
 	function up(event: PointerEvent) {
+		if (event.pointerId !== held) return;
 		dragging = false;
+		held = null;
 		(event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
 	}
 

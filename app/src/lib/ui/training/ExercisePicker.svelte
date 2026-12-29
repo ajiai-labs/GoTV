@@ -258,7 +258,7 @@
 										class="forget"
 										aria-label={t('replay.moments.forget', { move: moment.move + 1 })}
 										title={t('replay.moments.forget', { move: moment.move + 1 })}
-										onclick={() => keptMoments.forget(moment.game, moment.move)}
+										onclick={() => repeatSession.forget(moment.game, moment.move)}
 									>
 										×
 									</button>

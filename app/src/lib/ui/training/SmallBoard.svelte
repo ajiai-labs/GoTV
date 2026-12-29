@@ -23,12 +23,12 @@
 	}
 </script>
 
-<div class="grid" style:--board-size="{desk.board}px">
+<div class="grid" class:split={desk.split} style:--board-size="{desk.board}px">
 	<div class="board">
 		{@render board?.()}
 		<div class="below"><BoardGrip /></div>
 	</div>
-	<div class="split">
+	<div class="grip">
 		<Splitter
 			label={t('game.screen.splitter')}
 			valuenow={desk.board}
@@ -56,7 +56,7 @@
 		max-width: calc(100dvh - 60px);
 	}
 
-	.split,
+	.grip,
 	.below {
 		display: none;
 	}
@@ -69,29 +69,27 @@
 		min-width: 0;
 	}
 
-	/* Beside each other where both have room (TrainingToday.svelte). */
-	@container practice (min-width: 540px) {
-		.grid {
-			grid-template-columns: var(--board-size) 18px minmax(0, 1fr);
-			gap: 0;
-		}
+	/* Beside each other where both have room. */
+	.grid.split {
+		grid-template-columns: var(--board-size) 18px minmax(0, 1fr);
+		gap: 0;
+	}
 
-		.below {
-			display: block;
-		}
+	.split .below {
+		display: block;
+	}
 
-		.split {
-			display: flex;
-			align-self: stretch;
-			justify-content: center;
-		}
+	.split .grip {
+		display: flex;
+		align-self: stretch;
+		justify-content: center;
+	}
 
-		.split > :global(.splitter) {
-			height: 100%;
-		}
+	.grip > :global(.splitter) {
+		height: 100%;
+	}
 
-		.side {
-			padding-left: 6px;
-		}
+	.split .side {
+		padding-left: 6px;
 	}
 </style>

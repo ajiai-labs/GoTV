@@ -103,3 +103,9 @@ Im Chromium-Profil des Nutzers fehlen alle Trainingsdaten (`gotv.trainingGames`,
 angelegt, der älteste Eintrag im Verbindungsbericht ist vom 22.12., `exit_type` steht auf „Crashed“; IndexedDB (b18, 94 MB)
 blieb erhalten. Vermutlich hat Chromium die Datenbank nach einem Absturz verworfen (nicht bewiesen). GoTV selbst löscht diese
 Schlüssel nirgends. Eine Sicherung gibt es nur von Hand („Meine Daten“). Die geholten SGFs liegen noch in `partien/`.
+
+## „Warte auf NAME“, wenn der Gegner zurückkommt (29.12.2026, MiniMax)
+
+Verlässt der Gegner die eigene laufende Partie, gilt sie als geladen (`loadedGames`, `model/game/message.ts`). Kommt er zurück
+und bliebe die Partie bei KGS trotzdem vertagt, stünde weiter „Warte auf NAME“ statt „Fortsetzen“ da. In den Protokollen
+nicht vorgekommen; Schließen und neu Öffnen löst es.

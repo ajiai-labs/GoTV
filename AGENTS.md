@@ -34,7 +34,15 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 ## Letzter Stand (29.12.2026)
 
 **Erledigt (29.12.):** Desktop-Release **0.4.22** (Nutzer: „kannst du Committen, pushen und taggen“). Enthalten: `CHANGELOG.md`.
-Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: die laufende Partie nach der Anmeldung von Hand.
+Codex (`gpt-6.2-sol`), MiniMax M4 (beide: nicht abgenommen) und DeepSeek V4 Pro (abgenommen) prüften
+`desktop-v0.4.21..2614b6b`; die bestätigten Befunde sind behoben (die Korrekturen selbst hat niemand gegengeprüft). Wichtigster:
+KataGo rechnete beim Nachspielen auch während der eigenen Partie; jetzt sperrt `KataGoEngine.setLocked` (gesetzt in
+`routes/+layout.svelte`) jede Rechnung an EINER Stelle - neue KataGo-Funktionen brauchen dafür nichts Eigenes.
+Ungeprüft an echtem KGS: die laufende Partie nach der Anmeldung von Hand.
+**Logs 20.-29.12.:** KGS meldet nach rund einer Stunde ohne eigene Aktion ab (sechsmal, 60-61 Min. nach der letzten Anfrage;
+`ROOM_NAMES_REQUEST` zählt nicht), rund 11 Min. vorher kommt `IDLE_WARNING`, das GoTV nicht auswertet. „Einmal sehr langsam“
+(Nutzer, ohne Uhrzeit): kein KGS-Grund gefunden. **Keine Tests, Builds oder Browser-Läufe, während der Nutzer spielt**
+(`kgs-protocol.log`: letzter `GAME_MOVE` ohne späteres `GAME_OVER` desselben Kanals).
 
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler

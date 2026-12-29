@@ -36,6 +36,8 @@ export type RepeatTask = {
 	onState?: (snapshot: TrainingSnapshot | null) => unknown;
 };
 
+const keyOf = ({ game, move }: { game: string; move: number }) => `${move} ${game}`;
+
 class RepeatSession {
 	queue: Array<KeptMoment> = $state.raw([]);
 	index = $state(0);
@@ -45,6 +47,9 @@ class RepeatSession {
 	// back to it - from its game ("Zur Partie") or with "‹ Vorige Aufgabe" -
 	// it is as it was (13.12.2026). Not reactive: read once per exercise.
 	states: Record<number, TrainingSnapshot> = {};
+	// Answers without a verdict yet, of rounds left for another game (Sol's
+	// review, 29.12.2026: they were gone when you came back).
+	#left = new Map<string, TrainingSnapshot>();
 	// The first answers of the round, over all its exercises (15.12.2026: the
 	// count began anew with each one): a hit or not, once KataGo rated it.
 	hits: Record<number, boolean> = $state.raw({});
@@ -91,6 +96,7 @@ class RepeatSession {
 	// The due positions as this round - or the one picked in the list, or a
 	// selection from the overview (all of it, in this order).
 	start(only: KeptMoment | Array<KeptMoment> | null = null, now: number = Date.now()) {
+		this.#leave();
 		this.queue = Array.isArray(only) ? fromDifferentGames(only) : only ? [only] : this.preview(now);
 		this.roundPhase = this.phase;
 		this.picked = null;
@@ -108,6 +114,47 @@ class RepeatSession {
 		this.serial++;
 	}
 
+	// The round ends or gives way to another: its open answers are kept.
+	#leave() {
+		if (!this.active) return;
+		this.queue.forEach((item, index) => {
+			const state = this.states[index];
+			if (state && !this.results[index]) this.#left.set(keyOf(item), state);
+			else if (this.results[index]) this.#left.delete(keyOf(item));
+		});
+	}
+
+	// "×" in the list: out of the round as well, so nothing is counted for an
+	// exercise that is no longer kept (Sol's review, 29.12.2026).
+	forget(game: string, move: number) {
+		keptMoments.forget(game, move);
+		this.#left.delete(keyOf({ game, move }));
+		const at = this.queue.findIndex((item) => item.game === game && item.move === move);
+		if (!this.active || at < 0) return;
+		const without = <T>(record: Record<number, T>): Record<number, T> =>
+			Object.fromEntries(
+				Object.entries(record).flatMap(([key, value]) => {
+					const index = Number(key);
+					return index === at ? [] : [[index > at ? index - 1 : index, value]];
+				})
+			);
+		this.queue = this.queue.filter((_, index) => index !== at);
+		// It was the only one: no round any more, not a finished one.
+		if (!this.queue.length) this.active = false;
+		this.states = without(this.states);
+		this.hits = without(this.hits);
+		this.#unsaved = without(this.#unsaved);
+		this.#chosen = without(this.#chosen);
+		this.#attempts = without(this.#attempts);
+		this.attempts = Object.values(this.#attempts);
+		this.results = Object.assign([], without({ ...this.results }));
+		if (this.#rated !== null)
+			this.#rated = this.#rated === at ? null : this.#rated - (this.#rated > at ? 1 : 0);
+		if (this.index > at) this.index--;
+		// The one on the board: the next takes its place.
+		else if (this.index === at) this.serial++;
+	}
+
 	// One exercise of a game chosen in the list. An answer without a verdict
 	// yet is still there when you come back to it.
 	open(list: Array<KeptMoment>, moment: KeptMoment) {
@@ -115,14 +162,13 @@ class RepeatSession {
 			all.findIndex((item) => item.game === one.game && item.move === one.move);
 		const same = list.length === this.queue.length && list.every((m) => at(this.queue, m) >= 0);
 		if (!this.active || !same) {
-			const before = this.active ? this.queue : [];
-			const kept = before.flatMap((item, index) => {
-				const place = at(list, item);
-				const state = this.states[index];
-				return place >= 0 && state && !this.results[index] ? [[place, state] as const] : [];
-			});
 			this.start(list);
-			this.states = Object.fromEntries(kept);
+			this.states = Object.fromEntries(
+				this.queue.flatMap((item, index) => {
+					const state = this.#left.get(keyOf(item));
+					return state ? [[index, state] as const] : [];
+				})
+			);
 		}
 		this.counting = false;
 		this.index = Math.max(0, at(this.queue, moment));
@@ -141,8 +187,12 @@ class RepeatSession {
 	}
 
 	countIn(key: string | null) {
+		// Clicked again: the round there goes on, its answers stay (DeepSeek's
+		// review, 29.12.2026).
+		if (key && this.counting && key === this.countShown) return;
 		this.counting = true;
 		this.picked = key;
+		if (key) this.countShown = key;
 		this.countRequest = key ? { key } : null;
 	}
 
@@ -166,7 +216,7 @@ class RepeatSession {
 		const kept = keptMoments.list.find(
 			(item) => item.game === moment?.game && item.move === moment.move
 		);
-		if (kept && !kept.tried) keptMoments.update({ ...kept, tried: Date.now() });
+		if (kept && !kept.tried) keptMoments.markTried(kept.game, kept.move);
 	}
 
 	// Answered, and waiting for your verdict.
@@ -249,6 +299,7 @@ class RepeatSession {
 	}
 
 	end() {
+		this.#left.clear();
 		this.active = false;
 		this.queue = [];
 		this.index = 0;

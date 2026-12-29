@@ -371,6 +371,16 @@ export function confirmFinished(game: string): Array<KeptMoment> {
 	);
 }
 
+// Answered for the first time. On what is stored now: another window may have
+// written its verdict a moment ago (Sol's review, 29.12.2026).
+export function markTried(game: string, move: number, now: number): Array<KeptMoment> {
+	return saveKept(
+		loadKeptMoments().map((kept) =>
+			kept.game === game && kept.move === move && !kept.tried ? { ...kept, tried: now } : kept
+		)
+	);
+}
+
 export function updateMoment(moment: KeptMoment): Array<KeptMoment> {
 	return saveKept(
 		loadKeptMoments().map((kept) =>

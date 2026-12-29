@@ -6,6 +6,8 @@ import { config } from '#lib/config.ts';
 import { getInitialState } from '#lib/model/appState.ts';
 import { getKataGoEngine, type KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
 import type { GameChannel, GameSummary } from '#lib/model/types.ts';
+import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+import { chosenCountGame } from './countGames.ts';
 import { importLibrary } from './importLibrary.svelte.ts';
 import { trainingRun } from './trainingRun.svelte.ts';
 
@@ -140,9 +142,9 @@ describe('Zählen üben', () => {
 		vi.spyOn(getKataGoEngine(), 'analyze').mockResolvedValue(answerOf(1));
 		serve((url) =>
 			url.includes('/2026/12/1/')
-				? record('RE[B+3.5]PB[andy1975]PW[kim]')
+				? record('RE[B+3.5]KM[6.5]PB[andy1975]PW[kim]')
 				: url.includes('/kgs-sgf/')
-					? record('PB[andy1975]PW[laeuft]')
+					? record('KM[6.5]PB[andy1975]PW[laeuft]')
 					: null
 		);
 		await render(CountPractice);
@@ -163,6 +165,53 @@ describe('Zählen üben', () => {
 		await render(CountPractice);
 		await expect.element(page.getByText(/^Stelle 2 von 3/)).toBeVisible();
 		expect(page.getByText(/^Stelle 2 von 3/).element().textContent).toBe(place);
+	});
+
+	it('takes a given answer along to the other board (Sol, 29.12.2026)', async () => {
+		serve(classics);
+		let settle: (value: KataGoAnalysis) => void = () => {};
+		vi.spyOn(getKataGoEngine(), 'analyze').mockImplementation(
+			() => new Promise((resolve) => (settle = resolve))
+		);
+		const small = await render(CountPractice, { small: true });
+		await expect.element(page.getByText(/^Stelle 1 von 3/)).toBeVisible();
+		await page.getByText('Schwarz', { exact: true }).click();
+		await page.getByRole('button', { name: 'Vergleichen' }).click();
+		await page.getByRole('button', { name: 'Brett vergrößern' }).click();
+		await small.unmount();
+		await render(CountPractice);
+		await expect.element(page.getByText(/^Stelle 1 von 3/)).toBeVisible();
+		expect(page.getByRole('button', { name: 'Vergleichen' }).query()).toBeNull();
+		settle(answerOf(7.5));
+		await expect.element(page.getByText('Schwarz +7,5')).toBeVisible();
+	});
+
+	it('goes back to the counting on the page, also when opened by its address (MiniMax, 29.12.2026)', async () => {
+		serve(classics);
+		vi.spyOn(getKataGoEngine(), 'analyze').mockResolvedValue(answerOf(7.5));
+		repeatSession.counting = false;
+		await render(CountPractice);
+		await expect.element(page.getByText(/^Stelle 1 von 3/)).toBeVisible();
+		const link = page.getByRole('link', { name: 'Brett verkleinern' });
+		link.element().addEventListener('click', (event) => event.preventDefault());
+		await link.click();
+		expect(repeatSession.counting).toBe(true);
+		repeatSession.counting = false;
+	});
+
+	it('counts in no chosen game without komi, or whose end nobody confirmed (Sol, 29.12.2026)', async () => {
+		serve((url) => (url === '/alt.sgf' ? record('RE[B+3.5]PB[Anna]PW[Ben]') : null));
+		const signal = new AbortController().signal;
+		expect(await chosenCountGame('url:/alt.sgf', signal)).toBeNull();
+		vi.spyOn(importLibrary, 'ready').mockResolvedValue(undefined);
+		const entry = (finished: boolean) =>
+			[
+				{ game: { key: 'text:1', fingerprint: 'f', finished }, text: record('RE[?]KM[6.5]') }
+			] as never;
+		importLibrary.entries = entry(false);
+		expect(await chosenCountGame('text:1', signal)).toBeNull();
+		importLibrary.entries = entry(true);
+		expect(await chosenCountGame('text:1', signal)).not.toBeNull();
 	});
 
 	it('stops when your own game begins', async () => {

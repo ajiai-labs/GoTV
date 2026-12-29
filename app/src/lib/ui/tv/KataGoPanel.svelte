@@ -306,6 +306,7 @@
 				}
 				status = 'error';
 				error = message;
+				waitsForOwnGame = ownGame;
 			});
 	}
 
@@ -395,14 +396,25 @@
 		target: number;
 		reason: 'hidden' | 'swing' | 'ownGame';
 	} | null>(null);
+	// Asked while your own game runs (KataGo answers nothing then): afterwards.
+	let waitsForOwnGame = false;
 	// Your own game begins: a step of Weiterrechnen stops at once - the
 	// graphics card is not busy with an old game meanwhile. It goes on after.
 	$effect(() => {
 		const playing = ownGame;
 		untrack(() => {
 			if (!playing) {
-				resumeSearch();
+				if (waitsForOwnGame) schedule();
+				else resumeSearch();
+				waitsForOwnGame = false;
 				return;
+			}
+			stopGame = true;
+			// A first search ends with it: said, and asked again afterwards.
+			if (enabled && continuing === null && status === 'running') {
+				status = 'error';
+				error = t('replay.training.ownGame');
+				waitsForOwnGame = true;
 			}
 			if (continuing === null) return;
 			if (!pausedSearch) getKataGoEngine().cancel();
@@ -621,7 +633,10 @@
 				});
 			}
 		} catch (err) {
-			if (mounted) game = { ...NO_GAME, status: 'error', error: errorMessage(err) };
+			// Ended on purpose (your own game began): no error.
+			if (mounted) {
+				game = stop() ? NO_GAME : { ...NO_GAME, status: 'error', error: errorMessage(err) };
+			}
 		}
 	}
 

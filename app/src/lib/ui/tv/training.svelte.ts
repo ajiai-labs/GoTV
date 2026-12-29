@@ -277,7 +277,8 @@ export class Training {
 			candidates: this.candidates,
 			hintsShown: this.hintsShown,
 			foundTry: this.foundTry,
-			tried: this.tried,
+			// One still being rated is not kept: played again, it counts then.
+			tried: this.tried - (this.tries.length - tries.length),
 			// every move played (a later one needs its position); one still
 			// being rated comes back as not rated (Codex review)
 			lab: this.lab.map(({ nodeId, parent, point, rating }) => ({

@@ -14,6 +14,8 @@
 	let start = { size: 0, y: 0 };
 	let clientY = 0;
 	let frame = 0;
+	// The pointer that took hold: a second finger changes nothing.
+	let held: number | null = null;
 
 	function follow() {
 		desk.setBoard(start.size + clientY + window.scrollY - start.y);
@@ -30,7 +32,9 @@
 	}
 	function down(event: PointerEvent) {
 		event.preventDefault();
+		if (dragging) return;
 		dragging = true;
+		held = event.pointerId;
 		clientY = event.clientY;
 		start = { size: desk.board, y: clientY + window.scrollY };
 		(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
@@ -38,15 +42,17 @@
 		frame = requestAnimationFrame(scrollAlong);
 	}
 	function move(event: PointerEvent) {
-		if (!dragging) return;
+		if (!dragging || event.pointerId !== held) return;
 		clientY = event.clientY;
 		follow();
 	}
-	function up() {
+	function up(event?: PointerEvent) {
+		if (event && event.pointerId !== held) return;
 		dragging = false;
+		held = null;
 		cancelAnimationFrame(frame);
 	}
-	onDestroy(up);
+	onDestroy(() => up());
 
 	function key(event: KeyboardEvent) {
 		const sizes: Record<string, number> = {

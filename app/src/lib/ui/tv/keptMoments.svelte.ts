@@ -6,6 +6,7 @@ import {
 	keepMadeMoments,
 	keepMoment,
 	loadKeptMoments,
+	markTried,
 	updateMoment,
 	type KeptMoment
 } from '#lib/model/learningMoments.ts';
@@ -37,6 +38,10 @@ class KeptMoments {
 
 	update(moment: KeptMoment) {
 		this.list = updateMoment(moment);
+	}
+
+	markTried(game: string, move: number) {
+		this.list = markTried(game, move, Date.now());
 	}
 
 	confirmFinished(game: string) {

@@ -227,7 +227,6 @@
 
 	/* The small board stands beside its text where this box has room. */
 	.body {
-		container: practice / inline-size;
 		display: flex;
 		flex-direction: column;
 		gap: 8px;

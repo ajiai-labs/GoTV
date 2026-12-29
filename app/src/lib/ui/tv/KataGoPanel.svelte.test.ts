@@ -360,6 +360,21 @@ describe('KataGoPanel', () => {
 		}
 	});
 
+	it('says that it rests during your own game, and analyses afterwards (Sol, 29.12.2026)', async () => {
+		window.localStorage.setItem('gotv.katago', '1');
+		engine.analyze.mockRejectedValue(
+			new Error('Während deiner eigenen Partie rechnet KataGo nicht.')
+		);
+		const tree = parseSgf('(;GM[1]SZ[9];B[cc];W[gg])');
+		const props = { tree, nodeId: tree.rootNode, onMoves: vi.fn() };
+		const view = await render(KataGoPanel, { ...props, ownGame: true });
+		await expect.element(page.getByText(/Während deiner eigenen Partie/)).toBeVisible();
+		engine.analyze.mockResolvedValue(ANALYSIS);
+		await view.rerender({ ownGame: false });
+		await expect.element(page.getByText(/Während deiner eigenen Partie/)).not.toBeInTheDocument();
+		await expect.element(page.getByText(/100 Visits/).first()).toBeVisible();
+	});
+
 	it('keeps the deeper analysis when Weiterrechnen starts over after your game (Codex, 14.12.2026)', async () => {
 		window.localStorage.setItem('gotv.katago', '1');
 		kataGoContinue.set(true);
@@ -717,7 +732,7 @@ describe('KataGoPanel', () => {
 		});
 		await expect.element(mistake).toBeVisible();
 		await mistake.click();
-		expect(onJump).toHaveBeenCalledWith(1);
+		await vi.waitFor(() => expect(onJump).toHaveBeenCalledWith(1));
 		// The confirmed mistake goes to the game tree (red ring, 05.12.2026).
 		expect(onMistakes).toHaveBeenLastCalledWith([2]);
 		// The texts name how many moves were really checked (05.12.2026).

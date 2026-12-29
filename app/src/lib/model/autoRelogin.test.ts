@@ -308,6 +308,69 @@ describe('auto relogin', () => {
 		expect(store.getState().nav).toBe('play');
 	});
 
+	it('joins it once, also when you click it before KGS answered (Sol, 29.12.2026)', async () => {
+		const { store, actions, sent, kgsLogout } = setup();
+		kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onJoinGame('2026-11-29T12:32:46.000Z');
+		expect(sent('JOIN_GAME_BY_ID')).toHaveLength(1);
+		expect(sent('JOIN_REQUEST')).toEqual([]);
+		// It is shown, as the click asked for.
+		actions.onReceiveServerMessages([REJOINED]);
+		expect(store.getState().playGameId).toBe(726);
+	});
+
+	it('does not go back into a game that ended meanwhile (Sol, 29.12.2026)', () => {
+		const { store, actions } = setup();
+		const join = { type: 'JOIN_GAME_BY_ID', timestamp: '2026-11-29T12:32:46.000Z' };
+		actions._rejoinedGames.set(join.timestamp, Date.now());
+		expect(actions._rejoinsFinishedGame(join)).toBe(false);
+		store.dispatch({
+			type: 'ARCHIVE_JOIN',
+			channelId: 9,
+			user: ME,
+			games: [
+				{
+					timestamp: join.timestamp,
+					gameType: 'ranked',
+					size: 19,
+					score: 'W+RES',
+					players: { white: ME, black: { name: 'bert' } }
+				}
+			]
+		});
+		expect(actions._rejoinsFinishedGame(join)).toBe(true);
+	});
+
+	it('loads nothing when the opponent left right after the rejoin (Sol, 29.12.2026)', async () => {
+		const { store, actions, sent, kgsLogout } = setup();
+		kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onReceiveServerMessages([
+			{ ...REJOINED, roomId: 13 },
+			{ type: 'USER_REMOVED', channelId: 726, user: { name: 'bert' } }
+		]);
+		expect(store.getState().loadedGames?.[726]).toBe(true);
+		actions.onReceiveServerMessages([
+			{ type: 'GAME_STATE', channelId: 726, adjourned: true, actions: [], clocks: {} }
+		]);
+		expect(sent('ROOM_LOAD_GAME')).toEqual([]);
+	});
+
+	it('opens it as well when KGS refused the saved password first (MiniMax, 29.12.2026)', async () => {
+		const { store, actions, login, kgsLogout } = setup();
+		kgsLogout(INTERNAL);
+		await vi.advanceTimersByTimeAsync(AUTO_RELOGIN_DELAY_MS);
+		expect(login).toHaveBeenCalledWith('andy1975', 'pw');
+		actions.onReceiveServerMessages([{ type: 'LOGIN_FAILED_BAD_PASSWORD' }]);
+		actions.onLogin('andy1975', 'new');
+		actions.onReceiveServerMessages([LOGIN_SUCCESS]);
+		actions.onReceiveServerMessages([REJOINED]);
+		expect(store.getState().playGameId).toBe(726);
+	});
+
 	it('joins no old game for another account, or long after the error', async () => {
 		const other = setup({ username: 'andy1975' });
 		other.kgsLogout(INTERNAL);

@@ -64,8 +64,8 @@ async function open(source: CountSource, signal: AbortSignal): Promise<CountGame
 		if (!response.ok) return null;
 		text = await response.text();
 	}
-	// Three Edo games name no komi (there was none); KataGo would count 6.5.
-	if (!source.own && !/KM\[/.test(text)) return null;
+	// No komi named (three Edo games, some files): KataGo would count 6.5.
+	if (!/KM\[/.test(text)) return null;
 	const tree = parseSgf(text);
 	// The list said finished; only the record decides.
 	if (isKgsRecordUrl(source.url) && !isFinishedRecord(tree)) return null;
@@ -83,8 +83,13 @@ async function open(source: CountSource, signal: AbortSignal): Promise<CountGame
 export async function chosenCountGame(key: string, signal: AbortSignal): Promise<CountGame | null> {
 	await importLibrary.ready();
 	const url = key.startsWith('url:') ? key.slice(4) : null;
-	const text = url ? undefined : importLibrary.find(key)?.text;
+	const copy = url ? null : importLibrary.find(key);
+	const text = copy?.text;
 	if (!url && !text) return null;
+	// Without a final result only when it was evaluated, i.e. you said it is over
+	// (as in the list of imported games; Sol's review, 29.12.2026).
+	if (copy && !copy.game.finished && !trainingRun.games.some((game) => game.url === copy.game.key))
+		return null;
 	if (isKgsRecordUrl(url) && !isDesktop()) return null;
 	try {
 		return await open(url ? { key: url, own: true, url } : { key, own: true, text }, signal);

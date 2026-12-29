@@ -11,6 +11,7 @@
 	import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 	import { phaseOfMoment } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
+	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import { REPEAT_COUNT, repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { gameOpener } from './exerciseGame.ts';
@@ -37,7 +38,11 @@
 	let moment = $derived(repeatSession.current);
 	// An older exercise without its position, or whose game must first prove to
 	// be over (RepeatBoard.svelte does that): on the big board only.
-	let small = $derived(!!moment?.sgf && (moment.finished || !isKgsRecordUrl(moment.url)));
+	let over = $derived(
+		!!moment?.finished ||
+			keptMoments.list.some((kept) => kept.game === moment?.game && kept.finished)
+	);
+	let small = $derived(!!moment?.sgf && (over || !isKgsRecordUrl(moment.url)));
 	let hits = $derived(Object.values(repeatSession.hits));
 	let known = $derived(repeatSession.results.filter((result) => result === 'known').length);
 	let again = $derived(repeatSession.results.filter((result) => result === 'again').length);

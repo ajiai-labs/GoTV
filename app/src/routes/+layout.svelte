@@ -38,6 +38,7 @@
 	import { trainingNews } from '#lib/ui/training/ownGames.svelte.ts';
 	import { trainingRun } from '#lib/ui/training/trainingRun.svelte.ts';
 	import { hasOwnRunningGame, isOwnRunningGame } from '#lib/model/game/ownGame.ts';
+	import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 
 	let { children }: LayoutProps = $props();
 
@@ -176,7 +177,9 @@
 	let news = $derived(trainingNews(now));
 	// Your own game comes first: an evaluation of old games ends at once.
 	$effect(() => {
-		if (trainingRun.running && hasOwnRunningGame(appState)) trainingRun.ownGameBegan();
+		const playing = hasOwnRunningGame(appState);
+		if (playing && trainingRun.running) trainingRun.ownGameBegan();
+		getKataGoEngine().setLocked(playing);
 	});
 	// An exercise of KataGo-Training ("Heute üben", "Zählen üben") is on the board.
 	let practising = $derived(

@@ -1,9 +1,19 @@
 <script lang="ts" module>
+	import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
+	import type { PlayerColor } from '#lib/model/types.ts';
 	import type { CountGame } from './countGames.ts';
 
 	// Between the small board on KataGo-Training and the big one: the round goes
 	// on there. Read once.
-	let handedOver: { game: CountGame; off: Array<number> } | null = null;
+	let handedOver: {
+		game: CountGame;
+		off: Array<number>;
+		index: number;
+		color: PlayerColor | null;
+		points: number | null;
+		guess: number | null;
+		analysis: KataGoAnalysis | null;
+	} | null = null;
 </script>
 
 <script lang="ts">
@@ -23,15 +33,11 @@
 		verdictOf
 	} from '#lib/model/countPractice.ts';
 	import { hasOwnRunningGame } from '#lib/model/game/ownGame.ts';
-	import {
-		getKataGoEngine,
-		getKataGoPosition,
-		type KataGoAnalysis
-	} from '#lib/model/KataGoEngine.ts';
+	import { getKataGoEngine, getKataGoPosition } from '#lib/model/KataGoEngine.ts';
 	import { ownershipSquares } from '#lib/model/ownership.ts';
-	import type { PlayerColor } from '#lib/model/types.ts';
 	import Board from '#lib/ui/Board.svelte';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
+	import { repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
 	import ReplayInfo from '#lib/ui/tv/ReplayInfo.svelte';
 	import { chosenCountGame, nextCountGame } from './countGames.ts';
 	import { formatLead, formatPoints } from './countText.ts';
@@ -123,7 +129,11 @@
 			off = kept.off;
 			status = 'ready';
 			tell();
-			ask(kept.off.length);
+			// Exactly where it stood, a given answer included (Sol's review,
+			// 29.12.2026: it was asked again).
+			({ index, color, points, guess } = kept);
+			if (kept.analysis) analysis = kept.analysis;
+			else void count();
 			return;
 		}
 		const next = pick
@@ -143,7 +153,10 @@
 	}
 
 	function handOver() {
-		handedOver = game && !finished ? { game, off } : null;
+		// The big board opened by its address: the page shows the exercises then
+		// (MiniMax' review, 29.12.2026: the round waited for the next "Zählen").
+		if (game && !finished) repeatSession.counting = true;
+		handedOver = game && !finished ? { game, off, index, color, points, guess, analysis } : null;
 	}
 
 	function ask(at: number) {

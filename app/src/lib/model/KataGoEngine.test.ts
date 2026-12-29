@@ -517,6 +517,44 @@ describe('the graphics memory is given back (14.12.2026)', () => {
 	});
 });
 
+describe('your own KGS game runs (Sol, 29.12.2026)', () => {
+	it('answers nothing, ends what it was computing, and goes on afterwards', async () => {
+		const posted: Array<Record<string, unknown>> = [];
+		const terminate = vi.fn();
+		vi.stubGlobal('window', { location: { href: 'http://localhost/' } });
+		vi.stubGlobal(
+			'Worker',
+			class {
+				postMessage = (msg: Record<string, unknown>) => posted.push(msg);
+				terminate = terminate;
+			}
+		);
+		try {
+			const engine = new KataGoEngine();
+			const tree = parseSgf('(;GM[1]SZ[9];B[cc])');
+			const running = engine.analyze(tree, tree.rootNode, 10, true);
+			engine.setLocked(true);
+			await expect(running).rejects.toThrow('canceled');
+			expect(terminate).toHaveBeenCalledOnce();
+			const asked = posted.length;
+			await expect(engine.analyze(tree, tree.rootNode)).rejects.toThrow(/eigenen Partie/);
+			await expect(
+				engine.evaluateGame(
+					tree,
+					() => {},
+					() => false
+				)
+			).rejects.toThrow(/eigenen Partie/);
+			expect(posted).toHaveLength(asked);
+			engine.setLocked(false);
+			void engine.analyze(tree, tree.rootNode, 10, true).catch(() => {});
+			expect(posted).toHaveLength(asked + 1);
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+});
+
 describe('rating one move and searching one region (05.12.2026)', () => {
 	// A worker that keeps what it was sent and answers with one move.
 	function fakeEngine(answerMove: { x: number; y: number }) {
