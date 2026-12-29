@@ -2021,11 +2021,13 @@ ersetzt „Partie für Partie“ und „Alle Aufgaben“ (`KeptMomentsList`), al
 - „Zählen“ nimmt die gewählte Partie (`repeatSession.countIn`, `chosenCountGame`), ohne Wahl irgendeine.
 - Bis 900 px Breite zeigt die Liste nur die gewählte Partie, das Brett steht direkt darunter („Andere Partie wählen (N)“).
 
-**Größe zum Ziehen (Nutzer 29.12.2026: „dass man das so vergrößern kann wie beim großen Brett“) - die Griffe nicht entfernen:** ↔ rechts
-neben dem kleinen Brett (`SmallBoard.svelte`, für Aufgaben und Zählen; ist neben dem Text kein Platz mehr, weicht beim
-Weiterziehen die Liste) und ↔ zwischen Liste und Brett (`TrainingToday.svelte`). Gemerkt als Anteile, damit beides mit dem Fenster
-wächst (`deskShares.svelte.ts`, `gotv.trainingBoardShare`, `gotv.trainingListShare`). Das Brett wird nie höher als das Fenster, die
-Liste nie schmaler als 300 px, der Text nie schmaler als rund 190 px. Schmale Fenster ohne Griffe: das Brett nimmt die ganze Breite.
+**Größe zum Ziehen (Nutzer 29.12.2026: „dass man das so vergrößern kann wie beim großen Brett“, „nach unten auch … auf eine
+Maximalgröße“) - die Griffe nicht entfernen:** ↔ neben und ↕ unter dem kleinen Brett (`SmallBoard.svelte`, `BoardGrip.svelte`; für
+Aufgaben und Zählen, dieselbe Größe), ↔ zwischen Liste und Brett (`TrainingToday.svelte`). Alle Maße rechnet `desk.svelte.ts`: Das
+Brett geht vor und wächst bis zur Fensterhöhe (minus 60 px); dafür wird erst die Seite breiter als 1440 px (`app.pageWidth`), dann
+weicht die Liste (nie unter 300 px; der Text nie unter rund 190 px). In schmaleren Fenstern begrenzt die Breite. Am unteren
+Fensterrand scrollt die Seite beim Ziehen mit. Gemerkt als Anteile (`gotv.trainingBoardHeight`, `gotv.trainingListShare`), beides
+wächst mit dem Fenster. Schmale Fenster ohne Griffe: das Brett nimmt die ganze Breite. Falle: `--board` ist die Farbe des Holzes.
 
 **Kleines Brett (Nutzer 28.12.2026: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her schalten“) -
 nicht wieder wegbauen:** Ohne Wahl steht die erste fällige Aufgabe da, ein Klick ist die Antwort (`PracticeBoard.svelte` =

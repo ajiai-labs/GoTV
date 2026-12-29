@@ -330,7 +330,12 @@
 	{/each}
 {/snippet}
 
-<div class="app" class:wide-board={wideBoard || app.wideViews > 0} class:board-open={boardOpen}>
+<div
+	class="app"
+	class:wide-board={wideBoard || app.wideViews > 0}
+	class:board-open={boardOpen}
+	style:--page-width="{app.pageWidth}px"
+>
 	{#if !boardOpen}<header class="top">
 			<a
 				class="brand"
@@ -460,7 +465,7 @@
 	.app {
 		min-height: 100dvh;
 		padding: 0 max(16px, env(safe-area-inset-right)) 32px max(16px, env(safe-area-inset-left));
-		max-width: 1440px;
+		max-width: max(1440px, var(--page-width, 0px));
 		margin: 0 auto;
 	}
 

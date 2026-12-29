@@ -6,6 +6,8 @@
 	// choices are always there, also without exercises.
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { onMount } from 'svelte';
+	import { innerWidth } from 'svelte/reactivity/window';
+	import { app } from '#lib/app.svelte.ts';
 	import { dueAt, dueMoments, phaseOfMoment, weakestPhase } from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
@@ -17,7 +19,7 @@
 	import CountPractice from './CountPractice.svelte';
 	import ExercisePicker from './ExercisePicker.svelte';
 	import { evaluatedGames } from './ownGames.svelte.ts';
-	import { desk, LIST_MIN, listShare } from './deskShares.svelte.ts';
+	import { desk } from './desk.svelte.ts';
 	import PracticeBoard from './PracticeBoard.svelte';
 
 	const PHASES: Array<[GamePhase | null, MessageKey]> = [
@@ -70,24 +72,40 @@
 	};
 
 	let counting = $derived(repeatSession.counting);
-	// The line between the list and the board (user, 29.12.2026).
+	let hasGames = $derived(keptMoments.list.length > 0 || evaluatedGames().length > 0);
+
+	// How wide list and board can be, on this page and on one as wide as the
+	// window (desk.svelte.ts); the page follows a board that needs more.
+	const PAGE = 1440;
 	let box: HTMLElement | undefined = $state();
 	let boxWidth = $state(0);
-	// For the board's own grip, which pushes the list (SmallBoard.svelte).
+	// What the page takes left and right of the box.
+	let around = $state(0);
 	$effect(() => {
-		desk.width = hasGames && !media.narrow ? boxWidth : 0;
+		// Measured anew when either changes.
+		void [boxWidth, innerWidth.current];
+		if (!box) return;
+		const width = box.clientWidth;
+		const page = box.closest<HTMLElement>('.app');
+		const windowWidth = document.documentElement.clientWidth;
+		const sides = page ? page.offsetWidth - width : 0;
+		around = sides;
+		desk.beside = hasGames && !media.narrow;
+		desk.room = page ? windowWidth - sides : width;
+		desk.base = page ? Math.min(windowWidth, PAGE) - sides : width;
 	});
-	function onListPointer(clientX: number) {
-		const rect = box?.getBoundingClientRect();
-		if (rect?.width) {
-			listShare.set((clientX - rect.left - 13) / rect.width, LIST_MIN / rect.width);
-		}
-	}
-	function onListKey(step: -1 | 1 | 'min' | 'max') {
-		if (boxWidth) listShare.step(step, LIST_MIN / boxWidth);
-	}
+	$effect(() => {
+		app.pageWidth = desk.width > desk.base ? Math.ceil(desk.width + around) : 0;
+		return () => (app.pageWidth = 0);
+	});
 
-	let hasGames = $derived(keptMoments.list.length > 0 || evaluatedGames().length > 0);
+	const LIST_STEP = 24;
+	let start = { size: 0, x: 0 };
+	function onListKey(step: -1 | 1 | 'min' | 'max') {
+		if (step === 'min') desk.setList(desk.listMin);
+		else if (step === 'max') desk.setList(desk.listMax);
+		else desk.setList(desk.list + step * LIST_STEP);
+	}
 </script>
 
 <div class="choices" role="group" aria-label={t('replay.training.stepPractise')}>
@@ -119,20 +137,19 @@
 	bind:clientWidth={boxWidth}
 	class="desk"
 	class:two={hasGames}
-	style:--list="{listShare.current * 100}%"
+	style:--list="{desk.list}px"
 >
 	{#if hasGames}
 		<ExercisePicker />
 		<div class="split">
 			<Splitter
 				label={t('replay.training.split')}
-				valuenow={Math.round(listShare.current * 100)}
-				valuemin={Math.round(listShare.min * 100)}
-				valuemax={Math.round(listShare.max * 100)}
-				valuetext={t('replay.katago.splitValue', {
-					percent: Math.round(listShare.current * 100)
-				})}
-				onpointer={onListPointer}
+				valuenow={desk.list}
+				valuemin={desk.listMin}
+				valuemax={desk.listMax}
+				valuetext={t('replay.training.listValue', { width: desk.list })}
+				onstart={(x: number) => (start = { size: desk.list, x })}
+				onpointer={(x: number) => desk.setList(start.size + x - start.x)}
 				onkey={onListKey}
 			/>
 		</div>
@@ -184,7 +201,7 @@
 	}
 
 	.two {
-		grid-template-columns: max(300px, var(--list)) 18px minmax(0, 1fr);
+		grid-template-columns: var(--list) 18px minmax(0, 1fr);
 		gap: 0 4px;
 	}
 

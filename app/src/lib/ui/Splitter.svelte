@@ -10,6 +10,7 @@
 		valuemin,
 		valuemax,
 		valuetext,
+		onstart,
 		onpointer,
 		onkey
 	}: {
@@ -18,6 +19,8 @@
 		valuemin: number;
 		valuemax: number;
 		valuetext?: string;
+		// Where the pointer took hold (clientX), for whoever counts from there.
+		onstart?: (clientX: number) => void;
 		// Pointer position while dragging (clientX).
 		onpointer: (clientX: number) => void;
 		// Arrow keys: -1 / +1, Home/End: 'min' / 'max'.
@@ -29,6 +32,7 @@
 	function down(event: PointerEvent) {
 		event.preventDefault();
 		dragging = true;
+		onstart?.(event.clientX);
 		const target = event.currentTarget as HTMLElement;
 		// Keeps the drag when the pointer passes over an iframe or the board.
 		target.setPointerCapture?.(event.pointerId);

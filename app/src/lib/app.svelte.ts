@@ -131,6 +131,9 @@ class GoTvApp {
 	// Views that want the whole window width though their page has a limit
 	// (the analysis in the example card under Live, Codex 06.12.2026).
 	wideViews = $state(0);
+	// A page that needs more than the usual width (KataGo-Training with a big
+	// board): how much, in pixels; 0 = the usual width.
+	pageWidth = $state(0);
 	private starting = false;
 
 	get actions(): AppActions {
