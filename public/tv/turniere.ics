@@ -8,7 +8,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:grand-prix-zoledowo-2026@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20261205
 DTEND;VALUE=DATE:20261207
 SUMMARY:PPiK – Grand Prix – Żołędowo 2026
@@ -20,7 +20,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:egf-calendar-10th-velika-gorica-city-day-go-tournament-2026-12-12@ajiai
  -labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261214
 SUMMARY:10th Velika Gorica City Day Go Tournament
@@ -31,7 +31,7 @@ URL:https://gkvg.hr/
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-65035f7a-c5c7-4a99-afa5-9db189c39502@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261208T193000Z
 DTEND:20261208T233000Z
 SUMMARY:Pandanet Go European Team Championship | Review party with Ali Jaba
@@ -41,7 +41,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-19728a0d-c3ab-4447-8cf9-9da63afad319@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261212T140000Z
 DTEND:20261212T180000Z
 SUMMARY:Velika Gorica Tournament R2 | Live with Andrii Kravets 4p
@@ -50,7 +50,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-5359ba00-71b7-47a6-8341-5aaa3431e6d8@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261212T170000Z
 DTEND:20261212T210000Z
 SUMMARY:Velika Gorica Tournament R3 | Live with Andrii Kravets 4p
@@ -59,7 +59,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-12b5d9d8-0836-4251-a4a8-896f3fac998b@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261213T090000Z
 DTEND:20261213T130000Z
 SUMMARY:Velika Gorica Tournament R4 | Live with Andrii Kravets 4p
@@ -68,7 +68,7 @@ URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 BEGIN:VEVENT
 UID:twitch-egf-d5ab37e4-38d8-424a-8b90-c23965967d25@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261213T123000Z
 DTEND:20261213T163000Z
 SUMMARY:Velika Gorica Tournament R5 | Live with Andrii Kravets 4p
@@ -78,7 +78,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:egf-israeli-go-championship-2026-2026-12-03-rehovot@ajiai-labs.github.i
  o
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20261203
 DTEND;VALUE=DATE:20261206
 SUMMARY:Israeli Go Championship 2026
@@ -88,7 +88,7 @@ URL:https://igo.org.il/israeli-go-championship-2026/
 END:VEVENT
 BEGIN:VEVENT
 UID:egf-winter-solstice-2026-2026-12-18-bratislava@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20261218
 DTEND;VALUE=DATE:20261220
 SUMMARY:Winter Solstice 2026
@@ -98,7 +98,7 @@ URL:https://sago.sk/tournament/369
 END:VEVENT
 BEGIN:VEVENT
 UID:egf-69th-european-go-congress-2027-07-24-den-bosch@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270724
 DTEND;VALUE=DATE:20270808
 SUMMARY:69th European Go Congress
@@ -107,8 +107,90 @@ DESCRIPTION:https://www.egc2027.nl/
 URL:https://www.egc2027.nl/
 END:VEVENT
 BEGIN:VEVENT
+UID:speedgo-2026-12-01-podpera-drean-guenaizia@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20261201T170000Z
+DTEND:20261201T200000Z
+SUMMARY:Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Gué
+ naïzia 1p
+DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
+ om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2026-12-06-frejlak-debarre@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20261206T170000Z
+DTEND:20261206T200000Z
+SUMMARY:Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d
+DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
+ om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2026-12-13-kravets-woo@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20261213T170000Z
+DTEND:20261213T200000Z
+SUMMARY:Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d
+DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
+ om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2026-12-20-dai-komin@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20261220T170000Z
+DTEND:20261220T200000Z
+SUMMARY:Speed Go Championship: Junfu Dai 8d – Jan Komin 5d
+DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
+ om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2027-01-05-kachanovskyi-debarre@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270105T170000Z
+DTEND:20270105T200000Z
+SUMMARY:Speed Go Championship: Artem Kachanovskyi 3p – Thomas Debarre 7d
+DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
+ com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2027-01-10-kravets-podpera@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270110T170000Z
+DTEND:20270110T200000Z
+SUMMARY:Speed Go Championship: Andrii Kravets 4p – Lukáš Podpěra 7d
+DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
+ com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2027-01-17-dai-jabarin@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270117T170000Z
+DTEND:20270117T200000Z
+SUMMARY:Speed Go Championship: Junfu Dai 8d – Ali Jabarin 3p
+DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
+ com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
+UID:speedgo-2027-01-24-surma-krushelnytskyi@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270124T170000Z
+DTEND:20270124T200000Z
+SUMMARY:Speed Go Championship: Mateusz Surma 4p – Valerii Krushelnytskyi 
+ 7d
+DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
+ com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
+URL:https://www.twitch.tv/europeangofederation
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-10002874@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261217T190000Z
 DTEND:20261217T230000Z
 SUMMARY:Go-Bundesliga
@@ -118,7 +200,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23135@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20261219T090000Z
 DTEND:20261219T170000Z
 SUMMARY:4. DenkSportKultur Cup
@@ -129,7 +211,7 @@ URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-21927@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270108
 DTEND;VALUE=DATE:20270111
 SUMMARY:Karlsruhe: 9. Winter-Go-Treffen 2027
@@ -140,7 +222,7 @@ URL:https://info.go361.eu/wiki/ka-2701
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-10002875@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270121T190000Z
 DTEND:20270121T210000Z
 SUMMARY:Go-Bundesliga
@@ -150,7 +232,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-22732@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270201
 SUMMARY:27. Erdinger Go-Turnier
@@ -160,8 +242,18 @@ DESCRIPTION:https://www.go-erding.de
 URL:https://www.go-erding.de
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23743@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270215
+SUMMARY:Stuttgart 2027
+LOCATION:Forum3 / Stuttgart\, Gymnasiumstrasse 21\, Stuttgart\, DE
+DESCRIPTION:https://stuttgart-go.de/turnier/
+URL:https://stuttgart-go.de/turnier/
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-10002876@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270218T190000Z
 DTEND:20270218T210000Z
 SUMMARY:Go-Bundesliga
@@ -171,7 +263,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23248@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270220
 DTEND;VALUE=DATE:20270222
 SUMMARY:Marbach am Neckar: 1. BoWen Go-Turnier 2027
@@ -182,7 +274,7 @@ URL:https://www.dgob.de/turniere/marbach-am-neckar-go-turnier-2027/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23404@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270227
 DTEND;VALUE=DATE:20270301
 SUMMARY:Hamburger Mausefalle
@@ -193,7 +285,7 @@ URL:https://mausefalle.go-turniere.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23490@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270306
 DTEND;VALUE=DATE:20270308
 SUMMARY:Saarländisches Winter-Go-Turnier 2027
@@ -203,8 +295,18 @@ DESCRIPTION:https://saargo.saarland/turnier.html
 URL:https://saargo.saarland/turnier.html
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23752@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART;VALUE=DATE:20270313
+DTEND;VALUE=DATE:20270315
+SUMMARY:3. Chemnitzer Pincer
+LOCATION:PEB Studentenkeller\, Reichenhainer Straße 35/37\, Chemnitz\, DE
+DESCRIPTION:https://go-chemnitz.de/turniere/chemnitzer-pincer-2027
+URL:https://go-chemnitz.de/turniere/chemnitzer-pincer-2027
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-10002877@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270318T190000Z
 DTEND:20270318T210000Z
 SUMMARY:Go-Bundesliga
@@ -214,7 +316,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23582@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270320
 DTEND;VALUE=DATE:20270322
 SUMMARY:4. Frankfurter Frühlingsbanger
@@ -223,8 +325,19 @@ DESCRIPTION:https://frankfurter-fruehlingsbanger.jimdosite.com/
 URL:https://frankfurter-fruehlingsbanger.jimdosite.com/
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23756@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270327T090000Z
+DTEND:20270327T170000Z
+SUMMARY:5. DenkSportKultur Cup
+LOCATION:vier.zentrale\, Leineweberstr. 15-17\, Mülheim an der Ruhr\, DE
+DESCRIPTION:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.h
+ tml
+URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-23710@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270412
 SUMMARY:Messeturnier Hannover 2027
@@ -237,7 +350,7 @@ URL:https://www.hannover-go.de/messeturnier/messeturnier-2027-ausschreibung
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-10002878@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270415T200000Z
 DTEND:20270416T000000Z
 SUMMARY:Go-Bundesliga
@@ -247,7 +360,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23580@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270417
 DTEND;VALUE=DATE:20270419
 SUMMARY:37. Dresdner Go-Turnier
@@ -257,7 +370,7 @@ DESCRIPTION:http://dresdner-go-turnier.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-21920@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270430
 DTEND;VALUE=DATE:20270503
 SUMMARY:Karlsruhe: 3. Frühlings-Go-Treffen 2027
@@ -267,8 +380,19 @@ DESCRIPTION:https://info.go361.eu/wiki/ka-2705
 URL:https://info.go361.eu/wiki/ka-2705
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23758@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270508T080000Z
+DTEND:20270508T160000Z
+SUMMARY:6. DenkSportKultur Cup
+LOCATION:vier.zentrale\, Leineweberstr. 15-17\, Mülheim an der Ruhr\, DE
+DESCRIPTION:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.h
+ tml
+URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-10002879@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270513T180000Z
 DTEND:20270513T200000Z
 SUMMARY:Go-Bundesliga
@@ -278,7 +402,7 @@ URL:https://www.go-bundesliga.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23406@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270518
 SUMMARY:Hamburger Affensprung
@@ -289,7 +413,7 @@ URL:https://affensprung.go-turniere.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23230@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART:20270522T060000Z
 DTEND:20270522T150000Z
 SUMMARY:1. Neubrandenburger Sternenregen
@@ -299,7 +423,7 @@ URL:https://www.go-nb.de/neubrandenburger-sternenregen
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23131@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270605
 DTEND;VALUE=DATE:20270607
 SUMMARY:Kölner Turnier 2027
@@ -309,7 +433,7 @@ URL:https://www.dgob.de/lv-nrw/koeln/koelnturnier.html
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23574@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270710
 DTEND;VALUE=DATE:20270712
 SUMMARY:Alpirsbach: 9. Chosei Go-Turnier
@@ -320,7 +444,7 @@ URL:https://info.go361.eu/wiki/alpi-27
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23647@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270710
 DTEND;VALUE=DATE:20270712
 SUMMARY:Potsdamer Peep
@@ -330,7 +454,7 @@ URL:https://www.dgob.de/turniere/potsdamer-peep-2/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-22995@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270821
 DTEND;VALUE=DATE:20270829
 SUMMARY:20. Go-Seminar des Hebsacker-Verlages
@@ -339,8 +463,19 @@ DESCRIPTION:https://seminar.go-turniere.de/
 URL:https://seminar.go-turniere.de/
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23760@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20270828T080000Z
+DTEND:20270828T160000Z
+SUMMARY:7. DenkSportKultur Cup
+LOCATION:vier.zentrale\, Leineweberstr. 15-17\, Mülheim an der Ruhr\, DE
+DESCRIPTION:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.h
+ tml
+URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-21924@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270917
 DTEND;VALUE=DATE:20270920
 SUMMARY:Karlsruhe: 3.  Sommer-Go-Treffen 2027
@@ -351,7 +486,7 @@ URL:https://info.go361.eu/wiki/ka-2709
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23400@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270925
 DTEND;VALUE=DATE:20270927
 SUMMARY:HPM 2027 mit Deutscher Schul-Go-Mannschaftsmeisterschaft
@@ -364,7 +499,7 @@ URL:https://www.dgob.de/turniere/hpm-2027-mit-deutscher-schul-go-mannschaft
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23584@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20270925
 DTEND;VALUE=DATE:20270927
 SUMMARY:11. TipTap Frankfurt
@@ -374,7 +509,7 @@ DESCRIPTION:http://tiptapfrankfurt.de/
 END:VEVENT
 BEGIN:VEVENT
 UID:dgob-23444@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20271030
 DTEND;VALUE=DATE:20271101
 SUMMARY:Mannheimer Aji
@@ -383,95 +518,35 @@ DESCRIPTION:https://www.mannheimaji.de/
 URL:https://www.mannheimaji.de/
 END:VEVENT
 BEGIN:VEVENT
+UID:dgob-23762@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20271106T090000Z
+DTEND:20271106T170000Z
+SUMMARY:8. DenkSportKultur Cup
+LOCATION:vier.zentrale\, Leineweberstr. 15-17\, Mülheim an der Ruhr\, DE
+DESCRIPTION:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.h
+ tml
+URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
+END:VEVENT
+BEGIN:VEVENT
+UID:dgob-23764@ajiai-labs.github.io
+DTSTAMP:20261231T122527Z
+DTSTART:20271211T090000Z
+DTEND:20271211T170000Z
+SUMMARY:9. DenkSportKultur Cup
+LOCATION:vier.zentrale\, Leineweberstr. 15-17\, Mülheim an der Ruhr\, DE
+DESCRIPTION:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.h
+ tml
+URL:https://www.solarsiedlung.org/dsk/Ausschreibung/ausschreibung.html
+END:VEVENT
+BEGIN:VEVENT
 UID:dgob-22999@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
+DTSTAMP:20261231T122527Z
 DTSTART;VALUE=DATE:20280819
 DTEND;VALUE=DATE:20280827
 SUMMARY:21. Go-Seminar des Hebsacker-Verlages
 LOCATION:Tagungshaus Drübberholz\, Drübber 4\, Dörverden\, DE
 DESCRIPTION:https://seminar.go-turniere.de/
 URL:https://seminar.go-turniere.de/
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2026-12-01-podpera-drean-guenaizia@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20261201T170000Z
-DTEND:20261201T200000Z
-SUMMARY:Speed Go Championship: Lukáš Podpěra 7d – Benjamin Dréan-Gué
- naïzia 1p
-DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
- om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2026-12-06-frejlak-debarre@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20261206T170000Z
-DTEND:20261206T200000Z
-SUMMARY:Speed Go Championship: Stanisław Frejlak 2p – Thomas Debarre 7d
-DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
- om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2026-12-13-kravets-woo@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20261213T170000Z
-DTEND:20261213T200000Z
-SUMMARY:Speed Go Championship: Andrii Kravets 4p – Damen Woo 7d
-DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
- om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2026-12-20-dai-komin@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20261220T170000Z
-DTEND:20261220T200000Z
-SUMMARY:Speed Go Championship: Junfu Dai 8d – Jan Komin 5d
-DESCRIPTION:Achtelfinale\, Best of five. Die Partien laufen auf online-go.c
- om (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2027-01-05-kachanovskyi-debarre@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20270105T170000Z
-DTEND:20270105T200000Z
-SUMMARY:Speed Go Championship: Artem Kachanovskyi 3p – Thomas Debarre 7d
-DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
- com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2027-01-10-kravets-podpera@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20270110T170000Z
-DTEND:20270110T200000Z
-SUMMARY:Speed Go Championship: Andrii Kravets 4p – Lukáš Podpěra 7d
-DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
- com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2027-01-17-dai-jabarin@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20270117T170000Z
-DTEND:20270117T200000Z
-SUMMARY:Speed Go Championship: Junfu Dai 8d – Ali Jabarin 3p
-DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
- com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
-END:VEVENT
-BEGIN:VEVENT
-UID:speedgo-2027-01-24-surma-krushelnytskyi@ajiai-labs.github.io
-DTSTAMP:20261230T115703Z
-DTSTART:20270124T170000Z
-DTEND:20270124T200000Z
-SUMMARY:Speed Go Championship: Mateusz Surma 4p – Valerii Krushelnytskyi 
- 7d
-DESCRIPTION:Viertelfinale\, Best of five. Die Partien laufen auf online-go.
- com (OGS).\n\nhttps://www.twitch.tv/europeangofederation
-URL:https://www.twitch.tv/europeangofederation
 END:VEVENT
 END:VCALENDAR
