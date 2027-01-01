@@ -109,3 +109,10 @@ Schlüssel nirgends. Eine Sicherung gibt es nur von Hand („Meine Daten“). Di
 Verlässt der Gegner die eigene laufende Partie, gilt sie als geladen (`loadedGames`, `model/game/message.ts`). Kommt er zurück
 und bliebe die Partie bei KGS trotzdem vertagt, stünde weiter „Warte auf NAME“ statt „Fortsetzen“ da. In den Protokollen
 nicht vorgekommen; Schließen und neu Öffnen löst es.
+
+## Nachspielen und Übungs-KGS: Chat je Zug (31.12.2026)
+
+KGS schickt während der Partie jede Chatzeile als eigenen Kommentar am selben Zug. `getNodeComment` (`ui/tv/replayView.ts`) liest
+nur den ersten davon: In einer lokalen Kopie fehlen weitere Zeilen desselben Zugs, solange KGS den Chat nicht am Ende gesammelt
+geschickt hat. Das Übungs-KGS (`tools/fake_kgs.py`, `add_chat`) schickt stattdessen immer den ganzen Chat des Zugs und am Ende
+nichts noch einmal; es verhält sich hier anders als KGS.

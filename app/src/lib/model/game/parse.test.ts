@@ -151,4 +151,47 @@ describe('changes KGS sends later (report of 14.12.2026)', () => {
 		const cleared = update(marked, [{ type: 'PROP_REMOVED', nodeId: 2, prop: mark }]);
 		expect(cleared.tree!.computedState[2].markup.marks[1]?.[1]).toBeUndefined();
 	});
+
+	// KGS sends each line of the game chat on its own and, as the game ends, the
+	// whole chat of every move once more: every line stood there twice (user,
+	// 31.12.2026).
+	describe('the chat KGS sends again as the game ends', () => {
+		const chat = (nodeId: number, text: string, type = 'PROP_ADDED') => ({
+			type,
+			nodeId,
+			prop: { name: 'COMMENT', text }
+		});
+		const lines = (changed: ReturnType<typeof join>, nodeId: number) =>
+			(changed.tree!.messages[nodeId] ?? []).map((msg) => `${msg.sender}: ${msg.body}`);
+
+		it.each(['PROP_ADDED', 'PROP_CHANGED'])('shows each line once (%s)', (type) => {
+			let played = update(game(), [chat(0, 'bert [2k]: hi\n')]);
+			played = update(played, [chat(0, 'anna [1d]: hi\n', type)]);
+			played = update(played, [chat(2, 'bert [2k]: you are right\n')]);
+			const over = update(played, [
+				chat(0, 'bert [2k]: hi\nanna [1d]: hi\n', type),
+				chat(2, 'bert [2k]: you are right\n', type)
+			]);
+			expect(lines(over, 0)).toEqual(['bert: hi', 'anna: hi']);
+			expect(lines(over, 2)).toEqual(['bert: you are right']);
+			const after = update(over, [chat(2, 'bert [2k]: ty\n', type)]);
+			expect(lines(after, 2)).toEqual(['bert: you are right', 'bert: ty']);
+		});
+
+		it('takes lines that were not sent during the game', () => {
+			let played = update(game(), [chat(2, 'bert [2k]: hi\n')]);
+			played = update(played, [chat(2, 'anna [1d]: hi\n')]);
+			const over = update(played, [
+				chat(2, 'bert [2k]: hi\ncarl [3d]: nice move\nanna [1d]: hi\n')
+			]);
+			expect(lines(over, 2)).toEqual(['bert: hi', 'carl: nice move', 'anna: hi']);
+		});
+
+		it('keeps a line written again later in the chat', () => {
+			let played = update(game(), [chat(2, 'bert [2k]: hi\n')]);
+			played = update(played, [chat(2, 'anna [1d]: hi\n')]);
+			played = update(played, [chat(2, 'bert [2k]: hi\n')]);
+			expect(lines(played, 2)).toEqual(['bert: hi', 'anna: hi', 'bert: hi']);
+		});
+	});
 });

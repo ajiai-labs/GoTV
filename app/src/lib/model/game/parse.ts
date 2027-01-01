@@ -1,5 +1,6 @@
 import { v4 as uuidV4 } from 'uuid';
 import { computeGameNodeStates, validateRuleSet, getGameLine } from './tree';
+import { commentLines, readComment } from './comment';
 import { parseUser } from '../user';
 import type {
 	GameChannel,
@@ -154,8 +155,15 @@ function addPropsToNode(
 	commentDate?: Date | null | undefined
 ) {
 	const node = tree.nodes[nodeId];
-	const newProps = node ? [...node.props] : [];
-	newProps.push(...props);
+	const known = commentLines(node);
+	const chatAgain = props.some(
+		(prop) =>
+			prop.name === 'COMMENT' &&
+			typeof prop.text === 'string' &&
+			readComment(known, prop.text).whole
+	);
+	const kept = (node?.props ?? []).filter((prop) => !chatAgain || prop.name !== 'COMMENT');
+	const newProps = [...kept, ...props];
 	const newNode = new GameNode(newProps, node ? node.children : [], node ? node.parent : null);
 	tree.nodes = { ...tree.nodes, [nodeId]: newNode };
 	refreshStates(tree, nodeId);

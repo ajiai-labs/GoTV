@@ -1,5 +1,10 @@
 # Change Log
 
+## Noch nicht veröffentlicht
+
+- Partiechat: Nach dem Ende einer Partie steht jede Zeile nur noch einmal da. KGS schickt dann den ganzen Chat noch einmal,
+  GoTV hängte ihn an.
+
 ## Desktop 0.4.22 (29.12.2026)
 
 Änderungen seit `desktop-v0.4.21`:

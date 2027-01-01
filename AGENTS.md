@@ -48,6 +48,12 @@ wusste es besser. Jetzt spielt `missedMessages` (`channelGuard.ts`) nach dem Lad
 (Nutzer, ohne Uhrzeit): kein KGS-Grund gefunden. **Keine Tests, Builds oder Browser-Läufe, während der Nutzer spielt**
 (`kgs-protocol.log`: letzter `GAME_MOVE` ohne späteres `GAME_OVER` desselben Kanals).
 
+**Partiechat doppelt nach Partieende (Bild des Nutzers, 31.12.):** KGS schickt während der Partie jede Chatzeile einzeln und beim
+Partieende den ganzen Chat jedes Zugs noch einmal (belegt am gespeicherten Zustand in IndexedDB); GoTV hängte ihn an. Jetzt
+entscheidet `readComment` (`model/game/comment.ts`): Enthält der Kommentar alle bekannten Zeilen in derselben Reihenfolge, ersetzt
+er sie. Auch der Chat-Ton nutzt das. Grenze: Schreibt jemand als einzige Zeile eines Zugs zweimal direkt dasselbe, steht es bis
+zum Partieende einmal da.
+
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
 üben“ direkt nach der Partie. Eine automatische tägliche Sicherung von „Meine Daten“ hat der Nutzer abgelehnt („braucht man

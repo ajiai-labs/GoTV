@@ -73,6 +73,20 @@ describe('chat sound', () => {
 		).toEqual(['andy1975']);
 		// The same comment again: nothing new.
 		expect(newChatAuthors(had, update('ziming9 [4d]: hallo\n', 'PROP_CHANGED'))).toEqual([]);
+		// KGS sends line by line, and all of them again as the game ends.
+		const both = {
+			tree: {
+				nodes: {
+					5: {
+						props: [
+							{ name: 'COMMENT', text: 'andy1975 [1d]: hi\n' },
+							{ name: 'COMMENT', text: 'ziming9 [4d]: hallo\n' }
+						]
+					}
+				}
+			}
+		} as never;
+		expect(newChatAuthors(both, update('andy1975 [1d]: hi\nziming9 [4d]: hallo\n'))).toEqual([]);
 		// A move without chat: nothing.
 		expect(
 			newChatAuthors(undefined, {
