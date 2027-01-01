@@ -113,6 +113,38 @@ describe('kataGoPanel', () => {
 		).toEqual([0, 1, false, 1]);
 	});
 
+	it("goes by points when KataGo's own order does not (real answer, 01.01.2027)", () => {
+		// K15, L14, L17, B12, D18 as KataGo listed them; K10 is your move.
+		const list = [0.4, -0.1, -2.1, -0.9, -0.3].map((lead, x) => move(x, 0, 0.5, lead));
+		const own = { x: 9, y: 9, move: move(9, 9, 0.45, -1.3) };
+		expect(
+			rows(mergeOwnMoves(list, [own], 'black')).map(([, number, , rank]) => [number, rank])
+		).toEqual([
+			[1, 1],
+			[2, 2],
+			[5, 3],
+			[4, 4],
+			[null, 5],
+			[3, 6]
+		]);
+		// Without a move of yours KataGo's order stays.
+		expect(rows(mergeOwnMoves(list, [], 'black')).map(([, number]) => number)).toEqual([
+			1, 2, 3, 4, 5
+		]);
+		// Number 1 stays on top, also when another suggestion leads by more.
+		const odd = [move(0, 0, 0.5, 0.3), move(1, 0, 0.5, 0.6)];
+		expect(rows(mergeOwnMoves(odd, [own], 'black')).map(([, number]) => number)).toEqual([
+			1,
+			2,
+			null
+		]);
+		// The line above the list names the same place, with other own moves.
+		const other = { x: 8, y: 8, move: move(8, 8, 0.45, -1) };
+		expect(ownMoveText({ ...own, suggestions: list }, 19, 'black', [own, other])).toMatch(
+			/Platz 6/
+		);
+	});
+
 	it('says place, win chance and points behind of an own move', () => {
 		const suggestions = [move(2, 2, 0.6, 3), move(6, 6, 0.55, 1.5)];
 		const own = { x: 4, y: 4, move: move(4, 4, 0.5, 1), suggestions };

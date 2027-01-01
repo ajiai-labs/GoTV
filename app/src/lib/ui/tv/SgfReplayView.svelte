@@ -801,6 +801,9 @@
 			const move = nodeMove(before, id);
 			if (move) ratedMoves.forget(before, parent, move);
 		}
+		if (!next.computedState[next.currentNode]) {
+			next.computedState = computeGameNodeStates(next, next.currentNode);
+		}
 		tree = next;
 		currentNode = next.currentNode;
 		kataGoMoves = null;
@@ -877,10 +880,9 @@
 		if (!tree || typeof parent !== 'number' || !tree.computedState[parent]) return null;
 		const move = nodeMove(tree, currentNode);
 		if (!move) return null;
-		const own = ratedMoves
-			.ownAt(positionKeyOf(tree, parent))
-			.find((entry) => entry.x === move.x && entry.y === move.y);
-		return own ? { own, toMove: getColorToPlay(tree, parent) } : null;
+		const all = ratedMoves.ownAt(positionKeyOf(tree, parent));
+		const own = all.find((entry) => entry.x === move.x && entry.y === move.y);
+		return own ? { own, all, toMove: getColorToPlay(tree, parent) } : null;
 	});
 	// Mistakes KataGo confirmed in the whole-game check, marked in the tree.
 	let mistakeNodes = $state.raw<Array<number>>([]);

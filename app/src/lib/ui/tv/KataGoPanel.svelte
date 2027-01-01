@@ -135,7 +135,7 @@
 		// Your own moves in this position, framed in the list.
 		own?: Array<OwnMove>;
 		// Your move that led here, named above the list.
-		previousOwn?: { own: OwnMove; toMove: PlayerColor } | null;
+		previousOwn?: { own: OwnMove; all: Array<OwnMove>; toMove: PlayerColor } | null;
 		// A rating of an own move is still to do: Weiterrechnen waits.
 		ratingPending?: boolean;
 		// Pointing at a suggestion in the list: its expected line on the board.
@@ -1078,7 +1078,7 @@
 
 							{#if previousOwn && !concealed && !drill}
 								<p class="own-head">
-									{ownMoveText(previousOwn.own, size, previousOwn.toMove)}
+									{ownMoveText(previousOwn.own, size, previousOwn.toMove, previousOwn.all)}
 								</p>
 							{/if}
 

@@ -150,9 +150,16 @@ export type MoveRow = {
 const samePoint = (a: { x: number; y: number }, b: { x: number; y: number }) =>
 	a.x === b.x && a.y === b.y;
 
-// KataGo's suggestions in its own order and numbers, with your moves at
-// their place by the lead of the side to move. Not ranked (a picked region:
-// the list covers only part of the board): your moves go to the end.
+// A deeper search found your move better than this best move of KataGo's.
+const beatsBest = (entry: OwnMove, best: KataGoMove | undefined): boolean =>
+	!!best && !!entry.checked?.beats && entry.checked.best === `${best.x},${best.y}`;
+
+// KataGo's suggestions with its own numbers, your moves at their place. With
+// a move of yours the list goes by the lead of the side to move: KataGo's own
+// order does not (number 5 often leads by more than number 3), and a place in
+// it would be wrong. Number 1 stays on top unless a deeper search found your
+// move better. Not ranked (a picked region: the list covers only part of the
+// board): your moves go to the end.
 export function mergeOwnMoves(
 	suggestions: Array<KataGoMove>,
 	own: Array<OwnMove>,
@@ -160,45 +167,61 @@ export function mergeOwnMoves(
 	ranked = true
 ): Array<MoveRow> {
 	const lead = (move: KataGoMove) => (toMove === 'black' ? move.scoreLead : -move.scoreLead);
-	const rows: Array<MoveRow> = suggestions.map((move, index) => ({
+	const best = suggestions[0];
+	const listed = suggestions.map((move, index) => ({
 		x: move.x,
 		y: move.y,
 		move,
 		number: index + 1,
 		own: own.some((entry) => samePoint(entry, move)),
-		rank: null
+		rank: null,
+		group: index === 0 ? 1 : 2
 	}));
-	const others = own.filter((entry) => !suggestions.some((move) => samePoint(entry, move)));
-	const row = (entry: OwnMove): MoveRow => ({
-		x: entry.x,
-		y: entry.y,
-		move: entry.move,
-		number: null,
-		own: true,
-		rank: null
+	const others = own
+		.filter((entry) => !suggestions.some((move) => samePoint(entry, move)))
+		.map((entry) => ({
+			x: entry.x,
+			y: entry.y,
+			move: entry.move,
+			number: null,
+			own: true,
+			rank: null,
+			group: beatsBest(entry, best) ? 0 : 2
+		}));
+	const isRated = <T extends { move: KataGoMove | null }>(
+		row: T
+	): row is T & { move: KataGoMove } => !!row.move;
+	const placed = ranked ? [...listed, ...others.filter(isRated)] : listed;
+	const sorted =
+		ranked && own.length
+			? placed.toSorted((a, b) => a.group - b.group || lead(b.move) - lead(a.move))
+			: placed;
+	const toRow = (row: MoveRow, rank: number | null): MoveRow => ({
+		x: row.x,
+		y: row.y,
+		move: row.move,
+		number: row.number,
+		own: row.own,
+		rank
 	});
-	const best = suggestions[0];
-	for (const entry of others) {
-		const move = entry.move;
-		if (!move || !ranked) continue;
-		const proven = !!best && !!entry.checked?.beats && entry.checked.best === `${best.x},${best.y}`;
-		let at = rows.findIndex((other) => lead(other.move as KataGoMove) < lead(move));
-		if (at < 0) at = rows.length;
-		rows.splice(proven ? 0 : Math.max(at, 1), 0, row(entry));
-	}
-	if (ranked) rows.forEach((item, index) => (item.rank = index + 1));
-	for (const entry of others) {
-		if (!entry.move || !ranked) rows.push(row(entry));
-	}
-	return rows;
+	return [
+		...sorted.map((row, index) => toRow(row, ranked ? index + 1 : null)),
+		...others.filter((row) => !ranked || !row.move).map((row) => toRow(row, null))
+	];
 }
 
 // "Eigener Zug K6 · Platz 3 · Schwarz 48 % · 1,2 Punkte hinter R16": your
-// move seen from the position before it, for the side that played it.
-export function ownMoveText(own: OwnMove, size: number, toMove: PlayerColor): string {
+// move seen from the position before it, for the side that played it. `all`:
+// every move of yours there, so the place is the one in the list.
+export function ownMoveText(
+	own: OwnMove,
+	size: number,
+	toMove: PlayerColor,
+	all: Array<OwnMove> = [own]
+): string {
 	const name = `${t('replay.katago.ownMove')} ${formatPoint(own.x, own.y, size)}`;
 	const suggestions = own.suggestions ?? [];
-	const row = mergeOwnMoves(suggestions, [own], toMove).find((item) => item.own);
+	const row = mergeOwnMoves(suggestions, all, toMove).find((item) => samePoint(item, own));
 	const move = row?.move ?? own.move;
 	if (!move) return `${name} · ${t('replay.katago.ownRating')}`;
 	const color = t(toMove === 'black' ? 'replay.black' : 'replay.white');
@@ -208,7 +231,7 @@ export function ownMoveText(own: OwnMove, size: number, toMove: PlayerColor): st
 	const bestPoint = formatPoint(best.x, best.y, size);
 	const verdict = samePoint(best, own)
 		? t('replay.katago.ownBest')
-		: row.rank === 1
+		: beatsBest(own, best)
 			? t('replay.katago.ownBeats', { best: bestPoint })
 			: t('replay.katago.ownBehind', {
 					points: formatPoints(pointsBehind(best, move, toMove)),
