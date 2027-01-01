@@ -84,6 +84,7 @@
 	import type { RepeatTask } from './repeatSession.svelte.ts';
 	import TrainingPanel from './TrainingPanel.svelte';
 	import { Training, type TrainQuestion } from './training.svelte.ts';
+	import { nodeMove } from '#lib/model/mistakeDrill.ts';
 	import { RatedMoves } from './ratedMoves.svelte.ts';
 	import { keptMoments } from './keptMoments.svelte.ts';
 	import { isMomentKept } from '#lib/model/learningMoments.ts';
@@ -516,7 +517,9 @@
 
 	function rateMove(loc: Point) {
 		if (!tree || !kataGoMoves || kataGoMoves.nodeId !== currentNode) return;
-		ratedMoves.rate(tree, currentNode, loc);
+		const moves = kataGoRegion ? null : kataGoMoves.moves;
+		ratedMoves.noteOwn(tree, currentNode, loc, moves, true);
+		void ratedMoves.flush();
 	}
 
 	function pickRegion(loc: Point) {
@@ -758,8 +761,15 @@
 			return;
 		}
 		if (!tree || color) return;
+		// Your own move in the analysis: rated as a move of the position before
+		// (01.01.2027). Looked up before the board moves on.
+		const before = tree;
+		const from = currentNode;
+		const rateIt = kataGoOn && !kataGoBlocked && !ownGameRunning && !drillOpen && !kataGoRegion;
+		const suggestions = kataGoMoves?.nodeId === from ? kataGoMoves.moves : null;
 		const played = playVariationMove(tree, currentNode, loc);
 		if (played) {
+			if (rateIt) ratedMoves.noteOwn(before, from, loc, suggestions, false);
 			tree = played.tree;
 			currentNode = played.nodeId;
 			moveNotice = null;
@@ -783,9 +793,13 @@
 
 	function onRemoveVariation() {
 		if (!tree) return;
+		const before = tree;
 		const next = removeVariation(tree, currentNode);
-		if (!next.computedState[next.currentNode]) {
-			next.computedState = computeGameNodeStates(next, next.currentNode);
+		for (const id of Object.keys(before.nodes).map(Number)) {
+			const parent = before.nodes[id].parent;
+			if (next.nodes[id] || typeof parent !== 'number' || !before.computedState[parent]) continue;
+			const move = nodeMove(before, id);
+			if (move) ratedMoves.forget(before, parent, move);
 		}
 		tree = next;
 		currentNode = next.currentNode;
@@ -839,6 +853,10 @@
 		moves: Array<KataGoMove> | null,
 		root?: { winRate: number; scoreLead: number } | null
 	) {
+		// Before "Weiterrechnen" goes on: it waits while a rating is to do.
+		if (moves && tree && nodeId === currentNode && !ownGameRunning) {
+			ratedMoves.answered(tree, nodeId, kataGoRegion ? null : moves);
+		}
 		kataGoMoves = moves
 			? {
 					nodeId,
@@ -853,6 +871,17 @@
 	let shownKey = $derived.by(() =>
 		tree && tree.computedState[currentNode] ? positionKeyOf(tree, currentNode) : ''
 	);
+	// Your own move that led to the shown position.
+	let previousOwn = $derived.by(() => {
+		const parent = tree?.nodes[currentNode]?.parent;
+		if (!tree || typeof parent !== 'number' || !tree.computedState[parent]) return null;
+		const move = nodeMove(tree, currentNode);
+		if (!move) return null;
+		const own = ratedMoves
+			.ownAt(positionKeyOf(tree, parent))
+			.find((entry) => entry.x === move.x && entry.y === move.y);
+		return own ? { own, toMove: getColorToPlay(tree, parent) } : null;
+	});
 	// Mistakes KataGo confirmed in the whole-game check, marked in the tree.
 	let mistakeNodes = $state.raw<Array<number>>([]);
 	let gameMove = $derived(tree ? getGameNextMove(tree, currentNode) : null);
@@ -1353,6 +1382,9 @@
 					onOwnership={onKataGoOwnership}
 					onSwing={onKataGoSwing}
 					rated={ratedMoves.at(shownKey) ?? []}
+					own={ownGameRunning ? [] : ratedMoves.ownAt(shownKey)}
+					previousOwn={ownGameRunning ? null : previousOwn}
+					ratingPending={ratedMoves.pending}
 					onPreview={(move: KataGoMove | null) => (listPreview = move)}
 					tool={kataGoTool}
 					onTool={onKataGoTool}

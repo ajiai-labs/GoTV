@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { parseSgf } from '#lib/model/sgf.ts';
 import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
-import type { KataGoAnalysis } from '#lib/model/KataGoEngine.ts';
+import type { KataGoAnalysis, KataGoMove } from '#lib/model/KataGoEngine.ts';
 import { language } from '#lib/i18n/index.svelte.ts';
 import { chooseKataGoNet, resetKataGoNetForTests, removeKataGoNet } from './kataGoNet.svelte.ts';
 import { media } from '#lib/ui/media.svelte.ts';
@@ -15,6 +15,7 @@ import {
 } from '#lib/model/ReplayVariation.ts';
 import { saveReplayVariations } from '#lib/model/ReplayProgress.ts';
 import SgfReplayView from './SgfReplayView.svelte';
+import { kataGoContinue } from './kataGoBoardValues.svelte.ts';
 import type { TrainingSnapshot } from './training.svelte.ts';
 import { getReadableComment } from './replayView.ts';
 
@@ -45,6 +46,11 @@ const analysisOf = (moves: Array<ReturnType<typeof candidate>>): KataGoAnalysis 
 	backend: 'wasm',
 	moves
 });
+
+const ownRowText = (container: HTMLElement) =>
+	[...container.querySelectorAll('.moves li.own')].map((el) => el.textContent).join('|');
+const headText = (container: HTMLElement) =>
+	container.querySelector('.own-head')?.textContent?.trim() ?? '';
 
 const next = () => page.getByRole('button', { name: 'Ein Zug vor' }).click();
 const back = () => page.getByRole('button', { name: 'Ein Zug zurück' }).click();
@@ -480,9 +486,8 @@ describe('SgfReplayView', () => {
 		await page.getByRole('button', { name: 'Zug bewerten' }).click();
 		clickPoint(container, 6, 6);
 		await expect.poll(() => rate.mock.calls.some(([, , p]) => p.x === 6 && p.y === 6)).toBe(true);
-		await expect
-			.element(page.getByText('Bewertet: G3 · Schwarz 45 % · 2,5 Punkte hinter E5'))
-			.toBeVisible();
+		// Framed in the list, below KataGo's move.
+		await expect.poll(() => ownRowText(container)).toMatch(/G3.*45 %.*Platz 2/s);
 		expect(container.querySelectorAll('.stone')).toHaveLength(stones);
 
 		// Pick a region: two corners, then KataGo searches only inside.
@@ -1605,5 +1610,187 @@ describe('SgfReplayView: sharing and opening at a move', () => {
 		});
 		await expect.element(page.getByRole('checkbox', { name: 'KataGo-Analyse' })).toBeChecked();
 		expect(window.localStorage.getItem('gotv.katago')).toBeNull();
+	});
+});
+
+// Own moves (01.01.2027): a stone you place is rated and framed among
+// KataGo's suggestions.
+describe('SgfReplayView: an own move among the suggestions', () => {
+	beforeEach(() => {
+		window.localStorage.clear();
+		window.localStorage.setItem('gotv.foldKataGoOptions', '1');
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+		window.localStorage.clear();
+	});
+	const SUGGESTIONS = [candidate(4, 4, 3, 0.6), candidate(2, 2, 1, 0.55)];
+	const rating = (point: { x: number; y: number }, scoreLead = 2) => ({
+		...candidate(point.x, point.y, scoreLead, 0.5),
+		visits: 100
+	});
+	function mockKataGo(
+		evaluate: (point: { x: number; y: number }, visits?: number) => Promise<KataGoMove> = (point) =>
+			Promise.resolve(rating(point))
+	) {
+		window.localStorage.setItem('gotv.katago', '1');
+		const engine = getKataGoEngine();
+		const analyze = vi.spyOn(engine, 'analyze').mockResolvedValue(analysisOf(SUGGESTIONS));
+		const rate = vi
+			.spyOn(engine, 'evaluateMove')
+			.mockImplementation((_t, _n, point, visits) => evaluate(point, visits));
+		vi.spyOn(engine, 'cancel').mockImplementation(() => {});
+		return { analyze, rate };
+	}
+	const setOf = (rate: ReturnType<typeof mockKataGo>['rate']) =>
+		rate.mock.calls.filter((call) => call[4] === 'own-move');
+	const show = (props: Record<string, unknown> = {}) =>
+		render(SgfReplayView, { initialTree: parseSgf('(;SZ[9]PB[a]PW[b])'), ...props });
+	const ready = () => expect.element(page.getByText(/^E5/).first()).toBeVisible();
+
+	it('is rated at the position before it and named above the answers', async () => {
+		const { rate } = mockKataGo();
+		const { container } = await show();
+		await ready();
+		await expect.element(page.getByText('Setz einen Stein aufs Brett')).toBeVisible();
+		clickPoint(container, 6, 6);
+		await expect
+			.poll(() => headText(container))
+			.toBe('Eigener Zug G3 · Platz 2 · Schwarz 50 % · 1,0 Punkte hinter E5');
+		const [tree, nodeId, point] = setOf(rate)[0];
+		expect(nodeId).toBe(tree.rootNode);
+		expect(point).toEqual({ x: 6, y: 6 });
+		expect(setOf(rate)).toHaveLength(1);
+		// One framed place only.
+		expect(container.querySelectorAll('.moves li.own, .moves li.own-hint')).toHaveLength(0);
+		await back();
+		await expect.poll(() => ownRowText(container)).toMatch(/G3.*Platz 2/s);
+		expect(headText(container)).toBe('');
+	});
+
+	it("frames KataGo's row without rating it again", async () => {
+		const { rate } = mockKataGo();
+		const { container } = await show();
+		await ready();
+		clickPoint(container, 2, 2);
+		await expect.poll(() => headText(container)).toMatch(/C7 · Platz 2/);
+		expect(setOf(rate)).toHaveLength(0);
+		await back();
+		await expect.poll(() => ownRowText(container)).toMatch(/C7/);
+	});
+
+	it('asks again after KataGo canceled the rating', async () => {
+		let calls = 0;
+		const { rate } = mockKataGo((point) =>
+			++calls === 1 ? Promise.reject(new Error('canceled')) : Promise.resolve(rating(point))
+		);
+		const { container } = await show();
+		await ready();
+		clickPoint(container, 6, 6);
+		await expect.poll(() => setOf(rate).length).toBe(1);
+		await expect.poll(() => headText(container)).toMatch(/wird bewertet/);
+		await back();
+		await expect.poll(() => ownRowText(container)).toMatch(/G3.*Platz 2/s);
+		expect(setOf(rate)).toHaveLength(2);
+	});
+
+	it('has no place when placed before KataGo answered, until going back', async () => {
+		const { analyze, rate } = mockKataGo();
+		let answer: (value: KataGoAnalysis) => void = () => {};
+		analyze.mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+		const { container } = await show();
+		await expect.poll(() => analyze.mock.calls.length).toBe(1);
+		clickPoint(container, 6, 6);
+		answer(analysisOf(SUGGESTIONS));
+		await expect.poll(() => headText(container)).toBe('Eigener Zug G3 · Schwarz 50 %');
+		expect(setOf(rate)).toHaveLength(1);
+		await back();
+		await expect.poll(() => ownRowText(container)).toMatch(/G3.*Platz 2/s);
+	});
+
+	it('goes above number 1 once a four times deeper search agrees', async () => {
+		const { rate } = mockKataGo((point) => Promise.resolve(rating(point, point.x === 6 ? 7 : 3)));
+		const { container } = await show();
+		await ready();
+		clickPoint(container, 6, 6);
+		await expect
+			.poll(() => headText(container))
+			.toBe('Eigener Zug G3 · Platz 1 · Schwarz 50 % · besser als KataGos E5');
+		expect(setOf(rate).map((call) => call[3])).toEqual([100, 400, 400]);
+	});
+
+	it('goes with its variation', async () => {
+		mockKataGo();
+		const { container } = await show();
+		await ready();
+		clickPoint(container, 6, 6);
+		await expect.poll(() => headText(container)).toMatch(/Platz 2/);
+		await page.getByRole('button', { name: 'Variante löschen' }).click();
+		await ready();
+		await expect.element(page.getByText('Setz einen Stein aufs Brett')).toBeVisible();
+		expect(ownRowText(container)).toBe('');
+	});
+
+	it('is not rated while your own game runs, and not with KataGo blocked', async () => {
+		const { rate } = mockKataGo();
+		const running = await show({ ownGameRunning: true });
+		clickPoint(running.container, 6, 6);
+		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
+		expect(setOf(rate)).toHaveLength(0);
+		expect(headText(running.container)).toBe('');
+		await running.unmount();
+		const blocked = await show({ kataGoBlocked: true });
+		clickPoint(blocked.container, 6, 6);
+		await expect.element(page.getByText(/Variante ab Zug 0/)).toBeVisible();
+		expect(setOf(rate)).toHaveLength(0);
+	});
+
+	it('holds "Weiterrechnen" until the own move is rated', async () => {
+		window.localStorage.setItem('gotv.katagoContinue', '1');
+		kataGoContinue.set(true);
+		let finish: () => void = () => {};
+		const { analyze } = mockKataGo(
+			(point) => new Promise((resolve) => (finish = () => resolve(rating(point))))
+		);
+		analyze.mockImplementation(
+			(_t, _n, visits) =>
+				new Promise((resolve) =>
+					setTimeout(() => resolve({ ...analysisOf(SUGGESTIONS), visits: visits! }), 100)
+				)
+		);
+		const { container } = await show();
+		await ready();
+		clickPoint(container, 6, 6);
+		await expect.poll(() => headText(container)).toMatch(/wird bewertet/);
+		await new Promise((resolve) => setTimeout(resolve, 900));
+		const held = analyze.mock.calls.length;
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(analyze.mock.calls.length).toBe(held);
+		finish();
+		await expect.poll(() => analyze.mock.calls.length).toBeGreaterThan(held);
+		kataGoContinue.set(false);
+	});
+
+	it('is not rated as the answer of a mistake exercise', async () => {
+		const { rate } = mockKataGo();
+		const engine = getKataGoEngine();
+		vi.spyOn(engine, 'evaluateGame').mockResolvedValue([
+			{ nodeId: 0, move: 0, winRate: 0.5, scoreLead: 0.5 },
+			{ nodeId: 1, move: 1, winRate: 0.55, scoreLead: 1 },
+			{ nodeId: 2, move: 2, winRate: 0.8, scoreLead: 6 }
+		]);
+		vi.spyOn(engine, 'verifyMistakes').mockImplementation((_t, candidates) =>
+			Promise.resolve(candidates.map((candidate) => ({ ...candidate, pointsLost: 4.2 })))
+		);
+		const { container } = await render(SgfReplayView, {
+			initialTree: parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb])')
+		});
+		await page.getByRole('button', { name: 'Ganze Partie auswerten' }).click();
+		await page.getByRole('button', { name: 'Fehler als Aufgaben üben (1)' }).click();
+		await expect.element(page.getByRole('button', { name: 'Üben beenden' })).toBeVisible();
+		clickPoint(container, 6, 6);
+		await expect.element(page.getByText(/Variante ab Zug 1/)).toBeVisible();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(setOf(rate)).toHaveLength(0);
 	});
 });

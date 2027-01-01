@@ -441,7 +441,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.region': 'Tylko obszar {from}–{to}',
 	'replay.katago.regionClear': 'Usuń obszar ×',
 	'replay.katago.regionRunning': 'Analiza obszaru …',
-	'replay.katago.rated': 'Oceniono: {point} · {color} {winRate} · {points} pkt za {best}',
 	'replay.katago.continue': 'Licz dalej',
 	'replay.katago.continueHint':
 		'KataGo dalej analizuje pokazaną pozycję (do 12 800 wizyt); wartości stają się dokładniejsze. Obciąża komputer.',

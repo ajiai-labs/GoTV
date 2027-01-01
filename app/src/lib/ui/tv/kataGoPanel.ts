@@ -121,29 +121,100 @@ export function getCompareText(
 	});
 }
 
-// Moves the viewer rated by clicking (not the game's move, which the
-// comparison names), with how far they are behind the best one.
-export function getRatedTexts(
-	best: KataGoMove,
-	rated: Array<KataGoMove>,
-	gameMove: { x: number; y: number } | null | undefined,
-	size: number,
-	toMove: PlayerColor
-): Array<{ move: KataGoMove; text: string }> {
+// Your own move at a position (set on the board, or "Zug bewerten").
+export type OwnMove = {
+	x: number;
+	y: number;
+	// KataGo's rating of exactly this move; null: not rated (yet), or it is
+	// one of the suggestions.
+	move: KataGoMove | null;
+	// KataGo's suggestions for the position, once known.
+	suggestions?: Array<KataGoMove>;
+	// The deeper search against the best move named ("x,y"): above number 1
+	// only when it agrees.
+	checked?: { best: string; beats: boolean };
+};
+
+export type MoveRow = {
+	x: number;
+	y: number;
+	// null: still being rated
+	move: KataGoMove | null;
+	// KataGo's number 1-5, null for a move it did not suggest
+	number: number | null;
+	own: boolean;
+	// place in this list, null: not placed
+	rank: number | null;
+};
+
+const samePoint = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+	a.x === b.x && a.y === b.y;
+
+// KataGo's suggestions in its own order and numbers, with your moves at
+// their place by the lead of the side to move. Not ranked (a picked region:
+// the list covers only part of the board): your moves go to the end.
+export function mergeOwnMoves(
+	suggestions: Array<KataGoMove>,
+	own: Array<OwnMove>,
+	toMove: PlayerColor,
+	ranked = true
+): Array<MoveRow> {
+	const lead = (move: KataGoMove) => (toMove === 'black' ? move.scoreLead : -move.scoreLead);
+	const rows: Array<MoveRow> = suggestions.map((move, index) => ({
+		x: move.x,
+		y: move.y,
+		move,
+		number: index + 1,
+		own: own.some((entry) => samePoint(entry, move)),
+		rank: null
+	}));
+	const others = own.filter((entry) => !suggestions.some((move) => samePoint(entry, move)));
+	const row = (entry: OwnMove): MoveRow => ({
+		x: entry.x,
+		y: entry.y,
+		move: entry.move,
+		number: null,
+		own: true,
+		rank: null
+	});
+	const best = suggestions[0];
+	for (const entry of others) {
+		const move = entry.move;
+		if (!move || !ranked) continue;
+		const proven = !!best && !!entry.checked?.beats && entry.checked.best === `${best.x},${best.y}`;
+		let at = rows.findIndex((other) => lead(other.move as KataGoMove) < lead(move));
+		if (at < 0) at = rows.length;
+		rows.splice(proven ? 0 : Math.max(at, 1), 0, row(entry));
+	}
+	if (ranked) rows.forEach((item, index) => (item.rank = index + 1));
+	for (const entry of others) {
+		if (!entry.move || !ranked) rows.push(row(entry));
+	}
+	return rows;
+}
+
+// "Eigener Zug K6 · Platz 3 · Schwarz 48 % · 1,2 Punkte hinter R16": your
+// move seen from the position before it, for the side that played it.
+export function ownMoveText(own: OwnMove, size: number, toMove: PlayerColor): string {
+	const name = `${t('replay.katago.ownMove')} ${formatPoint(own.x, own.y, size)}`;
+	const suggestions = own.suggestions ?? [];
+	const row = mergeOwnMoves(suggestions, [own], toMove).find((item) => item.own);
+	const move = row?.move ?? own.move;
+	if (!move) return `${name} · ${t('replay.katago.ownRating')}`;
 	const color = t(toMove === 'black' ? 'replay.black' : 'replay.white');
-	const rate = (winRate: number) => (toMove === 'black' ? winRate : 1 - winRate);
-	return rated
-		.filter((move) => !gameMove || move.x !== gameMove.x || move.y !== gameMove.y)
-		.map((move) => ({
-			move,
-			text: t('replay.katago.rated', {
-				point: formatPoint(move.x, move.y, size),
-				color,
-				winRate: formatPercent(rate(move.winRate)),
-				points: formatPoints(pointsBehind(best, move, toMove)),
-				best: formatPoint(best.x, best.y, size)
-			})
-		}));
+	const winRate = `${color} ${formatPercent(toMove === 'black' ? move.winRate : 1 - move.winRate)}`;
+	const best = suggestions[0];
+	if (!best || !row?.rank) return `${name} · ${winRate}`;
+	const bestPoint = formatPoint(best.x, best.y, size);
+	const verdict = samePoint(best, own)
+		? t('replay.katago.ownBest')
+		: row.rank === 1
+			? t('replay.katago.ownBeats', { best: bestPoint })
+			: t('replay.katago.ownBehind', {
+					points: formatPoints(pointsBehind(best, move, toMove)),
+					best: bestPoint
+				});
+	return [name, t('replay.katago.ownRank', { rank: row.rank }), winRate, verdict].join(' · ');
 }
 
 // Share of the box for the list next to the tree (user, 06.12.2026: drag

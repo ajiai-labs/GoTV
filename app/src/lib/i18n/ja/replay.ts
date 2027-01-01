@@ -401,7 +401,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.region': '範囲 {from}–{to} のみ',
 	'replay.katago.regionClear': '範囲を解除 ×',
 	'replay.katago.regionRunning': '範囲を解析中 …',
-	'replay.katago.rated': '評価: {point} · {color} {winRate} · {best} より {points} 目悪い',
 	'replay.katago.continue': '計算を続ける',
 	'replay.katago.continueHint':
 		'表示中の局面を KataGo が計算し続けます (最大 12,800 visits)。数値がより正確になります。コンピューターに負荷がかかります。',

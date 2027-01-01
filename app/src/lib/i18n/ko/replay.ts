@@ -396,7 +396,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.region': '{from}–{to} 영역만',
 	'replay.katago.regionClear': '영역 해제 ×',
 	'replay.katago.regionRunning': '영역 분석 중 …',
-	'replay.katago.rated': '평가: {point} · {color} {winRate} · {best}보다 {points}집 손해',
 	'replay.katago.continue': '계속 계산',
 	'replay.katago.continueHint':
 		'KataGo가 표시된 국면을 계속 분석합니다 (최대 12,800 방문). 수치가 더 정확해집니다. 컴퓨터를 계속 사용합니다.',

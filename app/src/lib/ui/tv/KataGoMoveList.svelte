@@ -1,13 +1,15 @@
 <script lang="ts">
 	// KataGo's answer for the shown position: its value for the side to move,
 	// the suggestions as columns (move, win chance, lead, visits, the expected
-	// line below), how the game's move compares and moves rated on request.
+	// line below) with your own moves framed among them, and how the game's move
+	// compares.
 	import { formatPoint, type KataGoAnalysis, type KataGoMove } from '#lib/model/KataGoEngine.ts';
 	import { moveTone, pointsBehind, type MoveTone } from '#lib/model/kataGoLabels.ts';
 	import type { PlayerColor } from '#lib/model/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
 	import { formatLeadText, formatPercent, formatPoints } from './kataGoText.ts';
+	import type { MoveRow } from './kataGoPanel.ts';
 
 	let {
 		analysis,
@@ -16,7 +18,8 @@
 		continuing,
 		continuePaused = null,
 		compareText,
-		rated,
+		rows,
+		ownHint = false,
 		canLay,
 		onLay,
 		onPreview
@@ -29,7 +32,10 @@
 		// Weiterrechnen waits while GoTV is in the background.
 		continuePaused?: 'hidden' | 'ownGame' | null;
 		compareText: string | null;
-		rated: Array<{ move: KataGoMove; text: string }>;
+		// KataGo's suggestions and your own moves (kataGoPanel.mergeOwnMoves).
+		rows: Array<MoveRow>;
+		// No own move here yet: the framed line saying how to get one.
+		ownHint?: boolean;
 		// "Variante legen" possible (a pass lays nothing).
 		canLay: boolean;
 		onLay: (move: KataGoMove) => unknown;
@@ -76,49 +82,69 @@
 		</span>
 	</p>
 	<ol class="moves">
-		{#each analysis.moves as move, index (move.x + '-' + move.y)}
-			<li onpointerenter={() => onPreview?.(move)} onpointerleave={() => onPreview?.(null)}>
-				<!-- Number and point lay KataGo's line (user, 06.12.2026: "Variante
-				     legen" on every row took the room); the rest of the row only
-				     reads and previews, so reading never lays a line (Codex). -->
-				<button
-					type="button"
-					class="row-lay"
-					disabled={!canLay || move.pass}
-					title={t('replay.katago.layLine')}
-					aria-label={t('replay.katago.layLineAt', {
-						rank: index + 1,
-						point: formatPoint(move.x, move.y, size)
-					})}
-					onfocus={() => onPreview?.(move)}
-					onblur={() => onPreview?.(null)}
-					onclick={() => onLay(move)}
-				>
-					<!-- Coloured like its circle on the board (user, 05.12.2026). -->
-					<span
-						class="badge"
-						class:tone={kataGoBoardValues.on}
-						class:tone-best={kataGoBoardValues.on && toneOf(move, index) === 'best'}
-						class:tone-good={kataGoBoardValues.on && toneOf(move, index) === 'good'}
-						class:tone-fair={kataGoBoardValues.on && toneOf(move, index) === 'fair'}
-						class:tone-poor={kataGoBoardValues.on && toneOf(move, index) === 'poor'}
-						aria-hidden="true"
+		{#each rows as row (row.x + '-' + row.y)}
+			{@const move = row.move}
+			<li
+				class:own={row.own}
+				onpointerenter={() => onPreview?.(move)}
+				onpointerleave={() => onPreview?.(null)}
+			>
+				{#if move && row.number !== null}
+					<!-- Number and point lay KataGo's line (user, 06.12.2026: "Variante
+					     legen" on every row took the room); the rest of the row only
+					     reads and previews, so reading never lays a line (Codex). -->
+					<button
+						type="button"
+						class="row-lay"
+						disabled={!canLay || move.pass}
+						title={t('replay.katago.layLine')}
+						aria-label={t('replay.katago.layLineAt', {
+							rank: row.number,
+							point: formatPoint(move.x, move.y, size)
+						})}
+						onfocus={() => onPreview?.(move)}
+						onblur={() => onPreview?.(null)}
+						onclick={() => onLay(move)}
 					>
-						{index + 1}
-					</span>
-					<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
-				</button>
+						<!-- Coloured like its circle on the board (user, 05.12.2026). -->
+						<span
+							class="badge"
+							class:tone={kataGoBoardValues.on}
+							class:tone-best={kataGoBoardValues.on && toneOf(move, row.number - 1) === 'best'}
+							class:tone-good={kataGoBoardValues.on && toneOf(move, row.number - 1) === 'good'}
+							class:tone-fair={kataGoBoardValues.on && toneOf(move, row.number - 1) === 'fair'}
+							class:tone-poor={kataGoBoardValues.on && toneOf(move, row.number - 1) === 'poor'}
+							aria-hidden="true"
+						>
+							{row.number}
+						</span>
+						<strong class="m-point">{formatPoint(move.x, move.y, size)}</strong>
+					</button>
+				{:else}
+					<strong class="m-point own-point">{formatPoint(row.x, row.y, size)}</strong>
+				{/if}
 				<!-- Columns: move, win chance, lead, visits (Codex, 06.12.2026);
 				     the expected line below. -->
 				<span class="move-cols">
-					<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
-					<span class="m-lead">
-						{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(moverLead(move.scoreLead))}
-					</span>
-					<span class="m-visits muted" title={t('replay.katago.visitsHint')}>
-						{t('replay.katago.visitCount', { visits: move.visits })}
-					</span>
-					{#if move.pv.length > 1}
+					{#if move}
+						<span class="m-win">{formatPercent(moverRate(move.winRate))}</span>
+						<span class="m-lead">
+							{moverLead(move.scoreLead) >= 0 ? '+' : '−'}{formatPoints(moverLead(move.scoreLead))}
+						</span>
+						<span class="m-visits muted" title={t('replay.katago.visitsHint')}>
+							{t('replay.katago.visitCount', { visits: move.visits })}
+						</span>
+					{:else}
+						<span class="muted rating">{t('replay.katago.ownRating')}</span>
+					{/if}
+					{#if row.own}
+						<span class="own-tag">
+							{t('replay.katago.ownMove')}{row.rank
+								? ' · ' + t('replay.katago.ownRank', { rank: row.rank })
+								: ''}
+						</span>
+					{/if}
+					{#if move && move.pv.length > 1}
 						<span class="muted pv">
 							{t('replay.katago.expected', {
 								line: move.pv.slice(0, PV_SHOWN).join(' ') + (move.pv.length > PV_SHOWN ? ' …' : '')
@@ -128,13 +154,16 @@
 				</span>
 			</li>
 		{/each}
+		{#if ownHint}
+			<li class="own-hint">
+				<strong>{t('replay.katago.ownMove')}</strong>
+				<span class="muted">{t('replay.katago.ownHint')}</span>
+			</li>
+		{/if}
 	</ol>
 	{#if compareText}
 		<p class="compare">{compareText}</p>
 	{/if}
-	{#each rated as item (item.move.x + '-' + item.move.y)}
-		<p class="rated">{item.text}</p>
-	{/each}
 </div>
 
 <style>
@@ -213,6 +242,29 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Your move, framed among KataGo's (01.01.2027). */
+	.moves li.own,
+	.moves li.own-hint {
+		margin: 2px 0;
+		padding-inline: 6px;
+		border: 2px solid var(--accent);
+		border-radius: var(--radius-s);
+	}
+
+	.own-point {
+		padding-left: 32px;
+	}
+
+	.move-cols .own-tag,
+	.move-cols .rating {
+		grid-column: 1 / -1;
+		font-size: 0.85em;
+	}
+
+	.own-tag {
+		font-weight: 650;
+	}
+
 	.badge {
 		width: 24px;
 		height: 24px;
@@ -264,6 +316,13 @@
 	:global([data-design='oldschool']) .moves li {
 		padding: 3px 0;
 		border-top-color: #b9b3a5;
+	}
+
+	:global([data-design='oldschool']) .moves li.own,
+	:global([data-design='oldschool']) .moves li.own-hint {
+		padding-inline: 4px;
+		border: 2px solid var(--accent);
+		border-radius: 0;
 	}
 
 	:global([data-design='oldschool']) .compare {

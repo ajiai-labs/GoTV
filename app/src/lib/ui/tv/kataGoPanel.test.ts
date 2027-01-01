@@ -5,8 +5,9 @@ import {
 	clampShare,
 	gameLinePoints,
 	getCompareText,
-	getRatedTexts,
 	loadShare,
+	mergeOwnMoves,
+	ownMoveText,
 	saveShare
 } from './kataGoPanel.ts';
 
@@ -40,16 +41,94 @@ describe('kataGoPanel', () => {
 		);
 	});
 
-	it("lists the viewer's rated moves, not the game's move", () => {
-		const best = move(2, 2, 0.4, -3);
-		const texts = getRatedTexts(
-			best,
-			[move(4, 4, 0.5, -1), move(6, 6, 0.45, -2)],
-			{ x: 6, y: 6 },
-			9,
-			'white'
-		).map((item) => item.text);
-		expect(texts).toEqual(['Bewertet: E5 · Weiß 50 % · 2,0 Punkte hinter C7']);
+	const rows = (list: ReturnType<typeof mergeOwnMoves>) =>
+		list.map((row) => [row.x, row.number, row.own, row.rank]);
+
+	it("puts an own move at its place among KataGo's, for the side to move", () => {
+		// Black: more lead is better.
+		const black = [move(0, 0, 0.6, 5), move(1, 1, 0.55, 3), move(2, 2, 0.5, 1)];
+		expect(
+			rows(mergeOwnMoves(black, [{ x: 4, y: 4, move: move(4, 4, 0.52, 2) }], 'black'))
+		).toEqual([
+			[0, 1, false, 1],
+			[1, 2, false, 2],
+			[4, null, true, 3],
+			[2, 3, false, 4]
+		]);
+		// White: less lead of black is better.
+		const white = [move(0, 0, 0.4, -5), move(1, 1, 0.45, -3), move(2, 2, 0.5, -1)];
+		expect(
+			rows(mergeOwnMoves(white, [{ x: 4, y: 4, move: move(4, 4, 0.48, -2) }], 'white'))
+		).toEqual([
+			[0, 1, false, 1],
+			[1, 2, false, 2],
+			[4, null, true, 3],
+			[2, 3, false, 4]
+		]);
+	});
+
+	it("frames KataGo's own row, appends a worse move and one still being rated", () => {
+		const list = [move(0, 0, 0.6, 5), move(1, 1, 0.55, 3)];
+		expect(rows(mergeOwnMoves(list, [{ x: 1, y: 1, move: null }], 'black'))).toEqual([
+			[0, 1, false, 1],
+			[1, 2, true, 2]
+		]);
+		expect(
+			rows(
+				mergeOwnMoves(
+					list,
+					[
+						{ x: 4, y: 4, move: move(4, 4, 0.2, -9) },
+						{ x: 5, y: 5, move: null }
+					],
+					'black'
+				)
+			)
+		).toEqual([
+			[0, 1, false, 1],
+			[1, 2, false, 2],
+			[4, null, true, 3],
+			[5, null, true, null]
+		]);
+		// Inside a picked region: at the end, without a place.
+		expect(
+			rows(mergeOwnMoves(list, [{ x: 4, y: 4, move: move(4, 4, 0.9, 9) }], 'black', false))
+		).toEqual([
+			[0, 1, false, null],
+			[1, 2, false, null],
+			[4, null, true, null]
+		]);
+	});
+
+	it('goes above number 1 only after the deeper check against that very move', () => {
+		const list = [move(0, 0, 0.6, 5), move(1, 1, 0.55, 3)];
+		const better = { x: 4, y: 4, move: move(4, 4, 0.7, 7) };
+		expect(rows(mergeOwnMoves(list, [better], 'black'))[1]).toEqual([4, null, true, 2]);
+		expect(
+			rows(mergeOwnMoves(list, [{ ...better, checked: { best: '0,0', beats: true } }], 'black'))[0]
+		).toEqual([4, null, true, 1]);
+		// Checked against another best move: not proven for this one.
+		expect(
+			rows(mergeOwnMoves(list, [{ ...better, checked: { best: '1,1', beats: true } }], 'black'))[0]
+		).toEqual([0, 1, false, 1]);
+	});
+
+	it('says place, win chance and points behind of an own move', () => {
+		const suggestions = [move(2, 2, 0.6, 3), move(6, 6, 0.55, 1.5)];
+		const own = { x: 4, y: 4, move: move(4, 4, 0.5, 1), suggestions };
+		expect(ownMoveText(own, 9, 'black')).toBe(
+			'Eigener Zug E5 · Platz 3 · Schwarz 50 % · 2,0 Punkte hinter C7'
+		);
+		expect(ownMoveText({ x: 2, y: 2, move: null, suggestions }, 9, 'black')).toBe(
+			'Eigener Zug C7 · Platz 1 · Schwarz 60 % · KataGos erste Wahl'
+		);
+		// Clicked before KataGo had answered: no place yet.
+		expect(ownMoveText({ x: 4, y: 4, move: move(4, 4, 0.5, 1) }, 9, 'white')).toBe(
+			'Eigener Zug E5 · Weiß 50 %'
+		);
+		expect(ownMoveText({ x: 4, y: 4, move: null }, 9, 'black')).toBe(
+			'Eigener Zug E5 · wird bewertet …'
+		);
 	});
 
 	it("follows the game's line after a position, up to a pass", () => {

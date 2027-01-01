@@ -29,7 +29,7 @@
 		playVariationMove
 	} from '#lib/model/ReplayVariation.ts';
 	import { errorMessage } from '#lib/util/error.ts';
-	import type { GameTree } from '#lib/model/types.ts';
+	import type { GameTree, PlayerColor } from '#lib/model/types.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoContinue, kataGoSwing } from './kataGoBoardValues.svelte.ts';
 	import { swingSquares, type SwingSquare } from '#lib/model/swing.ts';
@@ -47,7 +47,9 @@
 		gameLinePoints,
 		getBoardSize,
 		getCompareText,
-		getRatedTexts,
+		mergeOwnMoves,
+		ownMoveText,
+		type OwnMove,
 		LIST_SHARE_MAX,
 		LIST_SHARE_MIN,
 		LIST_SHARE_STEP,
@@ -74,6 +76,9 @@
 		onOwnership,
 		onSwing,
 		rated = [],
+		own = [],
+		previousOwn = null,
+		ratingPending = false,
 		onPreview,
 		tool = 'play',
 		onTool,
@@ -127,6 +132,12 @@
 		// bewerten): the comparison uses the game's move from here when it
 		// was no suggestion.
 		rated?: Array<KataGoMove>;
+		// Your own moves in this position, framed in the list.
+		own?: Array<OwnMove>;
+		// Your move that led here, named above the list.
+		previousOwn?: { own: OwnMove; toMove: PlayerColor } | null;
+		// A rating of an own move is still to do: Weiterrechnen waits.
+		ratingPending?: boolean;
 		// Pointing at a suggestion in the list: its expected line on the board.
 		onPreview?: (move: KataGoMove | null) => unknown;
 		// What a click on the board does (05.12.2026): play a move (variation),
@@ -387,6 +398,11 @@
 			pausedSearch = { asked, target: next, reason: 'swing' };
 			return;
 		}
+		// So does the rating of your own move (01.01.2027).
+		if (ratingPending) {
+			pausedSearch = { asked, target: next, reason: 'rating' };
+			return;
+		}
 		analyze(next);
 	}
 
@@ -394,7 +410,7 @@
 	let pausedSearch = $state.raw<{
 		asked: number;
 		target: number;
-		reason: 'hidden' | 'swing' | 'ownGame';
+		reason: 'hidden' | 'swing' | 'rating' | 'ownGame';
 	} | null>(null);
 	// Asked while your own game runs (KataGo answers nothing then): afterwards.
 	let waitsForOwnGame = false;
@@ -424,7 +440,10 @@
 	});
 	// Why Weiterrechnen waits, for the headline.
 	let pausedNote = $derived(
-		pausedSearch && pausedSearch.asked === nodeId && pausedSearch.reason !== 'swing'
+		pausedSearch &&
+			pausedSearch.asked === nodeId &&
+			pausedSearch.reason !== 'swing' &&
+			pausedSearch.reason !== 'rating'
 			? pausedSearch.reason
 			: null
 	);
@@ -435,19 +454,23 @@
 	function resumeSearch() {
 		const paused = pausedSearch;
 		if (!paused || ownGame || document.visibilityState === 'hidden') return;
-		if (swingPending()) return;
+		if (swingPending() || ratingPending) return;
 		pausedSearch = null;
 		// After a pause KataGo may start over, for sure when it was ended
 		// meanwhile. Not after a mere comparison: a search that no longer grows
 		// must end there.
 		const ended = getKataGoEngine().getEndCount() !== lastEnd;
-		if (paused.reason !== 'swing' || ended) lastReached = 0;
+		if ((paused.reason !== 'swing' && paused.reason !== 'rating') || ended) lastReached = 0;
 		if (paused.asked !== nodeId || !kataGoContinue.on || !enabled || !mounted) {
 			continuing = null;
 			return;
 		}
 		analyze(paused.target);
 	}
+
+	$effect(() => {
+		if (!ratingPending) untrack(resumeSearch);
+	});
 
 	// Another net: the whole-game report (curve, mistakes, moments) was made
 	// with the old one - it goes, an exercise ends (Codex, 05.12.2026).
@@ -804,11 +827,11 @@
 	let gameMove = $derived(
 		analysis && analysedNode === nodeId ? getGameNextMove(tree, nodeId) : null
 	);
-	// Moves the viewer rated by clicking (not the game's move, which the
-	// comparison names), with how far they are behind the best one.
+	// Moves rated with "Zug bewerten" (not the game's move, which the
+	// comparison names).
 	let ratedByViewer = $derived(
 		analysis && analysedNode === nodeId && analysis.moves.length
-			? getRatedTexts(analysis.moves[0], rated, gameMove, size, toMove)
+			? rated.filter((move) => !gameMove || move.x !== gameMove.x || move.y !== gameMove.y)
 			: []
 	);
 	let regionText = $derived(
@@ -867,7 +890,7 @@
 			const point = formatPoint(gameMove.x, gameMove.y, size);
 			list.push({ ...gameMove, label: t('replay.swing.optionGame', { point }), game: true });
 		}
-		for (const { move } of ratedByViewer) {
+		for (const move of ratedByViewer) {
 			if (move.pass || at(move, best) || list.some((option) => at(option, move))) continue;
 			list.push({ x: move.x, y: move.y, label: formatPoint(move.x, move.y, size), game: false });
 		}
@@ -1053,6 +1076,12 @@
 								/>
 							{/if}
 
+							{#if previousOwn && !concealed && !drill}
+								<p class="own-head">
+									{ownMoveText(previousOwn.own, size, previousOwn.toMove)}
+								</p>
+							{/if}
+
 							{#if concealed}
 								<p class="muted">{t('replay.train.concealed')}</p>
 							{:else if drill && drill.phase !== 'done'}
@@ -1073,7 +1102,8 @@
 									continuing={!!continuing && status === 'running' && !pausedSearch}
 									continuePaused={pausedNote}
 									{compareText}
-									rated={ratedByViewer}
+									rows={mergeOwnMoves(analysis.moves, drill ? [] : own, toMove, !region)}
+									ownHint={!drill && !previousOwn && !own.length && !region}
 									canLay={!!onLayLine}
 									onLay={layLine}
 									{onPreview}
@@ -1158,6 +1188,16 @@
 {/if}
 
 <style>
+	/* Your move that led here: framed, as its row in the list. */
+	.own-head {
+		margin: 10px 0 0;
+		padding: 6px 10px;
+		border: 2px solid var(--accent);
+		border-radius: var(--radius-s);
+		font-weight: 650;
+		font-variant-numeric: tabular-nums;
+	}
+
 	/* The tree in the box (06.12.2026): suggestions left, tree right; one
 	   column when the box is narrow. */
 	.katago {

@@ -380,7 +380,6 @@ export const replay: PartialTranslation<typeof de> = {
 	'replay.katago.region': '仅区域 {from}–{to}',
 	'replay.katago.regionClear': '取消区域 ×',
 	'replay.katago.regionRunning': '正在分析区域 …',
-	'replay.katago.rated': '已评估：{point} · {color} {winRate} · 比 {best} 差 {points} 目',
 	'replay.katago.continue': '继续计算',
 	'replay.katago.continueHint':
 		'KataGo 持续分析当前局面（最多 12,800 次访问），数值会更准确。会占用电脑。',
