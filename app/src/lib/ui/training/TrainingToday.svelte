@@ -19,6 +19,7 @@
 	import CountPractice from './CountPractice.svelte';
 	import ExercisePicker from './ExercisePicker.svelte';
 	import { evaluatedGames } from './ownGames.svelte.ts';
+	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
 	import { desk } from './desk.svelte.ts';
 	import PracticeBoard from './PracticeBoard.svelte';
 
@@ -97,6 +98,11 @@
 	$effect(() => {
 		app.pageWidth = desk.width > desk.base ? Math.ceil(desk.width + around) : 0;
 		return () => (app.pageWidth = 0);
+	});
+
+	$effect(() => {
+		desk.exercise = !!exerciseKataGo.training;
+		return () => (desk.exercise = false);
 	});
 
 	const LIST_STEP = 24;

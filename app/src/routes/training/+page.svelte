@@ -12,6 +12,7 @@
 	import { practise } from '#lib/ui/training/practise.ts';
 	import CountPractice from '#lib/ui/training/CountPractice.svelte';
 	import RepeatBoard from '#lib/ui/training/RepeatBoard.svelte';
+	import { desk } from '#lib/ui/training/desk.svelte.ts';
 	import { evaluatedGames } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingGames from '#lib/ui/training/TrainingGames.svelte';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
@@ -50,8 +51,10 @@
 	<p class="intro muted">{t('replay.training.intro')}</p>
 	<div class="games">
 		<TrainingGames />
-		<!-- For the exercise above, where there is room for it. -->
-		<TrainingKataGo />
+		<!-- For the exercise above; in a wide window it stands beside the board. -->
+		{#if !desk.kataGoBeside}
+			<TrainingKataGo />
+		{/if}
 	</div>
 	<div class="page">
 		{#if evaluated.length}

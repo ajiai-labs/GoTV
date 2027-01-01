@@ -760,6 +760,42 @@ describe('KataGo-Training', () => {
 			await expect.element(page.getByText(/Gewinnchance 93 % \(3 Prozentpunkte/)).toBeVisible();
 		});
 
+		it('has KataGo beside the board in a wide window, below it in a narrower one (01.01.2027)', async () => {
+			// As in the layout: a page of normal width, wider on request.
+			const open = async () => {
+				const shown = await render(Page);
+				shown.container.classList.add('app');
+				Object.assign(shown.container.style, { maxWidth: '1440px', margin: '0 auto' });
+				window.dispatchEvent(new Event('resize'));
+				await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+				return shown;
+			};
+			const boxes = () =>
+				[...document.querySelectorAll('h2')].filter((h) => h.textContent === 'KataGo-Analyse');
+			const beside = () => !!boxes()[0]?.closest('.exercise');
+			try {
+				await page.viewport(1920, 1080);
+				two();
+				const wide = await open();
+				await expect.poll(beside).toBe(true);
+				expect(boxes()).toHaveLength(1);
+				expect(app.pageWidth).toBeGreaterThan(1440);
+				// The board dragged to its largest: below again.
+				desk.setBoard(desk.boardMax);
+				await expect.poll(beside).toBe(false);
+				expect(boxes()).toHaveLength(1);
+				desk.reset();
+				await wide.unmount();
+				await page.viewport(1134, 1062);
+				await open();
+				await expect.poll(() => boxes().length).toBe(1);
+				expect(beside()).toBe(false);
+			} finally {
+				desk.reset();
+				await page.viewport(414, 896);
+			}
+		});
+
 		it('goes on where it stands on the big board, and back', async () => {
 			two();
 			const first = await render(Page);
@@ -894,8 +930,9 @@ describe('KataGo-Training', () => {
 				drag(list, -40, 0);
 				expect(Math.abs(desk.list - listBefore + 40)).toBeLessThan(3);
 
-				// The largest: as high as the window; the page gets wider for it.
-				expect(app.pageWidth).toBe(0);
+				// Wider already for KataGo's column beside the board (01.01.2027);
+				// the largest board, as high as the window, takes the column's place.
+				expect(app.pageWidth).toBeGreaterThan(1440);
 				(below.element() as HTMLElement).focus();
 				await userEvent.keyboard('{End}');
 				expect(desk.board).toBe(1000 - 60);

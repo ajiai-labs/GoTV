@@ -18,6 +18,12 @@ const LIST_LINE = 26;
 // The grip and the text beside the board: at least, and where there is room.
 const SIDE_MIN = 210;
 const SIDE = 280;
+// The grip beside the board (SmallBoard.svelte).
+const GRIP = 18;
+// KataGo's box as a column beside the board: from this width on, and this wide
+// where the window has the room.
+const KATAGO_MIN = 360;
+const KATAGO = 480;
 // Without the list: from this width on the text is beside the board.
 const SPLIT_MIN = 540;
 
@@ -45,6 +51,8 @@ class Desk {
 	room: number = $state(0);
 	// The list stands beside the board.
 	beside: boolean = $state(false);
+	// An exercise is on the small board: KataGo's box belongs to it.
+	exercise: boolean = $state(false);
 
 	#board: number | null = $state(load(BOARD_KEY));
 	#list: number = $state(load(LIST_KEY) ?? 0.36);
@@ -78,8 +86,24 @@ class Desk {
 	readonly board = $derived(
 		Math.round(Math.max(BOARD_MIN, Math.min(this.boardMax, this.#boardWanted)))
 	);
+	// The room for a column beside list and board as they are (user, 01.01.2027).
+	// From the window, never from the page's width, which follows from it.
+	#column = $derived(this.room - this.#line - this.#listWanted - this.board - GRIP);
+	// KataGo's box right of the board; else below the whole of it.
+	readonly kataGoBeside = $derived(
+		this.beside && this.split && this.exercise && this.#column >= KATAGO_MIN
+	);
 	readonly width = $derived(
-		Math.min(this.room, Math.max(this.base, this.board + SIDE + this.#line + this.#listWanted))
+		Math.min(
+			this.room,
+			Math.max(
+				this.base,
+				this.board +
+					(this.kataGoBeside ? GRIP + Math.min(KATAGO, this.#column) : SIDE) +
+					this.#line +
+					this.#listWanted
+			)
+		)
 	);
 	readonly listMin = LIST_MIN;
 	readonly listMax = $derived(

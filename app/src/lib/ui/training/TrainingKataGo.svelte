@@ -14,6 +14,8 @@
 	import { DEEP_VISITS } from '#lib/ui/tv/trainingDeepen.ts';
 	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
 
+	// A column beside the board: two lines a move; below it the whole width.
+	let { beside = false }: { beside?: boolean } = $props();
 	const uid = $props.id();
 
 	let training = $derived(exerciseKataGo.training);
@@ -64,7 +66,7 @@
 </script>
 
 {#if training}
-	<section class="panel" aria-labelledby="{uid}-title">
+	<section class="panel" class:beside aria-labelledby="{uid}-title">
 		<h2 id="{uid}-title" class="panel-title">{t('replay.katago.title')}</h2>
 		<div class="katago">
 			<label>
@@ -87,7 +89,7 @@
 					rows={mergeOwnMoves(analysis.moves, own, color)}
 					canLay
 					showsLine
-					wide
+					wide={!beside}
 					onLay={(move: KataGoMove) => exerciseKataGo.show(move)}
 					onPreview={(move: KataGoMove | null) => (exerciseKataGo.pointed = move)}
 				/>
@@ -123,6 +125,12 @@
 {/if}
 
 <style>
+	.beside {
+		align-self: stretch;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
 	.katago {
 		padding: 10px 16px 14px;
 	}

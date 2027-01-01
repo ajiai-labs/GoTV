@@ -2,7 +2,7 @@
 	// One exercise on the small board of KataGo-Training (user, 28.12.2026: solve
 	// it right there, without changing the page). The same training as on the big
 	// board (training.svelte.ts), with what a small one needs: your move, KataGo's
-	// rating, more tries, the solution, KataGo's moves (TrainingKataGo.svelte below),
+	// rating, more tries, the solution, KataGo's moves (TrainingKataGo.svelte),
 	// your verdict. Hints, whole lines and the whole analysis are on the big board,
 	// which goes on where this one stands.
 	import { onDestroy, onMount, untrack } from 'svelte';
@@ -23,8 +23,10 @@
 	} from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { Training } from '#lib/ui/tv/training.svelte.ts';
 	import TrainingResult from '#lib/ui/tv/TrainingResult.svelte';
+	import { desk } from './desk.svelte.ts';
 	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
 	import SmallBoard from './SmallBoard.svelte';
+	import TrainingKataGo from './TrainingKataGo.svelte';
 
 	// Made anew for every exercise (PracticeBoard.svelte): both stay the same.
 	let { moment, index }: { moment: KeptMoment; index: number } = $props();
@@ -194,6 +196,9 @@
 			{/if}
 			{#if notice}
 				<p role="status">{t(notice)}</p>
+			{/if}
+			{#if desk.kataGoBeside}
+				<TrainingKataGo beside />
 			{/if}
 		{/snippet}
 	</SmallBoard>

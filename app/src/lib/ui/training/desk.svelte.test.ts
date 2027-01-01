@@ -22,6 +22,7 @@ describe('desk', () => {
 	afterEach(async () => {
 		desk.reset();
 		desk.beside = false;
+		desk.exercise = false;
 		desk.room = desk.base = 0;
 		localStorage.clear();
 		await page.viewport(414, 896);
@@ -58,5 +59,29 @@ describe('desk', () => {
 		expect(desk.split).toBe(false);
 		desk.room = 780;
 		expect(desk.split).toBe(true);
+	});
+
+	it('puts KataGo beside the board where its column fits, board and list as before', async () => {
+		await box(1888, 1080);
+		desk.base = 1408;
+		const { board, list, width } = desk;
+		expect(desk.kataGoBeside).toBe(false);
+		desk.exercise = true;
+		expect(desk.kataGoBeside).toBe(true);
+		expect([desk.board, desk.list]).toEqual([board, list]);
+		// Wider for it: list, line, board, grip and a column of 480 px.
+		expect(desk.width).toBeCloseTo(list + 26 + board + 18 + 480, 0);
+		expect(desk.width).toBeGreaterThan(width);
+		// A board dragged large leaves no column: below again.
+		desk.setBoard(desk.boardMax);
+		expect(desk.kataGoBeside).toBe(false);
+		// A smaller window: below, the sizes those without it.
+		desk.reset();
+		await box(1100, 1062);
+		expect(desk.kataGoBeside).toBe(false);
+		// And never where the list is not beside the board.
+		await box(1888, 1080);
+		desk.beside = false;
+		expect(desk.kataGoBeside).toBe(false);
 	});
 });
