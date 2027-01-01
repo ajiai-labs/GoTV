@@ -9,10 +9,22 @@ X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:egf-calendar-10th-velika-gorica-city-day-go-tournament-2026-12-12@ajiai
  -labs.github.io
-DTSTAMP:20261219T092536Z
+DTSTAMP:20270101T125404Z
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261214
 SUMMARY:10th Velika Gorica City Day Go Tournament
+LOCATION:Velika Gorica\, HR
+DESCRIPTION:EGF Grand Prix Circuit · Level C · Velika Gorica\, Croatia\n\
+ nhttps://gkvg.hr/
+URL:https://gkvg.hr/
+END:VEVENT
+BEGIN:VEVENT
+UID:egf-calendar-11th-velika-gorica-city-day-go-tournament-2027-12-11@ajiai
+ -labs.github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20271211
+DTEND;VALUE=DATE:20271213
+SUMMARY:11th Velika Gorica City Day Go Tournament
 LOCATION:Velika Gorica\, HR
 DESCRIPTION:EGF Grand Prix Circuit · Level C · Velika Gorica\, Croatia\n\
  nhttps://gkvg.hr/

@@ -1,0 +1,45 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GoTV//Go-Turniere//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:GoTV – Go-Turniere FR
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:egf-calendar-tiggre-2027-01-23@ajiai-labs.github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270125
+SUMMARY:TIGGRE
+LOCATION:Grenoble\, FR
+DESCRIPTION:EGF Grand Prix Circuit · Grenoble\, France\n\nhttps://tiggre-e
+ lliecup.jeudego.org/en/tiggre-ellie-cup-2027-inscriptions/
+URL:https://tiggre-elliecup.jeudego.org/en/tiggre-ellie-cup-2027-inscriptio
+ ns/
+END:VEVENT
+BEGIN:VEVENT
+UID:egf-calendar-paris-international-tournament-2027-03-27@ajiai-labs.githu
+ b.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20270327
+DTEND;VALUE=DATE:20270330
+SUMMARY:Paris International Tournament
+LOCATION:Charenton-le-Pont (Paris)\, FR
+DESCRIPTION:EGF Grand Prix Circuit · Charenton-le-Pont (Paris)\, France\n\
+ nhttps://tournoi-de-paris.jeudego.org/
+URL:https://tournoi-de-paris.jeudego.org/
+END:VEVENT
+BEGIN:VEVENT
+UID:egf-calendar-15th-strasbourg-international-go-tournament-2027-05-29@aji
+ ai-labs.github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20270529
+DTEND;VALUE=DATE:20270531
+SUMMARY:15th Strasbourg International Go Tournament
+LOCATION:Strasbourg\, FR
+DESCRIPTION:EGF Grand Prix Circuit · Strasbourg\, France\n\nhttps://tourno
+ i.gostrasbourg.fr/?lang=en
+URL:https://tournoi.gostrasbourg.fr/?lang=en
+END:VEVENT
+END:VCALENDAR

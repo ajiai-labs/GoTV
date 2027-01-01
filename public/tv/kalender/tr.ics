@@ -6,12 +6,16 @@ METHOD:PUBLISH
 X-WR-CALNAME:GoTV – Go-Turniere TR
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
-BEGIN:VTIMEZONE
-TZID:UTC
-BEGIN:STANDARD
-DTSTART:19700101T000000
-TZOFFSETFROM:+0000
-TZOFFSETTO:+0000
-END:STANDARD
-END:VTIMEZONE
+BEGIN:VEVENT
+UID:egf-calendar-international-istanbul-go-tournament-2027-10-09@ajiai-labs
+ .github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20271009
+DTEND;VALUE=DATE:20271011
+SUMMARY:International Istanbul Go Tournament
+LOCATION:Istanbul\, TR
+DESCRIPTION:EGF Grand Prix Circuit · Level C · Istanbul\, Türkiye\n\nhtt
+ ps://www.istanbulgo.org/en/tournaments/
+URL:https://www.istanbulgo.org/en/tournaments/
+END:VEVENT
 END:VCALENDAR

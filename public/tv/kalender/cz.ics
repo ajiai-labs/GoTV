@@ -6,12 +6,26 @@ METHOD:PUBLISH
 X-WR-CALNAME:GoTV – Go-Turniere CZ
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
-BEGIN:VTIMEZONE
-TZID:UTC
-BEGIN:STANDARD
-DTSTART:19700101T000000
-TZOFFSETFROM:+0000
-TZOFFSETTO:+0000
-END:STANDARD
-END:VTIMEZONE
+BEGIN:VEVENT
+UID:egf-calendar-blansko-tournament-2027-02-13@ajiai-labs.github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20270213
+DTEND;VALUE=DATE:20270215
+SUMMARY:Blansko tournament
+LOCATION:Blansko\, CZ
+DESCRIPTION:EGF Grand Prix Circuit · Blansko\, Czechia\n\nhttps://goweb.cz
+ /wp-content/uploads/2026/11/TurnajGoBlansko2027EN-1.pdf
+URL:https://goweb.cz/wp-content/uploads/2026/11/TurnajGoBlansko2027EN-1.pdf
+END:VEVENT
+BEGIN:VEVENT
+UID:egf-calendar-moyo-open-2027-07-17@ajiai-labs.github.io
+DTSTAMP:20270101T125404Z
+DTSTART;VALUE=DATE:20270717
+DTEND;VALUE=DATE:20270719
+SUMMARY:Moyo Open
+LOCATION:Pardubice\, CZ
+DESCRIPTION:EGF Grand Prix Circuit · Level C · Pardubice\, Czechia\n\nhtt
+ ps://goweb.cz/kalendar-akci/
+URL:https://goweb.cz/kalendar-akci/
+END:VEVENT
 END:VCALENDAR
