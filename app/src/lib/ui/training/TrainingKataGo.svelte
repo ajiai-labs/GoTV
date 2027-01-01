@@ -63,20 +63,71 @@
 			.map((item) => entry(item.point, item.rating, item.checked))
 	]);
 	let gameMove = $derived(rating?.moves.game ?? null);
+	// As on the big board: after the solution, where another move is better.
+	let canSwing = $derived(
+		!!training?.solutionShown &&
+			!!answer?.guess &&
+			!!rating &&
+			(answer.guess.x !== rating.best.x || answer.guess.y !== rating.best.y)
+	);
 </script>
 
 {#if training}
 	<section class="panel" class:beside aria-labelledby="{uid}-title">
 		<h2 id="{uid}-title" class="panel-title">{t('replay.katago.title')}</h2>
 		<div class="katago">
-			<label>
-				<input
-					type="checkbox"
-					checked={trainingKataGo.on}
-					onchange={(event) => trainingKataGo.set(event.currentTarget.checked)}
-				/>
-				{t('replay.training.kataGoAlways')}
-			</label>
+			<div class="tools">
+				<label>
+					<input
+						type="checkbox"
+						checked={trainingKataGo.on}
+						onchange={(event) => trainingKataGo.set(event.currentTarget.checked)}
+					/>
+					{t('replay.training.kataGoAlways')}
+				</label>
+				{#if analysis}
+					{#if deep?.status === 'done'}
+						<span class="muted">{t('replay.training.deepDone', { visits: DEEP_VISITS })}</span>
+					{:else}
+						<button
+							type="button"
+							class="button"
+							disabled={deep?.status === 'running'}
+							onclick={() => training?.deepen()}
+						>
+							{t('replay.training.deepen')}
+						</button>
+						{#if deep?.status === 'running'}
+							<span class="muted" role="status">
+								{t('replay.training.deepening', { done: deep.done, total: deep.total })}
+							</span>
+						{:else if deep?.status === 'failed'}
+							<span role="alert">{t('replay.training.deepFailed')}</span>
+						{/if}
+					{/if}
+				{/if}
+				{#if canSwing}
+					<button
+						type="button"
+						class="button"
+						aria-pressed={!!training.swing}
+						onclick={() => training?.toggleSwing()}
+					>
+						{t('replay.train.swing')}
+					</button>
+					{#if training.swing}
+						<span class="muted" role="status">
+							{training.swing.status === 'running'
+								? t('replay.train.swingRunning')
+								: training.swing.status === 'failed'
+									? t('replay.train.swingFailed')
+									: training.swing.squares.length
+										? t('replay.train.swingReady')
+										: t('replay.train.swingNone')}
+						</span>
+					{/if}
+				{/if}
+			</div>
 			{#if analysis}
 				<KataGoMoveList
 					{analysis}
@@ -94,27 +145,6 @@
 					onPreview={(move: KataGoMove | null) => (exerciseKataGo.pointed = move)}
 				/>
 				<p class="muted">{t('replay.katago.toolRateHint')}</p>
-				{#if deep?.status === 'done'}
-					<p class="muted">{t('replay.training.deepDone', { visits: DEEP_VISITS })}</p>
-				{:else}
-					<div class="actions">
-						<button
-							type="button"
-							class="button"
-							disabled={deep?.status === 'running'}
-							onclick={() => training?.deepen()}
-						>
-							{t('replay.training.deepen')}
-						</button>
-						{#if deep?.status === 'running'}
-							<span class="muted" role="status">
-								{t('replay.training.deepening', { done: deep.done, total: deep.total })}
-							</span>
-						{:else if deep?.status === 'failed'}
-							<span role="alert">{t('replay.training.deepFailed')}</span>
-						{/if}
-					</div>
-				{/if}
 			{:else if !answer}
 				<p class="muted">{t('replay.training.kataGoAfter')}</p>
 			{:else if rating}
@@ -146,12 +176,17 @@
 		margin: 6px 0 0;
 	}
 
-	.actions {
+	.tools {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 8px;
-		margin-top: 8px;
+		gap: 6px 12px;
+	}
+
+	.tools button[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--accent-soft);
+		font-weight: 650;
 	}
 
 	:global([data-design='oldschool']) .katago {

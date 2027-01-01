@@ -796,6 +796,40 @@ describe('KataGo-Training', () => {
 			}
 		});
 
+		it('shows on the small board where the better move gains territory (01.01.2027)', async () => {
+			two();
+			analyze.mockImplementation((_tree, _node, _visits, _root, options?: { group?: string }) =>
+				Promise.resolve({
+					winRate: 0.5,
+					scoreLead: 0,
+					visits: 100,
+					toPlay: 'black',
+					backend: 'wasm',
+					moves: [kata(3, 3, 5), kata(4, 4, 1)],
+					ownership: new Array(361).fill(options?.group?.includes('swing-best') ? 1 : 0)
+				})
+			);
+			const { container } = await render(Page);
+			const squares = () => container.querySelectorAll('.exercise rect.swing').length;
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			const button = box.getByRole('button', { name: 'Wo bringt der bessere Zug Gebiet?' });
+			click(container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			expect(button.query()).toBeNull();
+			await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+			await button.click();
+			await expect.poll(squares).toBe(361);
+			// A line shown, or a click on the board: no map that does not fit.
+			await page.getByRole('button', { name: 'Partie', exact: true }).click();
+			await page.getByRole('button', { name: 'Partie', exact: true }).click();
+			click(container, 9, 9);
+			await expect.poll(squares).toBe(0);
+			await expect.element(button).toHaveAttribute('aria-pressed', 'false');
+			// Asked again, it is back.
+			await button.click();
+			await expect.poll(squares).toBe(361);
+		});
+
 		it('goes on where it stands on the big board, and back', async () => {
 			two();
 			const first = await render(Page);

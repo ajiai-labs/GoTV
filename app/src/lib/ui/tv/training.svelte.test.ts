@@ -194,7 +194,11 @@ describe('Training', () => {
 		rate.mockImplementation((_tree, _node, point) =>
 			Promise.resolve(move(point.x, point.y, point.x === 0 ? 6 : point.x === 2 ? 3 : 0))
 		);
+		// A map against the old best move goes with it.
+		training.toggleSwing();
+		expect(training.swing).not.toBeNull();
 		await training.deepen();
+		expect(training.swing).toBeNull();
 		// The suggestion, your answer, the try and the game's move, each once.
 		expect(visitsOf(rate)).toEqual(['0,8@400', '2,2@400', '4,4@400', '6,6@400']);
 		expect(new Set(rate.mock.calls.map((call) => call[4])).size).toBe(1);

@@ -125,6 +125,8 @@
 		const error = getMoveError(tree, node, point);
 		notice = (error && NOTICES[error]) || null;
 		if (error) return;
+		// The territory map belongs to the moves compared before this click.
+		training.dropSwing();
 		if (training.open) training.guess(point);
 		else {
 			// The values again, not the line shown.
@@ -154,6 +156,9 @@
 					markup={position.markup}
 					{labels}
 					{preview}
+					swing={training.swing && training.question?.nodeId === node && !line.length
+						? training.swing.squares
+						: []}
 					ghost={training.open ? exercise.color : null}
 					label={t('replay.count.boardLabel', { move: exercise.move })}
 					zoomable
