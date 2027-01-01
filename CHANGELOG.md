@@ -2,6 +2,9 @@
 
 ## Noch nicht veröffentlicht
 
+- **KataGo-Analyse: dein eigener Zug in der Rangfolge.** Setz einen Stein aufs Brett: KataGo bewertet ihn, über der Liste steht
+  sein Platz („Eigener Zug K10 · Platz 5 · …“), einen Zug zurück steht er eingerahmt zwischen KataGos Vorschlägen. Mit eigenem
+  Zug ist die Liste nach Punkten geordnet; KataGos Nummern bleiben.
 - Partiechat: Nach dem Ende einer Partie steht jede Zeile nur noch einmal da. KGS schickt dann den ganzen Chat noch einmal,
   GoTV hängte ihn an.
 

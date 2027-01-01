@@ -54,6 +54,15 @@ entscheidet `readComment` (`model/game/comment.ts`): Enthält der Kommentar alle
 er sie. Auch der Chat-Ton nutzt das. Grenze: Schreibt jemand als einzige Zeile eines Zugs zweimal direkt dasselbe, steht es bis
 zum Partieende einmal da.
 
+**Eigener Zug zwischen KataGos Vorschlägen (Wunsch des Nutzers, 01.01.2027; Plan mit MiniMax und DeepSeek, gebaut von Sonnet):**
+Ein mit „Zug setzen“ gelegter Stein wird an der Stellung DAVOR bewertet (`RatedMoves.noteOwn`), die Zeile darüber und die
+eingerahmte Zeile in der Liste kommen aus `mergeOwnMoves`/`ownMoveText` (`ui/tv/kataGoPanel.ts`). Ohne eigenen Zug steht dort immer
+„Setz einen Stein aufs Brett“ (Nutzer: immer sichtbar). Mit eigenem Zug geht die Liste nach Punkten, KataGos Nummern bleiben, seine
+Nummer 1 bleibt oben, bis eine vierfach tiefere Suche den eigenen Zug besser findet. Falle: Der Worker bricht JEDE Hintergrundsuche
+ab, sobald eine neue Analyse der gezeigten Stellung kommt, auch in einer anderen Gruppe - darum rechnet `flush` erst nach KataGos
+Antwort und wiederholt nach „canceled“, und „Weiterrechnen“ wartet (`ratingPending`). Nicht in Übungen, nicht im Fehler-Drill, nie bei
+gesperrtem KataGo. Im Chromium mit echtem KataGo geprüft (Prozessor, rund 4 s); auf der Grafikkarte ungeprüft.
+
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
 üben“ direkt nach der Partie. Eine automatische tägliche Sicherung von „Meine Daten“ hat der Nutzer abgelehnt („braucht man

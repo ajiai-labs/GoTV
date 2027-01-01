@@ -116,3 +116,9 @@ KGS schickt während der Partie jede Chatzeile als eigenen Kommentar am selben Z
 nur den ersten davon: In einer lokalen Kopie fehlen weitere Zeilen desselben Zugs, solange KGS den Chat nicht am Ende gesammelt
 geschickt hat. Das Übungs-KGS (`tools/fake_kgs.py`, `add_chat`) schickt stattdessen immer den ganzen Chat des Zugs und am Ende
 nichts noch einmal; es verhält sich hier anders als KGS.
+
+## Bewertung des Partiezugs bleibt nach schnellem Weiterklicken aus (01.01.2027)
+
+`rateGameMove` (`ui/tv/ratedMoves.svelte.ts`) merkt sich den Partiezug als gefragt, bevor die Antwort da ist. Wechselt man vorher die
+Stellung, bricht der Worker die Suche ab, und sie wird nicht wiederholt: Beim Zurückgehen steht nur „nicht unter KataGos 5 besten
+Zügen“, ohne Punkte. Auf dem Prozessor (rund 3 s je Suche) gesehen; mit Grafikkarte ist die Zeitspanne kurz.
