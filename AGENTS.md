@@ -63,13 +63,20 @@ ab, sobald eine neue Analyse der gezeigten Stellung kommt, auch in einer anderen
 Antwort und wiederholt nach „canceled“, und „Weiterrechnen“ wartet (`ratingPending`). Nicht in Übungen, nicht im Fehler-Drill, nie bei
 gesperrtem KataGo. Im Chromium mit echtem KataGo geprüft (Prozessor, rund 4 s); auf der Grafikkarte ungeprüft.
 
-**KataGo unter dem Übungsbrett (Wunsch des Nutzers, 01.01.2027, nach seinem Video):** Neben dem kleinen Brett sind nur rund 200 px
-frei, darum ein eigener Kasten über die ganze Seitenbreite zwischen Brettmodul und „Wo deine Punkte bleiben“
-(`training/TrainingKataGo.svelte`). Brett, Griffe und Partienliste bleiben, wie sie sind (ausdrücklicher Wunsch). Er nutzt die Liste der
-Analyse (`KataGoMoveList` mit `wide`, `showsLine`); Brett und Kasten verbindet `training/exerciseKataGo.svelte.ts`. KataGos Züge
-erscheinen mit der Lösung oder, mit Haken (`gotv.trainingKataGo`, Vorgabe aus), nach jeder Antwort - dann zählt die Lösung als
-gesehen. Die Werte sind dieselbe Suche wie die Bewertung (`Training.analysis`), keine zweite. Der Verlust in der eingerahmten Zeile
-(`ownRowText`) steht auch beim Nachspielen. Ideen, nicht entschieden: „Genauer rechnen“, Gebietsvergleich und Labor am kleinen Brett.
+**KataGo neben dem Übungsbrett (Wünsche des Nutzers, 01.01.2027; geplant und geprüft von Opus, gebaut von Sonnet):** Der Kasten
+„KataGo-Analyse“ (`training/TrainingKataGo.svelte`) steht rechts neben dem kleinen Brett, sobald dort mindestens 360 px frei sind
+(`desk.kataGoBeside`; die Seite wird dafür breiter), sonst über die ganze Breite unter dem Brettmodul. Die Entscheidung rechnet mit der
+Fensterbreite, nie mit der Seitenbreite, die aus ihr folgt - sonst springt er hin und her. Brett, Griffe und Partienliste bleiben, wie
+sie sind (ausdrücklicher Wunsch). Er nutzt die Liste der Analyse (`KataGoMoveList`: `wide`, `showsLine`, `onPlay`); Brett und Kasten
+verbindet `training/exerciseKataGo.svelte.ts`. KataGos Züge erscheinen mit der Lösung oder, mit Haken (`gotv.trainingKataGo`, Vorgabe
+aus), nach jeder Antwort - dann zählt die Lösung als gesehen. Die Werte sind dieselbe Suche wie die Bewertung (`Training.analysis`).
+- **„Genauer rechnen“** (`Training.deepen`, `tv/trainingDeepen.ts`): KataGos Vorschläge haben nur 4-46 Visits, der eigene Zug rund
+  100. Jeder Zug wird einzeln mit 400 Visits gerechnet, alles erst am Ende auf einmal übernommen; spätere Klicks ebenso tief.
+- **Gebietsvergleich und Weiterspielen** sind dieselbe Logik wie am großen Brett (`toggleSwing`, `continueWith`/`labMove`); die
+  Laborzüge überstehen den Wechsel klein ↔ groß. Beim Weiterspielen zeigt der Kasten die Folge (`TrainingLabLine.svelte`).
+- **Fehlerart** (`KeptMoment.kind`, feste Liste `MISTAKE_KINDS`): im Kasten gesetzt (`MistakeKinds.svelte`), Filter in der Liste links
+  erst, wenn eine Aufgabe eine hat. Eine unbekannte Art fällt beim Einlesen weg, die Aufgabe bleibt.
+Mit echtem KataGo auf dem Prozessor (b6) angesehen; auf der Grafikkarte mit b18 ungeprüft (dort dauert „Genauer rechnen“ spürbar).
 
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
