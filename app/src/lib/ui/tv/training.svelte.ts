@@ -13,6 +13,7 @@ import {
 	getPvPoints,
 	RATING_GROUP,
 	SEARCH_GROUP,
+	type KataGoAnalysis,
 	type KataGoMove
 } from '#lib/model/KataGoEngine.ts';
 import { getMainLine, getNodeMove, playVariationMove } from '#lib/model/ReplayVariation.ts';
@@ -137,6 +138,7 @@ export type TrainingSnapshot = {
 	hints: number;
 	revealed: boolean;
 	candidates: Array<Point>;
+	analysis?: KataGoAnalysis | null;
 	// What the board showed (Codex review, 15.12.2026): the position, a line
 	// and how far it was played.
 	view?: {
@@ -195,6 +197,8 @@ export class Training {
 	revealed = $state(false);
 	// KataGo's list of the question's position (for the candidates hint)
 	candidates = $state.raw<Array<Point>>([]);
+	// KataGo's answer for the question's position, if the training asked itself
+	analysis = $state.raw<KataGoAnalysis | null>(null);
 	// The hints can be put away again (user, 13.12.2026); counted they stay.
 	hintsShown = $state(true);
 	// The try that found the solution: stays found when the try is removed.
@@ -275,6 +279,7 @@ export class Training {
 			hints: this.hints,
 			revealed: this.revealed,
 			candidates: this.candidates,
+			analysis: this.analysis,
 			hintsShown: this.hintsShown,
 			foundTry: this.foundTry,
 			// One still being rated is not kept: played again, it counts then.
@@ -306,6 +311,9 @@ export class Training {
 		this.hints = snapshot.hints;
 		this.revealed = snapshot.revealed;
 		this.candidates = snapshot.candidates;
+		this.analysis = snapshot.analysis ?? null;
+		// Rated on against the same list, not a new search.
+		if (this.analysis) this.#moves[snapshot.nodeId] = this.analysis.moves;
 		this.hintsShown = snapshot.hintsShown ?? true;
 		this.foundTry = snapshot.foundTry ?? null;
 		// The lab's lines again, replayed in their order; a move's position is
@@ -356,6 +364,7 @@ export class Training {
 		this.hints = 0;
 		this.revealed = false;
 		this.candidates = [];
+		this.analysis = null;
 	}
 
 	// A question waits for its answer: the board stays (no navigation).
@@ -650,11 +659,13 @@ export class Training {
 		const known = question.task?.moves.length
 			? question.task.moves
 			: (this.#moves[question.nodeId] ?? this.#host.shownMoves(question.nodeId));
-		const moves = known?.length
-			? known
-			: (await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group })).moves;
+		const asked = known?.length
+			? null
+			: await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group });
+		const moves = asked?.moves ?? known ?? [];
 		this.#moves[question.nodeId] = moves;
 		if (this.question === question) {
+			if (asked) this.analysis = asked;
 			this.candidates = moves
 				.filter((m) => !m.pass)
 				.slice(0, 3)
@@ -675,6 +686,20 @@ export class Training {
 					(await engine.evaluateMove(tree, question.nodeId, gamePoint, DEFAULT_VISITS, group)));
 		if (!own) throw new Error('not rated');
 		return rateMove(best, game, own, question.color);
+	}
+
+	// KataGo's list, if the answer was rated without the training asking for it
+	// (the analysis of the big board had it).
+	async fetchAnalysis() {
+		const question = this.question;
+		const tree = this.#host.tree();
+		if (!question || !tree || this.analysis || this.#host.blocked()) return;
+		const group = `${RATING_GROUP}-${++this.#rating}`;
+		const engine = getKataGoEngine();
+		const asked = await engine
+			?.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group })
+			.catch(() => null);
+		if (asked && this.question === question && !this.analysis) this.analysis = asked;
 	}
 
 	// "Erneut bewerten" after a failed rating.

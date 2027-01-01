@@ -144,9 +144,11 @@ export function getTrainingLabels(
 		tries?: Array<TrainTry>;
 		solution?: boolean;
 		candidates?: Array<Point>;
+		// KataGo's list, when it is switched on (KataGo-Training)
+		suggestions?: Array<KataGoMove>;
 	} = {}
 ): Array<MoveLabel> {
-	const { tries = [], solution = true, candidates = [] } = extra;
+	const { tries = [], solution = true, candidates = [], suggestions = [] } = extra;
 	const same = (a: Point | null, b: Point | null) => !!a && !!b && a.x === b.x && a.y === b.y;
 	const black = question.color === 'black';
 	const value = (move: KataGoMove) => ({
@@ -204,6 +206,11 @@ export function getTrainingLabels(
 					}
 				: { ...item.point, text: item.status === 'pending' ? '…' : '×', own: question.color }
 		);
+	}
+	for (const move of suggestions) {
+		if (move.pass || !rating || out.some((label) => same(label, move))) continue;
+		const behind = pointsBehind(rating.moves.best, move, question.color);
+		out.push({ x: move.x, y: move.y, ...value(move), tone: moveTone(1, behind) });
 	}
 	return out.map(own);
 }

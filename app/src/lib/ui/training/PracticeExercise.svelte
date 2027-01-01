@@ -2,13 +2,14 @@
 	// One exercise on the small board of KataGo-Training (user, 28.12.2026: solve
 	// it right there, without changing the page). The same training as on the big
 	// board (training.svelte.ts), with what a small one needs: your move, KataGo's
-	// rating, more tries, the solution, your verdict. Hints, whole lines and the
-	// analysis are on the big board, which goes on where this one stands.
+	// rating, more tries, the solution, KataGo's moves (TrainingKataGo.svelte below),
+	// your verdict. Hints, whole lines and the whole analysis are on the big board,
+	// which goes on where this one stands.
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { computeGameNodeStates } from '#lib/model/game/tree.ts';
 	import type { Attempt, KeptMoment } from '#lib/model/learningMoments.ts';
-	import { formatPoint } from '#lib/model/KataGoEngine.ts';
+	import { formatPoint, getPvPoints } from '#lib/model/KataGoEngine.ts';
 	import { getMoveError } from '#lib/model/ReplayVariation.ts';
 	import { parseSgf } from '#lib/model/sgf.ts';
 	import type { GameTree, PlayerColor, Point } from '#lib/model/types.ts';
@@ -22,6 +23,7 @@
 	} from '#lib/ui/tv/repeatSession.svelte.ts';
 	import { Training } from '#lib/ui/tv/training.svelte.ts';
 	import TrainingResult from '#lib/ui/tv/TrainingResult.svelte';
+	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
 	import SmallBoard from './SmallBoard.svelte';
 
 	// Made anew for every exercise (PracticeBoard.svelte): both stay the same.
@@ -64,13 +66,17 @@
 
 	onMount(() => {
 		training.practise([exercise.move + 1]);
+		exerciseKataGo.open(training, exercise.color);
 		const state = repeatSession.states[place];
 		if (!state) return;
 		training.restore(state);
 		// Whole lines are played on the big board only.
 		training.backToQuestion();
 	});
-	onDestroy(() => training.stop());
+	onDestroy(() => {
+		exerciseKataGo.close(training);
+		training.stop();
+	});
 
 	// Where it stands: for the big board, "Zur Partie" and "‹ Vorige Aufgabe".
 	$effect(() => {
@@ -82,19 +88,25 @@
 		});
 	});
 
+	// The line of a row in KataGo's box, else of "Folge zeigen".
+	let line = $derived.by(() => {
+		const move = exerciseKataGo.pointed ?? (training.compare ? null : exerciseKataGo.clicked);
+		return move && !move.pass ? getPvPoints(move, training.size) : training.comparePoints();
+	});
 	let labels = $derived(
-		training.question && answer && !training.compare
+		training.question && answer && !line.length
 			? getTrainingLabels(training.question, answer, {
 					tries: training.tries,
-					solution: training.solutionShown
+					solution: training.solutionShown,
+					suggestions: exerciseKataGo.analysis?.moves
 				})
 			: []
 	);
 	let preview = $derived.by(() => {
 		const first = training.question?.color;
-		if (!first || !training.compare) return [];
+		if (!first) return [];
 		const other: PlayerColor = first === 'black' ? 'white' : 'black';
-		return training.comparePoints().map((point, at) => ({
+		return line.map((point, at) => ({
 			...point,
 			color: at % 2 === 0 ? first : other,
 			n: at + 1
@@ -112,7 +124,12 @@
 		notice = (error && NOTICES[error]) || null;
 		if (error) return;
 		if (training.open) training.guess(point);
-		else training.explore(point);
+		else {
+			// The values again, not the line shown.
+			exerciseKataGo.clicked = null;
+			training.showLine(null);
+			training.explore(point);
+		}
 	}
 
 	let task: RepeatTask = $derived({

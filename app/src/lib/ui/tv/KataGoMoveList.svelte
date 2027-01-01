@@ -9,7 +9,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import { kataGoBoardValues } from './kataGoBoardValues.svelte.ts';
 	import { formatLeadText, formatPercent, formatPoints } from './kataGoText.ts';
-	import type { MoveRow } from './kataGoPanel.ts';
+	import { ownRowText, type MoveRow } from './kataGoPanel.ts';
 
 	let {
 		analysis,
@@ -22,6 +22,8 @@
 		ownHint = false,
 		canLay,
 		onLay,
+		showsLine = false,
+		wide = false,
 		onPreview
 	}: {
 		analysis: KataGoAnalysis;
@@ -39,6 +41,10 @@
 		// "Variante legen" possible (a pass lays nothing).
 		canLay: boolean;
 		onLay: (move: KataGoMove) => unknown;
+		// The button only shows the line (KataGo-Training), it lays nothing.
+		showsLine?: boolean;
+		// The whole page's width: every move on one line.
+		wide?: boolean;
 		onPreview?: (move: KataGoMove | null) => unknown;
 	} = $props();
 
@@ -62,7 +68,7 @@
 	}
 </script>
 
-<div class="position">
+<div class="position" class:wide>
 	<p class="summary">
 		{t('replay.katago.winRateFor', {
 			color: toMoveName,
@@ -97,11 +103,13 @@
 						type="button"
 						class="row-lay"
 						disabled={!canLay || move.pass}
-						title={t('replay.katago.layLine')}
-						aria-label={t('replay.katago.layLineAt', {
-							rank: row.number,
-							point: formatPoint(move.x, move.y, size)
-						})}
+						title={t(showsLine ? 'replay.train.tryLine' : 'replay.katago.layLine')}
+						aria-label={showsLine
+							? `${row.number} ${formatPoint(move.x, move.y, size)}: ${t('replay.train.tryLine')}`
+							: t('replay.katago.layLineAt', {
+									rank: row.number,
+									point: formatPoint(move.x, move.y, size)
+								})}
 						onfocus={() => onPreview?.(move)}
 						onblur={() => onPreview?.(null)}
 						onclick={() => onLay(move)}
@@ -139,9 +147,7 @@
 					{/if}
 					{#if row.own}
 						<span class="own-tag">
-							{t('replay.katago.ownMove')}{row.rank
-								? ' · ' + t('replay.katago.ownRank', { rank: row.rank })
-								: ''}
+							{ownRowText(row, analysis.moves[0], size, toMove)}
 						</span>
 					{/if}
 					{#if move && move.pv.length > 1}
@@ -240,6 +246,30 @@
 		grid-column: 1 / -1;
 		font-size: 0.85em;
 		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 900px) {
+		.wide .moves li {
+			padding-block: 3px;
+		}
+
+		.wide .move-cols {
+			display: flex;
+			flex-wrap: wrap;
+			column-gap: 14px;
+		}
+
+		.wide .m-win {
+			width: 3.5em;
+		}
+
+		.wide .m-lead {
+			width: 3.5em;
+		}
+
+		.wide .m-visits {
+			width: 5em;
+		}
 	}
 
 	/* Your move, framed among KataGo's (01.01.2027). */

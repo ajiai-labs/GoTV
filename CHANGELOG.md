@@ -2,6 +2,10 @@
 
 ## Noch nicht veröffentlicht
 
+- **KataGo-Training: KataGo unter dem Übungsbrett.** Ein eigener Kasten über die ganze Breite zeigt nach deiner Antwort KataGos
+  fünf Züge mit Gewinnchance und Punkten, deine Züge eingerahmt dazwischen, mit Platz und Verlust in Punkten und Prozent. Ein
+  Klick auf einen weiteren freien Punkt wird bewertet und einsortiert. Bis du den besten Zug findest oder „Lösung zeigen“
+  drückst, bleiben KataGos Züge verdeckt; ein Haken zeigt sie immer gleich nach der Antwort.
 - **KataGo-Analyse: dein eigener Zug in der Rangfolge.** Setz einen Stein aufs Brett: KataGo bewertet ihn, über der Liste steht
   sein Platz („Eigener Zug K10 · Platz 5 · …“), einen Zug zurück steht er eingerahmt zwischen KataGos Vorschlägen. Mit eigenem
   Zug ist die Liste nach Punkten geordnet; KataGos Nummern bleiben.

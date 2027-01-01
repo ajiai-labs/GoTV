@@ -15,6 +15,7 @@
 	import { evaluatedGames } from '#lib/ui/training/ownGames.svelte.ts';
 	import TrainingGames from '#lib/ui/training/TrainingGames.svelte';
 	import TrainingImport from '#lib/ui/training/TrainingImport.svelte';
+	import TrainingKataGo from '#lib/ui/training/TrainingKataGo.svelte';
 	import TrainingModel from '#lib/ui/training/TrainingModel.svelte';
 	import TrainingStats from '#lib/ui/training/TrainingStats.svelte';
 
@@ -49,6 +50,8 @@
 	<p class="intro muted">{t('replay.training.intro')}</p>
 	<div class="games">
 		<TrainingGames />
+		<!-- For the exercise above, where there is room for it. -->
+		<TrainingKataGo />
 	</div>
 	<div class="page">
 		{#if evaluated.length}
@@ -94,6 +97,9 @@
 	}
 
 	.games {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
 		margin-bottom: var(--gap);
 	}
 

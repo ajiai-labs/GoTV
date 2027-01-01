@@ -108,6 +108,7 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.ownBehind': '{points} points behind {best}',
 	'replay.katago.ownBest': 'KataGo’s first choice',
 	'replay.katago.ownBeats': 'better than KataGo’s {best}',
+	'replay.katago.ownWinDrop': 'win chance −{percent}%',
 	'replay.katago.continue': 'Keep searching',
 	'replay.katago.continueHint':
 		'KataGo keeps searching the shown position (up to 12,800 visits); the values get more exact. Keeps the computer busy.',
@@ -567,6 +568,10 @@ export const replay: Translation<typeof de> = {
 	'replay.training.gamesTitle': 'My games',
 	'replay.training.clickBoard': 'Click your move right here on the board.',
 	'replay.training.tryHere': 'Not the best move yet? Click more moves, KataGo rates each one.',
+	'replay.training.kataGoAlways': 'Show KataGo’s moves right after my answer',
+	'replay.training.kataGoHidden':
+		'KataGo’s moves are still hidden – keep looking, or uncover them with “Show the solution”.',
+	'replay.training.kataGoAfter': 'KataGo shows its moves as soon as you have answered.',
 	'replay.training.big': 'Enlarge board',
 	'replay.training.bigHint': 'It goes on there at the same point, with hints and analysis.',
 	'replay.training.bigOnly': 'This exercise works on the big board only.',

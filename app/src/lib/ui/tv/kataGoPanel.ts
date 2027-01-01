@@ -145,6 +145,8 @@ export type MoveRow = {
 	own: boolean;
 	// place in this list, null: not placed
 	rank: number | null;
+	// a deeper search found it better than KataGo's number 1
+	beats: boolean;
 };
 
 const samePoint = (a: { x: number; y: number }, b: { x: number; y: number }) =>
@@ -175,6 +177,7 @@ export function mergeOwnMoves(
 		number: index + 1,
 		own: own.some((entry) => samePoint(entry, move)),
 		rank: null,
+		beats: false,
 		group: index === 0 ? 1 : 2
 	}));
 	const others = own
@@ -186,6 +189,7 @@ export function mergeOwnMoves(
 			number: null,
 			own: true,
 			rank: null,
+			beats: beatsBest(entry, best),
 			group: beatsBest(entry, best) ? 0 : 2
 		}));
 	const isRated = <T extends { move: KataGoMove | null }>(
@@ -202,12 +206,53 @@ export function mergeOwnMoves(
 		move: row.move,
 		number: row.number,
 		own: row.own,
-		rank
+		rank,
+		beats: row.beats
 	});
 	return [
 		...sorted.map((row, index) => toRow(row, ranked ? index + 1 : null)),
 		...others.filter((row) => !ranked || !row.move).map((row) => toRow(row, null))
 	];
+}
+
+// What a move is worth against KataGo's best: "1,2 Punkte hinter R16".
+function verdictText(
+	best: KataGoMove,
+	move: KataGoMove,
+	beats: boolean,
+	size: number,
+	toMove: PlayerColor
+): string {
+	const point = formatPoint(best.x, best.y, size);
+	if (samePoint(best, move)) return t('replay.katago.ownBest');
+	if (beats) return t('replay.katago.ownBeats', { best: point });
+	return t('replay.katago.ownBehind', {
+		points: formatPoints(pointsBehind(best, move, toMove)),
+		best: point
+	});
+}
+
+// The framed row of your move: "Eigener Zug · Platz 6 · 8,6 Punkte hinter J6 ·
+// Gewinnchance −1 %" (user, 01.01.2027: what the move costs). Null: not yours.
+export function ownRowText(
+	row: MoveRow,
+	best: KataGoMove | undefined,
+	size: number,
+	toMove: PlayerColor
+): string | null {
+	if (!row.own) return null;
+	const name = t('replay.katago.ownMove');
+	if (!row.move || !row.rank || !best) return name;
+	const percent = (winRate: number) =>
+		Math.round((toMove === 'black' ? winRate : 1 - winRate) * 100);
+	// From the percentages as shown, so the three numbers agree.
+	const drop = percent(best.winRate) - percent(row.move.winRate);
+	return [
+		name,
+		t('replay.katago.ownRank', { rank: row.rank }),
+		verdictText(best, row.move, row.beats, size, toMove),
+		...(drop > 0 && !row.beats ? [t('replay.katago.ownWinDrop', { percent: drop })] : [])
+	].join(' · ');
 }
 
 // "Eigener Zug K6 · Platz 3 · Schwarz 48 % · 1,2 Punkte hinter R16": your
@@ -228,15 +273,7 @@ export function ownMoveText(
 	const winRate = `${color} ${formatPercent(toMove === 'black' ? move.winRate : 1 - move.winRate)}`;
 	const best = suggestions[0];
 	if (!best || !row?.rank) return `${name} · ${winRate}`;
-	const bestPoint = formatPoint(best.x, best.y, size);
-	const verdict = samePoint(best, own)
-		? t('replay.katago.ownBest')
-		: beatsBest(own, best)
-			? t('replay.katago.ownBeats', { best: bestPoint })
-			: t('replay.katago.ownBehind', {
-					points: formatPoints(pointsBehind(best, move, toMove)),
-					best: bestPoint
-				});
+	const verdict = verdictText(best, move, beatsBest(own, best), size, toMove);
 	return [name, t('replay.katago.ownRank', { rank: row.rank }), winRate, verdict].join(' · ');
 }
 

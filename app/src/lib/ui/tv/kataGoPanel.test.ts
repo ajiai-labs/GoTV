@@ -8,7 +8,9 @@ import {
 	loadShare,
 	mergeOwnMoves,
 	ownMoveText,
-	saveShare
+	ownRowText,
+	saveShare,
+	type OwnMove
 } from './kataGoPanel.ts';
 
 function move(x: number, y: number, winRate: number, scoreLead: number): KataGoMove {
@@ -143,6 +145,28 @@ describe('kataGoPanel', () => {
 		expect(ownMoveText({ ...own, suggestions: list }, 19, 'black', [own, other])).toMatch(
 			/Platz 6/
 		);
+	});
+
+	it('says what an own move in the list costs, in points and win chance (user, 01.01.2027)', () => {
+		const list = [move(2, 2, 0.6, 3), move(6, 6, 0.55, 1.5)];
+		const own = { x: 4, y: 4, move: move(4, 4, 0.5, 1) };
+		const costs = (entries: Array<OwnMove>, color: 'black' | 'white' = 'black') =>
+			mergeOwnMoves(list, entries, color).map((row) => ownRowText(row, list[0], 9, color));
+		expect(costs([own])).toEqual([
+			null,
+			null,
+			'Eigener Zug · Platz 3 · 2,0 Punkte hinter C7 · Gewinnchance −10 %'
+		]);
+		expect(costs([{ ...own, x: 2, y: 2 }])[0]).toBe('Eigener Zug · Platz 1 · KataGos erste Wahl');
+		// As good in the win chance: only the points.
+		expect(costs([{ ...own, move: move(4, 4, 0.6, 2) }])[1]).toBe(
+			'Eigener Zug · Platz 2 · 1,0 Punkte hinter C7'
+		);
+		// A deeper search found it better.
+		expect(
+			costs([{ ...own, move: move(4, 4, 0.7, 5), checked: { best: '2,2', beats: true } }])[0]
+		).toBe('Eigener Zug · Platz 1 · besser als KataGos C7');
+		expect(costs([{ ...own, move: null }])[2]).toBe('Eigener Zug');
 	});
 
 	it('says place, win chance and points behind of an own move', () => {

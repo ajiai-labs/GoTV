@@ -111,6 +111,7 @@ export const replay = {
 	'replay.katago.ownBehind': '{points} Punkte hinter {best}',
 	'replay.katago.ownBest': 'KataGos erste Wahl',
 	'replay.katago.ownBeats': 'besser als KataGos {best}',
+	'replay.katago.ownWinDrop': 'Gewinnchance −{percent} %',
 	'replay.katago.continue': 'Weiterrechnen',
 	'replay.katago.continueHint':
 		'KataGo rechnet an der gezeigten Stellung immer weiter (bis 12.800 Visits), die Werte werden genauer. Hält den Rechner beschäftigt.',
@@ -582,6 +583,10 @@ export const replay = {
 	'replay.training.clickBoard': 'Klick deinen Zug direkt hier auf das Brett.',
 	'replay.training.tryHere':
 		'Noch nicht der beste Zug? Klick weitere Züge an, KataGo bewertet jeden.',
+	'replay.training.kataGoAlways': 'KataGos Züge gleich nach meiner Antwort zeigen',
+	'replay.training.kataGoHidden':
+		'KataGos Züge sind noch verdeckt – such weiter, oder decke sie mit „Lösung zeigen“ auf.',
+	'replay.training.kataGoAfter': 'KataGo zeigt seine Züge, sobald du geantwortet hast.',
 	'replay.training.big': 'Brett vergrößern',
 	'replay.training.bigHint': 'Dort geht es an derselben Stelle weiter, mit Tipps und Analyse.',
 	'replay.training.bigOnly': 'Diese Aufgabe geht nur auf dem großen Brett.',

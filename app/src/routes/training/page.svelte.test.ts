@@ -9,6 +9,7 @@ import { getKataGoEngine } from '#lib/model/KataGoEngine.ts';
 import type { GameChannel, GameSummary } from '#lib/model/types.ts';
 import { dueMoments } from '#lib/model/learningMoments.ts';
 import { media } from '#lib/ui/media.svelte.ts';
+import { trainingKataGo } from '#lib/ui/tv/kataGoBoardValues.svelte.ts';
 import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 import { STRONG_NET } from '#lib/model/kataGoNet.ts';
 import { strongNet } from '#lib/ui/tv/strongNet.svelte.ts';
@@ -597,6 +598,7 @@ describe('KataGo-Training', () => {
 				[y * 19 + x].dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
 		beforeEach(() => {
+			trainingKataGo.reload();
 			const engine = getKataGoEngine();
 			analyze = vi.spyOn(engine, 'analyze').mockResolvedValue({
 				winRate: 0.5,
@@ -638,6 +640,65 @@ describe('KataGo-Training', () => {
 				{ hit: false, found: true, tries: 1 }
 			]);
 			expect(keptMoments.list.find((item) => item.move === 4)?.box).toBe(1);
+		});
+
+		it('shows KataGo in a box of its own below the board: its moves with yours among them (user, 01.01.2027)', async () => {
+			two();
+			const { container, unmount } = await render(Page);
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			const kataGo = box.getByRole('checkbox', {
+				name: /^KataGos Züge gleich nach meiner Antwort/
+			});
+			const rows = () =>
+				[...container.querySelectorAll('.moves li')].map((row) =>
+					(row.textContent ?? '').replace(/\s+/g, ' ').trim()
+				);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2: Zug 3/)).toBeVisible();
+			// On before the answer: nothing is given away, nothing computes.
+			await kataGo.click();
+			await expect.element(page.getByText(/^KataGo zeigt seine Züge, sobald/)).toBeVisible();
+			expect(rows()).toEqual([]);
+			expect(analyze).not.toHaveBeenCalled();
+
+			click(container, 4, 4);
+			await expect.poll(rows).toHaveLength(2);
+			expect(rows()[0]).toMatch(/^1 D16/);
+			expect(rows()[1]).toMatch(/E15.*Eigener Zug · Platz 2 · 4,0 Punkte hinter D16/);
+			// "Zug bewerten": any other point, placed by its points.
+			click(container, 9, 9);
+			await expect.poll(rows).toHaveLength(3);
+			expect(rows()[2]).toMatch(/K10.*Eigener Zug · Platz 3 · 9,0 Punkte hinter D16/);
+			// The position is searched once, not again for the list.
+			expect(analyze).toHaveBeenCalledTimes(1);
+
+			// Remembered, and where you were.
+			await unmount();
+			await render(Page);
+			await expect.element(kataGo).toBeChecked();
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			expect(analyze).toHaveBeenCalledTimes(1);
+			// KataGo's moves were seen: not "found by trying".
+			await page.getByRole('button', { name: 'Später wiederholen' }).click();
+			expect(keptMoments.list.find((item) => item.move === 2)?.history).toMatchObject([
+				{ hit: false, found: false, revealed: true }
+			]);
+		});
+
+		it("keeps KataGo's moves hidden after a miss until you find the best or ask for it", async () => {
+			two();
+			const { container } = await render(Page);
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			await expect.element(box.getByText(/^KataGo zeigt seine Züge, sobald/)).toBeVisible();
+			click(container, 9, 9);
+			await expect.element(box.getByText(/^KataGos Züge sind noch verdeckt/)).toBeVisible();
+			expect(box.getByText('D16').query()).toBeNull();
+			await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+			await expect.element(box.getByText(/^Eigener Zug · Platz 3/)).toBeVisible();
+			// A click on a move shows its line on the board, or takes it away.
+			await box.getByRole('button', { name: /^1 D16/ }).click();
+			// Counting has no use for the box.
+			await page.getByRole('button', { name: 'Zählen', exact: true }).click();
+			await expect.poll(() => box.query()).toBeNull();
 		});
 
 		it('goes on where it stands on the big board, and back', async () => {

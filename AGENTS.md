@@ -63,6 +63,14 @@ ab, sobald eine neue Analyse der gezeigten Stellung kommt, auch in einer anderen
 Antwort und wiederholt nach „canceled“, und „Weiterrechnen“ wartet (`ratingPending`). Nicht in Übungen, nicht im Fehler-Drill, nie bei
 gesperrtem KataGo. Im Chromium mit echtem KataGo geprüft (Prozessor, rund 4 s); auf der Grafikkarte ungeprüft.
 
+**KataGo unter dem Übungsbrett (Wunsch des Nutzers, 01.01.2027, nach seinem Video):** Neben dem kleinen Brett sind nur rund 200 px
+frei, darum ein eigener Kasten über die ganze Seitenbreite zwischen Brettmodul und „Wo deine Punkte bleiben“
+(`training/TrainingKataGo.svelte`). Brett, Griffe und Partienliste bleiben, wie sie sind (ausdrücklicher Wunsch). Er nutzt die Liste der
+Analyse (`KataGoMoveList` mit `wide`, `showsLine`); Brett und Kasten verbindet `training/exerciseKataGo.svelte.ts`. KataGos Züge
+erscheinen mit der Lösung oder, mit Haken (`gotv.trainingKataGo`, Vorgabe aus), nach jeder Antwort - dann zählt die Lösung als
+gesehen. Die Werte sind dieselbe Suche wie die Bewertung (`Training.analysis`), keine zweite. Der Verlust in der eingerahmten Zeile
+(`ownRowText`) steht auch beim Nachspielen. Ideen, nicht entschieden: „Genauer rechnen“, Gebietsvergleich und Labor am kleinen Brett.
+
 **Erledigt (28.12.):** Desktop-Release **0.4.21** (Nutzer: „alles nach Main bringen und pushen und taggen“; „Main“ = `master`).
 Enthalten: `CHANGELOG.md`. Kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft an echtem KGS: Zählen üben, „Meine Fehler
 üben“ direkt nach der Partie. Eine automatische tägliche Sicherung von „Meine Daten“ hat der Nutzer abgelehnt („braucht man
@@ -2059,7 +2067,8 @@ wächst mit dem Fenster. Schmale Fenster ohne Griffe: das Brett nimmt die ganze 
 **Kleines Brett (Nutzer 28.12.2026: „das kleine Brett gehört wieder dazu“, „dann muss man nicht immer hin und her schalten“) -
 nicht wieder wegbauen:** Ohne Wahl steht die erste fällige Aufgabe da, ein Klick ist die Antwort (`PracticeBoard.svelte` =
 Runde, `PracticeExercise.svelte` = eine Aufgabe). Dieselbe `Training`-Logik und dieselbe Runde (`repeatSession`) wie auf dem
-großen Brett: weitere Versuche, Lösung, Folgen, „Sitzt“/„Später wiederholen“; Tipps, Labor und Analyse nur groß. „Brett
+großen Brett: weitere Versuche, Lösung, Folgen, KataGos Züge (Kasten darunter), „Sitzt“/„Später wiederholen“; Tipps, Labor und
+ganze Analyse nur groß. „Brett
 vergrößern“ (`?ueben=1`) und „Brett verkleinern“ machen am selben Stand weiter. Eine andere Phase beginnt eine neue Runde
 (`roundPhase`). KataGo rechnet erst nach der ersten Antwort; während der eigenen Partie ist das Brett weg. Alte Aufgaben ohne
 Stellung oder ohne geprüftes Partieende gehen nur groß. „Zählen“ ebenso klein (`CountPractice small`), Übergabe über

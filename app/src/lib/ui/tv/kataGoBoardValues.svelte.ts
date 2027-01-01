@@ -96,3 +96,27 @@ class KataGoSwing {
 }
 
 export const kataGoSwing = new KataGoSwing();
+
+// "KataGo-Analyse" beside the small board of KataGo-Training (user,
+// 01.01.2027): KataGo's moves after every answer. Off by default.
+const TRAINING_KEY = 'gotv.trainingKataGo';
+
+class TrainingKataGoSwitch {
+	on: boolean = $state(typeof localStorage === 'undefined' ? false : readFlag(TRAINING_KEY, false));
+
+	set(on: boolean) {
+		this.on = on;
+		try {
+			localStorage.setItem(TRAINING_KEY, on ? '1' : '0');
+		} catch {
+			// not remembered without storage
+		}
+	}
+
+	// The browser's storage changed underneath (tests).
+	reload() {
+		this.on = readFlag(TRAINING_KEY, false);
+	}
+}
+
+export const trainingKataGo = new TrainingKataGoSwitch();
