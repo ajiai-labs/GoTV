@@ -1004,7 +1004,7 @@ export class Training {
 		const tree = this.#host.tree();
 		const engine = getKataGoEngine();
 		if (!tree || !engine) {
-			this.#settleLab(played.nodeId, null);
+			this.#settleLab(move.id, null);
 			return;
 		}
 		const run = this.#labRun;

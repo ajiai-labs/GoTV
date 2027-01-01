@@ -98,6 +98,8 @@ describe('Training', () => {
 	async function answered() {
 		let tree = parseSgf('(;SZ[9]PB[a]PW[b];B[aa];W[bb];B[ee])');
 		let node = tree.rootNode;
+		// The record is gone: nothing can rate a move any more.
+		let lost = false;
 		const move = (x: number, y: number, scoreLead: number): KataGoMove => ({
 			x,
 			y,
@@ -121,7 +123,7 @@ describe('Training', () => {
 			.spyOn(engine, 'evaluateMove')
 			.mockImplementation((_tree, _node, point) => Promise.resolve(move(point.x, point.y, 0)));
 		const training = new Training({
-			tree: () => tree,
+			tree: () => (lost ? null : tree),
 			node: () => node,
 			jump: (id: number) => (node = id),
 			blocked: () => false,
@@ -140,8 +142,16 @@ describe('Training', () => {
 		training.practise([3]);
 		training.guess({ x: 0, y: 8 });
 		await vi.waitFor(() => expect(training.answer?.ratingStatus).toBe('done'));
-		return { training, rate, move, node: () => node };
+		return { training, rate, move, node: () => node, lose: () => (lost = true) };
 	}
+
+	it('a move of the lab that nothing can rate says so (01.01.2027)', async () => {
+		const { training, lose } = await answered();
+		lose();
+		training.labMove({ x: 6, y: 6 });
+		expect(training.lab).toMatchObject([{ status: 'failed' }]);
+		training.stop();
+	});
 
 	it('a try played on twice stays a move of the lab, never one of the game (Codex, 15.12.2026)', async () => {
 		const { training, node } = await answered();
