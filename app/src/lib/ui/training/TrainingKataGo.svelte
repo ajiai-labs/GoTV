@@ -6,13 +6,19 @@
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { KataGoMove } from '#lib/model/KataGoEngine.ts';
-	import type { MoveRating } from '#lib/model/training.ts';
+	import { rateMove, type MoveRating } from '#lib/model/training.ts';
 	import type { Point } from '#lib/model/types.ts';
 	import { trainingKataGo } from '#lib/ui/tv/kataGoBoardValues.svelte.ts';
 	import KataGoMoveList from '#lib/ui/tv/KataGoMoveList.svelte';
-	import { getCompareText, mergeOwnMoves, type OwnMove } from '#lib/ui/tv/kataGoPanel.ts';
+	import {
+		getCompareText,
+		mergeOwnMoves,
+		type MoveRow,
+		type OwnMove
+	} from '#lib/ui/tv/kataGoPanel.ts';
 	import { DEEP_VISITS } from '#lib/ui/tv/trainingDeepen.ts';
 	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
+	import TrainingLabLine from './TrainingLabLine.svelte';
 
 	// A column beside the board: two lines a move; below it the whole width.
 	let { beside = false }: { beside?: boolean } = $props();
@@ -63,6 +69,23 @@
 			.map((item) => entry(item.point, item.rating, item.checked))
 	]);
 	let gameMove = $derived(rating?.moves.game ?? null);
+	// Played on from a move: the line instead of the list.
+	let playing = $derived(!!training?.labAt(training.shownNode));
+	function playOn(row: MoveRow) {
+		if (!training) return;
+		const here = (point: Point) => point.x === row.x && point.y === row.y;
+		let rated =
+			answer?.guess && here(answer.guess)
+				? rating
+				: (training.tries.find((item) => here(item.point))?.rating ?? null);
+		if (!rated && row.move && analysis && rating) {
+			rated = rateMove(analysis.moves[0], rating.moves.game, row.move, color);
+		}
+		// The list goes: no line of it stays on the board.
+		exerciseKataGo.pointed = null;
+		exerciseKataGo.clicked = null;
+		training.continueWith({ x: row.x, y: row.y }, rated);
+	}
 	// As on the big board: after the solution, where another move is better.
 	let canSwing = $derived(
 		!!training?.solutionShown &&
@@ -128,7 +151,9 @@
 					{/if}
 				{/if}
 			</div>
-			{#if analysis}
+			{#if playing}
+				<TrainingLabLine {training} solved={training.solutionShown || !!analysis} />
+			{:else if analysis}
 				<KataGoMoveList
 					{analysis}
 					size={training.size}
@@ -141,6 +166,7 @@
 					canLay
 					showsLine
 					wide={!beside}
+					onPlay={playOn}
 					onLay={(move: KataGoMove) => exerciseKataGo.show(move)}
 					onPreview={(move: KataGoMove | null) => (exerciseKataGo.pointed = move)}
 				/>

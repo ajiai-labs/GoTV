@@ -24,7 +24,8 @@
 		onLay,
 		showsLine = false,
 		wide = false,
-		onPreview
+		onPreview,
+		onPlay
 	}: {
 		analysis: KataGoAnalysis;
 		size: number;
@@ -46,6 +47,8 @@
 		// The whole page's width: every move on one line.
 		wide?: boolean;
 		onPreview?: (move: KataGoMove | null) => unknown;
+		// "weiterspielen" at the end of every row (KataGo-Training).
+		onPlay?: (row: MoveRow) => unknown;
 	} = $props();
 
 	// How many moves of the expected line the list spells out.
@@ -92,6 +95,7 @@
 			{@const move = row.move}
 			<li
 				class:own={row.own}
+				class:playable={!!onPlay}
 				onpointerenter={() => onPreview?.(move)}
 				onpointerleave={() => onPreview?.(null)}
 			>
@@ -158,6 +162,18 @@
 						</span>
 					{/if}
 				</span>
+				{#if onPlay && !move?.pass}
+					{@const name = t('replay.train.continueTry', { point: formatPoint(row.x, row.y, size) })}
+					<button
+						type="button"
+						class="button play"
+						title={name}
+						aria-label={name}
+						onclick={() => onPlay(row)}
+					>
+						{t('replay.katago.play')}
+					</button>
+				{/if}
 			</li>
 		{/each}
 		{#if ownHint}
@@ -199,6 +215,15 @@
 		gap: 10px;
 		padding: 6px 0;
 		border-top: 1px solid var(--rule);
+	}
+
+	.moves li.playable {
+		grid-template-columns: 5.6em minmax(0, 1fr) auto;
+	}
+
+	.play {
+		padding: 2px 8px;
+		font-size: 0.85em;
 	}
 
 	/* [1 R16]: a button that lays the line. */

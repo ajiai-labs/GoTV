@@ -106,6 +106,7 @@ export const replay = {
 	'replay.katago.regionRunning': 'Bereich wird analysiert …',
 	'replay.katago.ownMove': 'Eigener Zug',
 	'replay.katago.ownHint': 'Setz einen Stein aufs Brett',
+	'replay.katago.play': 'weiterspielen',
 	'replay.katago.ownRating': 'wird bewertet …',
 	'replay.katago.ownRank': 'Platz {rank}',
 	'replay.katago.ownBehind': '{points} Punkte hinter {best}',
@@ -588,6 +589,7 @@ export const replay = {
 	'replay.training.deepening': 'KataGo rechnet genauer … {done} von {total}',
 	'replay.training.deepDone': 'Jeder Zug gleich tief gerechnet ({visits} Visits)',
 	'replay.training.deepFailed': 'Das ging nicht – versuch es noch einmal.',
+	'replay.training.labNext': 'Klick den nächsten Zug aufs Brett – {color} ist am Zug.',
 	'replay.training.kataGoHidden':
 		'KataGos Züge sind noch verdeckt – such weiter, oder decke sie mit „Lösung zeigen“ auf.',
 	'replay.training.kataGoAfter': 'KataGo zeigt seine Züge, sobald du geantwortet hast.',

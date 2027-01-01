@@ -103,6 +103,7 @@ export const replay: Translation<typeof de> = {
 	'replay.katago.regionRunning': 'Analysing the region …',
 	'replay.katago.ownMove': 'Your move',
 	'replay.katago.ownHint': 'Put a stone on the board',
+	'replay.katago.play': 'play on',
 	'replay.katago.ownRating': 'being rated …',
 	'replay.katago.ownRank': 'place {rank}',
 	'replay.katago.ownBehind': '{points} points behind {best}',
@@ -573,6 +574,7 @@ export const replay: Translation<typeof de> = {
 	'replay.training.deepening': 'KataGo searches deeper … {done} of {total}',
 	'replay.training.deepDone': 'Every move searched equally deep ({visits} visits)',
 	'replay.training.deepFailed': 'That did not work – try again.',
+	'replay.training.labNext': 'Click the next move on the board – {color} to play.',
 	'replay.training.kataGoHidden':
 		'KataGo’s moves are still hidden – keep looking, or uncover them with “Show the solution”.',
 	'replay.training.kataGoAfter': 'KataGo shows its moves as soon as you have answered.',

@@ -953,13 +953,27 @@ export class Training {
 	// "Weiterspielen" from a tried move: it goes on the board, the next move
 	// is the other side's.
 	continueTry(index: number) {
-		const question = this.question;
 		const item = this.tries[index];
-		if (!question || !item || !this.answer) return;
-		const played = this.#host.play?.(question.nodeId, item.point);
+		if (item) this.continueWith(item.point, item.rating);
+	}
+
+	// The same from any move of the question's position - your answer, a tried
+	// one or KataGo's suggestion: the first move of a line in the lab.
+	continueWith(point: Point, rating: MoveRating | null) {
+		const question = this.question;
+		if (!question || !this.answer || this.#host.blocked()) return;
+		if (this.answer.ratingStatus === 'pending') return;
+		const played = this.#host.play?.(question.nodeId, point);
 		if (!played) return;
+		this.compare = null;
 		this.compareTry = null;
-		this.#addLab(question.nodeId, item.point, played, item.rating);
+		this.lineStep = null;
+		this.#addLab(question.nodeId, point, played, rating);
+	}
+
+	// The position on the board.
+	get shownNode(): number {
+		return this.#host.node();
 	}
 
 	#addLab(

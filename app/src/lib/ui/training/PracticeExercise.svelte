@@ -2,15 +2,20 @@
 	// One exercise on the small board of KataGo-Training (user, 28.12.2026: solve
 	// it right there, without changing the page). The same training as on the big
 	// board (training.svelte.ts), with what a small one needs: your move, KataGo's
-	// rating, more tries, the solution, KataGo's moves (TrainingKataGo.svelte),
-	// your verdict. Hints, whole lines and the whole analysis are on the big board,
-	// which goes on where this one stands.
+	// rating, more tries, the solution, KataGo's moves and playing on from them
+	// (TrainingKataGo.svelte), your verdict. Hints and the whole analysis are on
+	// the big board, which goes on where this one stands.
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { computeGameNodeStates } from '#lib/model/game/tree.ts';
 	import type { Attempt, KeptMoment } from '#lib/model/learningMoments.ts';
 	import { formatPoint, getPvPoints } from '#lib/model/KataGoEngine.ts';
-	import { getMoveError } from '#lib/model/ReplayVariation.ts';
+	import {
+		getColorToPlay,
+		getMoveError,
+		playVariationMove,
+		removeNodes
+	} from '#lib/model/ReplayVariation.ts';
 	import { parseSgf } from '#lib/model/sgf.ts';
 	import type { GameTree, PlayerColor, Point } from '#lib/model/types.ts';
 	import Board from '#lib/ui/Board.svelte';
@@ -57,6 +62,25 @@
 			}
 			node = nodeId;
 		},
+		// Playing on: moves of this board only, gone with the exercise.
+		play: (from, point) => {
+			if (!tree) return null;
+			const color = getColorToPlay(tree, from);
+			const played = playVariationMove(tree, from, point);
+			if (!played) return null;
+			const created = !tree.nodes[played.nodeId];
+			tree = played.tree;
+			return { nodeId: played.nodeId, color, created };
+		},
+		remove: (nodeIds) => {
+			if (!tree) return;
+			const next = removeNodes(tree, nodeIds, node);
+			if (!next.computedState[next.currentNode]) {
+				next.computedState = computeGameNodeStates(next, next.currentNode);
+			}
+			tree = next;
+			node = next.currentNode;
+		},
 		// Your own game takes the whole small board away (PracticeBoard.svelte).
 		blocked: () => false,
 		shownMoves: () => null,
@@ -70,10 +94,7 @@
 		training.practise([exercise.move + 1]);
 		exerciseKataGo.open(training, exercise.color);
 		const state = repeatSession.states[place];
-		if (!state) return;
-		training.restore(state);
-		// Whole lines are played on the big board only.
-		training.backToQuestion();
+		if (state) training.restore(state);
 	});
 	onDestroy(() => {
 		exerciseKataGo.close(training);
@@ -81,22 +102,22 @@
 	});
 
 	// Where it stands: for the big board, "Zur Partie" and "‹ Vorige Aufgabe".
+	// After onMount has restored it: else the empty board would overwrite it.
 	$effect(() => {
 		const snapshot = training.snapshot();
-		// Lines played on the big board stay with the exercise.
-		untrack(() => {
-			const lab = repeatSession.states[place]?.lab;
-			repeatSession.report(place, snapshot && lab?.length ? { ...snapshot, lab } : snapshot);
-		});
+		untrack(() => repeatSession.report(place, snapshot));
 	});
+	// Off the exercise's position: playing on, or a move of the game.
+	let away = $derived(!!training.question && training.question.nodeId !== node);
 
 	// The line of a row in KataGo's box, else of "Folge zeigen".
 	let line = $derived.by(() => {
 		const move = exerciseKataGo.pointed ?? (training.compare ? null : exerciseKataGo.clicked);
+		if (away) return [];
 		return move && !move.pass ? getPvPoints(move, training.size) : training.comparePoints();
 	});
 	let labels = $derived(
-		training.question && answer && !line.length
+		training.question && answer && !away && !line.length
 			? getTrainingLabels(training.question, answer, {
 					tries: training.tries,
 					solution: training.solutionShown,
@@ -128,6 +149,7 @@
 		// The territory map belongs to the moves compared before this click.
 		training.dropSwing();
 		if (training.open) training.guess(point);
+		else if (away) training.labMove(point);
 		else {
 			// The values again, not the line shown.
 			exerciseKataGo.clicked = null;
@@ -156,10 +178,8 @@
 					markup={position.markup}
 					{labels}
 					{preview}
-					swing={training.swing && training.question?.nodeId === node && !line.length
-						? training.swing.squares
-						: []}
-					ghost={training.open ? exercise.color : null}
+					swing={training.swing && !away && !line.length ? training.swing.squares : []}
+					ghost={away && tree ? getColorToPlay(tree, node) : training.open ? exercise.color : null}
 					label={t('replay.count.boardLabel', { move: exercise.move })}
 					zoomable
 					{onpoint}

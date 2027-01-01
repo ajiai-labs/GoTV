@@ -830,6 +830,45 @@ describe('KataGo-Training', () => {
 			await expect.poll(squares).toBe(361);
 		});
 
+		it('plays on from any move on the small board, with KataGo rating each (01.01.2027)', async () => {
+			two();
+			const first = await render(Page);
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			const line = () =>
+				[...document.querySelectorAll('.lab li')].map((row) =>
+					(row.textContent ?? '').replace(/\s+/g, ' ').trim()
+				);
+			const stones = () => document.querySelectorAll('.exercise .stone').length;
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+			click(first.container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+			const before = stones();
+			await box.getByRole('button', { name: 'Mit D16 weiterspielen' }).click();
+			await expect.poll(stones).toBe(before + 1);
+			await expect.poll(line).toHaveLength(1);
+			expect(line()[0]).toMatch(/Schwarz D16 .*KataGos erste Wahl/);
+			await expect.element(box.getByText(/Weiß ist am Zug/)).toBeVisible();
+			// The next move, the other colour's.
+			evaluate.mockImplementation((_tree, _node, point: { x: number; y: number }) =>
+				Promise.resolve(kata(point.x, point.y, 9))
+			);
+			click(first.container, 9, 9);
+			await expect.poll(line).toHaveLength(2);
+			await expect.poll(() => line()[1]).toMatch(/Weiß K10 .*Punkte hinter/);
+			// The big board and back, or the page left: position and moves stay.
+			await first.unmount();
+			await render(Page);
+			await expect.poll(line).toHaveLength(2);
+			await expect.poll(stones).toBe(before + 2);
+			await box.getByRole('button', { name: 'Zug zurück' }).click();
+			await expect.poll(line).toHaveLength(1);
+			await box.getByRole('button', { name: 'Zur Ausgangsstellung' }).click();
+			await expect.poll(stones).toBe(before);
+			expect(line()).toHaveLength(0);
+			await expect.element(box.getByRole('button', { name: /^Mit D16/ })).toBeVisible();
+		});
+
 		it('goes on where it stands on the big board, and back', async () => {
 			two();
 			const first = await render(Page);
