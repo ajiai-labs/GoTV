@@ -796,6 +796,34 @@ describe('KataGo-Training', () => {
 			}
 		});
 
+		it('comes back from another move of the game on the big board to the question (01.01.2027)', async () => {
+			two();
+			const first = await render(Page);
+			const stones = () => document.querySelectorAll('.exercise .stone').length;
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+			const before = stones();
+			click(first.container, 4, 4);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await first.unmount();
+
+			mocked.url = new URL('http://localhost/training?ueben=1');
+			const big = await render(Page);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await userEvent.keyboard('{ArrowLeft}');
+			await expect
+				.poll(() => repeatSession.states[0]?.view?.node)
+				.not.toBe(repeatSession.states[0]?.nodeId);
+			await big.unmount();
+
+			mocked.url = new URL('http://localhost/training');
+			const back = await render(Page);
+			await expect.element(page.getByText(/^Besser als in der Partie/)).toBeVisible();
+			await expect.poll(stones).toBe(before);
+			// A click is another try again, not a move of the lab.
+			click(back.container, 3, 3);
+			await expect.element(page.getByText(/^Gefunden: D16/)).toBeVisible();
+		});
+
 		it('shows on the small board where the better move gains territory (01.01.2027)', async () => {
 			two();
 			analyze.mockImplementation((_tree, _node, _visits, _root, options?: { group?: string }) =>

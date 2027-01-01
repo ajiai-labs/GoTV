@@ -94,7 +94,12 @@
 		training.practise([exercise.move + 1]);
 		exerciseKataGo.open(training, exercise);
 		const state = repeatSession.states[place];
-		if (state) training.restore(state);
+		if (state) {
+			training.restore(state);
+			// Left on another move of the game on the big board: back to the
+			// question, there is no way from there here. Lab moves stay.
+			if (node !== training.question?.nodeId && !training.labAt(node)) training.backToQuestion();
+		}
 	});
 	onDestroy(() => {
 		exerciseKataGo.close(training);
