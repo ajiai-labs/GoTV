@@ -35,6 +35,7 @@ import {
 	type TrainTarget,
 	type TrainTask
 } from '#lib/model/training.ts';
+import { DEEP_VISITS, pointKey, rateAll, type DeepState } from './trainingDeepen.ts';
 import type { GameTree, PlayerColor, Point } from '#lib/model/types.ts';
 
 export type TrainSettings = {
@@ -139,6 +140,8 @@ export type TrainingSnapshot = {
 	revealed: boolean;
 	candidates: Array<Point>;
 	analysis?: KataGoAnalysis | null;
+	// searched deeper ("Genauer rechnen"): the best move of all then
+	deepBest?: KataGoMove | null;
 	// What the board showed (Codex review, 15.12.2026): the position, a line
 	// and how far it was played.
 	view?: {
@@ -199,6 +202,10 @@ export class Training {
 	candidates = $state.raw<Array<Point>>([]);
 	// KataGo's answer for the question's position, if the training asked itself
 	analysis = $state.raw<KataGoAnalysis | null>(null);
+	// "Genauer rechnen" for the question's position.
+	deep = $state.raw<DeepState | null>(null);
+	#deepRun = 0;
+	#deepBest: KataGoMove | null = null;
 	// The hints can be put away again (user, 13.12.2026); counted they stay.
 	hintsShown = $state(true);
 	// The try that found the solution: stays found when the try is removed.
@@ -280,6 +287,7 @@ export class Training {
 			revealed: this.revealed,
 			candidates: this.candidates,
 			analysis: this.analysis,
+			deepBest: this.#deepBest,
 			hintsShown: this.hintsShown,
 			foundTry: this.foundTry,
 			// One still being rated is not kept: played again, it counts then.
@@ -314,6 +322,8 @@ export class Training {
 		this.analysis = snapshot.analysis ?? null;
 		// Rated on against the same list, not a new search.
 		if (this.analysis) this.#moves[snapshot.nodeId] = this.analysis.moves;
+		this.#deepBest = snapshot.deepBest ?? null;
+		this.deep = this.#deepBest ? { status: 'done', done: 0, total: 0 } : null;
 		this.hintsShown = snapshot.hintsShown ?? true;
 		this.foundTry = snapshot.foundTry ?? null;
 		// The lab's lines again, replayed in their order; a move's position is
@@ -365,6 +375,9 @@ export class Training {
 		this.revealed = false;
 		this.candidates = [];
 		this.analysis = null;
+		this.deep = null;
+		this.#deepBest = null;
+		this.#deepRun++;
 	}
 
 	// A question waits for its answer: the board stays (no navigation).
@@ -656,12 +669,17 @@ export class Training {
 	): Promise<MoveRating> {
 		const engine = getKataGoEngine();
 		if (!engine) throw new Error('no engine');
-		const known = question.task?.moves.length
-			? question.task.moves
-			: (this.#moves[question.nodeId] ?? this.#host.shownMoves(question.nodeId));
+		// After "Genauer rechnen": every later move as deep as the others.
+		const isHere = () => this.question?.nodeId === question.nodeId;
+		const deepBest = isHere() ? this.#deepBest : null;
+		const visits = deepBest ? DEEP_VISITS : DEFAULT_VISITS;
+		const known =
+			!deepBest && question.task?.moves.length
+				? question.task.moves
+				: (this.#moves[question.nodeId] ?? this.#host.shownMoves(question.nodeId));
 		const asked = known?.length
 			? null
-			: await engine.analyze(tree, question.nodeId, DEFAULT_VISITS, true, { group });
+			: await engine.analyze(tree, question.nodeId, visits, true, { group });
 		const moves = asked?.moves ?? known ?? [];
 		this.#moves[question.nodeId] = moves;
 		if (this.question === question) {
@@ -671,21 +689,132 @@ export class Training {
 				.slice(0, 3)
 				.map(({ x, y }) => ({ x, y }));
 		}
-		const best = moves.find((m) => !m.pass);
-		if (!best) throw new Error('no moves');
-		const find = (p: Point) => moves.find((m) => !m.pass && at(m, p));
+		const listed = deepBest ?? moves.find((m) => !m.pass);
+		if (!listed) throw new Error('no moves');
+		const find = (p: Point) =>
+			(deepBest && at(deepBest, p) ? deepBest : undefined) ??
+			moves.find((m) => !m.pass && at(m, p));
 		const own =
-			find(point) ??
-			(await engine.evaluateMove(tree, question.nodeId, point, DEFAULT_VISITS, group));
+			find(point) ?? (await engine.evaluateMove(tree, question.nodeId, point, visits, group));
 		const gamePoint = question.gamePoint;
+		const rated = deepBest ? this.answer?.rating?.moves.game : null;
 		const game = !gamePoint
 			? null
 			: at(gamePoint, point)
 				? own
 				: (find(gamePoint) ??
-					(await engine.evaluateMove(tree, question.nodeId, gamePoint, DEFAULT_VISITS, group)));
+					(rated && at(rated, gamePoint) ? rated : null) ??
+					(await engine.evaluateMove(tree, question.nodeId, gamePoint, visits, group)));
 		if (!own) throw new Error('not rated');
-		return rateMove(best, game, own, question.color);
+		// Searched as deep as the best, a better move is the best.
+		const sign = question.color === 'black' ? 1 : -1;
+		const better = deepBest && sign * own.scoreLead > sign * listed.scoreLead;
+		return rateMove(better ? own : listed, game, own, question.color);
+	}
+
+	// "Genauer rechnen": KataGo's suggestions, your answer, the tried moves and
+	// the game's move, each searched on its own and equally deep. Taken over all
+	// at once at the end; on a failure the old values stay.
+	async deepen() {
+		const question = this.question;
+		const tree = this.#host.tree();
+		const listed = this.analysis?.moves;
+		const engine = this.#host.blocked() ? null : getKataGoEngine();
+		if (!question || !tree || !engine || !listed || !this.answer?.rating || !this.solutionShown)
+			return;
+		if (this.deep && this.deep.status !== 'failed') return;
+		const run = ++this.#deepRun;
+		const round = this.#run;
+		const epoch = engine.getModelEpoch();
+		const group = `${RATING_GROUP}-${++this.#rating}`;
+		const current = () =>
+			run === this.#deepRun &&
+			round === this.#run &&
+			this.question === question &&
+			engine.getModelEpoch() === epoch &&
+			!this.#host.blocked();
+		const wanted = () =>
+			[
+				...listed.filter((move) => !move.pass),
+				this.answer?.guess,
+				...this.tries.map((item) => item.point),
+				this.foundTry?.point,
+				question.gamePoint
+			].filter((point) => !!point);
+		this.deep = { status: 'running', done: 0, total: 0 };
+		try {
+			const found = await rateAll(
+				wanted,
+				(point) => engine.evaluateMove(tree, question.nodeId, point, DEEP_VISITS, group),
+				(done, total) => {
+					if (current()) this.deep = { status: 'running', done, total };
+					return current();
+				}
+			);
+			if (found) this.#takeDeeper(question, found);
+			else if (run === this.#deepRun) this.deep = null;
+		} catch {
+			if (current()) this.deep = { status: 'failed', done: 0, total: 0 };
+			else if (run === this.#deepRun) this.deep = null;
+		}
+	}
+
+	#takeDeeper(question: TrainQuestion, found: Map<string, KataGoMove>) {
+		const analysis = this.analysis;
+		const answer = this.answer;
+		if (!analysis || !answer?.guess || !answer.rating) return;
+		const shown = this.solutionShown;
+		const sign = question.color === 'black' ? 1 : -1;
+		const get = (point: Point) => found.get(pointKey(point))!;
+		const moves = [
+			...analysis.moves
+				.filter((move) => !move.pass)
+				.map(get)
+				.sort((a, b) => sign * (b.scoreLead - a.scoreLead)),
+			...analysis.moves.filter((move) => move.pass)
+		];
+		const best = [
+			...moves.filter((move) => !move.pass),
+			get(answer.guess),
+			...this.tries.map((item) => get(item.point))
+		].reduce((a, b) => (sign * b.scoreLead > sign * a.scoreLead ? b : a));
+		const game = question.gamePoint ? get(question.gamePoint) : null;
+		const rate = (point: Point) => rateMove(best, game, get(point), question.color);
+		if (!at(answer.rating.best, best)) this.dropSwing();
+
+		this.#moves[question.nodeId] = moves;
+		this.#deepBest = best;
+		this.analysis = {
+			...analysis,
+			moves,
+			visits: best.visits,
+			winRate: best.winRate,
+			scoreLead: best.scoreLead
+		};
+		const next: TrainAnswer = { ...answer, rating: rate(answer.guess), ratingStatus: 'done' };
+		this.answer = next;
+		this.answers = this.answers.map((item) => (sameAnswer(item, answer) ? next : item));
+		// A try still being rated is replaced: its late answer changes nothing.
+		this.tries = this.tries.map(({ point, afterReveal }) => ({
+			point,
+			afterReveal,
+			rating: rate(point),
+			status: 'done',
+			checked: true
+		}));
+		if (this.foundTry) {
+			const rating = rate(this.foundTry.point);
+			this.foundTry = findsSolution(rating) ? { ...this.foundTry, rating, checked: true } : null;
+		}
+		this.lab = this.lab.map((move) =>
+			move.parent === question.nodeId && found.has(pointKey(move.point))
+				? { ...move, rating: rate(move.point), status: 'done' }
+				: move
+		);
+		this.lineStep = null;
+		// Seen stays seen, also when the answer no longer finds it.
+		if (shown && !this.solutionShown) this.revealed = true;
+		this.deep = { status: 'done', done: found.size, total: found.size };
 	}
 
 	// KataGo's list, if the answer was rated without the training asking for it
@@ -755,7 +884,8 @@ export class Training {
 				// both again, deeper, before praising it.
 				// Until then it stays "being rated": no "Gefunden" that the deeper
 				// search takes back (Codex review, 13.12.2026).
-				if (rating.behindBest <= 0.05 && !at(rating.point, rating.best)) {
+				const deeply = !!this.#deepBest && this.question === question;
+				if (!deeply && rating.behindBest <= 0.05 && !at(rating.point, rating.best)) {
 					const deeper = await this.#recheck(tree, question, rating, group).catch(() => null);
 					settle(
 						deeper
@@ -764,7 +894,7 @@ export class Training {
 					);
 					return;
 				}
-				settle({ point, rating, status: 'done' });
+				settle({ point, rating, status: 'done', ...(deeply ? { checked: true } : {}) });
 			},
 			() => settle({ point, rating: null, status: 'failed' })
 		);
@@ -940,8 +1070,7 @@ export class Training {
 		this.compare = null;
 		this.compareTry = null;
 		this.lineStep = null;
-		this.swing = null;
-		this.#swingRun++;
+		this.dropSwing();
 		this.hintsShown = false;
 		this.#host.jump(question.nodeId);
 	}
@@ -1053,8 +1182,7 @@ export class Training {
 	// "Wo gehen die Punkte verloren?" in the analysis). Only after the solution.
 	toggleSwing() {
 		if (this.swing) {
-			this.swing = null;
-			this.#swingRun++;
+			this.dropSwing();
 			return;
 		}
 		const question = this.question;
@@ -1089,6 +1217,12 @@ export class Training {
 				if (run === this.#swingRun) this.swing = { status: 'failed', squares: [] };
 			}
 		);
+	}
+
+	// The territory map goes, and an answer still on its way with it.
+	dropSwing() {
+		this.swing = null;
+		this.#swingRun++;
 	}
 
 	// The line after the answer (numbered stones from the position), up to

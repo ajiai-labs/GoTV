@@ -584,6 +584,10 @@ export const replay = {
 	'replay.training.tryHere':
 		'Noch nicht der beste Zug? Klick weitere Züge an, KataGo bewertet jeden.',
 	'replay.training.kataGoAlways': 'KataGos Züge gleich nach meiner Antwort zeigen',
+	'replay.training.deepen': 'Genauer rechnen',
+	'replay.training.deepening': 'KataGo rechnet genauer … {done} von {total}',
+	'replay.training.deepDone': 'Jeder Zug gleich tief gerechnet ({visits} Visits)',
+	'replay.training.deepFailed': 'Das ging nicht – versuch es noch einmal.',
 	'replay.training.kataGoHidden':
 		'KataGos Züge sind noch verdeckt – such weiter, oder decke sie mit „Lösung zeigen“ auf.',
 	'replay.training.kataGoAfter': 'KataGo zeigt seine Züge, sobald du geantwortet hast.',

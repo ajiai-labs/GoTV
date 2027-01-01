@@ -569,6 +569,10 @@ export const replay: Translation<typeof de> = {
 	'replay.training.clickBoard': 'Click your move right here on the board.',
 	'replay.training.tryHere': 'Not the best move yet? Click more moves, KataGo rates each one.',
 	'replay.training.kataGoAlways': 'Show KataGo’s moves right after my answer',
+	'replay.training.deepen': 'Search deeper',
+	'replay.training.deepening': 'KataGo searches deeper … {done} of {total}',
+	'replay.training.deepDone': 'Every move searched equally deep ({visits} visits)',
+	'replay.training.deepFailed': 'That did not work – try again.',
 	'replay.training.kataGoHidden':
 		'KataGo’s moves are still hidden – keep looking, or uncover them with “Show the solution”.',
 	'replay.training.kataGoAfter': 'KataGo shows its moves as soon as you have answered.',

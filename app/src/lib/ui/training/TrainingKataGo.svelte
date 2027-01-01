@@ -11,6 +11,7 @@
 	import { trainingKataGo } from '#lib/ui/tv/kataGoBoardValues.svelte.ts';
 	import KataGoMoveList from '#lib/ui/tv/KataGoMoveList.svelte';
 	import { getCompareText, mergeOwnMoves, type OwnMove } from '#lib/ui/tv/kataGoPanel.ts';
+	import { DEEP_VISITS } from '#lib/ui/tv/trainingDeepen.ts';
 	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
 
 	const uid = $props.id();
@@ -30,17 +31,23 @@
 		if (rating && !training?.analysis) untrack(() => void training?.fetchAnalysis());
 	});
 
+	// Searched deeper, every move of yours is compared by its own points.
+	let deep = $derived(training?.deep ?? null);
 	function entry(point: Point, rated: MoveRating | null, checked = false): OwnMove {
 		const best = analysis?.moves[0];
+		const sign = color === 'black' ? 1 : -1;
+		const deeply = deep?.status === 'done';
 		return {
 			x: point.x,
 			y: point.y,
 			move: rated?.moves.own ?? null,
-			...(rated && checked && best
+			...(rated && (checked || deeply) && best
 				? {
 						checked: {
 							best: `${best.x},${best.y}`,
-							beats: rated.best.x === point.x && rated.best.y === point.y
+							beats: deeply
+								? sign * (rated.moves.own.scoreLead - best.scoreLead) > 0
+								: rated.best.x === point.x && rated.best.y === point.y
 						}
 					}
 				: {})
@@ -85,6 +92,27 @@
 					onPreview={(move: KataGoMove | null) => (exerciseKataGo.pointed = move)}
 				/>
 				<p class="muted">{t('replay.katago.toolRateHint')}</p>
+				{#if deep?.status === 'done'}
+					<p class="muted">{t('replay.training.deepDone', { visits: DEEP_VISITS })}</p>
+				{:else}
+					<div class="actions">
+						<button
+							type="button"
+							class="button"
+							disabled={deep?.status === 'running'}
+							onclick={() => training?.deepen()}
+						>
+							{t('replay.training.deepen')}
+						</button>
+						{#if deep?.status === 'running'}
+							<span class="muted" role="status">
+								{t('replay.training.deepening', { done: deep.done, total: deep.total })}
+							</span>
+						{:else if deep?.status === 'failed'}
+							<span role="alert">{t('replay.training.deepFailed')}</span>
+						{/if}
+					</div>
+				{/if}
 			{:else if !answer}
 				<p class="muted">{t('replay.training.kataGoAfter')}</p>
 			{:else if rating}
@@ -108,6 +136,14 @@
 
 	p {
 		margin: 6px 0 0;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-top: 8px;
 	}
 
 	:global([data-design='oldschool']) .katago {

@@ -591,6 +591,7 @@ describe('KataGo-Training', () => {
 		});
 		const sgf = '(;SZ[19]PB[andy1975]PW[kim];B[aa];W[bb];B[sa];W[sb];B[sc])';
 		let analyze: MockInstance;
+		let evaluate: MockInstance;
 		const two = () => store([moment(2, { sgf }), moment(4, { sgf, savedAt: 2 })], []);
 		const click = (container: Element, x: number, y: number) =>
 			container
@@ -608,9 +609,9 @@ describe('KataGo-Training', () => {
 				backend: 'wasm',
 				moves: [kata(3, 3, 5), kata(4, 4, 1)]
 			});
-			vi.spyOn(engine, 'evaluateMove').mockImplementation((_tree, _node, point) =>
-				Promise.resolve(kata(point.x, point.y, -4))
-			);
+			evaluate = vi
+				.spyOn(engine, 'evaluateMove')
+				.mockImplementation((_tree, _node, point) => Promise.resolve(kata(point.x, point.y, -4)));
 		});
 
 		it('solves the exercises due without leaving the page', async () => {
@@ -699,6 +700,41 @@ describe('KataGo-Training', () => {
 			// Counting has no use for the box.
 			await page.getByRole('button', { name: 'Zählen', exact: true }).click();
 			await expect.poll(() => box.query()).toBeNull();
+		});
+
+		it('"Genauer rechnen" rates every move equally deep and places them anew (01.01.2027)', async () => {
+			two();
+			const { container } = await render(Page);
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			const rows = () =>
+				[...container.querySelectorAll('.moves li')].map((row) =>
+					(row.textContent ?? '').replace(/\s+/g, ' ').trim()
+				);
+			click(container, 9, 9);
+			await expect.element(page.getByRole('button', { name: 'Lösung zeigen' })).toBeVisible();
+			await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+			await expect.poll(rows).toHaveLength(3);
+			// Deeper, your answer leads by more than KataGo's first.
+			const done: Array<() => void> = [];
+			evaluate.mockImplementation(
+				(_tree, _node, point: { x: number; y: number }) =>
+					new Promise((resolve) =>
+						done.push(() => resolve(kata(point.x, point.y, point.x === 9 ? 7 : 2)))
+					)
+			);
+			const button = box.getByRole('button', { name: 'Genauer rechnen' });
+			await button.click();
+			await expect.element(button).toBeDisabled();
+			await expect
+				.element(box.getByRole('status'))
+				.toHaveTextContent('KataGo rechnet genauer … 0 von 4');
+			for (let i = 0; i < 4; i++) {
+				await expect.poll(() => done.length).toBe(i + 1);
+				done[i]();
+			}
+			await expect.element(box.getByText(/gleich tief gerechnet \(400 Visits\)/)).toBeVisible();
+			expect(rows()[0]).toMatch(/K10.*Eigener Zug · Platz 1 · besser als KataGos D16/);
+			expect(box.getByRole('button', { name: 'Genauer rechnen' }).query()).toBeNull();
 		});
 
 		it('goes on where it stands on the big board, and back', async () => {

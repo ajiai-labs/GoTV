@@ -175,4 +175,94 @@ describe('Training', () => {
 		expect(training.solutionShown).toBe(false);
 		training.stop();
 	});
+
+	// Answered, solution seen, one more move tried; then "Genauer rechnen".
+	async function tried() {
+		const context = await answered();
+		context.training.reveal();
+		context.training.explore({ x: 6, y: 6 });
+		await vi.waitFor(() => expect(context.training.tries[0].status).toBe('done'));
+		context.rate.mockClear();
+		return context;
+	}
+	const visitsOf = (rate: Awaited<ReturnType<typeof answered>>['rate']) =>
+		rate.mock.calls.map(([, , point, visits]) => `${point.x},${point.y}@${visits}`).sort();
+
+	it('"Genauer rechnen" searches every move on its own, four times as deep (01.01.2027)', async () => {
+		const { training, rate, move } = await tried();
+		// Deeper, your answer is better than KataGo's suggestion.
+		rate.mockImplementation((_tree, _node, point) =>
+			Promise.resolve(move(point.x, point.y, point.x === 0 ? 6 : point.x === 2 ? 3 : 0))
+		);
+		await training.deepen();
+		// The suggestion, your answer, the try and the game's move, each once.
+		expect(visitsOf(rate)).toEqual(['0,8@400', '2,2@400', '4,4@400', '6,6@400']);
+		expect(new Set(rate.mock.calls.map((call) => call[4])).size).toBe(1);
+		expect(training.deep).toEqual({ status: 'done', done: 4, total: 4 });
+		expect(training.analysis).toMatchObject({ scoreLead: 6, moves: [{ x: 2, scoreLead: 3 }] });
+		expect(training.answer?.rating).toMatchObject({ best: { x: 0, y: 8 }, behindBest: 0 });
+		expect(training.answers[0].rating?.best).toEqual({ x: 0, y: 8 });
+		expect(training.tries[0].rating).toMatchObject({ behindBest: 6, vsGame: 0 });
+		// A click from now on is rated as deep as the rest.
+		rate.mockClear();
+		training.explore({ x: 7, y: 7 });
+		await vi.waitFor(() => expect(training.tries[1].status).toBe('done'));
+		expect(visitsOf(rate)).toEqual(['7,7@400']);
+		// And stays so for the big board and back.
+		const snapshot = training.snapshot()!;
+		training.practise([3]);
+		expect(training.deep).toBeNull();
+		training.restore(snapshot);
+		expect(training.deep?.status).toBe('done');
+		rate.mockClear();
+		training.explore({ x: 8, y: 8 });
+		await vi.waitFor(() => expect(training.tries[2].status).toBe('done'));
+		expect(visitsOf(rate)).toEqual(['8,8@400']);
+		training.stop();
+	});
+
+	it('a move tried while it searches deeper is searched too, its first answer counts no more', async () => {
+		const { training, rate, move } = await tried();
+		const waiting: Array<{ point: string; visits: number; done: (value: KataGoMove) => void }> = [];
+		rate.mockImplementation(
+			(_tree, _node, point, visits = 100) =>
+				new Promise((done) => waiting.push({ point: `${point.x},${point.y}`, visits, done }))
+		);
+		const deepening = training.deepen();
+		expect(training.deep).toMatchObject({ status: 'running', done: 0, total: 4 });
+		training.explore({ x: 7, y: 7 });
+		await vi.waitFor(() => expect(waiting).toHaveLength(2));
+		const shallow = waiting.find((item) => item.visits === 100)!;
+		for (let i = 0; i < 5; i++) {
+			await vi.waitFor(() => expect(waiting.filter((item) => item.visits === 400)[i]).toBeTruthy());
+			const next = waiting.filter((item) => item.visits === 400)[i];
+			next.done(move(Number(next.point[0]), Number(next.point[2]), 1));
+		}
+		await deepening;
+		expect(training.deep).toMatchObject({ status: 'done', total: 5 });
+		expect(training.tries[1]).toMatchObject({ status: 'done', rating: { behindBest: 0 } });
+		shallow.done(move(7, 7, 9));
+		await new Promise((done) => setTimeout(done, 20));
+		expect(training.tries[1].rating?.moves.own.scoreLead).toBe(1);
+		training.stop();
+	});
+
+	it('keeps every old value when a deeper search fails', async () => {
+		const { training, rate } = await tried();
+		const before = {
+			analysis: training.analysis,
+			answer: training.answer,
+			tries: training.tries
+		};
+		rate.mockResolvedValueOnce(null);
+		await training.deepen();
+		expect(training.deep?.status).toBe('failed');
+		expect(training.analysis).toBe(before.analysis);
+		expect(training.answer).toBe(before.answer);
+		expect(training.tries).toBe(before.tries);
+		// Once more: this time it works.
+		await training.deepen();
+		expect(training.deep?.status).toBe('done');
+		training.stop();
+	});
 });
