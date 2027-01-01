@@ -189,6 +189,10 @@
 </div>
 
 <style>
+	.position {
+		container-type: inline-size;
+	}
+
 	/* As every paragraph in KataGo's box (KataGoPanel `.body p`). */
 	.position p {
 		margin: 10px 0 0;
@@ -224,6 +228,18 @@
 	.play {
 		padding: 2px 8px;
 		font-size: 0.85em;
+	}
+
+	/* A phone: the button below the values, not over them. */
+	@container (max-width: 430px) {
+		.moves li.playable {
+			grid-template-columns: 5.6em minmax(0, 1fr);
+		}
+
+		.play {
+			grid-column: 2;
+			justify-self: end;
+		}
 	}
 
 	/* [1 R16]: a button that lays the line. */

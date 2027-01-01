@@ -858,6 +858,34 @@ describe('KataGo-Training', () => {
 			await expect.element(page.getByText(/^Gefunden: D16/)).toBeVisible();
 		});
 
+		it('keeps "weiterspielen" clear of the values on a phone (01.01.2027)', async () => {
+			try {
+				await page.viewport(390, 844);
+				two();
+				const { container } = await render(Page);
+				click(container, 9, 9);
+				await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+				await expect.poll(() => container.querySelectorAll('.moves li').length).toBe(3);
+				const overlapping = [...container.querySelectorAll('.moves li')].flatMap((row) => {
+					const play = row.querySelector('.play')!.getBoundingClientRect();
+					return [...row.querySelectorAll('.move-cols > span')].filter((value) => {
+						const range = document.createRange();
+						range.selectNodeContents(value);
+						return [...range.getClientRects()].some(
+							(text) =>
+								text.right > play.left + 1 &&
+								text.left < play.right - 1 &&
+								text.bottom > play.top + 1 &&
+								text.top < play.bottom - 1
+						);
+					});
+				});
+				expect(overlapping.map((value) => value.textContent)).toEqual([]);
+			} finally {
+				await page.viewport(414, 896);
+			}
+		});
+
 		it('shows on the small board where the better move gains territory (01.01.2027)', async () => {
 			two();
 			analyze.mockImplementation((_tree, _node, _visits, _root, options?: { group?: string }) =>
