@@ -92,7 +92,7 @@
 
 	onMount(() => {
 		training.practise([exercise.move + 1]);
-		exerciseKataGo.open(training, exercise.color);
+		exerciseKataGo.open(training, exercise);
 		const state = repeatSession.states[place];
 		if (state) training.restore(state);
 	});

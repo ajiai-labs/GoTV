@@ -14,9 +14,11 @@
 	import {
 		attemptsOf,
 		canRepeat,
+		MISTAKE_KINDS,
 		momentStatus,
 		phaseOfMoment,
 		type KeptMoment,
+		type MistakeKind,
 		type MomentStatus
 	} from '#lib/model/learningMoments.ts';
 	import type { GamePhase } from '#lib/model/myGames.ts';
@@ -37,6 +39,15 @@
 	let status = $state<MomentStatus | null>(null);
 	// Own games or study material from imported games (13.12.2026).
 	let source = $state<'own' | 'material' | null>(null);
+	// One kind of mistake (01.01.2027); offered once one is noted.
+	let kind = $state<MistakeKind | null>(null);
+	let kinds = $derived(
+		MISTAKE_KINDS.filter((option) => keptMoments.list.some((item) => item.kind === option))
+	);
+	// The last exercise of the chosen kind is gone: all of them again.
+	$effect(() => {
+		if (kind && !kinds.includes(kind)) kind = null;
+	});
 	let hasMaterial = $derived(keptMoments.list.some((item) => item.material));
 	let counting = $derived(repeatSession.counting);
 	let games = $derived(
@@ -47,16 +58,17 @@
 			// Counting goes through the whole game.
 			counting
 				? { phase: null, status: null, source: null }
-				: { phase: repeatSession.phase, status, source }
+				: { phase: repeatSession.phase, status, source, kind }
 		)
 	);
-	let offered = $derived(
+	let inPart = $derived(
 		keptMoments.list.filter(
 			(item) =>
 				(!repeatSession.phase || phaseOfMoment(item) === repeatSession.phase) &&
 				(!source || !!item.material === (source === 'material'))
 		)
 	);
+	let offered = $derived(kind ? inPart.filter((item) => item.kind === kind) : inPart);
 	let selection = $derived(games.flatMap((game) => game.moments).filter(canRepeat));
 
 	// The list follows the board; a game without an exercise only opens here.
@@ -184,7 +196,22 @@
 				</button>
 			{/each}
 		</div>
-		{#if (status || source) && selection.length}
+		{#if kinds.length}
+			<select
+				aria-label={t('replay.training.kindLabel')}
+				value={kind ?? ''}
+				onchange={(event) => (kind = (event.currentTarget.value || null) as MistakeKind | null)}
+			>
+				<option value="">{t('replay.training.kindAll')}</option>
+				{#each kinds as option (option)}
+					<option value={option}>
+						{t(`replay.training.kind.${option}`)} ({inPart.filter((item) => item.kind === option)
+							.length})
+					</option>
+				{/each}
+			</select>
+		{/if}
+		{#if (status || source || kind) && selection.length}
 			<button
 				type="button"
 				class="button"
@@ -252,6 +279,9 @@
 										</span>
 										<span class="badge badge-{state}">{t(`replay.training.state.${state}`)}</span>
 										{#if record}<span class="muted record">{record}</span>{/if}
+										{#if moment.kind}
+											<span class="muted record">{t(`replay.training.kind.${moment.kind}`)}</span>
+										{/if}
 									</button>
 									<button
 										type="button"

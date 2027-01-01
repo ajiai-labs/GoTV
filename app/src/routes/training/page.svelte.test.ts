@@ -869,6 +869,37 @@ describe('KataGo-Training', () => {
 			await expect.element(box.getByRole('button', { name: /^Mit D16/ })).toBeVisible();
 		});
 
+		it('notes what kind of mistake it was, also when KataGo cannot rate (01.01.2027)', async () => {
+			two();
+			evaluate.mockRejectedValue(new Error('no'));
+			const { container } = await render(Page);
+			const box = page.getByRole('region', { name: 'KataGo-Analyse' });
+			const button = box.getByRole('button', { name: 'Schnitt übersehen' });
+			const kept = () => keptMoments.list.find((item) => item.move === 2);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+			expect(button.query()).toBeNull();
+			click(container, 4, 4);
+			await button.click();
+			await expect.element(button).toHaveAttribute('aria-pressed', 'true');
+			expect(kept()?.kind).toBe('cut');
+			await page.getByRole('button', { name: 'Sitzt', exact: true }).click();
+			// The verdict keeps it.
+			expect(kept()).toMatchObject({ kind: 'cut', box: 1 });
+		});
+
+		it('takes the kind of mistake back with a second click', async () => {
+			two();
+			const { container } = await render(Page);
+			await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+			click(container, 4, 4);
+			const button = page.getByRole('button', { name: 'Zu langsam' });
+			await button.click();
+			await expect.element(button).toHaveAttribute('aria-pressed', 'true');
+			await button.click();
+			await expect.element(button).toHaveAttribute('aria-pressed', 'false');
+			expect(keptMoments.list.some((item) => item.kind)).toBe(false);
+		});
+
 		it('goes on where it stands on the big board, and back', async () => {
 			two();
 			const first = await render(Page);

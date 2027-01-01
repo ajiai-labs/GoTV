@@ -77,4 +77,13 @@ describe('exerciseGames', () => {
 			1
 		);
 	});
+
+	it('narrows to one kind of mistake (01.01.2027)', () => {
+		const own = [trained(URL_2, 2), trained(URL_1, 1)];
+		const games = exerciseGames([moment(20, { kind: 'cut' }), moment(90)], own, own, {
+			...ALL,
+			kind: 'cut'
+		});
+		expect(games.map((game) => game.moments.map((item) => item.move))).toEqual([[20]]);
+	});
 });

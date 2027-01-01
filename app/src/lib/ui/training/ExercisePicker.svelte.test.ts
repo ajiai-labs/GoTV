@@ -55,4 +55,36 @@ describe('ExercisePicker', () => {
 			.not.toBeInTheDocument();
 		expect(JSON.parse(localStorage.getItem('gotv.reviewMoments') || '[]')).toHaveLength(1);
 	});
+
+	it('shows the kind of mistake and narrows the list to one (01.01.2027)', async () => {
+		const kept = (move: number, kind?: string) => ({
+			game: 'url:/tv/em.sgf',
+			url: '/tv/em.sgf',
+			title: 'Kravets – Jabarin',
+			move,
+			color: 'black',
+			pointsLost: 3,
+			savedAt: 1,
+			kind
+		});
+		keep([kept(20)]);
+		await render(ExercisePicker);
+		const filter = page.getByRole('combobox', { name: 'Fehlerart' });
+		// No kind noted yet: nothing to narrow by.
+		expect(filter.query()).toBeNull();
+		keep([kept(20, 'cut'), kept(40, 'slow'), kept(60)]);
+		await expect.element(filter).toBeVisible();
+		await filter.selectOptions('cut');
+		await page.getByRole('button', { name: /Kravets – Jabarin/ }).click();
+		const row = page.getByRole('button', { name: /^Zug 21 ·/ });
+		await expect
+			.poll(() => row.element().textContent.replace(/\s+/g, ' '))
+			.toContain('Schnitt übersehen');
+		expect(page.getByRole('button', { name: /^Zug 41 ·/ }).query()).toBeNull();
+		await page.getByRole('button', { name: 'Diese Aufgabe üben' }).click();
+		expect(repeatSession.queue).toHaveLength(1);
+		// The last one of its kind goes: everything again.
+		await page.getByRole('button', { name: 'Zug 21 nicht mehr merken' }).click();
+		await expect.element(filter).toHaveValue('');
+	});
 });

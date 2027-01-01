@@ -18,6 +18,7 @@
 	} from '#lib/ui/tv/kataGoPanel.ts';
 	import { DEEP_VISITS } from '#lib/ui/tv/trainingDeepen.ts';
 	import { exerciseKataGo } from './exerciseKataGo.svelte.ts';
+	import MistakeKinds from './MistakeKinds.svelte';
 	import TrainingLabLine from './TrainingLabLine.svelte';
 
 	// A column beside the board: two lines a move; below it the whole width.
@@ -175,6 +176,9 @@
 				<p class="muted">{t('replay.training.kataGoAfter')}</p>
 			{:else if rating}
 				<p class="muted">{t('replay.training.kataGoHidden')}</p>
+			{/if}
+			{#if answer && exerciseKataGo.exercise}
+				<MistakeKinds exercise={exerciseKataGo.exercise} />
 			{/if}
 		</div>
 	</section>

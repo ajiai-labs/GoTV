@@ -5,6 +5,7 @@ import {
 	momentStatus,
 	phaseOfMoment,
 	type KeptMoment,
+	type MistakeKind,
 	type MomentStatus
 } from './learningMoments.ts';
 import { lossByPhase, pointsLostIn, TRAINING_GAMES, type TrainedGame } from './trainingGames.ts';
@@ -32,6 +33,7 @@ export type ExerciseFilter = {
 	phase: GamePhase | null;
 	status: MomentStatus | null;
 	source: 'own' | 'material' | null;
+	kind?: MistakeKind | null;
 };
 
 // A game's address, or the key of an imported file (trainingRun.svelte.ts).
@@ -42,7 +44,7 @@ export function exerciseGames(
 	trained: Array<TrainedGame>,
 	// your own account's games, newest first
 	own: Array<TrainedGame>,
-	{ phase, status, source }: ExerciseFilter
+	{ phase, status, source, kind }: ExerciseFilter
 ): Array<ExerciseGame> {
 	const byKey = new Map(trained.map((game) => [keyOf(game), game]));
 	const ownKeys = new Map(own.map((game) => [keyOf(game), game]));
@@ -52,6 +54,7 @@ export function exerciseGames(
 	for (const moment of moments) {
 		if (phase && phaseOfMoment(moment) !== phase) continue;
 		if (source && !!moment.material !== (source === 'material')) continue;
+		if (kind && moment.kind !== kind) continue;
 		groups.set(moment.game, [...(groups.get(moment.game) ?? []), moment]);
 	}
 	return [...groups]
@@ -75,7 +78,10 @@ export function exerciseGames(
 				points: game ? (inPhase?.points ?? (phase ? 0 : pointsLostIn(game))) : null
 			};
 		})
-		.filter((game) => game.moments.length > 0 || (!status && !source && (!phase || !!game.points)))
+		.filter(
+			(game) =>
+				game.moments.length > 0 || (!status && !source && !kind && (!phase || !!game.points))
+		)
 		.sort((a, b) => b.at - a.at)
 		.map(({ at: _at, ...game }) => game);
 }

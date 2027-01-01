@@ -14,6 +14,10 @@ import {
 	keepMoment,
 	loadKeptMoments,
 	mergeMoments,
+	confirmFinished,
+	markTried,
+	readKeptMoments,
+	renameMoments,
 	phaseOfMoment,
 	pickMoments,
 	type KeptMoment
@@ -253,5 +257,40 @@ describe('learning moments', () => {
 		expect(
 			weakestPhase([withHistory(5, [true, false, true]), withHistory(90, [true, false, true])])
 		).toBeNull();
+	});
+});
+
+describe('the kind of mistake (01.01.2027)', () => {
+	afterEach(() => localStorage.clear());
+
+	it('is kept by every change of a position; an unknown one is dropped, not the position', () => {
+		expect(
+			readKeptMoments([
+				{ ...moment(2), kind: 'cut' },
+				{ ...moment(4), kind: 'luck' }
+			])
+		).toEqual([{ ...moment(2), kind: 'cut' }, moment(4)]);
+		keepMoment({ ...moment(2), kind: 'cut' });
+		expect(repeatMoment(loadKeptMoments()[0], 'known', 5).kind).toBe('cut');
+		expect(markTried('url:/x.sgf', 2, 3)[0].kind).toBe('cut');
+		expect(confirmFinished('url:/x.sgf')[0].kind).toBe('cut');
+	});
+
+	it('comes from a backup only where it is missing here', () => {
+		const merged = mergeMoments(
+			[moment(2), { ...moment(4), kind: 'slow' }],
+			[
+				{ ...moment(2), kind: 'life' },
+				{ ...moment(4), kind: 'life' }
+			]
+		);
+		expect(merged.map((item) => item.kind)).toEqual(['life', 'slow']);
+	});
+
+	it('stays when a game gets another key, also from the copy that goes', () => {
+		keepMoment({ ...moment(2), game: 'game:kgs-1', kind: 'reading' });
+		keepMoment({ ...moment(2), box: 1 });
+		renameMoments('game:kgs-1', 'url:/x.sgf', '/x.sgf');
+		expect(loadKeptMoments()).toMatchObject([{ box: 1, kind: 'reading' }]);
 	});
 });

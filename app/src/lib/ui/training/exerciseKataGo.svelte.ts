@@ -12,6 +12,8 @@ class ExerciseKataGo {
 	training = $state.raw<Training | null>(null);
 	// whose move it is
 	color = $state<PlayerColor>('black');
+	// which kept position it is
+	exercise = $state.raw<{ game: string; move: number } | null>(null);
 	// KataGo's line of a row: pointed at, or clicked
 	pointed = $state.raw<KataGoMove | null>(null);
 	clicked = $state.raw<KataGoMove | null>(null);
@@ -24,9 +26,10 @@ class ExerciseKataGo {
 		return trainingKataGo.on || training.solutionShown ? training.analysis : null;
 	}
 
-	open(training: Training, color: PlayerColor) {
+	open(training: Training, exercise: { game: string; move: number; color: PlayerColor }) {
 		this.training = training;
-		this.color = color;
+		this.color = exercise.color;
+		this.exercise = { game: exercise.game, move: exercise.move };
 		this.pointed = null;
 		this.clicked = null;
 	}

@@ -30,6 +30,10 @@ export function pickMoments(
 		.sort((a, b) => a.move - b.move);
 }
 
+// What went wrong, noted by you (user, 01.01.2027). A fixed list.
+export const MISTAKE_KINDS = ['direction', 'slow', 'cut', 'life', 'reading', 'overplay'] as const;
+export type MistakeKind = (typeof MISTAKE_KINDS)[number];
+
 export type KeptMoment = {
 	// the replay's progress key of the game (url:…, game:…, text hash)
 	game: string;
@@ -60,6 +64,7 @@ export type KeptMoment = {
 	// When you first answered it, also without "Sitzt" or "Später wiederholen"
 	// (user, 28.12.2026: the list shows what you tried already).
 	tried?: number;
+	kind?: MistakeKind;
 };
 
 export type Attempt = {
@@ -117,7 +122,12 @@ function isKept(value: unknown): value is KeptMoment {
 }
 
 export function readKeptMoments(value: unknown): Array<KeptMoment> {
-	const list = Array.isArray(value) ? value.filter(isKept) : [];
+	// A kind this version does not know goes; the position stays.
+	const list = (Array.isArray(value) ? value.filter(isKept) : []).map((moment) => {
+		if (moment.kind === undefined || MISTAKE_KINDS.includes(moment.kind)) return moment;
+		const { kind: _unknown, ...rest } = moment;
+		return rest;
+	});
 	// The same position of the same game only once.
 	const known = new Set<string>();
 	return list.filter((moment) => {
@@ -176,8 +186,9 @@ export function mergeMoments(
 		incoming.find((item) => item.game === moment.game && item.move === moment.move);
 	return limited([
 		// The same exercise on both: its attempts from both, each once.
-		...own.map((moment) => {
-			const other = theirs(moment);
+		...own.map((mine) => {
+			const other = theirs(mine);
+			const moment = !mine.kind && other?.kind ? { ...mine, kind: other.kind } : mine;
 			if (!other?.history?.length) return moment;
 			const history = [...(moment.history ?? []), ...other.history]
 				.filter((attempt, index, all) => all.findIndex((a) => a.at === attempt.at) === index)
@@ -204,6 +215,10 @@ export function renameMoments(from: string, to: string, url: string) {
 					(item.game === to && other.game === from && weight(other) > weight(item)))
 		);
 	const over = list.some((item) => item.finished && (item.game === from || item.game === to));
+	// The copy that goes may be the one with the kind of mistake.
+	const kindOf = (move: number) =>
+		list.find((item) => (item.game === from || item.game === to) && item.move === move && item.kind)
+			?.kind;
 	saveKept(
 		list
 			.filter((item) => !loses(item))
@@ -213,6 +228,10 @@ export function renameMoments(from: string, to: string, url: string) {
 					? { ...item, finished: true }
 					: item
 			)
+			.map((item) => {
+				const kind = item.game === from || item.game === to ? kindOf(item.move) : undefined;
+				return kind && !item.kind ? { ...item, kind } : item;
+			})
 			.map((item) => (item.game === from ? { ...item, game: to, url } : item))
 	);
 }
