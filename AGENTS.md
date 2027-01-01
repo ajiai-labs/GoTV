@@ -31,7 +31,11 @@ Kein Rust-Code, keine Rust-Abhängigkeiten.
 - `crates/go-engine/src/sgf.rs` → SGF-Parser
 - `crates/ui/src/sgf_review.rs` → SGF-Nachspiel-Logik
 
-## Letzter Stand (29.12.2026)
+## Letzter Stand (01.01.2027)
+
+**Erledigt (01.01.2027):** Desktop-Release **0.4.23** (Nutzer: „committen und pushen und taggen“). Enthalten: `CHANGELOG.md`. Gebaut von
+Sonnet, geprüft von Opus; kein Codex-/DeepSeek-Review vor diesem Tag. Ungeprüft: „Genauer rechnen“ mit b18 auf der Grafikkarte, der
+Partiechat nach Partieende an echtem KGS, die neuen Texte in den neun anderen Sprachen (fehlen, dort Englisch).
 
 **Erledigt (29.12.):** Desktop-Release **0.4.22** (Nutzer: „kannst du Committen, pushen und taggen“). Enthalten: `CHANGELOG.md`.
 Codex (`gpt-6.2-sol`), MiniMax M4 (beide: nicht abgenommen) und DeepSeek V4 Pro (abgenommen) prüften

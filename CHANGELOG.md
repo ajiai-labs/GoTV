@@ -1,6 +1,8 @@
 # Change Log
 
-## Noch nicht veröffentlicht
+## Desktop 0.4.23 (01.01.2027)
+
+Änderungen seit `desktop-v0.4.22`:
 
 - **KataGo-Training: KataGo neben dem Übungsbrett.** Nach deiner Antwort zeigt ein Kasten KataGos fünf Züge mit Gewinnchance
   und Punkten, deine Züge eingerahmt dazwischen, mit Platz und Verlust in Punkten und Prozent. Ein Klick auf einen weiteren
