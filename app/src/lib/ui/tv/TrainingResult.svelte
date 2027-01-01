@@ -82,14 +82,14 @@
 					? t('replay.train.rating', {
 							point: point(rating.point),
 							win: percent(rating.winRate),
-							drop: percent(rating.bestWinRate - rating.winRate),
+							drop: percent(rating.bestWinRate) - percent(rating.winRate),
 							points: points(rating.behindBest),
 							best: point(rating.best)
 						})
 					: t('replay.train.ratingHidden', {
 							point: point(rating.point),
 							win: percent(rating.winRate),
-							drop: percent(rating.bestWinRate - rating.winRate),
+							drop: percent(rating.bestWinRate) - percent(rating.winRate),
 							points: points(rating.behindBest)
 						})}
 			{#if rating.vsGame !== null && answer.gamePoint && !samePoint(answer.gamePoint, rating.point) && (!training.solutionShown || !samePoint(answer.gamePoint, rating.best))}

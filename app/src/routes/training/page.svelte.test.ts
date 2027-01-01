@@ -737,6 +737,29 @@ describe('KataGo-Training', () => {
 			expect(box.getByRole('button', { name: 'Genauer rechnen' }).query()).toBeNull();
 		});
 
+		it('takes the win chance given away from the percentages as shown, beside the board as in the box (01.01.2027)', async () => {
+			const move = (x: number, y: number, winRate: number, lead = 1) => ({
+				...kata(x, y, lead),
+				winRate
+			});
+			analyze.mockResolvedValue({
+				winRate: 0.956,
+				scoreLead: 1,
+				visits: 100,
+				toPlay: 'black',
+				backend: 'wasm',
+				moves: [move(3, 3, 0.956)]
+			});
+			evaluate.mockImplementation((_tree, _node, point: { x: number; y: number }) =>
+				Promise.resolve(move(point.x, point.y, 0.934, -1))
+			);
+			two();
+			const { container } = await render(Page);
+			click(container, 9, 9);
+			// 96 % and 93 % on view: three, although 2.2 points lie between them.
+			await expect.element(page.getByText(/Gewinnchance 93 % \(3 Prozentpunkte/)).toBeVisible();
+		});
+
 		it('goes on where it stands on the big board, and back', async () => {
 			two();
 			const first = await render(Page);
