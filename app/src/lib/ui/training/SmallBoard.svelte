@@ -10,7 +10,7 @@
 	import BoardGrip from './BoardGrip.svelte';
 	import { desk } from './desk.svelte.ts';
 
-	let { board, side }: { board?: Snippet; side: Snippet } = $props();
+	let { board, side, foot }: { board?: Snippet; side: Snippet; foot?: Snippet } = $props();
 
 	const STEP = 24;
 	// By how far the hand moved: the page getting wider moves the grip itself.
@@ -27,6 +27,7 @@
 	<div class="board">
 		{@render board?.()}
 		<div class="below"><BoardGrip /></div>
+		{#if foot}<div class="foot">{@render foot()}</div>{/if}
 	</div>
 	<div class="grip">
 		<Splitter
@@ -54,6 +55,10 @@
 	.board {
 		width: 100%;
 		max-width: calc(100dvh - 60px);
+	}
+
+	.foot {
+		margin-top: 12px;
 	}
 
 	.grip,

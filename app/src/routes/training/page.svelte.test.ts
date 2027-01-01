@@ -796,6 +796,40 @@ describe('KataGo-Training', () => {
 			}
 		});
 
+		it('keeps the buttons right below the board, however long the box beside it is (01.01.2027)', async () => {
+			try {
+				await page.viewport(1920, 1080);
+				two();
+				const { container } = await render(Page);
+				container.classList.add('app');
+				Object.assign(container.style, { maxWidth: '1440px', margin: '0 auto' });
+				window.dispatchEvent(new Event('resize'));
+				await expect.element(page.getByText(/^Aufgabe 1 von 2/)).toBeVisible();
+				desk.setBoard(desk.boardMin);
+				click(container, 9, 9);
+				await page.getByRole('button', { name: 'Lösung zeigen' }).click();
+				const rect = (selector: string) =>
+					container.querySelector(selector)!.getBoundingClientRect();
+				const board = () => container.querySelector('.exercise rect.hit')!.closest('svg')!;
+				const button = page.getByRole('button', { name: 'Brett vergrößern' });
+				await expect.poll(() => container.querySelectorAll('.exercise .moves li').length).toBe(3);
+				// The text with KataGo's box reaches further down than the board.
+				expect(rect('.exercise .side').bottom).toBeGreaterThan(
+					board().getBoundingClientRect().bottom + 60
+				);
+				await expect
+					.poll(
+						() =>
+							button.element().getBoundingClientRect().top - board().getBoundingClientRect().bottom
+					)
+					.toBeLessThan(60);
+				expect(button.elements()).toHaveLength(1);
+			} finally {
+				desk.reset();
+				await page.viewport(414, 896);
+			}
+		});
+
 		it('comes back from another move of the game on the big board to the question (01.01.2027)', async () => {
 			two();
 			const first = await render(Page);

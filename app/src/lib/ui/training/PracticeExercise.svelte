@@ -5,7 +5,7 @@
 	// rating, more tries, the solution, KataGo's moves and playing on from them
 	// (TrainingKataGo.svelte), your verdict. Hints and the whole analysis are on
 	// the big board, which goes on where this one stands.
-	import { onDestroy, onMount, untrack } from 'svelte';
+	import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
 	import { t, type MessageKey } from '#lib/i18n/index.svelte.ts';
 	import { computeGameNodeStates } from '#lib/model/game/tree.ts';
 	import type { Attempt, KeptMoment } from '#lib/model/learningMoments.ts';
@@ -34,7 +34,16 @@
 	import TrainingKataGo from './TrainingKataGo.svelte';
 
 	// Made anew for every exercise (PracticeBoard.svelte): both stay the same.
-	let { moment, index }: { moment: KeptMoment; index: number } = $props();
+	let {
+		moment,
+		index,
+		foot
+	}: {
+		moment: KeptMoment;
+		index: number;
+		// right below the board, in its column
+		foot?: Snippet;
+	} = $props();
 	const exercise = untrack(() => moment);
 	const place = untrack(() => index);
 
@@ -175,7 +184,7 @@
 </script>
 
 <div class="exercise">
-	<SmallBoard>
+	<SmallBoard {foot}>
 		{#snippet board()}
 			{#if position}
 				<Board

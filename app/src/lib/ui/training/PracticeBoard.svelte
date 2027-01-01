@@ -14,6 +14,7 @@
 	import { keptMoments } from '#lib/ui/tv/keptMoments.svelte.ts';
 	import { restoreKataGoNet } from '#lib/ui/tv/kataGoNet.svelte.ts';
 	import { REPEAT_COUNT, repeatSession } from '#lib/ui/tv/repeatSession.svelte.ts';
+	import { desk } from './desk.svelte.ts';
 	import { gameOpener } from './exerciseGame.ts';
 	import { importLibrary } from './importLibrary.svelte.ts';
 	import PracticeExercise from './PracticeExercise.svelte';
@@ -84,17 +85,7 @@
 	});
 </script>
 
-{#if playing}
-	<p role="status">{t('replay.training.ownGame')}</p>
-{:else if moment}
-	{#key `${repeatSession.serial}-${repeatSession.index}`}
-		{#if small}
-			<PracticeExercise {moment} index={repeatSession.index} />
-		{:else}
-			<p>{moment.title}</p>
-			<p class="muted">{t('replay.training.bigOnly')}</p>
-		{/if}
-	{/key}
+{#snippet bar()}
 	<div class="bar">
 		{#if repeatSession.index > 0}
 			<button type="button" class="button" onclick={() => repeatSession.back()}>
@@ -114,18 +105,40 @@
 		>
 			{t('replay.training.big')}
 		</button>
-		{#if openGame && !(isKgsRecordUrl(moment.url) && !isDesktop())}
+		{#if openGame && !(isKgsRecordUrl(moment?.url) && !isDesktop())}
 			<button type="button" class="button" onclick={openGame}>
 				{t('replay.training.analyseGame')}
 			</button>
 		{/if}
 		<span class="muted">
-			{t(PHASE_NAMES[phaseOfMoment(moment)])}
+			{t(PHASE_NAMES[phaseOfMoment(moment!)])}
 			{#if hits.length}
 				· {t('replay.repeat.hits', { hits: hits.filter(Boolean).length, total: hits.length })}
 			{/if}
 		</span>
 	</div>
+{/snippet}
+
+{#if playing}
+	<p role="status">{t('replay.training.ownGame')}</p>
+{:else if moment}
+	{#key `${repeatSession.serial}-${repeatSession.index}`}
+		{#if small}
+			<!-- Beside KataGo's box the text is the longer column: the buttons
+			     then stay with the board. -->
+			<PracticeExercise
+				{moment}
+				index={repeatSession.index}
+				foot={desk.kataGoBeside ? bar : undefined}
+			/>
+		{:else}
+			<p>{moment.title}</p>
+			<p class="muted">{t('replay.training.bigOnly')}</p>
+		{/if}
+	{/key}
+	{#if !small || !desk.kataGoBeside}
+		{@render bar()}
+	{/if}
 {:else if repeatSession.finished && repeatSession.queue.length}
 	<p role="status">
 		<strong>{t('replay.repeat.finished')}</strong>
